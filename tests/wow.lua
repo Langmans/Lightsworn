@@ -271,7 +271,7 @@ function NewClient(opts)
 
     -- A unit's buffs are unit.buffs, { spell ID = expiration time }, 0 for none. unit.hidden: the
     -- client answers with secret fields, as Forever does in combat. unit.others: the spell IDs of
-    -- those somebody else cast.
+    -- those somebody else cast. unit.sources: who cast one, { spell ID = unit token }.
     C_UnitAuras = {
         GetAuraDataByIndex = function(token, index, filter)
             local mine = filter == "HELPFUL|PLAYER"
@@ -286,7 +286,7 @@ function NewClient(opts)
             local id = ids[index]
             if not id then return nil end
             if unit.hidden then return { spellId = SECRET, expirationTime = SECRET } end
-            return { spellId = id, expirationTime = unit.buffs[id] }
+            return { spellId = id, expirationTime = unit.buffs[id], sourceUnit = unit.sources and unit.sources[id] }
         end,
     }
     -- Spells. unit.far: out of range.
@@ -344,8 +344,9 @@ function NewClient(opts)
         end
     end
 
-    -- Addon messages. client.sent: every one sent, { prefix, text, channel, target }.
-    client.sent = {}
+    -- Addon messages. client.sent: every one sent, { prefix, text, channel, target }. client.said: what
+    -- players read in the chat, { text, channel, target }.
+    client.sent, client.said = {}, {}
     Enum = {
         SendAddonMessageResult = { Success = 0, AddonMessageThrottle = 3, ChannelThrottle = 8 },
         RegisterAddonMessagePrefixResult = { Success = 0 },
@@ -364,7 +365,11 @@ function NewClient(opts)
             return Enum.SendAddonMessageResult.Success
         end,
         SendAddonMessageLogged = noop,
-        SendChatMessage = noop,
+        SendChatMessage = function(text, channel, _, target)
+            assert(#text <= 255, "too long: " .. text)
+            assert(not client.chatLocked, "the chat is shut")
+            client.said[#client.said + 1] = { text, channel, target }
+        end,
         InChatMessagingLockdown = not opts.era and function()
             return client.chatLocked
         end or nil,

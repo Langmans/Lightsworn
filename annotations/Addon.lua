@@ -80,6 +80,13 @@
 ---@field Log fun(category: string, text: string, problem: string?)
 ---@field Send fun(self: Addon, text: string)
 ---@field SendOverrides fun(self: Addon, name: string, overrides: table<string, string|false>)
+---@field ChatClosed fun(): boolean
+---@field FindSilent fun(self: Addon)
+---@field SeenFrom fun(self: Addon, unit: string, key: string)
+---@field PartLines fun(self: Addon, name: string, start: string): string[]
+---@field News fun(self: Addon, name: string): string[]?
+---@field HasNews fun(self: Addon): boolean
+---@field WhisperNews fun(self: Addon)
 ---@field SendStatus fun(self: Addon)
 ---@field AnnounceChanges fun(self: Addon)
 ---@field CanEdit fun(self: Addon, name: string): boolean
@@ -132,12 +139,13 @@
 ---@class AddonGift
 ---@field wire number its number in PallyPower's messages
 ---@field ranks number[] spell IDs from low to high
----@field levels? number[] the level each rank is learned at: every blessing has it
+---@field levels number[] the level each rank is learned at
 ---@field greater? number[] the greater blessing's ranks: every blessing has them
 ---@field greaterLevels? number[] the level each greater rank is learned at: every blessing has it
 ---@field talent? number the first rank of the talent that improves it
 ---@field eraOnly? boolean
----@field optional? boolean a talent: its column shows once a paladin has it
+---@field talented? boolean it takes a talent to have it at all
+---@field optional? boolean its column shows once a paladin has it
 ---@field raidWide? boolean an aura that reaches the whole raid
 
 ---How well a paladin knows a spell.
@@ -190,6 +198,7 @@
 ---@field aura? string the one held
 ---@field free boolean anyone may change them
 ---@field symbols number of Kings
+---@field heard boolean their addon has spoken; until then what they know is a guess
 
 ---@class AddonPlan
 ---@field me string

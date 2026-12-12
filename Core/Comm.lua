@@ -24,8 +24,9 @@ local function Channel()
     return IsInGroup() and "PARTY" or nil
 end
 
+---Whether the game keeps addons out of the chat now.
 ---@return boolean
-local function ChatClosed()
+function Addon.ChatClosed()
     return C_ChatInfo.InChatMessagingLockdown ~= nil and C_ChatInfo.InChatMessagingLockdown()
 end
 
@@ -34,7 +35,7 @@ end
 function Addon:Send(text)
     local channel = Channel()
     if not channel then return end
-    if ChatClosed() then
+    if self.ChatClosed() then
         waiting[#waiting + 1] = text
         self.Log("out", text, "waits")
         return
@@ -45,11 +46,12 @@ end
 
 ---The chat may have opened: says what was waiting.
 function Addon:SendWaiting()
-    if ChatClosed() then return end
+    if self.ChatClosed() then return end
     for _, text in ipairs(waiting) do
         self:Send(text)
     end
     wipe(waiting)
+    self:QueueRefresh()
 end
 
 ---Sends a paladin's overrides for players of the group.
@@ -73,8 +75,22 @@ function Addon:SendStatus()
     self:Send(Wire.Status(me.free, me.symbols))
 end
 
+---As leader or assistant, tells the group what the paladins without an addon were given: nobody else
+---will.
+function Addon:SendSilent()
+    if not self.IsLead(self.player) then return end
+    for name, paladin in pairs(self.plan.paladins) do
+        if not paladin.heard then
+            if next(paladin.assign) then self:Send(Wire.Row(name, paladin.assign)) end
+            if paladin.aura then self:Send(Wire.Aura(name, paladin.aura)) end
+            self:SendOverrides(name, paladin.overrides)
+        end
+    end
+end
+
 ---Tells the group what you can give and whom.
 function Addon:Announce()
+    self:SendSilent()
     local me = self.me
     if not me then return end
     toldSelf, toldAuras = Wire.Self(me.known, me.assign), Wire.Auras(me.auras, me.aura)

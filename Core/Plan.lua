@@ -35,6 +35,7 @@ function Plan:Paladin(name)
     local paladin = self.paladins[name]
     if not paladin then
         paladin = { name = name, known = {}, auras = {}, assign = {}, overrides = {}, free = false, symbols = 0 }
+        paladin.heard = name == self.me
         self.paladins[name] = paladin
         self:ListNames()
     end
@@ -150,7 +151,14 @@ local reports = {
 function Plan:Apply(sender, message, isLead)
     local report = reports[message.kind]
     if report then
-        report(self:Paladin(sender), message)
+        local paladin = self:Paladin(sender)
+        if not paladin.heard then
+            -- Their addon says it all; what was guessed and given until now goes.
+            paladin.heard = true
+            paladin.known, paladin.auras = {}, {}
+            self:Clear(sender)
+        end
+        report(paladin, message)
         return true, sender == self.me
     end
 

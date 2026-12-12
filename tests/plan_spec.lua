@@ -245,9 +245,13 @@ describe("the automatic assignment", function()
     it("gives each class its blessings in order of priority, one per paladin", function()
         plan:Paladin("Me").known = all
         plan:Paladin("Bo").known = all
+        plan.paladins.Bo.heard = true
         local rows = AutoAssign.Blessings(plan, { "WARRIOR", "PRIEST" }, {}, canEdit)
         assert.are.same({ WARRIOR = "kings", PRIEST = "wisdom" }, rows.Bo)
         assert.are.same({ WARRIOR = "might", PRIEST = "kings" }, rows.Me)
+        plan.paladins.Bo.heard = false
+        rows = AutoAssign.Blessings(plan, { "WARRIOR", "PRIEST" }, {}, canEdit)
+        assert.are.same({ WARRIOR = "kings", PRIEST = "wisdom" }, rows.Me, "first who has an addon")
     end)
 
     it("takes the better rank and talent, and keeps the paladin who can do more for later", function()

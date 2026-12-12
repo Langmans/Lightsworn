@@ -15,6 +15,10 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   on the class's cell says somebody differs.
 - **Auras:** each paladin above the matrix shows the aura they hold; click or wheel for another. Two
   paladins in reach with the same aura turn red.
+- **Paladins without an addon:** who stays silent for some ten seconds gets a place too, with "no addon"
+  under their name and what their level gives them (a talent's blessing once somebody has it). Assign
+  them like the others; Auto-assign does. As leader or assistant you then get a **Whisper** button: one
+  click tells each of them their part, and it comes back only when there is something new.
 - **The bar:** the same matrix as small squares that cast. Yours have a gold border: left-click
   blesses the class (the greater blessing when you know it and have a Symbol of Kings), right-click
   the one player who needs it most, at the highest rank their level allows. The most urgent one glows.
@@ -96,6 +100,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Own.lua` | your own aura and Righteous Fury: on, wanted, due; whether you tank |
 | `Core\Comm.lua` | talking to the group |
 | `Core\Edit.lua` | changes made here: checked, made, sent |
+| `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
 | `UI\Skin.lua` | the look, plain or ElvUI's |
 | `UI\Common.lua` | names, colours and tooltips both frames use |

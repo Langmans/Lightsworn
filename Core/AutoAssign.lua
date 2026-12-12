@@ -20,27 +20,37 @@ local function Size(known)
     return n
 end
 
+---How little a paladin is to be preferred among equals: the more they can do else the less, and one
+---without an addon, of whom it is a guess, last.
+---@param paladin AddonPaladin
+---@param known table<string, AddonKnown>
+---@return number
+local function Reserve(paladin, known)
+    return paladin.heard and Size(known) or math.huge
+end
+
 ---The paladin of `free` who gives `key` best: the higher rank, then more talent points, then the one
----who can do the least else. Names come in order, so the first of equals wins.
+---with the least in reserve. Names come in order, so the first of equals wins.
 ---@param plan AddonPlan
 ---@param free string[]
 ---@param key string
 ---@param field "known"|"auras"
 ---@return number? index in free
 local function Best(plan, free, key, field)
-    local best, bestRank, bestTalent, bestSize = nil, 0, 0, 0
+    local best, bestRank, bestTalent, bestReserve = nil, 0, 0, 0
     for index, name in ipairs(free) do
+        local paladin = plan.paladins[name]
         ---@type table<string, AddonKnown>
-        local known = plan.paladins[name][field]
+        local known = paladin[field]
         local spell = known[key]
         if spell then
-            local rank, talent, size = spell.rank, spell.talent, Size(known)
+            local rank, talent, reserve = spell.rank, spell.talent, Reserve(paladin, known)
             local better = not best or rank > bestRank
             if not better and rank == bestRank then
-                better = talent > bestTalent or (talent == bestTalent and size < bestSize)
+                better = talent > bestTalent or (talent == bestTalent and reserve < bestReserve)
             end
             if better then
-                best, bestRank, bestTalent, bestSize = index, rank, talent, size
+                best, bestRank, bestTalent, bestReserve = index, rank, talent, reserve
             end
         end
     end

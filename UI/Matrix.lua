@@ -277,7 +277,11 @@ local function ShowChipTooltip(chip)
         local spell = paladin.auras[key]
         if spell then AddSpell(Addon.AuraName(key), spell) end
     end
-    GameTooltip:AddLine(L.SYMBOLS:format(paladin.symbols), 1, 1, 1)
+    if paladin.heard then
+        GameTooltip:AddLine(L.SYMBOLS:format(paladin.symbols), 1, 1, 1)
+    else
+        GameTooltip:AddLine(L.NO_ADDON_DESC, 1, 1, 1, true)
+    end
     if chip.conflict:IsShown() then GameTooltip:AddLine(L.AURA_CONFLICT, 1, 0.4, 0.3, true) end
     Addon.AddHint(Addon:CanEdit(chip.name) and L.PALADIN_HINT or L.PALADIN_LOCKED)
     GameTooltip:Show()
@@ -362,7 +366,7 @@ local function NewChip(window)
     return chip
 end
 
--- The improved blessings of one chip.
+-- The improved blessings of one chip, or that the paladin has no addon.
 ---@type string[]
 local talents = {}
 
@@ -388,6 +392,7 @@ local function FillChip(window, index, name, perLine)
     chip.icon:SetTexture(paladin.aura and Addon.GiftIcon(Addon.auraDefs[paladin.aura]) or nil)
     chip.conflict:SetShown(Addon.Coverage.AuraConflict(Addon.plan, name, Addon.GroupOf))
     wipe(talents)
+    if not paladin.heard then talents[1] = L.NO_ADDON end
     for _, key in ipairs(Addon.BLESSING_ORDER) do
         local spell = paladin.known[key]
         if spell and spell.talent > 0 then
@@ -467,6 +472,7 @@ function Addon:UpdateMatrix()
     end
     HideFrom(window.rows, index + 1)
     window.frame:SetSize(width, -y + 2 * PAD + BUTTON_HEIGHT)
+    window.buttons.whisper:SetShown(self:HasNews())
 end
 
 ---A button at the bottom, next to the one before.
@@ -496,6 +502,22 @@ local function AddButton(window, key, label, tip, previous, onClick)
     end
     window.buttons[key] = button
     return button
+end
+
+---What the whisper button would say, and to whom.
+---@param button Button
+local function ShowWhisperTooltip(button)
+    Addon.OpenTooltip(button, L.WHISPER)
+    for _, name in ipairs(Addon.plan:Names()) do
+        local part = Addon:News(name)
+        if part then
+            local color = Addon.PaladinColor(name)
+            GameTooltip:AddLine(name, color[1], color[2], color[3])
+            GameTooltip:AddLine(table.concat(part, "\n"), 1, 1, 1, true)
+        end
+    end
+    Addon.AddHint(L.WHISPER_HINT)
+    GameTooltip:Show()
 end
 
 ---Puts the window at its saved place and scale.
@@ -550,9 +572,17 @@ function Addon:SetupMatrix()
     local clear = AddButton(window, "clear", L.CLEAR, L.CLEAR_TIP, auto, function()
         self:ClearAll()
     end)
-    AddButton(window, "options", L.OPTIONS, nil, clear, function()
+    local options = AddButton(window, "options", L.OPTIONS, nil, clear, function()
         self:OpenOptions()
     end)
+    local whisper = AddButton(window, "whisper", L.WHISPER, nil, options, function()
+        self.CloseTooltip()
+        self:WhisperNews()
+    end)
+    whisper:SetScript("OnEnter", function()
+        ShowWhisperTooltip(whisper)
+    end)
+    whisper:SetScript("OnLeave", self.CloseTooltip)
     self:PlaceWindow()
 end
 

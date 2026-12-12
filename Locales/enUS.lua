@@ -12,6 +12,14 @@ L.AUTO_TIP = "Hands the blessings and auras out over the paladins you may change
 L.CLEAR = "Clear"
 L.CLEAR_TIP = "Takes away every blessing and aura of the paladins you may change."
 L.OPTIONS = "Options"
+-- The button that is there when a paladin without an addon has something new to hear; its tooltip shows
+-- the texts, then this line.
+L.WHISPER = "Whisper"
+L.WHISPER_HINT = "Click: tell the paladins without an addon what they give."
+-- What such a whisper begins with: %s is the addon's name. Then who gets which blessing, "Might to
+-- Warrior, Rogue; Wisdom to Priest": the blessing, then a class or player.
+L.WHISPER_START = "[%s] Please give: "
+L.PART_GIVES = "%s to %s"
 -- The window without a paladin in the group.
 L.NO_PALADINS = "No paladins in the group"
 -- The blessings without their "Blessing of", above the columns and in menus and tooltips.
@@ -61,6 +69,9 @@ L.AURA_CONFLICT = "Another paladin in reach holds the same aura."
 L.SYMBOLS = "Symbols of Kings: %d"
 L.PALADIN_LOCKED = "You can't change this paladin: you are not leader or assistant, and their free assign is off."
 L.PALADIN_HINT = "Drag onto a cell to assign. Click or mouse wheel on the aura: another aura."
+-- Under the name of a paladin without an addon, and in their tooltip.
+L.NO_ADDON = "no addon"
+L.NO_ADDON_DESC = "No paladin addon answers for them. What they can give is guessed from their level, and shows once somebody has it when it takes a talent."
 -- The bar's handle, and the minimap button.
 L.BAR_HANDLE = "Click: open the window. Right-click: options. Drag: move the bar."
 L.BROKER_HINT = "Click: open the window. Right-click: options."

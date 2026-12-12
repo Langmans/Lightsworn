@@ -76,6 +76,10 @@ hooksecurefunc(Addon, "UpdateMatrix", function()
     for _, row in ipairs(Addon.window.rows) do
         if row.member and row.frame:IsShown() then Notice("window: a class folded out") end
     end
+    for _, name in ipairs(Addon.plan:Names()) do
+        if not Addon.plan.paladins[name].heard then Notice("window: a paladin without an addon") end
+    end
+    if Addon.window.buttons.whisper:IsShown() then Notice("window: the whisper button") end
     NoticeCells("window")
     Flush()
 end)

@@ -123,6 +123,7 @@ function Addon:OnEnable()
     self:ReadRoster()
     C_Timer.NewTicker(TICK, function()
         self:ReadStates()
+        self:FindSilent()
         self:Refresh()
     end)
 end

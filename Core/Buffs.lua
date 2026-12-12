@@ -36,7 +36,10 @@ local function Read(unit, filter, keyBySpell)
         local key = keyBySpell[
             aura.spellId --[[@as number]]
         ]
-        if key then found[key] = Addon.Readable(aura.expirationTime) and aura.expirationTime or 0 end
+        if key then
+            found[key] = Addon.Readable(aura.expirationTime) and aura.expirationTime or 0
+            if Addon.Readable(aura.sourceUnit) then Addon:SeenFrom(aura.sourceUnit, key) end
+        end
         index = index + 1
     end
 end

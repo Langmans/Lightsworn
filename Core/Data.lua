@@ -25,7 +25,8 @@ Addon.CLASS_ORDER = {
 }
 
 -- Ranks from low to high with the level each is learned at. A rank works on a target at most ten
--- levels below that. The greater ones the same. talent: the first rank of the talent that improves it (Era only).
+-- levels below that. The greater ones the same. talent: the first rank of the talent that improves it
+-- (Era only). talented: it takes a talent to have it at all.
 ---@type table<string, AddonGift>
 local allBlessings = {
     might = {
@@ -44,7 +45,14 @@ local allBlessings = {
         greaterLevels = { 54, 60 },
         talent = 20244,
     },
-    kings = { wire = 3, ranks = { 20217 }, levels = { 20 }, greater = { 25898 }, greaterLevels = { 60 } },
+    kings = {
+        wire = 3,
+        ranks = { 20217 },
+        levels = { 20 },
+        greater = { 25898 },
+        greaterLevels = { 60 },
+        talented = isEra,
+    },
     salvation = {
         wire = 4,
         ranks = { 1038 },
@@ -61,7 +69,7 @@ local allBlessings = {
         greaterLevels = { 60 },
         eraOnly = true,
     },
-    -- A talent, so its column only shows once a paladin has it.
+    -- Its column only shows once a paladin has it.
     sanctuary = {
         wire = 6,
         ranks = { 20911, 20912, 20913, 20914 },
@@ -70,19 +78,30 @@ local allBlessings = {
         greaterLevels = { 60 },
         eraOnly = true,
         optional = true,
+        talented = true,
     },
 }
 
 -- Auras reach the paladin's own party. On Forever the resistance auras reach the whole raid.
 ---@type table<string, AddonGift>
 local allAuras = {
-    devotion = { wire = 1, ranks = { 465, 10290, 643, 10291, 1032, 10292, 10293 }, talent = 20138 },
-    retribution = { wire = 2, ranks = { 7294, 10298, 10299, 10300, 10301 }, talent = 20091 },
-    concentration = { wire = 3, ranks = { 19746 }, talent = 20254 },
-    shadow = { wire = 4, ranks = { 19876, 19895, 19896 }, raidWide = not isEra },
-    frost = { wire = 5, ranks = { 19888, 19897, 19898 }, raidWide = not isEra },
-    fire = { wire = 6, ranks = { 19891, 19899, 19900 }, raidWide = not isEra },
-    sanctity = { wire = 7, ranks = { 20218 }, eraOnly = true },
+    devotion = {
+        wire = 1,
+        ranks = { 465, 10290, 643, 10291, 1032, 10292, 10293 },
+        levels = { 1, 10, 20, 30, 40, 50, 60 },
+        talent = 20138,
+    },
+    retribution = {
+        wire = 2,
+        ranks = { 7294, 10298, 10299, 10300, 10301 },
+        levels = { 16, 26, 36, 46, 56 },
+        talent = 20091,
+    },
+    concentration = { wire = 3, ranks = { 19746 }, levels = { 22 }, talent = 20254 },
+    shadow = { wire = 4, ranks = { 19876, 19895, 19896 }, levels = { 28, 40, 52 }, raidWide = not isEra },
+    frost = { wire = 5, ranks = { 19888, 19897, 19898 }, levels = { 32, 44, 56 }, raidWide = not isEra },
+    fire = { wire = 6, ranks = { 19891, 19899, 19900 }, levels = { 36, 48, 60 }, raidWide = not isEra },
+    sanctity = { wire = 7, ranks = { 20218 }, levels = { 30 }, eraOnly = true, talented = true },
 }
 
 ---What of `order` this client has: the list, its definitions and the enum of its keys.
