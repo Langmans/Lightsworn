@@ -1,0 +1,11 @@
+# Changelog
+
+## Unreleased
+
+- A window with a row per class and a column per blessing: who gives it, how many have it, when the
+  first runs out. Assign by menu, dragging or mouse wheel, or automatically.
+- A blessing of their own for single players; an aura per paladin.
+- A bar with the same matrix as squares that cast, and a key for the most urgent blessing.
+- Works together with PallyPower and Benediction in the same group.
+- ElvUI's look when ElvUI is loaded.
+- WoW: Forever and Classic Era.

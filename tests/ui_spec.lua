@@ -1,0 +1,467 @@
+-- The window (UI/Matrix.lua), the bar (UI/Bar.lua), what they share (UI/Common.lua) and their look
+-- (UI/Skin.lua), through the frames a player clicks.
+
+local ME, BO = "Aldo Dawn", "Bo Lee"
+
+local function bo()
+    return { name = "Bo", surname = "Lee", class = "PALADIN" }
+end
+local function war(name, fields)
+    local member = { name = name or "Wyn", class = "WARRIOR" }
+    for key, value in pairs(fields or {}) do
+        member[key] = value
+    end
+    return member
+end
+
+---The row of a class, or of a player, in the window or the bar.
+local function row(frame, name)
+    for _, candidate in ipairs(frame.rows) do
+        local member = candidate.member
+        if candidate.frame.shown and (member and member.name or not member and candidate.class) == name then
+            return candidate
+        end
+    end
+end
+
+---The cell of a blessing in a row.
+local function cell(frame, name, key)
+    for _, candidate in ipairs(assert(row(frame, name), "no row " .. name).cells) do
+        if candidate.frame.shown and candidate.key == key then return candidate end
+    end
+end
+
+local function tooltipHas(client, left, right)
+    for _, line in ipairs(client.tooltipLines) do
+        if line[1] and line[1]:find(left, 1, true) and (not right or line[2] == right) then return true end
+    end
+    return false
+end
+
+local function start(opts)
+    local client = NewClient(opts):login()
+    client:group({ bo(), war("Wyn"), war("Xan") })
+    client:receive(BO, "SELF nn7510nnnnnn@nnnnnnnnn"):receive(BO, "ASELF 70nnnnnnnnnnnn@1")
+    client:takeSent()
+    return client, client.Addon
+end
+
+describe("the window", function()
+    local client, Addon, window
+    before_each(function()
+        client, Addon = start()
+        client:slash("")
+        window = Addon.window
+    end)
+
+    it("opens and closes with the command and its button, and Escape closes it", function()
+        assert.is_true(window.frame.shown)
+        client:slash("", "lsw")
+        assert.is_false(window.frame.shown)
+        client:slash("")
+        client:run(window.close, "OnClick")
+        assert.is_false(window.frame.shown)
+        assert.are.same({ "LightswornWindow" }, UISpecialFrames)
+    end)
+
+    it("has a row per class in the group and a column per blessing", function()
+        assert.is_table(row(window, "PALADIN"))
+        assert.are.equal("Warrior (2)", row(window, "WARRIOR").label.text)
+        assert.is_nil(row(window, "MAGE"))
+        assert.is_table(cell(window, "WARRIOR", "kings"))
+        assert.are.equal("Kings", window.headers[3].label.text)
+        client:group({ bo() })
+        assert.is_nil(row(window, "WARRIOR"))
+    end)
+
+    it("a cell shows who gives it, how many have it and the first to run out", function()
+        local might = cell(window, "WARRIOR", "might")
+        assert.are.equal("", might.who.text)
+        Addon:SetBlessing(BO, "WARRIOR", "might")
+        client:advance(0.5)
+        assert.are.equal("Bo", might.who.text)
+        assert.are.equal("0/2", might.count.text)
+        assert.are.same(Addon.STATUS_COLORS.missing, might.fill.color)
+        client:buff("party2", 19740, 600)
+        assert.are.equal("1/2", might.count.text)
+        client:buff("party3", 19740, 60)
+        assert.are.equal("59s", might.count.text)
+        assert.are.same(Addon.STATUS_COLORS.good, might.fill.color)
+        client:buff("party2", 19740, 0):buff("party3", 19740, 0)
+        assert.are.equal("2/2", might.count.text, "without an end there is no time")
+        client:receive(BO, "ASSIGN Bo Lee 1 2")
+        Addon.me.assign.WARRIOR = "might"
+        client:advance(6)
+        assert.are.equal("Aldo +1", might.who.text, "one too many")
+    end)
+
+    it("assigns through the cell's menu, wheel and right-click", function()
+        local kings = cell(window, "WARRIOR", "kings")
+        client:run(kings.frame, "OnClick", "LeftButton")
+        assert.are.equal("Kings: Warrior", client.menu[1].text)
+        assert.is_true(client.menu[4].isSelected(), "None")
+        assert.is_false(client.menu[2].isSelected())
+        client:pick(ME)
+        assert.are.equal("kings", Addon.me.assign.WARRIOR)
+        client:run(kings.frame, "OnMouseWheel", -1)
+        assert.are.equal("Bo", kings.who.text)
+        client:run(kings.frame, "OnClick", "RightButton")
+        assert.are.equal("", kings.who.text)
+        client:run(kings.frame, "OnClick", "LeftButton"):pick(BO):pick("None")
+        assert.are.equal("", kings.who.text)
+    end)
+
+    it("assigns by dragging a paladin onto a cell", function()
+        local chip = window.chips[1]
+        assert.are.equal(ME, chip.name)
+        client:run(chip.frame, "OnDragStart")
+        assert.is_true(window.ghost.frame.shown)
+        client.cursor = { 50, 60 }
+        client:nextFrame()
+        client.mouseOver = cell(window, "WARRIOR", "kings").frame
+        client:run(chip.frame, "OnDragStop")
+        assert.is_false(window.ghost.frame.shown)
+        assert.are.equal("kings", Addon.me.assign.WARRIOR)
+        client:run(chip.frame, "OnDragStart")
+        client.mouseOver = nil
+        client:run(chip.frame, "OnDragStop")
+        assert.are.equal("kings", Addon.me.assign.WARRIOR)
+    end)
+
+    it("folds out a class to give one player something else", function()
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        client:run(row(window, "WARRIOR").frame, "OnClick")
+        assert.are.equal("  Wyn", row(window, "Wyn").label.text)
+        local might = cell(window, "Wyn", "might")
+        client:run(might.frame, "OnClick", "LeftButton")
+        assert.are.equal("Might for Wyn", client.menu[1].text)
+        client:pick(ME)
+        assert.are.equal("might", Addon.me.overrides.Wyn)
+        assert.are.equal("Aldo", might.who.text)
+        assert.is_true(cell(window, "WARRIOR", "might").corner.shown)
+        assert.is_false(cell(window, "WARRIOR", "wisdom").corner.shown)
+        client:run(might.frame, "OnClick", "LeftButton")
+        assert.is_true(client.menu[2].isSelected())
+        client:pick("As the rest of the class")
+        assert.is_nil(Addon.me.overrides.Wyn)
+        Addon:SetOverride(ME, Addon.memberByName.Wyn, "might")
+        client:run(might.frame, "OnClick", "RightButton")
+        assert.is_nil(Addon.me.overrides.Wyn)
+        client:run(might.frame, "OnMouseWheel", 1)
+        assert.is_nil(Addon.me.overrides.Wyn, "the wheel is for classes")
+        client:run(window.chips[1].frame, "OnDragStart")
+        client.mouseOver = might.frame
+        client:run(window.chips[1].frame, "OnDragStop")
+        assert.are.equal("might", Addon.me.overrides.Wyn)
+        client:run(row(window, "WARRIOR").frame, "OnClick")
+        assert.is_nil(row(window, "Wyn"))
+    end)
+
+    it("a player's cell shows whether they have it", function()
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        client:run(row(window, "WARRIOR").frame, "OnClick")
+        local kings = cell(window, "Wyn", "kings")
+        assert.are.same(Addon.STATUS_COLORS.missing, kings.fill.color)
+        client:buff("party2", 20217, 300)
+        assert.are.same(Addon.STATUS_COLORS.good, kings.fill.color)
+        assert.are.equal("4m", kings.count.text)
+        client.units.party2.dead = true
+        client:advance(6)
+        assert.are.same(Addon.STATUS_COLORS.none, kings.fill.color)
+        client:run(cell(window, "Xan", "kings").frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "Xan", "missing"))
+    end)
+
+    it("a paladin's chip shows the aura and picks another by menu or wheel", function()
+        local chip = window.chips[2]
+        assert.are.equal("Bo", chip.label.text)
+        assert.are.equal("Might +5", chip.talents.text)
+        client:run(chip.frame, "OnClick", "LeftButton")
+        assert.is_true(client.menu[2].isSelected())
+        assert.is_false(client.menu[3].isSelected())
+        client:pick("None")
+        assert.is_nil(Addon.plan.paladins[BO].aura)
+        client:run(chip.frame, "OnClick", "LeftButton"):pick("Devotion Aura")
+        assert.are.equal("devotion", Addon.plan.paladins[BO].aura)
+        client:run(chip.frame, "OnMouseWheel", 1)
+        assert.is_nil(Addon.plan.paladins[BO].aura)
+    end)
+
+    it("shows two paladins holding the same aura, and one you may not change", function()
+        Addon:SetAura(ME, "devotion")
+        client:advance(0.5)
+        local chip = window.chips[2]
+        assert.is_true(chip.conflict.shown)
+        client.units.player.leader = false
+        client:fire("PARTY_LEADER_CHANGED"):advance(1)
+        assert.are.equal(0.5, chip.frame.alpha)
+        client:run(chip.frame, "OnEnter")
+        assert.is_true(tooltipHas(client, BO))
+        assert.is_true(tooltipHas(client, "Might", "rank 7, improved +5"))
+        assert.is_true(tooltipHas(client, "Kings", "rank 1"))
+        assert.is_true(tooltipHas(client, "Devotion Aura", "rank 7"))
+        assert.is_true(tooltipHas(client, "holds the same aura"))
+        assert.is_true(tooltipHas(client, "You can't change this paladin"))
+        client:run(chip.frame, "OnLeave")
+        assert.is_false(GameTooltip.shown)
+        client:run(chip.frame, "OnClick", "LeftButton")
+        assert.are.equal(1, #client.menu, "only the title: nothing to pick")
+        client:run(window.chips[1].frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "Symbols of Kings: 10"))
+        client:run(chip.frame, "OnDragStart")
+        assert.is_false(window.ghost.frame.shown)
+    end)
+
+    it("the tooltips of a cell name everyone's state", function()
+        client:group({
+            bo(),
+            war("Wyn"),
+            war("Xan", { offline = true }),
+            war("Yor", { dead = true }),
+            war("Zed", { hidden = true, buffs = { [1] = 0 } }),
+        }, true)
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        client:buff("raid3", 20217, 0)
+        client:run(cell(window, "WARRIOR", "kings").frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "From " .. ME))
+        assert.is_true(tooltipHas(client, "Wyn", "has it"))
+        assert.is_true(tooltipHas(client, "Xan", "offline"))
+        assert.is_true(tooltipHas(client, "Yor", "dead"))
+        assert.is_true(tooltipHas(client, "Zed", "can't be read"))
+        client:run(cell(window, "WARRIOR", "might").frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "Nobody gives this"))
+        client:run(row(window, "WARRIOR").frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "Click to see each player"))
+    end)
+
+    it("its buttons assign, clear and open the options", function()
+        client:run(window.buttons.auto, "OnEnter")
+        assert.is_true(tooltipHas(client, "Hands the blessings"))
+        client:run(window.buttons.auto, "OnClick")
+        assert.is_not_nil(Addon.me.assign.WARRIOR)
+        client:run(window.buttons.clear, "OnClick")
+        assert.are.same({}, Addon.me.assign)
+        client:run(window.buttons.options, "OnClick")
+        assert.is_table(LibStub("AceConfigDialog-3.0").OpenFrames.Lightsworn)
+    end)
+
+    it("says so without a paladin", function()
+        client = NewClient({ class = "MAGE" }):login():slash("")
+        assert.is_true(client.Addon.window.empty.shown)
+    end)
+
+    it("stays where it was dragged", function()
+        client.dropPoint = { "TOP", nil, "TOP", 5, -6 }
+        client:run(window.frame, "OnDragStart"):run(window.frame, "OnDragStop"):logout()
+        client = NewClient({ saved = Saved() }):login()
+        assert.are.same({ "TOP", UIParent, "TOP", 5, -6 }, client.Addon.window.frame.points[1])
+    end)
+
+    it("Era: the talent-only Sanctuary has a column once a paladin knows it", function()
+        client, Addon = start({ era = true })
+        client:slash("")
+        assert.is_nil(cell(Addon.window, "WARRIOR", "sanctuary"))
+        client:receive("Bo-Lee", "SELF 101010101010@nnnnnnnnn")
+        assert.is_table(cell(Addon.window, "WARRIOR", "sanctuary"))
+        client:receive("Bo-Lee", "SELF 1010101010nn@nnnnnnnnn")
+        assert.is_nil(cell(Addon.window, "WARRIOR", "sanctuary"))
+        assert.is_nil(cell(Addon.bar, "WARRIOR", "sanctuary"))
+    end)
+end)
+
+describe("the bar", function()
+    local client, Addon, bar
+    local function use(known, opts)
+        opts = opts or {}
+        opts.known = known
+        client, Addon = start(opts)
+        bar = Addon.bar
+    end
+    before_each(function()
+        use({ 19740, 19742, 20217, 465 })
+    end)
+    local function attributes(key)
+        return cell(bar, "WARRIOR", key).frame.attributes
+    end
+
+    it("shows in a group, always or never, as chosen", function()
+        assert.is_true(bar.frame.shown)
+        client:group({})
+        assert.is_false(bar.frame.shown)
+        client:slash("bar always")
+        assert.is_true(bar.frame.shown)
+        client:slash("bar never")
+        assert.is_false(bar.frame.shown)
+        client = NewClient({ class = "MAGE" }):login():group({ bo() })
+        assert.is_false(client.Addon.bar.frame.shown, "only for a paladin")
+    end)
+
+    it("colours every square and frames yours", function()
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        Addon:SetBlessing(BO, "WARRIOR", "might")
+        client:advance(0.5)
+        local mine, theirs = cell(bar, "WARRIOR", "kings"), cell(bar, "WARRIOR", "might")
+        assert.are.same(Addon.STATUS_COLORS.missing, mine.fill.color)
+        assert.are.same(Addon.STATUS_COLORS.missing, theirs.fill.color)
+        assert.are.same({ 1, 0.82, 0, 1 }, mine.frame.borderColor)
+        assert.are.same({ 0, 0, 0, 1 }, theirs.frame.borderColor)
+        assert.are.equal("0/2", row(bar, "WARRIOR").label.text)
+        client:buff("party2", 20217, 0):buff("party3", 20217, 120)
+        assert.are.equal("1m", row(bar, "WARRIOR").label.text)
+        assert.are.equal("", row(bar, "PALADIN").label.text)
+    end)
+
+    it("a click casts the plain blessing on who needs it most", function()
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        client:advance(0.5)
+        assert.are.equal("spell", attributes("kings").type1)
+        assert.are.equal("Blessing of Kings", attributes("kings").spell1)
+        assert.are.equal("party2", attributes("kings").unit1)
+        assert.is_nil(attributes("might").type1)
+        client:buff("party2", 20217, 600)
+        assert.are.equal("party3", attributes("kings").unit1)
+        assert.are.equal("party3", attributes("kings").unit2)
+        client:buff("party3", 20217, 900)
+        assert.are.equal("party2", attributes("kings").unit1, "the first to run out")
+        client.units.party2.far = true
+        client:advance(6)
+        assert.are.equal("party3", attributes("kings").unit1)
+        client.units.party3.away = true
+        client:advance(6)
+        assert.is_nil(attributes("kings").type1)
+    end)
+
+    it("the left click casts the greater blessing when you know it and have a symbol", function()
+        use({ 19740, 25782 })
+        Addon:SetBlessing(ME, "WARRIOR", "might")
+        client:advance(0.5)
+        assert.are.equal("Greater Blessing of Might(Rank 1)", attributes("might").spell1)
+        assert.are.equal("Blessing of Might(Rank 1)", attributes("might").spell2)
+    end)
+
+    it("a player with a blessing of their own gets that one, not the class's", function()
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        Addon:SetOverride(ME, Addon.memberByName.Wyn, "might")
+        client:advance(0.5)
+        assert.are.equal("party3", attributes("kings").unit1)
+        assert.are.equal("party2", attributes("might").unit1)
+    end)
+
+    it("Era: pets get the plain blessing, the greater one is the warriors' too", function()
+        use({ 19740, 25782 }, { era = true })
+        client.units.pet = { name = "Cat", class = "WARRIOR", level = 60 }
+        client:fire("UNIT_PET", "player"):advance(1)
+        Addon:SetBlessing(Addon.player, "PET", "might")
+        client:advance(0.5)
+        assert.are.equal("Blessing of Might(Rank 1)", cell(bar, "PET", "might").frame.attributes.spell1)
+    end)
+
+    it("in combat only the colours change, the rest after it", function()
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        client:advance(0.5):combat(true)
+        client:buff("party2", 20217, 0)
+        assert.are.same(Addon.STATUS_COLORS.some, cell(bar, "WARRIOR", "kings").fill.color)
+        assert.are.equal("party2", attributes("kings").unit1)
+        client:group({ bo() })
+        assert.are.same(Addon.STATUS_COLORS.none, cell(bar, "WARRIOR", "kings").fill.color)
+        assert.are.equal("", row(bar, "WARRIOR").label.text)
+        client:combat(false)
+        assert.is_nil(row(bar, "WARRIOR"))
+    end)
+
+    it("the square of yours with the most missing glows, and a key casts it", function()
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        Addon:SetBlessing(ME, "PALADIN", "might")
+        client:buff("player", 19740, 0)
+        local kings = cell(bar, "WARRIOR", "kings").frame
+        assert.is_true(client.glowing[kings])
+        assert.are.equal("party2", LightswornBless.attributes.unit)
+        assert.are.equal("Blessing of Kings", LightswornBless.attributes.spell)
+        client:buff("party2", 20217, 0):buff("party3", 20217, 0)
+        assert.is_nil(client.glowing[kings])
+        assert.are.equal("party1", LightswornBless.attributes.unit, "the next one in need")
+        Addon.db.profile.glow = false
+        client:buff("party2", 20217)
+        client:advance(1)
+        assert.are.same({}, client.glowing)
+        Addon:ClearAll()
+        client:advance(0.5)
+        assert.is_nil(LightswornBless.attributes.type)
+        assert.are.equal("Lightsworn", BINDING_HEADER_LIGHTSWORN)
+        assert.are.equal("Bless who needs it most", _G["BINDING_NAME_CLICK LightswornBless:LeftButton"])
+    end)
+
+    it("shows the same tooltip as the window, with what a click does on yours", function()
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        client:advance(0.5)
+        client:run(cell(bar, "WARRIOR", "kings").frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "Wyn", "missing"))
+        assert.is_true(tooltipHas(client, "Left-click"))
+        client:run(cell(bar, "WARRIOR", "might").frame, "OnEnter")
+        assert.is_false(tooltipHas(client, "Left-click"))
+        client:combat(true):group({ bo() })
+        client:run(cell(bar, "WARRIOR", "kings").frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "Kings: Warrior"), "a class that left during combat")
+    end)
+
+    it("its handle opens the window", function()
+        client:run(bar.handle, "OnClick")
+        assert.is_true(Addon.window.frame.shown)
+        client:run(bar.handle, "OnEnter")
+        assert.is_true(tooltipHas(client, "open the window"))
+    end)
+
+    it("Forever: its place and scale are Edit Mode's, per layout", function()
+        local edit = client.editMode.frames[bar.frame]
+        assert.are.equal("Lightsworn", edit.name)
+        client:editModeEvent("layout", "Raid")
+        edit.callback(bar.frame, "Raid", "TOPLEFT", 10, -20)
+        edit.settings[1].set("Raid", 1.5)
+        client:advance(0.5)
+        assert.are.same({ "TOPLEFT", UIParent, "TOPLEFT", 10, -20 }, bar.frame.points[1])
+        assert.are.equal(1.5, bar.frame.scale)
+        assert.are.equal(1.5, edit.settings[1].get("Raid"))
+        client:editModeEvent("layout", "Solo")
+        assert.are.equal(1, bar.frame.scale)
+        client:slash("bar never")
+        client:editModeEvent("enter")
+        assert.is_true(bar.frame.shown, "to be moved")
+        client:editModeEvent("exit")
+        assert.is_false(bar.frame.shown)
+        assert.is_nil(bar.handle.scripts.OnDragStart)
+    end)
+
+    it("Era: dragging the handle moves it, unless locked or in combat", function()
+        use({ 19740 }, { era = true })
+        client.dropPoint = { "TOP", nil, "TOP", 5, -6 }
+        client:run(bar.handle, "OnDragStart"):run(bar.handle, "OnDragStop")
+        assert.are.same({ "TOP", UIParent, "TOP", 5, -6 }, bar.frame.points[1])
+        client.dropPoint = { "LEFT", nil, "LEFT", 0, 0 }
+        Addon.db.profile.barLocked = true
+        client:run(bar.handle, "OnDragStart"):run(bar.handle, "OnDragStop")
+        Addon.db.profile.barLocked = false
+        client:combat(true)
+        client:run(bar.handle, "OnDragStart"):run(bar.handle, "OnDragStop")
+        assert.are.equal("TOP", bar.frame.points[1][1])
+        client:combat(false):run(bar.handle, "OnDragStart"):combat(true)
+        assert.are.equal("LEFT", bar.frame.points[1][1], "combat lets go of it")
+        client:run(bar.handle, "OnDragStop")
+        assert.are.same({}, client.errors)
+    end)
+end)
+
+describe("the look", function()
+    it("is ElvUI's when it is there", function()
+        local client, Addon = start({ elvui = true })
+        client:slash("")
+        local window = Addon.window
+        assert.are.equal("Transparent", window.frame.elvTemplate)
+        assert.is_true(client.elvHandled.close[window.close])
+        assert.is_true(client.elvHandled.button[window.buttons.auto])
+        local might = cell(window, "WARRIOR", "might")
+        assert.are.equal("Default", might.frame.elvTemplate)
+        assert.is_number(might.who.elvFont)
+        assert.is_true(window.chips[1].icon.elvCrop)
+        assert.are.same({ 0.1, 0.1, 0.1, 1 }, cell(Addon.bar, "WARRIOR", "might").frame.borderColor)
+    end)
+end)

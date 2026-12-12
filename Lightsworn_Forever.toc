@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: Lightsworn
+## Category: Paladin
+## Notes: Paladin blessings by coverage: which class has which blessing, from whom, and who still misses it. Works together with PallyPower.
+## Author: Langmans
+## Version: @project-version@
+## SavedVariables: LightswornDB
+## OptionalDeps: Ace3, LibStub, LibButtonGlow-1.0, LibDBIcon-1.0, LibEditMode, LibSpecialization, ElvUI, WoWUnit
+## IconTexture: Interface\Icons\Spell_Holy_GreaterBlessingofKings
+## X-License: MIT
+## X-Website: https://github.com/Langmans/Lightsworn
+
+embeds.xml
+Libs\LibEditMode\embed.xml
+Libs\LibSpecialization\LibSpecialization.lua
+Locales\enUS.lua
+Core\Core.xml
+UI\UI.xml
+#@debug@
+Core\Dev.lua
+InGame\Tests.lua
+#@end-debug@

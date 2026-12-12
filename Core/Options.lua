@@ -1,0 +1,222 @@
+local addonName, ns = ...
+
+-- The options, in the game's own AddOns settings and in a window of their own (`options` of the
+-- slash command): the general page, then Profiles and About.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+
+-- The entries of AceDBOptions' own Profiles page. AceDBOptions hands every addon the same args
+-- table, and other addons write into it, so only these are copied.
+local PROFILE_OPTIONS = {
+    "desc",
+    "descreset",
+    "reset",
+    "current",
+    "choosedesc",
+    "new",
+    "choose",
+    "copydesc",
+    "copyfrom",
+    "deldesc",
+    "delete",
+}
+
+-- The options' own window: the size it opens at and the least it can be dragged to. AceGUI's
+-- frames are shared between addons, so its own least size comes back when the window closes.
+local WINDOW_WIDTH, WINDOW_HEIGHT = 560, 440
+local MIN_WIDTH, MIN_HEIGHT = 460, 340
+local ACEGUI_MIN_WIDTH, ACEGUI_MIN_HEIGHT = 400, 200
+
+-- The AceGUI frames the window has been on, each hooked once.
+---@type table<Frame, true>
+local hookedFrames = {}
+
+---Gives a frame the window closed on back AceGUI's own least size.
+---@param frame Frame
+local function ResetBounds(frame)
+    frame:SetResizeBounds(ACEGUI_MIN_WIDTH, ACEGUI_MIN_HEIGHT)
+end
+
+---A setting bound to the profile field of its own key.
+---@param option table an AceConfig option without get and set
+---@return table
+local function Setting(option)
+    ---@param info table AceConfig's info; its last entry is the option's key
+    ---@return GameValue
+    option.get = function(info)
+        return Addon.db.profile[info[#info]] --[[@as GameValue]]
+    end
+    ---@param info table
+    ---@param value GameValue
+    option.set = function(info, value)
+        Addon.db.profile[info[#info]] = value
+        Addon:ApplySettings()
+    end
+    return option
+end
+
+---Puts the settings into effect, after a change or another profile.
+function Addon:ApplySettings()
+    local me = self.me
+    if me and me.free ~= self.db.profile.freeAssign then
+        me.free = self.db.profile.freeAssign
+        self:SendStatus()
+    end
+    self:PlaceWindow()
+    self:BarMoved()
+    self:ApplyMinimapButton()
+end
+
+---The bar's options: Edit Mode has its place and scale on Forever, so there only a word about it.
+---@return table
+local function BarOptions()
+    ---@type table<string, string>
+    local modes = {}
+    for _, mode in ipairs(Addon.BAR_MODE_ORDER) do
+        modes[mode] = L["BAR_MODE_" .. mode:upper()]
+    end
+    local args = {
+        bar = Setting({
+            type = "select",
+            name = L.BAR_MODE,
+            order = 1,
+            values = modes,
+            sorting = Addon.BAR_MODE_ORDER,
+        }),
+        glow = Setting({ type = "toggle", name = L.GLOW, desc = L.GLOW_DESC, order = 2, width = "double" }),
+    }
+    if Addon.isEra then
+        args.barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, order = 3 })
+        args.barScale = {
+            type = "range",
+            name = L.BAR_SCALE,
+            order = 4,
+            min = 0.5,
+            max = 2,
+            step = 0.05,
+            ---@return number
+            get = function()
+                return Addon:BarPlace("").scale or 1
+            end,
+            ---@param _ table AceConfig's info
+            ---@param value number
+            set = function(_, value)
+                Addon:BarPlace("").scale = value
+                Addon:BarMoved()
+            end,
+        }
+    else
+        args.editMode = { type = "description", name = L.BAR_EDIT_MODE, order = 3 }
+    end
+    return { type = "group", inline = true, name = L.BAR, order = 3, args = args }
+end
+
+---@return table
+local function GeneralOptions()
+    return {
+        type = "group",
+        name = L.GENERAL,
+        order = 1,
+        args = {
+            desc = { type = "description", name = L.GENERAL_DESC, order = 1 },
+            freeAssign = Setting({
+                type = "toggle",
+                name = L.FREE_ASSIGN,
+                desc = L.FREE_ASSIGN_DESC,
+                order = 2,
+                width = "full",
+            }),
+            barBox = BarOptions(),
+            windowBox = {
+                type = "group",
+                inline = true,
+                name = L.WINDOW,
+                order = 4,
+                args = {
+                    windowScale = Setting({
+                        type = "range",
+                        name = L.WINDOW_SCALE,
+                        order = 1,
+                        min = 0.5,
+                        max = 2,
+                        step = 0.05,
+                    }),
+                    minimap = {
+                        type = "toggle",
+                        name = L.MINIMAP,
+                        order = 2,
+                        ---@return boolean
+                        get = function()
+                            return not Addon.db.profile.minimap.hide
+                        end,
+                        ---@param _ table AceConfig's info
+                        ---@param value boolean
+                        set = function(_, value)
+                            Addon.db.profile.minimap.hide = not value
+                            Addon:ApplySettings()
+                        end,
+                    },
+                },
+            },
+            -- Only in a copy straight from the repository (Core\Dev.lua).
+            dev = Addon.DevOptions and Addon:DevOptions() or nil,
+        },
+    }
+end
+
+---The Profiles page: AceDBOptions' group with a copy of only its own entries.
+---@return table
+local function ProfileOptions()
+    local shared = LibStub("AceDBOptions-3.0"):GetOptionsTable(Addon.db)
+    -- GetOptionsTable always sets args.
+    local sharedArgs = shared.args --[[@as table<string, AceConfig.OptionsTable>]]
+    ---@type table<string, AceConfig.OptionsTable>
+    local args = {}
+    for _, key in ipairs(PROFILE_OPTIONS) do
+        args[key] = sharedArgs[key]
+    end
+    return { type = "group", name = shared.name, desc = shared.desc, handler = shared.handler, order = 100, args = args }
+end
+
+---@return table
+function Addon.GetOptionsTable()
+    local about = LibStub("LibAboutPanel-2.0"):AboutOptionsTable(addonName)
+    about.order = 101
+    return {
+        type = "group",
+        name = addonName,
+        childGroups = "tab",
+        args = { general = GeneralOptions(), profiles = ProfileOptions(), about = about },
+    }
+end
+
+function Addon:SetupOptions()
+    LibStub("AceConfig-3.0"):RegisterOptionsTable(addonName, self.GetOptionsTable)
+    local dialog = LibStub("AceConfigDialog-3.0")
+    dialog:SetDefaultSize(addonName, WINDOW_WIDTH, WINDOW_HEIGHT)
+    dialog:AddToBlizOptions(addonName, addonName, nil, "general")
+    local pages = self.GetOptionsTable().args --[[@as table<string, { name: string }>]]
+    dialog:AddToBlizOptions(addonName, pages.profiles.name, addonName, "profiles")
+    dialog:AddToBlizOptions(addonName, pages.about.name, addonName, "about")
+    for _, change in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
+        self.db.RegisterCallback(self, change, "ApplySettings")
+    end
+end
+
+---Opens the options in their own window, which can be moved and resized, or closes it when open.
+function Addon:OpenOptions()
+    local dialog = LibStub("AceConfigDialog-3.0")
+    if dialog.OpenFrames[addonName] then
+        dialog:Close(addonName)
+        return
+    end
+    dialog:Open(addonName)
+    local frame = dialog.OpenFrames[addonName].frame --[[@as Frame]]
+    frame:SetResizeBounds(MIN_WIDTH, MIN_HEIGHT)
+    if not hookedFrames[frame] then
+        hookedFrames[frame] = true
+        frame:HookScript("OnHide", ResetBounds)
+    end
+end

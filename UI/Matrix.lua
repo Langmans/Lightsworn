@@ -1,0 +1,556 @@
+local _, ns = ...
+
+-- The window: a chip per paladin with the aura they hold, then the matrix, a row per class (folding
+-- out to its players) and a column per blessing, then the buttons. Nothing in it casts, so it works
+-- in combat too.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+local Skin = Addon.Skin
+
+local PAD, GAP, TITLE, BUTTON_HEIGHT = 8, 2, 24, 22
+local CHIP_WIDTH, CHIP_HEIGHT, ICON = 148, 30, 24
+local LABEL_WIDTH, CELL_WIDTH, ROW_HEIGHT, HEADER_HEIGHT = 130, 112, 22, 22
+local LOCKED_ALPHA = 0.5
+
+---The classes folded out to their players.
+---@type table<string, boolean>
+local expanded = {}
+-- The paladin being dragged.
+---@type string?
+local dragged
+
+---@param class string
+---@param key string
+---@param member AddonMember?
+---@return string
+local function CellTitle(class, key, member)
+    if member then return L.PLAYER_TITLE:format(Addon.BlessingName(key), member.name) end
+    return L.CELL_TITLE:format(Addon.BlessingName(key), Addon.ClassName(class))
+end
+
+---Takes away a player's own blessing in a cell, from every paladin you may change.
+---@param member AddonMember
+---@param key string
+local function ClearOverrides(member, key)
+    for _, name in ipairs(Addon:PaladinsFor(key)) do
+        if Addon.plan.paladins[name].overrides[member.name] == key then Addon:SetOverride(name, member, nil) end
+    end
+end
+
+---Gives a cell to a paladin.
+---@param cell AddonCellFrame
+---@param name string
+local function Give(cell, name)
+    if cell.member then
+        Addon:SetOverride(name, cell.member, cell.key)
+    else
+        Addon:SetBlessing(name, cell.class, cell.key)
+    end
+end
+
+---@param cell AddonCellFrame
+local function Clear(cell)
+    if cell.member then
+        ClearOverrides(cell.member, cell.key)
+    else
+        Addon:ClearCell(cell.class, cell.key)
+    end
+end
+
+---The paladins who can fill a cell, and nobody.
+---@param cell AddonCellFrame
+local function OpenCellMenu(cell)
+    local class, key, member = cell.class, cell.key, cell.member
+    MenuUtil.CreateContextMenu(cell.frame, function(_, root)
+        root:CreateTitle(CellTitle(class, key, member))
+        for _, name in ipairs(Addon:PaladinsFor(key)) do
+            local paladin = Addon.plan.paladins[name]
+            root:CreateRadio(name, function()
+                if member then return Addon.plan.BlessingFor(paladin, member) == key end
+                return paladin.assign[class] == key
+            end, function()
+                Give(cell, name)
+            end)
+        end
+        root:CreateRadio(member and L.OVERRIDE_CLEAR or L.NONE, function()
+            return not member and #Addon.coverage.byClass[class].cells[key].paladins == 0
+        end, function()
+            Clear(cell)
+        end)
+    end)
+end
+
+---A cell; what it shows comes with each update.
+---@param parent Frame
+---@return AddonCellFrame
+local function NewCell(parent)
+    local frame = CreateFrame("Button", nil, parent, "BackdropTemplate") --[[@as Button]]
+    frame:SetSize(CELL_WIDTH, ROW_HEIGHT)
+    Skin.Box(frame)
+    local cell = { frame = frame } --[[@as AddonCellFrame]]
+    cell.fill = frame:CreateTexture(nil, "BORDER")
+    cell.fill:SetPoint("TOPLEFT", 1, -1)
+    cell.fill:SetPoint("BOTTOMRIGHT", -1, 1)
+    cell.who, cell.count = Skin.Text(frame), Skin.Text(frame)
+    cell.who:SetPoint("LEFT", 5, 0)
+    cell.count:SetPoint("RIGHT", -5, 0)
+    -- A player in the row gets something else than their class.
+    cell.corner = frame:CreateTexture(nil, "OVERLAY")
+    cell.corner:SetSize(5, 5)
+    cell.corner:SetPoint("TOPRIGHT", -1, -1)
+    cell.corner:SetColorTexture(0.3, 0.7, 1, 1)
+
+    frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    ---@param _ Button
+    ---@param button string
+    frame:SetScript("OnClick", function(_, button)
+        if button == "RightButton" then
+            Clear(cell)
+        else
+            OpenCellMenu(cell)
+        end
+    end)
+    frame:EnableMouseWheel(true)
+    ---@param _ Button
+    ---@param delta number
+    frame:SetScript("OnMouseWheel", function(_, delta)
+        if not cell.member then Addon:CycleBlessing(cell.class, cell.key, -delta) end
+    end)
+    frame:SetScript("OnEnter", function()
+        local hint = cell.member and L.PLAYER_HINT or L.CELL_HINT
+        Addon:ShowCellTooltip(frame, cell.class, cell.key, cell.member, hint)
+    end)
+    frame:SetScript("OnLeave", Addon.CloseTooltip)
+    return cell
+end
+
+---A row, for a class or one of its players.
+---@param window AddonWindow
+---@return AddonRowFrame
+local function NewRow(window)
+    local frame = CreateFrame("Button", nil, window.frame) --[[@as Button]]
+    frame:SetSize(LABEL_WIDTH, ROW_HEIGHT)
+    local row = { frame = frame, cells = {} } --[[@as AddonRowFrame]]
+    row.icon = frame:CreateTexture(nil, "ARTWORK")
+    row.icon:SetSize(ROW_HEIGHT - 4, ROW_HEIGHT - 4)
+    row.icon:SetPoint("LEFT", 2, 0)
+    row.label = Skin.Text(frame)
+    row.label:SetPoint("LEFT", ROW_HEIGHT + 2, 0)
+    row.label:SetPoint("RIGHT", -2, 0)
+    row.label:SetJustifyH("LEFT")
+    frame:SetScript("OnClick", function()
+        expanded[row.class] = not expanded[row.class]
+        Addon:UpdateMatrix()
+    end)
+    frame:SetScript("OnEnter", function()
+        Addon.OpenTooltip(frame, row.label:GetText() or "")
+        Addon.AddHint(L.CLASS_HINT)
+        GameTooltip:Show()
+    end)
+    frame:SetScript("OnLeave", Addon.CloseTooltip)
+    return row
+end
+
+---Fills a cell for a class or one player.
+---@param cell AddonCellFrame
+---@param class string
+---@param key string
+---@param member AddonMember?
+local function FillCell(cell, class, key, member)
+    cell.class, cell.key, cell.member = class, key, member
+    ---@type string?, string, string, boolean
+    local who, count, state, corner
+    local others = ""
+    if member then
+        who = Addon.Giver(member, key)
+        local status, expires = Addon.MemberStatus(member, key, who)
+        state, count, corner = status, expires and Addon.TimeLeft(expires) or "", false
+    else
+        local data = Addon.coverage.byClass[class].cells[key]
+        who, count, state, corner = data.paladins[1], Addon.CellText(data), data.status, data.exceptions > 0
+        -- One is enough; more of them is a waste to see.
+        if #data.paladins > 1 then others = " +" .. #data.paladins - 1 end
+    end
+    local color = Addon.STATUS_COLORS[state]
+    cell.fill:SetColorTexture(color[1], color[2], color[3], color[4])
+    cell.who:SetText(who and Addon.ShortName(who) .. others or "")
+    if who then
+        local name = Addon.PaladinColor(who)
+        cell.who:SetTextColor(name[1], name[2], name[3])
+    end
+    cell.count:SetText(count)
+    cell.corner:SetShown(corner)
+    -- While dragging a paladin: where they can go.
+    Skin.Border(cell.frame, dragged ~= nil and Addon.plan.paladins[dragged].known[key] ~= nil)
+end
+
+---Fills the next row, made when there is none yet.
+---@param window AddonWindow
+---@param index number
+---@param y number
+---@param class string
+---@param member AddonMember?
+local function FillRow(window, index, y, class, member)
+    local row = window.rows[index]
+    if not row then
+        row = NewRow(window)
+        window.rows[index] = row
+    end
+    row.class, row.member = class, member
+    row.frame:ClearAllPoints()
+    row.frame:SetPoint("TOPLEFT", PAD, y)
+    row.frame:Show()
+    row.icon:SetShown(not member)
+    if member then
+        row.label:SetText("  " .. member.name)
+    else
+        Addon.SetClassIcon(row.icon, class)
+        row.label:SetText(L.CLASS_ROW:format(Addon.ClassName(class), Addon.coverage.byClass[class].count))
+    end
+    local columns = Addon.coverage.columns
+    for column, key in ipairs(columns) do
+        local cell = row.cells[column]
+        if not cell then
+            cell = NewCell(row.frame)
+            cell.frame:SetPoint("LEFT", row.frame, "RIGHT", (column - 1) * (CELL_WIDTH + GAP), 0)
+            row.cells[column] = cell
+        end
+        FillCell(cell, class, key, member)
+        cell.frame:Show()
+    end
+    for column = #columns + 1, #row.cells do
+        row.cells[column].frame:Hide()
+    end
+end
+
+---The auras a paladin knows, and none.
+---@param chip AddonChip
+local function OpenAuraMenu(chip)
+    local name = chip.name
+    local paladin = Addon.plan.paladins[name]
+    MenuUtil.CreateContextMenu(chip.frame, function(_, root)
+        root:CreateTitle(name)
+        if not Addon:CanEdit(name) then return end
+        for _, aura in ipairs(Addon.AURA_ORDER) do
+            if paladin.auras[aura] then
+                root:CreateRadio(Addon.AuraName(aura), function()
+                    return paladin.aura == aura
+                end, function()
+                    Addon:SetAura(name, aura)
+                end)
+            end
+        end
+        root:CreateRadio(L.NONE, function()
+            return paladin.aura == nil
+        end, function()
+            Addon:SetAura(name, nil)
+        end)
+    end)
+end
+
+---A tooltip line for a spell a paladin knows.
+---@param label string
+---@param spell AddonKnown
+local function AddSpell(label, spell)
+    local text = spell.talent > 0 and L.RANK_TALENT:format(spell.rank, spell.talent) or L.RANK:format(spell.rank)
+    GameTooltip:AddDoubleLine(label, text, 1, 1, 1, 0.8, 0.8, 0.8)
+end
+
+---What a paladin can do, and why you can't change them.
+---@param chip AddonChip
+local function ShowChipTooltip(chip)
+    local paladin = Addon.plan.paladins[chip.name]
+    Addon.OpenTooltip(chip.frame, chip.name)
+    for _, key in ipairs(Addon.BLESSING_ORDER) do
+        local spell = paladin.known[key]
+        if spell then AddSpell(Addon.BlessingName(key), spell) end
+    end
+    for _, key in ipairs(Addon.AURA_ORDER) do
+        local spell = paladin.auras[key]
+        if spell then AddSpell(Addon.AuraName(key), spell) end
+    end
+    GameTooltip:AddLine(L.SYMBOLS:format(paladin.symbols), 1, 1, 1)
+    if chip.conflict:IsShown() then GameTooltip:AddLine(L.AURA_CONFLICT, 1, 0.4, 0.3, true) end
+    Addon.AddHint(Addon:CanEdit(chip.name) and L.PALADIN_HINT or L.PALADIN_LOCKED)
+    GameTooltip:Show()
+end
+
+---Gives the cell under the mouse to the dragged paladin.
+---@param name string
+local function Drop(name)
+    for _, row in ipairs(Addon.window.rows) do
+        for _, cell in ipairs(row.cells) do
+            if cell.frame:IsVisible() and cell.frame:IsMouseOver() then
+                Give(cell, name)
+                return
+            end
+        end
+    end
+end
+
+---The name that follows the mouse while a paladin is dragged.
+---@return AddonGhost
+local function NewGhost()
+    local frame = CreateFrame("Frame", nil, UIParent)
+    frame:SetFrameStrata("TOOLTIP")
+    frame:SetSize(CHIP_WIDTH, ROW_HEIGHT)
+    local label = Skin.Text(frame, 13)
+    label:SetPoint("CENTER")
+    frame:SetScript("OnUpdate", function()
+        local x, y = GetCursorPosition()
+        local scale = frame:GetEffectiveScale()
+        frame:ClearAllPoints()
+        frame:SetPoint("BOTTOM", UIParent, "BOTTOMLEFT", x / scale, y / scale + 4)
+    end)
+    frame:Hide()
+    return { frame = frame, label = label }
+end
+
+---@param window AddonWindow
+---@return AddonChip
+local function NewChip(window)
+    local frame = CreateFrame("Button", nil, window.frame, "BackdropTemplate") --[[@as Button]]
+    frame:SetSize(CHIP_WIDTH, CHIP_HEIGHT)
+    Skin.Box(frame)
+    local chip = { frame = frame, icon = Skin.Icon(frame, ICON) } --[[@as AddonChip]]
+    chip.icon:SetPoint("LEFT", 3, 0)
+    -- Red over the aura: another paladin in reach holds the same one.
+    chip.conflict = frame:CreateTexture(nil, "OVERLAY")
+    chip.conflict:SetAllPoints(chip.icon)
+    chip.conflict:SetColorTexture(0.9, 0.1, 0.1, 0.45)
+    chip.label, chip.talents = Skin.Text(frame, 12), Skin.Text(frame, 9)
+    chip.label:SetPoint("TOPLEFT", ICON + 8, -4)
+    chip.talents:SetPoint("BOTTOMLEFT", ICON + 8, 4)
+    chip.talents:SetPoint("RIGHT", -3, 0)
+    chip.talents:SetJustifyH("LEFT")
+
+    frame:SetScript("OnClick", function()
+        OpenAuraMenu(chip)
+    end)
+    frame:EnableMouseWheel(true)
+    ---@param _ Button
+    ---@param delta number
+    frame:SetScript("OnMouseWheel", function(_, delta)
+        Addon:CycleAura(chip.name, -delta)
+    end)
+    frame:SetScript("OnEnter", function()
+        ShowChipTooltip(chip)
+    end)
+    frame:SetScript("OnLeave", Addon.CloseTooltip)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", function()
+        if not Addon:CanEdit(chip.name) then return end
+        dragged = chip.name
+        window.ghost.label:SetText(chip.name)
+        window.ghost.frame:Show()
+        Addon:UpdateMatrix()
+    end)
+    frame:SetScript("OnDragStop", function()
+        local name = dragged
+        dragged = nil
+        window.ghost.frame:Hide()
+        if name then Drop(name) end
+        Addon:UpdateMatrix()
+    end)
+    return chip
+end
+
+-- The improved blessings of one chip.
+---@type string[]
+local talents = {}
+
+---@param window AddonWindow
+---@param index number
+---@param name string
+---@param perLine number
+local function FillChip(window, index, name, perLine)
+    local chip = window.chips[index]
+    if not chip then
+        chip = NewChip(window)
+        window.chips[index] = chip
+    end
+    local paladin = Addon.plan.paladins[name]
+    local color = Addon.PaladinColor(name)
+    chip.name = name
+    chip.frame:ClearAllPoints()
+    local x = PAD + (index - 1) % perLine * (CHIP_WIDTH + GAP)
+    chip.frame:SetPoint("TOPLEFT", x, -(TITLE + math.floor((index - 1) / perLine) * (CHIP_HEIGHT + GAP)))
+    chip.frame:SetAlpha(Addon:CanEdit(name) and 1 or LOCKED_ALPHA)
+    chip.label:SetText(Addon.ShortName(name))
+    chip.label:SetTextColor(color[1], color[2], color[3])
+    chip.icon:SetTexture(paladin.aura and Addon.GiftIcon(Addon.auraDefs[paladin.aura]) or nil)
+    chip.conflict:SetShown(Addon.Coverage.AuraConflict(Addon.plan, name, Addon.GroupOf))
+    wipe(talents)
+    for _, key in ipairs(Addon.BLESSING_ORDER) do
+        local spell = paladin.known[key]
+        if spell and spell.talent > 0 then
+            talents[#talents + 1] = ("%s +%d"):format(Addon.BlessingName(key), spell.talent)
+        end
+    end
+    chip.talents:SetText(table.concat(talents, "  "))
+    chip.frame:Show()
+end
+
+---Puts the columns' icons and names above the rows.
+---@param window AddonWindow
+---@param y number
+local function FillHeaders(window, y)
+    local columns = Addon.coverage.columns
+    for column, key in ipairs(columns) do
+        local header = window.headers[column]
+        if not header then
+            local frame = CreateFrame("Frame", nil, window.frame)
+            frame:SetSize(CELL_WIDTH, HEADER_HEIGHT)
+            header = { frame = frame, icon = Skin.Icon(frame, HEADER_HEIGHT - 4), label = Skin.Text(frame) }
+            header.icon:SetPoint("LEFT", 2, 0)
+            header.label:SetPoint("LEFT", HEADER_HEIGHT + 2, 0)
+            window.headers[column] = header
+        end
+        header.frame:ClearAllPoints()
+        header.frame:SetPoint("TOPLEFT", PAD + LABEL_WIDTH + (column - 1) * (CELL_WIDTH + GAP), y)
+        header.icon:SetTexture(Addon.GiftIcon(Addon.blessingDefs[key]))
+        header.label:SetText(Addon.BlessingName(key))
+        header.frame:Show()
+    end
+    for column = #columns + 1, #window.headers do
+        window.headers[column].frame:Hide()
+    end
+end
+
+---Hides what is left over from a larger group.
+---@param list AddonRowFrame[]|AddonChip[]
+---@param from number
+local function HideFrom(list, from)
+    for index = from, #list do
+        list[index].frame:Hide()
+    end
+end
+
+---Redraws the window when it is open.
+function Addon:UpdateMatrix()
+    local window = self.window
+    if not window.frame:IsShown() then return end
+    local columns, names = self.coverage.columns, self.plan:Names()
+    local width = 2 * PAD + LABEL_WIDTH + #columns * (CELL_WIDTH + GAP)
+    local perLine = math.floor((width - 2 * PAD) / (CHIP_WIDTH + GAP))
+    for index, name in ipairs(names) do
+        FillChip(window, index, name, perLine)
+    end
+    HideFrom(window.chips, #names + 1)
+    window.empty:SetShown(#names == 0)
+
+    local y = -(TITLE + math.max(1, math.ceil(#names / perLine)) * (CHIP_HEIGHT + GAP) + GAP)
+    FillHeaders(window, y)
+    y = y - HEADER_HEIGHT
+    local index = 0
+    for _, data in ipairs(self.coverage.rows) do
+        index = index + 1
+        FillRow(window, index, y, data.class)
+        y = y - ROW_HEIGHT - GAP
+        for _, member in ipairs(expanded[data.class] and self.members or {}) do
+            if member.class == data.class then
+                index = index + 1
+                FillRow(window, index, y, data.class, member)
+                y = y - ROW_HEIGHT - GAP
+            end
+        end
+    end
+    HideFrom(window.rows, index + 1)
+    window.frame:SetSize(width, -y + 2 * PAD + BUTTON_HEIGHT)
+end
+
+---A button at the bottom, next to the one before.
+---@param window AddonWindow
+---@param key string
+---@param label string
+---@param tip string?
+---@param previous Button?
+---@param onClick fun()
+---@return Button
+local function AddButton(window, key, label, tip, previous, onClick)
+    local button = Skin.Button(window.frame, label)
+    button:SetSize(100, BUTTON_HEIGHT)
+    if previous then
+        button:SetPoint("LEFT", previous, "RIGHT", 4, 0)
+    else
+        button:SetPoint("BOTTOMLEFT", PAD, PAD)
+    end
+    button:SetScript("OnClick", onClick)
+    if tip then
+        button:SetScript("OnEnter", function()
+            Addon.OpenTooltip(button, label)
+            Addon.AddHint(tip)
+            GameTooltip:Show()
+        end)
+        button:SetScript("OnLeave", Addon.CloseTooltip)
+    end
+    window.buttons[key] = button
+    return button
+end
+
+---Puts the window at its saved place and scale.
+function Addon:PlaceWindow()
+    local frame = self.window.frame
+    local saved = self.db.profile.window --[[@as AddonPlace]]
+    local point = saved.point or "CENTER"
+    frame:SetScale(self.db.profile.windowScale)
+    frame:ClearAllPoints()
+    frame:SetPoint(point, UIParent, point, saved.x or 0, saved.y or 0)
+end
+
+function Addon:SetupMatrix()
+    local name = self.Global("Window")
+    local frame = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
+    frame:SetFrameStrata("HIGH")
+    frame:SetClampedToScreen(true)
+    frame:EnableMouse(true)
+    frame:SetMovable(true)
+    frame:Hide()
+    Skin.Panel(frame)
+    -- The game closes these with Escape.
+    table.insert(UISpecialFrames, name)
+    local window = { frame = frame, chips = {}, headers = {}, rows = {}, buttons = {}, ghost = NewGhost() } --[[@as AddonWindow]]
+    self.window = window
+
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", frame.StartMoving)
+    frame:SetScript("OnDragStop", function()
+        frame:StopMovingOrSizing()
+        local saved = self.db.profile.window --[[@as AddonPlace]]
+        local point, _, _, x, y = frame:GetPoint(1)
+        saved.point, saved.x, saved.y = point, x, y
+        self:PlaceWindow()
+    end)
+
+    local title = Skin.Text(frame, 13)
+    title:SetPoint("TOPLEFT", PAD, -6)
+    title:SetText(self.NAME)
+    window.close = Skin.CloseButton(frame)
+    window.close:SetPoint("TOPRIGHT", 0, 0)
+    window.close:SetScript("OnClick", function()
+        frame:Hide()
+    end)
+    window.empty = Skin.Text(frame)
+    window.empty:SetPoint("TOPLEFT", PAD, -(TITLE + 8))
+    window.empty:SetText(L.NO_PALADINS)
+
+    local auto = AddButton(window, "auto", L.AUTO, L.AUTO_TIP, nil, function()
+        self:AutoAssignAll()
+    end)
+    local clear = AddButton(window, "clear", L.CLEAR, L.CLEAR_TIP, auto, function()
+        self:ClearAll()
+    end)
+    AddButton(window, "options", L.OPTIONS, nil, clear, function()
+        self:OpenOptions()
+    end)
+    self:PlaceWindow()
+end
+
+---Opens the window, or closes it when open.
+function Addon:ToggleWindow()
+    local frame = self.window.frame
+    frame:SetShown(not frame:IsShown())
+    self:UpdateMatrix()
+end

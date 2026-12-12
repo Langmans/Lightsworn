@@ -1,0 +1,104 @@
+local _, ns = ...
+
+-- The look of every frame of the addon: plain dark panels, or ElvUI's own when it is loaded (its
+-- Toolkit puts SetTemplate, FontTemplate and SetTexCoords on every frame, its Skins module draws
+-- buttons). ElvUI is in the .toc's OptionalDeps, so it has loaded before this file. The status and
+-- paladin colours are the addon's own in both.
+
+---@type Addon
+local Addon = ns
+
+local Skin = {}
+Addon.Skin = Skin
+
+local FONT_SIZE = 11
+local BACKDROP = { bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 }
+local GOLD, BLACK = { 1, 0.82, 0 }, { 0, 0, 0 }
+
+---@type ElvUIEngine?
+local E = type(ElvUI) == "table" and (ElvUI --[[@as ElvUIEngine[] ]])[1] or nil
+
+---A window's background.
+---@param frame Frame
+function Skin.Panel(frame)
+    if E then
+        (frame --[[@as ElvUIFrame]]):SetTemplate("Transparent")
+        return
+    end
+    local panel = frame --[[@as BackdropTemplate]]
+    panel:SetBackdrop(BACKDROP)
+    panel:SetBackdropColor(0.05, 0.05, 0.05, 0.9)
+    panel:SetBackdropBorderColor(0, 0, 0, 1)
+end
+
+---A cell's, chip's or square's background.
+---@param frame Frame
+function Skin.Box(frame)
+    if E then
+        (frame --[[@as ElvUIFrame]]):SetTemplate("Default")
+        return
+    end
+    local box = frame --[[@as BackdropTemplate]]
+    box:SetBackdrop(BACKDROP)
+    box:SetBackdropColor(0.12, 0.12, 0.12, 0.9)
+    box:SetBackdropBorderColor(0, 0, 0, 1)
+end
+
+---A box's border: gold for one that stands out, else the look's own.
+---@param frame Frame
+---@param gold boolean
+function Skin.Border(frame, gold)
+    local color = gold and GOLD or E and E.media.bordercolor or BLACK
+    local box = frame --[[@as BackdropTemplate]]
+    box:SetBackdropBorderColor(color[1], color[2], color[3], 1)
+end
+
+---A text on a frame.
+---@param frame Frame
+---@param size number?
+---@return FontString
+function Skin.Text(frame, size)
+    local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    if E then
+        (text --[[@as ElvUIFontString]]):FontTemplate(nil, size or FONT_SIZE)
+    else
+        text:SetFont(STANDARD_TEXT_FONT, size or FONT_SIZE, "")
+    end
+    text:SetWordWrap(false)
+    return text
+end
+
+---A square icon on a frame, without its own border.
+---@param frame Frame
+---@param size number
+---@return Texture
+function Skin.Icon(frame, size)
+    local icon = frame:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(size, size)
+    if E then
+        (icon --[[@as ElvUITexture]]):SetTexCoords()
+    else
+        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    end
+    return icon
+end
+
+---A push button with a label.
+---@param parent Frame
+---@param label string
+---@return Button
+function Skin.Button(parent, label)
+    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate") --[[@as Button]]
+    button:SetText(label)
+    if E then E:GetModule("Skins"):HandleButton(button) end
+    return button
+end
+
+---A window's close button.
+---@param parent Frame
+---@return Button
+function Skin.CloseButton(parent)
+    local button = CreateFrame("Button", nil, parent, "UIPanelCloseButton") --[[@as Button]]
+    if E then E:GetModule("Skins"):HandleCloseButton(button) end
+    return button
+end

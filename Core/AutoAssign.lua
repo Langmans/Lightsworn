@@ -1,0 +1,157 @@
+local _, ns = ...
+
+-- The automatic assignment: each class's blessings in order of priority (Core\Data.lua), each to the
+-- paladin who does it best; the auras the same way per raid group. Pure: it says who should give
+-- what, Core\Edit.lua makes it so.
+
+---@type Addon
+local Addon = ns
+
+local AutoAssign = {}
+Addon.AutoAssign = AutoAssign
+
+---@param known table<string, AddonKnown>
+---@return number
+local function Size(known)
+    local n = 0
+    for _ in pairs(known) do
+        n = n + 1
+    end
+    return n
+end
+
+---The paladin of `free` who gives `key` best: the higher rank, then more talent points, then the one
+---who can do the least else. Names come in order, so the first of equals wins.
+---@param plan AddonPlan
+---@param free string[]
+---@param key string
+---@param field "known"|"auras"
+---@return number? index in free
+local function Best(plan, free, key, field)
+    local best, bestRank, bestTalent, bestSize = nil, 0, 0, 0
+    for index, name in ipairs(free) do
+        ---@type table<string, AddonKnown>
+        local known = plan.paladins[name][field]
+        local spell = known[key]
+        if spell then
+            local rank, talent, size = spell.rank, spell.talent, Size(known)
+            local better = not best or rank > bestRank
+            if not better and rank == bestRank then
+                better = talent > bestTalent or (talent == bestTalent and size < bestSize)
+            end
+            if better then
+                best, bestRank, bestTalent, bestSize = index, rank, talent, size
+            end
+        end
+    end
+    return best
+end
+
+---A blessing per class for every paladin you may change, around those of the ones you may not.
+---@param plan AddonPlan
+---@param classes string[]
+---@param canEdit fun(name: string): boolean
+---@return table<string, table<string, string>> rows name -> class -> blessing
+function AutoAssign.Blessings(plan, classes, canEdit)
+    ---@type table<string, table<string, string>>
+    local rows = {}
+    local names = plan:Names()
+    for _, name in ipairs(names) do
+        if canEdit(name) then rows[name] = {} end
+    end
+    for _, class in ipairs(classes) do
+        ---@type string[]
+        local free = {}
+        ---@type table<string, boolean>
+        local given = {}
+        for _, name in ipairs(names) do
+            if rows[name] then
+                free[#free + 1] = name
+            else
+                given[plan.paladins[name].assign[class] or ""] = true
+            end
+        end
+        for _, key in ipairs(Addon.PRIORITIES[class]) do
+            local best = not given[key] and Best(plan, free, key, "known")
+            if best then rows[table.remove(free, best)][class] = key end
+        end
+    end
+    return rows
+end
+
+---The exceptions to those rows: a player of a mana class who hits things gets Might from the
+---paladin who gives their class Wisdom, unless the class has Might already.
+---@param plan AddonPlan
+---@param rows table<string, table<string, string>> from Blessings
+---@param members AddonMember[]
+---@return table<string, table<string, string>> overrides name -> player -> blessing
+function AutoAssign.Overrides(plan, rows, members)
+    ---@type table<string, table<string, string>>
+    local overrides = {}
+    for name in pairs(rows) do
+        overrides[name] = {}
+    end
+    for _, member in ipairs(members) do
+        if member.melee then
+            ---@type string?
+            local giver
+            local hasMight = false
+            for _, name in ipairs(plan:Names()) do
+                local key = (rows[name] or plan.paladins[name].assign)[member.class]
+                hasMight = hasMight or key == "might"
+                if key == "wisdom" and rows[name] and plan.paladins[name].known.might then giver = name end
+            end
+            if giver and not hasMight then overrides[giver][member.name] = "might" end
+        end
+    end
+    return overrides
+end
+
+---Where an aura counts once: the raid, or the paladin's own group.
+---@param key string
+---@param group number
+---@return string
+local function Place(key, group)
+    return Addon.auraDefs[key].raidWide and key or key .. group
+end
+
+---An aura for every paladin you may change: no two the same where both reach.
+---@param plan AddonPlan
+---@param groupOf fun(name: string): number?
+---@param canEdit fun(name: string): boolean
+---@return table<string, string> auras name -> aura
+function AutoAssign.Auras(plan, groupOf, canEdit)
+    ---@type table<string, string>
+    local auras = {}
+    ---@type table<string, boolean>
+    local given = {}
+    ---@type table<number, string[]>
+    local groups = {}
+    ---@type number[]
+    local order = {}
+    for _, name in ipairs(plan:Names()) do
+        local group = groupOf(name) or 1
+        local aura = plan.paladins[name].aura
+        if canEdit(name) then
+            if not groups[group] then
+                groups[group] = {}
+                order[#order + 1] = group
+            end
+            table.insert(groups[group], name)
+        elseif aura then
+            given[Place(aura, group)] = true
+        end
+    end
+    table.sort(order)
+    for _, group in ipairs(order) do
+        local free = groups[group]
+        for _, key in ipairs(Addon.AURA_PRIORITY) do
+            local best = Addon.auras[key] and not given[Place(key, group)] and Best(plan, free, key, "auras")
+            if best then
+                auras[table.remove(free, best)] = key
+                given[Place(key, group)] = true
+            end
+        end
+    end
+    return auras
+end

@@ -1,0 +1,143 @@
+local addonName, ns = ...
+
+-- The addon object, its fixed value sets and its saved data. The addon object is the namespace
+-- the client hands every file (`Addon`), and other addons reach it through AceAddon. Every name the
+-- game and other addons see is made from the folder's name, NAME (README > Renaming).
+
+---@type Addon
+local Addon = LibStub("AceAddon-3.0"):NewAddon(ns, addonName, "AceConsole-3.0", "AceEvent-3.0")
+Addon.L = LibStub("AceLocale-3.0"):GetLocale(addonName)
+
+-- The folder's name; the slash command is NAME in lower case, plus SLASH_ALIAS.
+Addon.NAME = addonName
+Addon.SLASH_ALIAS = "lsw"
+
+-- Classic Era, where paladins have more blessings and pets can have them; else WoW: Forever.
+Addon.isEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
+
+---A global name of the addon's own (a frame's, the saved variables'), NAME first.
+---@param suffix string
+---@return string
+function Addon.Global(suffix)
+    return addonName .. suffix
+end
+
+---A string enum whose keys are its values: { "good", "some" } gives { good = "good", ... }.
+---@param values string[]
+---@return table<string, string>
+function Addon.SelfKeyed(values)
+    local enum = {}
+    for _, value in ipairs(values) do
+        enum[value] = value
+    end
+    return enum
+end
+
+---Whether a value the game gave is there and may be read: Forever hides some ("secret values").
+---@param value GameValue
+---@return boolean
+function Addon.Readable(value)
+    return value ~= nil and not (issecretvalue and issecretvalue(value))
+end
+
+-- When the bar shows: always, in a group, or never.
+Addon.BAR_MODE_ORDER = { "always", "group", "never" }
+Addon.barModes = Addon.SelfKeyed(Addon.BAR_MODE_ORDER)
+
+-- Public messages (AceEvent SendMessage). planChanged: an assignment, override or aura changed, by
+-- you or by a message from the group. coverageChanged: the coverage was computed again.
+Addon.messages = {
+    planChanged = addonName:upper() .. "_PLAN_CHANGED",
+    coverageChanged = addonName:upper() .. "_COVERAGE_CHANGED",
+}
+
+-- The saved data: the settings per profile, your own assignments per character.
+local DEFAULTS = {
+    profile = {
+        freeAssign = false,
+        bar = Addon.barModes.group,
+        barLocked = false,
+        glow = true,
+        windowScale = 1,
+        window = {},
+        -- The bar's place and scale per Edit Mode layout; Era has one, "".
+        layouts = {},
+        minimap = {},
+    },
+    char = { assign = {}, overrides = {} },
+}
+
+local ROSTER_DELAY = 0.2 -- seconds to gather a burst of roster events into one read
+local REFRESH_DELAY = 0.1 -- the same for the coverage
+local TICK = 5 -- seconds between reads of what changes without an event: deaths, buffs running out
+
+-- The methods Soon has waiting.
+---@type table<string, boolean>
+local queued = {}
+
+---Runs an Addon method a little later, once for all calls until then.
+---@param method string
+---@param delay number
+function Addon:Soon(method, delay)
+    if queued[method] then return end
+    queued[method] = true
+    C_Timer.After(delay, function()
+        queued[method] = nil
+        self[method](self)
+    end)
+end
+
+function Addon:OnInitialize()
+    self.db = LibStub("AceDB-3.0"):New(Addon.Global("DB"), DEFAULTS, true) --[[@as AddonDB]]
+    self.coverage = self.Coverage.New()
+    self:SetupCommands()
+    self:SetupOptions()
+    self:SetupBroker()
+end
+
+function Addon:OnEnable()
+    self:SetupPlan()
+    self:SetupComm()
+    self:SetupSpecs()
+    self:SetupMatrix()
+    self:SetupBar()
+    for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PARTY_LEADER_CHANGED", "UNIT_CONNECTION" }) do
+        self:RegisterEvent(event, "OnRosterEvent")
+    end
+    if self.isEra then self:RegisterEvent("UNIT_PET", "OnRosterEvent") end
+    self:RegisterEvent("UNIT_AURA", "OnUnitAura")
+    self:RegisterEvent("SPELLS_CHANGED", "OnSpellsChanged")
+    if C_EventUtils.IsEventValid("CHARACTER_POINTS_CHANGED") then
+        self:RegisterEvent("CHARACTER_POINTS_CHANGED", "OnSpellsChanged")
+    end
+    -- What the bar could not do in combat.
+    self:RegisterEvent("PLAYER_REGEN_ENABLED", "QueueRefresh")
+    self:ReadRoster()
+    C_Timer.NewTicker(TICK, function()
+        self:ReadStates()
+        self:Refresh()
+    end)
+end
+
+function Addon:OnRosterEvent()
+    self:Soon("ReadRoster", ROSTER_DELAY)
+end
+
+---The plan changed: saves your part, tells other addons, and has the coverage computed again.
+function Addon:PlanChanged()
+    self.db.char.aura = self.me and self.me.aura
+    self:SendMessage(self.messages.planChanged)
+    self:QueueRefresh()
+end
+
+function Addon:QueueRefresh()
+    self:Soon("Refresh", REFRESH_DELAY)
+end
+
+---Computes the coverage and redraws the window and the bar.
+function Addon:Refresh()
+    self.Coverage.Build(self.coverage, self.plan, self.members, self.buffs, GetTime())
+    self:SendMessage(self.messages.coverageChanged)
+    self:UpdateMatrix()
+    self:UpdateBar()
+end

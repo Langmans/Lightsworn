@@ -1,0 +1,326 @@
+---@meta
+-- The addon's own types. Not loaded by the client: the .toc does not list this folder. The types
+-- carry no addon name (`Addon...`), so a rename leaves them alone.
+
+---What the game may hand us, or a setting holds.
+---@alias GameValue string|number|boolean|table|nil
+
+---The addon object, which is also the namespace the client hands every file; other addons reach
+---it through AceAddon. What one file defines and another uses is listed here, so every file
+---knows it.
+---@class Addon: AceAddon, AceConsole-3.0, AceEvent-3.0
+---@field NAME string the folder's name; every name the game sees starts from it
+---@field SLASH_ALIAS string the slash command's short name
+---@field L table<string, string> the client language's strings
+---@field db AddonDB
+---@field isEra boolean Classic Era, not WoW: Forever
+---@field Global fun(suffix: string): string a global name of the addon's own, NAME first
+---@field SelfKeyed fun(values: string[]): table<string, string>
+---@field Readable fun(value: GameValue): boolean not nil and not a secret value
+---@field BAR_MODE_ORDER string[]
+---@field barModes table<string, string> when the bar shows: barModes.group is "group"
+---@field messages { planChanged: string, coverageChanged: string } public AceEvent messages
+---@field Soon fun(self: Addon, method: string, delay: number)
+---@field PlanChanged fun(self: Addon)
+---@field QueueRefresh fun(self: Addon)
+---@field Refresh fun(self: Addon)
+---@field PET string the pets' row, where a class would be
+---@field CLASS_ORDER string[]
+---@field BLESSING_ORDER string[]
+---@field blessingDefs table<string, AddonGift>
+---@field blessings table<string, string> blessings.might is "might"
+---@field AURA_ORDER string[]
+---@field auraDefs table<string, AddonGift>
+---@field auras table<string, string>
+---@field blessingBySpell table<number, string>
+---@field SYMBOL_OF_KINGS number
+---@field PRIORITIES table<string, string[]>
+---@field AURA_PRIORITY string[]
+---@field MELEE_SPECS table<number, boolean>
+---@field Wire AddonWire
+---@field Plan AddonPlan
+---@field Coverage AddonCoverageModule
+---@field AutoAssign AddonAutoAssign
+---@field status table<string, string> how a cell is doing: status.good is "good"
+---@field player string your own name as the group knows it
+---@field plan AddonPlan
+---@field me? AddonPaladin you in the plan, when you are a paladin
+---@field coverage AddonCoverage
+---@field members AddonMember[]
+---@field memberByName table<string, AddonMember>
+---@field memberByUnit table<string, AddonMember>
+---@field buffs table<string, table<string, number>>
+---@field FullName fun(unit: string): string?
+---@field ReadRoster fun(self: Addon)
+---@field ReadStates fun(self: Addon)
+---@field PrunePlan fun(self: Addon)
+---@field GroupOf fun(name: string): number?
+---@field IsLead fun(name: string): boolean
+---@field SenderName fun(sender: string): string?
+---@field SetupSpecs fun(self: Addon)
+---@field BuffsChanged fun(self: Addon, member: AddonMember)
+---@field SetupPlan fun(self: Addon)
+---@field CastFor fun(self: Addon, key: string, member: AddonMember, greater: boolean?): (string?, number?)
+---@field SetupComm fun(self: Addon)
+---@field Send fun(self: Addon, text: string)
+---@field SendOverrides fun(self: Addon, name: string, overrides: table<string, string|false>)
+---@field SendStatus fun(self: Addon)
+---@field AnnounceChanges fun(self: Addon)
+---@field CanEdit fun(self: Addon, name: string): boolean
+---@field PaladinsFor fun(self: Addon, key: string): string[]
+---@field SetBlessing fun(self: Addon, name: string, class: string, key: string?): boolean
+---@field ClearCell fun(self: Addon, class: string, key: string)
+---@field CycleBlessing fun(self: Addon, class: string, key: string, step: number)
+---@field SetOverride fun(self: Addon, name: string, member: AddonMember, key: string?): boolean
+---@field SetAura fun(self: Addon, name: string, aura: string?): boolean
+---@field CycleAura fun(self: Addon, name: string, step: number)
+---@field AutoAssignAll fun(self: Addon)
+---@field ClearAll fun(self: Addon)
+---@field SetupBroker fun(self: Addon)
+---@field ApplyMinimapButton fun(self: Addon)
+---@field SetupCommands fun(self: Addon)
+---@field SetupOptions fun(self: Addon)
+---@field ApplySettings fun(self: Addon)
+---@field OpenOptions fun(self: Addon)
+---@field DevOptions? fun(self: Addon): table the development box of the options, only in a copy from the repository
+---@field Skin AddonSkin
+---@field STATUS_COLORS table<string, number[]>
+---@field ClassName fun(class: string): string
+---@field SetClassIcon fun(texture: Texture, class: string)
+---@field BlessingName fun(key: string): string
+---@field GiftIcon fun(gift: AddonGift): string|number|nil
+---@field AuraName fun(key: string): string
+---@field ShortName fun(name: string): string
+---@field PaladinColor fun(name: string): number[]
+---@field TimeLeft fun(expires: number): string
+---@field CellText fun(cell: AddonCell): string
+---@field Giver fun(member: AddonMember, key: string): string?
+---@field MemberStatus fun(member: AddonMember, key: string, giver: string?): (string, number?)
+---@field OpenTooltip fun(owner: Frame, title: string)
+---@field AddHint fun(text: string)
+---@field CloseTooltip fun()
+---@field ShowCellTooltip fun(self: Addon, owner: Frame, class: string, key: string, only: AddonMember?, hint: string?)
+---@field window AddonWindow
+---@field SetupMatrix fun(self: Addon)
+---@field UpdateMatrix fun(self: Addon)
+---@field PlaceWindow fun(self: Addon)
+---@field ToggleWindow fun(self: Addon)
+---@field bar AddonBar
+---@field SetupBar fun(self: Addon)
+---@field UpdateBar fun(self: Addon)
+---@field BarPlace fun(self: Addon, layout: string): AddonPlace
+---@field BarMoved fun(self: Addon)
+
+---A blessing or aura.
+---@class AddonGift
+---@field wire number its number in PallyPower's messages
+---@field ranks number[] spell IDs from low to high
+---@field levels? number[] the level each rank is learned at: every blessing has it
+---@field greater? number[] the greater blessing's ranks: every blessing has them
+---@field talent? number the first rank of the talent that improves it
+---@field eraOnly? boolean
+---@field optional? boolean a talent: its column shows once a paladin has it
+---@field raidWide? boolean an aura that reaches the whole raid
+
+---How well a paladin knows a spell.
+---@class AddonKnown
+---@field rank number
+---@field talent number points in the talent that improves it
+
+---A player's own blessing.
+---@class AddonOverride
+---@field name? string the paladin who gives it
+---@field player string
+---@field class string
+---@field key? string nil takes it away
+
+---A received message; which fields it has depends on its kind.
+---@class AddonMessage
+---@field kind string a Wire.kinds value
+---@field name string
+---@field class string
+---@field key? string
+---@field known table<string, AddonKnown>
+---@field assign table<string, string>
+---@field aura? string
+---@field entries AddonOverride[]
+---@field keepAuras? boolean
+---@field free boolean
+---@field symbols? number
+
+---@class AddonWire
+---@field PREFIX string
+---@field REQ string
+---@field CLEAR string
+---@field kinds table<string, string>
+---@field Self fun(known: table<string, AddonKnown>, assign: table<string, string>): string
+---@field Auras fun(known: table<string, AddonKnown>, aura: string?): string
+---@field Assign fun(name: string, class: string, key: string?): string
+---@field Row fun(name: string, assign: table<string, string>): string
+---@field Aura fun(name: string, aura: string?): string
+---@field Overrides fun(name: string, list: AddonOverride[]): string[]
+---@field Status fun(free: boolean, symbols: number): string
+---@field Decode fun(text: string): AddonMessage?
+
+---A paladin in the plan.
+---@class AddonPaladin
+---@field name string
+---@field known table<string, AddonKnown> blessings
+---@field auras table<string, AddonKnown>
+---@field assign table<string, string> class -> blessing
+---@field overrides table<string, string> player -> blessing
+---@field aura? string the one held
+---@field free boolean anyone may change them
+---@field symbols number of Kings
+
+---@class AddonPlan
+---@field me string
+---@field paladins table<string, AddonPaladin>
+---@field names string[] theirs, sorted
+
+---A player of the group, or on Era a pet.
+---@class AddonMember
+---@field name string
+---@field class string
+---@field unit string
+---@field owner? string a pet's owner's unit
+---@field subgroup number
+---@field level number
+---@field online boolean
+---@field dead boolean
+---@field visible boolean near enough to read
+---@field melee boolean a mana class's player who hits things
+
+---A class and a blessing.
+---@class AddonCell
+---@field key string
+---@field class string
+---@field paladins string[] who gives it to the class
+---@field mine boolean you give it to someone of the class
+---@field status string an Addon.status value
+---@field have number
+---@field total number who should have it and can be blessed
+---@field unknown number whose buffs can't be read
+---@field exceptions number players who differ from their class here
+---@field extra number who have it though nobody should give it
+---@field expires? number when the first runs out
+
+---@class AddonRow
+---@field class string
+---@field count number
+---@field cells table<string, AddonCell>
+
+---@class AddonCoverage
+---@field pool table<string, AddonRow> every class's row
+---@field rows AddonRow[] the classes in the group, in order
+---@field byClass table<string, AddonRow> the same, by class
+---@field columns string[]
+
+---@class AddonCoverageModule
+---@field New fun(): AddonCoverage
+---@field Build fun(coverage: AddonCoverage, plan: AddonPlan, members: AddonMember[], buffs: table<string, table<string, number>>, now: number)
+---@field Has fun(buffs: table<string, number>?, key: string, now: number): boolean?
+---@field AuraConflict fun(plan: AddonPlan, name: string, groupOf: fun(name: string): number?): boolean
+
+---@class AddonAutoAssign
+---@field Blessings fun(plan: AddonPlan, classes: string[], canEdit: fun(name: string): boolean): table<string, table<string, string>>
+---@field Overrides fun(plan: AddonPlan, rows: table<string, table<string, string>>, members: AddonMember[]): table<string, table<string, string>>
+---@field Auras fun(plan: AddonPlan, groupOf: (fun(name: string): number?), canEdit: fun(name: string): boolean): table<string, string>
+
+---@class AddonSkin
+---@field Panel fun(frame: Frame)
+---@field Box fun(frame: Frame)
+---@field Border fun(frame: Frame, gold: boolean)
+---@field Text fun(frame: Frame, size: number?): FontString
+---@field Icon fun(frame: Frame, size: number): Texture
+---@field Button fun(parent: Frame, label: string): Button
+---@field CloseButton fun(parent: Frame): Button
+
+---A cell of the window or a square of the bar.
+---@class AddonCellFrame
+---@field frame Button
+---@field fill Texture
+---@field class string
+---@field key string
+---@field member? AddonMember a single player's cell
+---@field who FontString the paladin (window)
+---@field count FontString how many have it, or the time left (window)
+---@field corner Texture a player of the class differs (window)
+
+---@class AddonRowFrame
+---@field frame Frame
+---@field icon Texture
+---@field label FontString
+---@field cells AddonCellFrame[]
+---@field class string
+---@field member? AddonMember
+
+---@class AddonChip
+---@field frame Button
+---@field icon Texture
+---@field conflict Texture
+---@field label FontString
+---@field talents FontString
+---@field name string
+
+---@class AddonGhost
+---@field frame Frame
+---@field label FontString
+
+---@class AddonHeader
+---@field frame Frame
+---@field icon Texture
+---@field label FontString
+
+---@class AddonWindow
+---@field frame Frame
+---@field close Button
+---@field empty FontString
+---@field chips AddonChip[]
+---@field headers AddonHeader[]
+---@field rows AddonRowFrame[]
+---@field buttons table<string, Button>
+---@field ghost AddonGhost
+
+---@class AddonBar
+---@field frame Frame
+---@field handle Button
+---@field bless Button the key's
+---@field rows AddonRowFrame[]
+---@field count number rows laid out
+---@field layout string the Edit Mode layout, "" on Era
+---@field placed boolean
+---@field editing? boolean Edit Mode is open
+---@field glowing? Button
+
+---A frame's saved place; every field falls back to a default.
+---@class AddonPlace
+---@field point? string
+---@field x? number
+---@field y? number
+---@field scale? number
+
+---@class AddonProfile
+---@field freeAssign boolean
+---@field bar string an Addon.barModes value
+---@field barLocked boolean
+---@field glow boolean
+---@field windowScale number
+---@field window AddonPlace
+---@field layouts table<string, AddonPlace>
+---@field minimap LibDBIcon.button.DB
+
+---Your own assignments.
+---@class AddonChar
+---@field assign table<string, string>
+---@field overrides table<string, string>
+---@field aura? string
+
+---@class AddonDevData
+---@field on boolean
+---@field shots table<string, boolean>
+
+---@class AddonDB: AceDBObject-3.0
+---@field profile AddonProfile
+---@field char AddonChar
+---@field global { dev: AddonDevData? }

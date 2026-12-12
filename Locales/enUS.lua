@@ -1,0 +1,89 @@
+-- English strings, also the fallback for every other client language. Every string has a comment
+-- saying where it appears and what each placeholder holds, for translators.
+local addonName = ...
+local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
+
+-- One string per line, however long.
+-- stylua: ignore start
+
+-- The window's buttons, and the tooltip of the first two.
+L.AUTO = "Auto-assign"
+L.AUTO_TIP = "Hands the blessings and auras out over the paladins you may change: each class's most useful blessing first, to the paladin with the best rank and talents."
+L.CLEAR = "Clear"
+L.CLEAR_TIP = "Takes away every blessing and aura of the paladins you may change."
+L.OPTIONS = "Options"
+-- The window without a paladin in the group.
+L.NO_PALADINS = "No paladins in the group"
+-- The blessings without their "Blessing of", above the columns and in menus and tooltips.
+L.BLESSING_MIGHT = "Might"
+L.BLESSING_WISDOM = "Wisdom"
+L.BLESSING_KINGS = "Kings"
+L.BLESSING_SALVATION = "Salvation"
+L.BLESSING_LIGHT = "Light"
+L.BLESSING_SANCTUARY = "Sanctuary"
+-- A class row's name: %s is the class, %d how many of them.
+L.CLASS_ROW = "%s (%d)"
+-- A menu entry: nobody gives this blessing, or a paladin holds no aura.
+L.NONE = "None"
+-- A menu's or tooltip's title for one player: %s is the blessing, then the player.
+L.PLAYER_TITLE = "%s for %s"
+-- A menu entry for one player: no blessing of their own, the one of their class again.
+L.OVERRIDE_CLEAR = "As the rest of the class"
+
+-- Tooltips. A cell's title: blessing, class.
+L.CELL_TITLE = "%s: %s"
+-- Who gives it; %s is a list of names.
+L.CELL_FROM = "From %s"
+L.CELL_NOBODY = "Nobody gives this"
+-- A player's state on the right of their name, when there is no time to show.
+L.STATE_MISSING = "missing"
+L.STATE_UNKNOWN = "can't be read"
+L.STATE_OFFLINE = "offline"
+L.STATE_DEAD = "dead"
+L.STATE_HAS = "has it"
+-- What the mouse does, last line of the tooltips in the window.
+L.CELL_HINT = "Click to pick a paladin, or drag one here. Mouse wheel: next paladin. Right-click: nobody."
+L.CLASS_HINT = "Click to see each player."
+L.PLAYER_HINT = "Click to pick a paladin for this player alone."
+-- The same for a square of the bar that is yours.
+L.BAR_HINT = "Left-click: bless the class. Right-click: bless the one player who needs it most."
+-- A paladin above the matrix: the rank of a spell, and the talent points in its improved version.
+L.RANK = "rank %d"
+L.RANK_TALENT = "rank %d, improved +%d"
+L.AURA_CONFLICT = "Another paladin in reach holds the same aura."
+L.SYMBOLS = "Symbols of Kings: %d"
+L.PALADIN_LOCKED = "You can't change this paladin: you are not leader or assistant, and their free assign is off."
+L.PALADIN_HINT = "Drag onto a cell to assign. Click or mouse wheel on the aura: another aura."
+-- The bar's handle, and the minimap button.
+L.BAR_HANDLE = "Click: open the window. Drag: move the bar."
+L.BROKER_HINT = "Click: open the window. Right-click: options."
+-- The key in the game's Key Bindings.
+L.BINDING_BLESS = "Bless who needs it most"
+
+-- Chat lines.
+L.NOTHING_TO_ASSIGN = "There is no paladin here you may change."
+-- /lightsworn help, a line per command.
+L.HELP_TOGGLE = "opens or closes the window"
+L.HELP_AUTO = "hands out the blessings and auras"
+L.HELP_CLEAR = "takes away every assignment"
+L.HELP_BAR = "when the bar shows"
+L.HELP_OPTIONS = "opens the options"
+
+-- The options.
+L.GENERAL = "General"
+L.GENERAL_DESC = "Who gives which blessing to which class, and who still misses it. Works together with PallyPower."
+L.FREE_ASSIGN = "Free assign"
+L.FREE_ASSIGN_DESC = "Anyone in the group may change your assignments, not only its leader and assistants."
+L.BAR = "Bar"
+L.BAR_MODE = "Show the bar"
+L.BAR_MODE_ALWAYS = "Always"
+L.BAR_MODE_GROUP = "In a group"
+L.BAR_MODE_NEVER = "Never"
+L.BAR_LOCKED = "Lock the bar's place"
+L.BAR_SCALE = "Bar scale"
+L.BAR_EDIT_MODE = "Move and scale the bar in the game's Edit Mode."
+L.GLOW = "Glow on the most urgent square"
+L.GLOW_DESC = "The square of yours with the most players missing the blessing lights up."
+L.WINDOW = "Window"
+L.WINDOW_SCALE = "Window scale"
+L.MINIMAP = "Minimap button"

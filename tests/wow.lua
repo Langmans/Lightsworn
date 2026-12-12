@@ -1,0 +1,989 @@
+-- A simulated WoW client, Forever or Classic Era: the API the addon and the Ace3 libraries touch, with
+-- every value a test may want to vary exposed on the client object. NewClient() resets the globals
+-- and loads the .toc's files (Ace3 included) into a fresh namespace, so tests never share state.
+-- The load order and the .toc's metadata come from tests/helper.lua. The frame and Ace3 plumbing
+-- follows FishCatchVisualizer's tests/wow.lua.
+
+-- What a hidden value looks like to the addon: only issecretvalue tells it apart.
+SECRET = setmetatable({}, {
+    __tostring = function()
+        return "<secret>"
+    end,
+})
+
+-- Spell names by ID, first rank of each; NewClient names the higher ranks after them.
+local SPELLS = {
+    [19740] = { "Blessing of Might", { 19740, 19834, 19835, 19836, 19837, 19838, 25291 } },
+    [19742] = { "Blessing of Wisdom", { 19742, 19850, 19852, 19853, 19854, 25290 } },
+    [20217] = { "Blessing of Kings", { 20217 } },
+    [1038] = { "Blessing of Salvation", { 1038 } },
+    [19977] = { "Blessing of Light", { 19977, 19978, 19979 } },
+    [20911] = { "Blessing of Sanctuary", { 20911, 20912, 20913, 20914 } },
+    [25782] = { "Greater Blessing of Might", { 25782, 25916 } },
+    [25894] = { "Greater Blessing of Wisdom", { 25894, 25918 } },
+    [25898] = { "Greater Blessing of Kings", { 25898 } },
+    [25895] = { "Greater Blessing of Salvation", { 25895 } },
+    [25890] = { "Greater Blessing of Light", { 25890 } },
+    [25899] = { "Greater Blessing of Sanctuary", { 25899 } },
+    [465] = { "Devotion Aura", { 465, 10290, 643, 10291, 1032, 10292, 10293 } },
+    [7294] = { "Retribution Aura", { 7294, 10298, 10299, 10300, 10301 } },
+    [19746] = { "Concentration Aura", { 19746 } },
+    [19876] = { "Shadow Resistance Aura", { 19876, 19895, 19896 } },
+    [19888] = { "Frost Resistance Aura", { 19888, 19897, 19898 } },
+    [19891] = { "Fire Resistance Aura", { 19891, 19899, 19900 } },
+    [20218] = { "Sanctity Aura", { 20218 } },
+    [20042] = { "Improved Blessing of Might", { 20042 } },
+    [20244] = { "Improved Blessing of Wisdom", { 20244 } },
+    [20138] = { "Improved Devotion Aura", { 20138 } },
+    [20091] = { "Improved Retribution Aura", { 20091 } },
+    [20254] = { "Improved Concentration Aura", { 20254 } },
+}
+local SPELL_NAMES, SPELL_RANKS = {}, {}
+for _, spell in pairs(SPELLS) do
+    for rank, id in ipairs(spell[2]) do
+        SPELL_NAMES[id] = spell[1]
+        SPELL_RANKS[id] = #spell[2] > 1 and ("Rank " .. rank) or ""
+    end
+end
+
+dofile("tests/fakes.lua")
+
+---A file's source as a release has it: the packager (BigWigsMods) comments out the lines
+---between `--@debug@` and `--@end-debug@`, unless `dev` (a copy straight from the repository).
+---The line count stays, so coverage still points at the right lines.
+---@param file string
+---@param dev boolean
+---@return string
+local function AsPackaged(file, dev)
+    local handle = assert(io.open(file, "rb"))
+    local source = handle:read("*a")
+    handle:close()
+    if dev or not source:find("--@debug@", 1, true) then return source end
+    local lines, inDebug = {}, false
+    for line in (source .. "\n"):gmatch("(.-)\r?\n") do
+        if line:match("^%s*%-%-@end%-debug@") then
+            inDebug = false
+        elseif inDebug then
+            line = "--" .. line
+        elseif line:match("^%s*%-%-@debug@") then
+            inDebug = true
+        end
+        lines[#lines + 1] = line
+    end
+    return table.concat(lines, "\n")
+end
+
+---Compiled once per run and kind of copy: a file's chunk runs again for every client, each time
+---from the top.
+---@type table<string, function>
+local chunks = {}
+---@param file string
+---@param dev boolean
+---@return function
+local function Chunk(file, dev)
+    local key = (dev and "dev:" or "release:") .. file
+    chunks[key] = chunks[key] or assert(loadstring(AsPackaged(file, dev), "@" .. file))
+    return chunks[key]
+end
+
+---Packs varargs with their count, nils included (Lua 5.1 has no table.pack).
+local function pack(...)
+    return { n = select("#", ...), ... }
+end
+
+-- WoW's Lua 5.1 passes xpcall's extra arguments on to the function, as Lua 5.2 does; plain 5.1
+-- drops them. Ace3 relies on it (AceAddon calls OnInitialize as xpcall(func, handler, addon)).
+local plainXpcall = xpcall
+function xpcall(func, handler, ...)
+    local args = pack(...)
+    return plainXpcall(function()
+        return func(unpack(args, 1, args.n))
+    end, handler)
+end
+
+---@class TestClientOptions
+---@field saved table? the saved variables as the saved file left them
+---@field addonName string? the addon's folder name: every name it shows the game comes from it
+---@field dev boolean? a copy straight from the repository: `--@debug@` blocks run
+---@field era boolean? Classic Era instead of WoW: Forever
+---@field class string? the player's class, PALADIN by default
+---@field elvui boolean? ElvUI is loaded
+---@field known number[]? the spell IDs the player knows
+
+---@param opts TestClientOptions?
+function NewClient(opts)
+    opts = opts or {}
+    local addonName = opts.addonName or "Lightsworn"
+    local function noop() end
+    local toc = opts.era and TOCS.era or TOCS.forever
+    local client = {
+        time = 1000,
+        frames = {},
+        printed = {},
+        errors = {},
+        loggedIn = false,
+        inCombat = false,
+        raid = false,
+        instanceGroup = false,
+        chatLocked = false,
+        symbols = 10,
+        cursor = { 0, 0 },
+        menus = {},
+        -- The player's talents on Era, by name: { ["Improved Blessing of Might"] = 5 }.
+        talents = {},
+    }
+    -- The units by token. client:group sets them; the player alone to begin with.
+    local class = opts.class or "PALADIN"
+    client.units = {
+        player = { name = "Aldo", surname = not opts.era and "Dawn" or nil, class = class, level = 60, leader = true },
+    }
+    client.known = {}
+    for _, id in ipairs(opts.known or { 19740, 19742, 20217, 465 }) do
+        client.known[id] = true
+    end
+
+    WOW_PROJECT_MAINLINE, WOW_PROJECT_CLASSIC, WOW_PROJECT_CAMELOT = 1, 2, 18
+    WOW_PROJECT_ID = opts.era and WOW_PROJECT_CLASSIC or WOW_PROJECT_CAMELOT
+    function GetLocale()
+        return "enUS"
+    end
+    function GetTime()
+        return client.time
+    end
+    client.screenshots = 0
+    function Screenshot()
+        client.screenshots = client.screenshots + 1
+    end
+    function IsLoggedIn()
+        return client.loggedIn
+    end
+    -- An error the addon or a library reports without raising is kept for the test to check.
+    function geterrorhandler()
+        return function(err)
+            client.errors[#client.errors + 1] = tostring(err)
+        end
+    end
+    function securecallfunction(func, ...)
+        return func(...)
+    end
+    function hooksecurefunc(target, name, hook)
+        if type(target) ~= "table" then
+            target, name, hook = _G, target, name
+        end
+        local original = target[name]
+        target[name] = function(...)
+            local results = pack(original(...))
+            hook(...)
+            return unpack(results, 1, results.n)
+        end
+    end
+    function InCombatLockdown()
+        return client.inCombat
+    end
+    -- The events only one of the two clients has.
+    local ERA_ONLY = { CHARACTER_POINTS_CHANGED = true }
+    C_EventUtils = {
+        IsEventValid = function(event)
+            return opts.era or not ERA_ONLY[event]
+        end,
+    }
+    issecretvalue = not opts.era and function(value)
+        return value == SECRET
+    end or nil
+
+    -- Units. On Forever UnitName's second value is the surname, on Era the realm of a player from
+    -- another one.
+    local function unitOf(token)
+        return client.units[token]
+    end
+    function UnitExists(token)
+        return unitOf(token) ~= nil
+    end
+    function UnitName(token)
+        local unit = unitOf(token)
+        if unit then return unit.name, unit.surname end
+    end
+    UnitNameUnmodified = UnitName
+    function UnitClass(token)
+        local unit = unitOf(token)
+        if unit then return unit.class, unit.class end
+    end
+    function UnitLevel(token)
+        return unitOf(token) and unitOf(token).level or 0
+    end
+    function UnitRace()
+        return "Human", "Human", 1
+    end
+    function UnitFactionGroup()
+        return "Alliance", "Alliance"
+    end
+    function UnitIsConnected(token)
+        return unitOf(token) ~= nil and not unitOf(token).offline
+    end
+    function UnitIsDeadOrGhost(token)
+        return unitOf(token) ~= nil and unitOf(token).dead == true
+    end
+    function UnitIsVisible(token)
+        return unitOf(token) ~= nil and not unitOf(token).away
+    end
+    function UnitIsGroupLeader(token)
+        return unitOf(token) ~= nil and unitOf(token).leader == true
+    end
+    function UnitIsGroupAssistant(token)
+        return unitOf(token) ~= nil and unitOf(token).assistant == true
+    end
+    function GetNumGroupMembers()
+        local n = 0
+        for token in pairs(client.units) do
+            if not token:find("pet") and (not client.raid or token:find("^raid")) then n = n + 1 end
+        end
+        return n > 1 and n or 0
+    end
+    LE_PARTY_CATEGORY_INSTANCE = 2
+    function IsInGroup(category)
+        if category == LE_PARTY_CATEGORY_INSTANCE then return client.instanceGroup end
+        return GetNumGroupMembers() > 0
+    end
+    function IsInRaid()
+        return client.raid
+    end
+    function GetRaidRosterInfo(index)
+        local unit = unitOf("raid" .. index)
+        if not unit then return nil end
+        return unit.name, unit.leader and 2 or unit.assistant and 1 or 0, unit.subgroup or 1
+    end
+    function GetRealmName()
+        return "Doomhowl"
+    end
+    GetNormalizedRealmName = GetRealmName
+    function GetCurrentRegion()
+        return 3
+    end
+    function GetCurrentRegionName()
+        return "EU"
+    end
+    function Ambiguate(name)
+        return (name:gsub("%-Doomhowl$", ""))
+    end
+
+    -- A unit's buffs are unit.buffs, { spell ID = expiration time }, 0 for none. unit.hidden: the
+    -- client answers with secret fields, as Forever does in combat.
+    C_UnitAuras = {
+        GetAuraDataByIndex = function(token, index, filter)
+            assert(filter == "HELPFUL")
+            local unit, ids = unitOf(token), {}
+            if not unit or unit.away then return nil end
+            for id in pairs(unit.buffs or {}) do
+                ids[#ids + 1] = id
+            end
+            table.sort(ids)
+            local id = ids[index]
+            if not id then return nil end
+            if unit.hidden then return { spellId = SECRET, expirationTime = SECRET } end
+            return { spellId = id, expirationTime = unit.buffs[id] }
+        end,
+    }
+    -- Spells. unit.far: out of range.
+    C_Spell = {
+        GetSpellName = function(id)
+            return SPELL_NAMES[id]
+        end,
+        GetSpellSubtext = function(id)
+            return SPELL_RANKS[id]
+        end,
+        GetSpellTexture = function(id)
+            return SPELL_NAMES[id] and 135000 + id or nil
+        end,
+        IsSpellInRange = function(spell, token)
+            assert(spell, "a spell is asked")
+            local unit = unitOf(token)
+            if not unit or unit.away then return nil end
+            return not unit.far
+        end,
+    }
+    C_SpellBook = {
+        IsSpellKnown = function(id)
+            return client.known[id] == true
+        end,
+    }
+    C_Item = {
+        GetItemCount = function(id)
+            assert(id == 21177, "only Symbols of Kings are counted")
+            return client.symbols
+        end,
+    }
+    -- The talent frame's API, on Era only: one tab with the talents given.
+    GetNumTalentTabs, GetNumTalents, GetTalentInfo = nil, nil, nil
+    if opts.era then
+        local function list()
+            local names = {}
+            for name in pairs(client.talents) do
+                names[#names + 1] = name
+            end
+            table.sort(names)
+            return names
+        end
+        function GetNumTalentTabs()
+            return 1
+        end
+        function GetNumTalents()
+            return #list()
+        end
+        function GetTalentInfo(_, index)
+            local name = list()[index]
+            return name, 0, 1, 1, client.talents[name], 5
+        end
+    end
+
+    -- Addon messages. client.sent: every one sent, { prefix, text, channel, target }.
+    client.sent = {}
+    Enum = {
+        SendAddonMessageResult = { Success = 0, AddonMessageThrottle = 3, ChannelThrottle = 8 },
+        RegisterAddonMessagePrefixResult = { Success = 0 },
+    }
+    function GetFramerate()
+        return 60
+    end
+    C_ChatInfo = {
+        RegisterAddonMessagePrefix = function(prefix)
+            client.prefix = prefix
+            return 0
+        end,
+        SendAddonMessage = function(prefix, text, channel, target)
+            assert(#text <= 255, "too long: " .. text)
+            client.sent[#client.sent + 1] = { prefix, text, channel, target }
+            return Enum.SendAddonMessageResult.Success
+        end,
+        SendAddonMessageLogged = noop,
+        SendChatMessage = noop,
+        InChatMessagingLockdown = not opts.era and function()
+            return client.chatLocked
+        end or nil,
+    }
+
+    -- The client's bit library; plain Lua 5.1 has none.
+    bit = {
+        band = function(a, b)
+            local result, place = 0, 1
+            while a > 0 and b > 0 do
+                if a % 2 == 1 and b % 2 == 1 then result = result + place end
+                a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
+            end
+            return result
+        end,
+    }
+
+    -- WoW's string and table shorthands.
+    strmatch, strfind, strsub, strlower, strupper, strlen, format, gsub =
+        string.match, string.find, string.sub, string.lower, string.upper, string.len, string.format, string.gsub
+    tinsert, tremove, tconcat = table.insert, table.remove, table.concat
+    min, max, floor = math.min, math.max, math.floor
+    function strtrim(text, chars)
+        chars = chars or " \t\r\n"
+        local set = "[" .. chars:gsub("[%]%%%-%^]", "%%%0") .. "]"
+        return (text:gsub("^" .. set .. "+", ""):gsub(set .. "+$", ""))
+    end
+    function strsplit(sep, text, limit)
+        local parts, start = {}, 1
+        while true do
+            if limit and #parts == limit - 1 then break end
+            local at = text:find(sep, start, true)
+            if not at then break end
+            parts[#parts + 1] = text:sub(start, at - 1)
+            start = at + #sep
+        end
+        parts[#parts + 1] = text:sub(start)
+        return unpack(parts)
+    end
+    string.split = strsplit
+    function strlenutf8(text)
+        return select(2, text:gsub("[^\128-\191]", ""))
+    end
+    function strjoin(sep, ...)
+        return table.concat({ ... }, sep)
+    end
+    function wipe(tbl)
+        for key in pairs(tbl) do
+            tbl[key] = nil
+        end
+        return tbl
+    end
+    table.wipe = wipe
+    function tostringall(...)
+        local out = pack(...)
+        for i = 1, out.n do
+            out[i] = tostring(out[i])
+        end
+        return unpack(out, 1, out.n)
+    end
+
+    -- Frames: a frame keeps its events, scripts, shown state, points, size, scale, colours, text and
+    -- attributes; any other capitalised method is a no-op. A frame with a secure template is
+    -- protected, and so is every frame it sits in: in combat the calls that move, size, show or
+    -- rebind one raise, as the client blocks them.
+    local Region = {}
+    Region.__index = function(_, key)
+        if Region[key] then return Region[key] end
+        if type(key) == "string" and key:match("^%u") then return noop end
+    end
+    local function guard(self, what)
+        if self.protected and client.inCombat then error("blocked in combat: " .. what, 3) end
+    end
+    function Region:Show()
+        guard(self, "Show")
+        if self.shown then return end
+        self.shown = true
+        if self.scripts.OnShow then self.scripts.OnShow(self) end
+    end
+    -- Hiding a shown frame runs its OnHide script and hooks, as on the client.
+    function Region:Hide()
+        guard(self, "Hide")
+        if not self.shown then return end
+        self.shown = false
+        if self.scripts.OnHide then self.scripts.OnHide(self) end
+        for _, hook in ipairs(self.hooks.OnHide or {}) do
+            hook(self)
+        end
+    end
+    function Region:SetShown(shown)
+        if shown then
+            self:Show()
+        else
+            self:Hide()
+        end
+    end
+    function Region:IsShown()
+        return self.shown
+    end
+    function Region:IsVisible()
+        return self.shown and (not self.parent or self.parent:IsVisible())
+    end
+    function Region:SetResizeBounds(minWidth, minHeight)
+        self.resizeBounds = { minWidth, minHeight }
+    end
+    function Region:RegisterEvent(event)
+        assert(C_EventUtils.IsEventValid(event), "unknown event " .. event)
+        self.events[event] = true
+    end
+    function Region:UnregisterEvent(event)
+        self.events[event] = nil
+    end
+    function Region:UnregisterAllEvents()
+        self.events = {}
+    end
+    function Region:SetScript(script, handler)
+        self.scripts[script] = handler
+    end
+    function Region:GetScript(script)
+        return self.scripts[script]
+    end
+    function Region:HookScript(script, handler)
+        self.hooks[script] = self.hooks[script] or {}
+        table.insert(self.hooks[script], handler)
+    end
+    function Region:SetAttribute(name, value)
+        guard(self, "SetAttribute")
+        self.attributes[name] = value
+    end
+    function Region:GetAttribute(name)
+        return self.attributes[name]
+    end
+    function Region:GetName()
+        return self.name
+    end
+    function Region:GetParent()
+        return self.parent
+    end
+    -- Sizes: what was set, else a plausible number, so layout code that does arithmetic on them
+    -- (AceGUI's) runs.
+    function Region:SetWidth(width)
+        guard(self, "SetWidth")
+        self.width = width
+    end
+    function Region:SetHeight(height)
+        guard(self, "SetHeight")
+        self.height = height
+    end
+    function Region:SetSize(width, height)
+        guard(self, "SetSize")
+        self.width, self.height = width, height
+    end
+    function Region:GetWidth()
+        return self.width or 100
+    end
+    function Region:GetHeight()
+        return self.height or 20
+    end
+    function Region:GetSize()
+        return self:GetWidth(), self:GetHeight()
+    end
+    -- A font string is 6 pixels per character wide.
+    function Region:GetStringWidth()
+        return #(self.text or "") * 6
+    end
+    Region.GetTextWidth = Region.GetStringWidth
+    for _, getter in ipairs({ "GetTop", "GetBottom", "GetLeft", "GetRight", "GetStringHeight", "GetFrameLevel" }) do
+        Region[getter] = function()
+            return 0
+        end
+    end
+    function Region:GetEffectiveScale()
+        return 1
+    end
+    function Region:SetScale(scale)
+        guard(self, "SetScale")
+        self.scale = scale
+    end
+    function Region:GetScale()
+        return self.scale or 1
+    end
+    function Region:SetAlpha(alpha)
+        self.alpha = alpha
+    end
+    function Region:SetPoint(point, relativeTo, relativePoint, x, y)
+        guard(self, "SetPoint")
+        self.points[#self.points + 1] = { point, relativeTo, relativePoint, x, y }
+    end
+    function Region:ClearAllPoints()
+        guard(self, "ClearAllPoints")
+        self.points = {}
+    end
+    function Region:GetPoint(index)
+        local p = self.points[index or 1]
+        if p then return p[1], p[2], p[3], p[4], p[5] end
+    end
+    function Region:StartMoving()
+        guard(self, "StartMoving")
+        self.moving = true
+    end
+    -- Letting go leaves the frame where the test says: client.dropPoint, { point, _, point, x, y }.
+    function Region:StopMovingOrSizing()
+        guard(self, "StopMovingOrSizing")
+        if self.moving and client.dropPoint then self.points = { client.dropPoint } end
+        self.moving = false
+    end
+    -- client.mouseOver: the frame the mouse is on.
+    function Region:IsMouseOver()
+        return client.mouseOver == self
+    end
+    function Region:SetBackdropColor(r, g, b, a)
+        self.backdropColor = { r, g, b, a }
+    end
+    function Region:SetBackdropBorderColor(r, g, b, a)
+        self.borderColor = { r, g, b, a }
+    end
+    function Region:SetColorTexture(r, g, b, a)
+        self.color = { r, g, b, a }
+    end
+    function Region:GetText()
+        return self.text
+    end
+    function Region:SetText(text)
+        self.text = text
+    end
+    function Region:SetFormattedText(pattern, ...)
+        self.text = pattern:format(...)
+    end
+    function Region:SetTextColor(r, g, b)
+        self.textColor = { r, g, b }
+    end
+    function Region:SetFont(path, size, flags)
+        self.font = { path, size, flags }
+        return true
+    end
+    function Region:SetTexture(texture)
+        self.texture = texture
+    end
+    function Region:SetDesaturated(on)
+        self.desaturated = on
+    end
+    local function newRegion(fields)
+        fields = fields or {}
+        fields.shown = true
+        fields.events, fields.scripts, fields.hooks, fields.attributes, fields.points = {}, {}, {}, {}, {}
+        return setmetatable(fields, Region)
+    end
+    function Region:CreateTexture()
+        return newRegion({ parent = self, kind = "Texture" })
+    end
+    function Region:CreateFontString()
+        return newRegion({ parent = self, kind = "FontString" })
+    end
+    function Region:CreateAnimationGroup()
+        return newRegion()
+    end
+    function Region:CreateAnimation()
+        return newRegion()
+    end
+    -- A button's textures and label, made on first ask, as AceGUI's widgets style them.
+    for _, getter in ipairs({
+        "GetNormalTexture",
+        "GetPushedTexture",
+        "GetHighlightTexture",
+        "GetDisabledTexture",
+        "GetCheckedTexture",
+        "GetFontString",
+    }) do
+        Region[getter] = function(self)
+            local key = "_" .. getter
+            if not rawget(self, key) then rawset(self, key, newRegion()) end
+            return rawget(self, key)
+        end
+    end
+    -- ElvUI's toolkit, on every frame once it is loaded.
+    if opts.elvui then
+        function Region:SetTemplate(template)
+            self.elvTemplate = template or "Default"
+        end
+        function Region:FontTemplate(_, size)
+            self.elvFont = size
+        end
+        function Region:SetTexCoords()
+            self.elvCrop = true
+        end
+    end
+
+    local TEMPLATE_CHILDREN = {
+        UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" },
+    }
+
+    function CreateFrame(kind, name, parent, template)
+        local frame = newRegion({ kind = kind, name = name, parent = parent, template = template })
+        client.frames[#client.frames + 1] = frame
+        if name then _G[name] = frame end
+        for _, suffix in ipairs(name and TEMPLATE_CHILDREN[template] or {}) do
+            _G[name .. suffix] = newRegion({ name = name .. suffix })
+        end
+        if template and template:find("SecureActionButtonTemplate", 1, true) then
+            local up = frame
+            while up and up ~= UIParent do
+                up.protected = true
+                up = up.parent
+            end
+        end
+        return frame
+    end
+    UIParent = newRegion({ name = "UIParent" })
+    WorldFrame = newRegion()
+    function GetCursorPosition()
+        return client.cursor[1], client.cursor[2]
+    end
+
+    -- The tooltip. client.tooltipLines: the lines since it was last given an owner, { left, right }.
+    GameTooltip = newRegion({ name = "GameTooltip", shown = false })
+    client.tooltipLines = {}
+    function GameTooltip:SetOwner(owner)
+        self.owner = owner
+        wipe(client.tooltipLines)
+    end
+    function GameTooltip:AddLine(text)
+        client.tooltipLines[#client.tooltipLines + 1] = { text }
+    end
+    function GameTooltip:AddDoubleLine(left, right)
+        client.tooltipLines[#client.tooltipLines + 1] = { left, right }
+    end
+
+    -- Blizzard's context menu: client.menu is the last one opened, its entries { kind, text,
+    -- callback, isSelected }.
+    MenuUtil = {
+        CreateContextMenu = function(owner, generator)
+            local menu = { owner = owner }
+            local root = {}
+            function root:CreateTitle(text)
+                menu[#menu + 1] = { kind = "title", text = text }
+            end
+            function root:CreateButton(text, callback)
+                menu[#menu + 1] = { kind = "button", text = text, callback = callback }
+            end
+            function root:CreateRadio(text, isSelected, callback)
+                menu[#menu + 1] = { kind = "radio", text = text, isSelected = isSelected, callback = callback }
+            end
+            function root:CreateDivider() end
+            generator(owner, root)
+            client.menu = menu
+        end,
+    }
+
+    -- GlobalStrings LibAboutPanel labels its fields with.
+    GAME_VERSION_LABEL, CATEGORY = "Version", "Category"
+    -- Global strings and constants the Ace3 GUI and the addon read.
+    FONT_COLOR_CODE_CLOSE, NORMAL_FONT_COLOR_CODE = "|r", "|cffffd200"
+    NORMAL_FONT_COLOR = { r = 1, g = 0.82, b = 0 }
+    STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
+    ACCEPT, CANCEL, CLOSE, OKAY, NOT_BOUND, YES, NO = "Accept", "Cancel", "Close", "Okay", "Not Bound", "Yes", "No"
+    LOCALIZED_CLASS_NAMES_MALE, RAID_CLASS_COLORS, CLASS_ICON_TCOORDS = {}, {}, {}
+    for _, name in ipairs({
+        "WARRIOR",
+        "ROGUE",
+        "PRIEST",
+        "DRUID",
+        "PALADIN",
+        "HUNTER",
+        "MAGE",
+        "WARLOCK",
+        "SHAMAN",
+    }) do
+        LOCALIZED_CLASS_NAMES_MALE[name] = name:sub(1, 1) .. name:sub(2):lower()
+        RAID_CLASS_COLORS[name] = { r = 0.5, g = 0.5, b = 0.5 }
+        CLASS_ICON_TCOORDS[name] = { 0, 0.25, 0, 0.25 }
+    end
+    PETS, UNKNOWNOBJECT = "Pets", "Unknown"
+
+    -- The settings window: every page added, by ID.
+    client.categories, client.pageNames = {}, {}
+    local nextID = 1
+    local function newCategory(frame, name, parent)
+        local category = { frame = frame, name = name, parent = parent, ID = nextID }
+        nextID = nextID + 1
+        function category:GetID()
+            return self.ID
+        end
+        return category
+    end
+    Settings = {
+        RegisterCanvasLayoutCategory = newCategory,
+        RegisterCanvasLayoutSubcategory = function(parent, frame, name)
+            local category = newCategory(frame, name, parent)
+            client.categories[category.ID] = category
+            client.pageNames[#client.pageNames + 1] = name
+            return category
+        end,
+        RegisterAddOnCategory = function(category)
+            client.categories[category.ID] = category
+            client.pageNames[#client.pageNames + 1] = category.name
+        end,
+        GetCategory = function(id)
+            return client.categories[id]
+        end,
+        OpenToCategory = noop,
+    }
+
+    -- client.timers: pending C_Timer callbacks; client:advance runs the ones that come due.
+    client.timers = {}
+    C_Timer = {
+        After = function(seconds, callback)
+            client.timers[#client.timers + 1] = { at = client.time + seconds, callback = callback }
+        end,
+        NewTicker = function(seconds, callback)
+            local timer = { at = client.time + seconds, callback = callback, every = seconds }
+            client.timers[#client.timers + 1] = timer
+            function timer:Cancel()
+                self.cancelled = true
+            end
+            return timer
+        end,
+    }
+
+    -- client.printed: every chat line, whether through print or the default chat frame.
+    DEFAULT_CHAT_FRAME = newRegion()
+    function DEFAULT_CHAT_FRAME:AddMessage(text)
+        client.printed[#client.printed + 1] = text
+    end
+    function print(...)
+        client.printed[#client.printed + 1] = table.concat({ tostringall(...) }, " ")
+    end
+
+    C_AddOns = {
+        GetAddOnMetadata = function(name, key)
+            if name == addonName then return toc.metadata[key] end
+        end,
+        IsAddOnLoaded = function()
+            return false, false
+        end,
+    }
+
+    SlashCmdList = {}
+    hash_SlashCmdList = {}
+    _G[TOC_SAVED] = opts.saved
+    UISpecialFrames = {}
+
+    -- ElvUI: its engine, whose Skins module notes what it was handed.
+    ElvUI = nil
+    if opts.elvui then
+        client.elvHandled = { button = {}, close = {} }
+        local skins = {
+            HandleButton = function(_, button)
+                client.elvHandled.button[button] = true
+            end,
+            HandleCloseButton = function(_, button)
+                client.elvHandled.close[button] = true
+            end,
+        }
+        ElvUI = {
+            {
+                media = { bordercolor = { 0.1, 0.1, 0.1 } },
+                GetModule = function(_, name)
+                    assert(name == "Skins")
+                    return skins
+                end,
+            },
+        }
+    end
+
+    -- The libraries keep themselves in globals; a fresh client starts without any.
+    LibStub, ChatThrottleLib = nil, nil
+    local ns = {}
+    for _, file in ipairs(toc.files) do
+        -- What drives Blizzard frames this client has not gets a stand-in (tests/fakes.lua).
+        local fake = file:gsub("^%./", ""):match("^Libs/([^/]+)/")
+        fake = FAKE_LIBS[fake or ""]
+        if not fake then
+            Chunk(file, opts.dev == true)(addonName, ns)
+        elseif not LibStub:GetLibrary(fake.name, true) then
+            fake.make(client, LibStub:NewLibrary(fake.name, 1))
+        end
+    end
+    -- client.Addon: the addon object, which is also the namespace the client hands its files.
+    client.Addon = ns
+
+    ---Delivers an event to every frame registered for it.
+    function client:fire(event, ...)
+        for _, frame in ipairs(self.frames) do
+            if frame.events[event] and frame.scripts.OnEvent then frame.scripts.OnEvent(frame, event, ...) end
+        end
+        return self
+    end
+
+    ---Moves the clock on and runs the timers that came due, in steps of a tenth of a second, so a
+    ---timer set by another one runs too.
+    function client:advance(seconds)
+        local till = self.time + seconds
+        while self.time < till - 0.001 do
+            self.time = math.min(till, self.time + 0.1)
+            local due = {}
+            for i = #self.timers, 1, -1 do
+                local timer = self.timers[i]
+                if timer.cancelled then
+                    table.remove(self.timers, i)
+                elseif timer.at <= self.time + 0.001 then
+                    table.insert(due, 1, timer)
+                    if timer.every then
+                        timer.at = timer.at + timer.every
+                    else
+                        table.remove(self.timers, i)
+                    end
+                end
+            end
+            for _, timer in ipairs(due) do
+                timer.callback()
+            end
+            -- ChatThrottleLib sends what it held back as frames go by.
+            local throttle = ChatThrottleLib.Frame
+            if throttle.shown then throttle.scripts.OnUpdate(throttle, 0.1) end
+        end
+        return self
+    end
+
+    ---The next frame drawn: every shown frame's OnUpdate runs.
+    function client:nextFrame()
+        for _, frame in ipairs(self.frames) do
+            local onUpdate = frame.scripts.OnUpdate
+            if frame.shown and onUpdate then onUpdate(frame, 0.016) end
+        end
+        return self
+    end
+
+    ---What the client does at login: ADDON_LOADED, PLAYER_LOGIN, then the loading screen ends.
+    function client:login()
+        self:fire("ADDON_LOADED", "SomeOtherAddon")
+        self:fire("ADDON_LOADED", addonName)
+        self.loggedIn = true
+        self:fire("PLAYER_LOGIN")
+        self:fire("PLAYER_ENTERING_WORLD", true, false)
+        return self:advance(1)
+    end
+
+    function client:logout()
+        return self:fire("PLAYER_LOGOUT")
+    end
+
+    ---Sets the group: the members after the player, as party units, or with `raid` as raid units
+    ---(raid1 is the player). A member: { name, surname?, class, level?, subgroup?, leader?,
+    ---assistant?, offline?, dead?, away?, far?, buffs?, hidden? }.
+    ---@param members table[]
+    ---@param raid boolean?
+    function client:group(members, raid)
+        local player = self.units.player
+        self.units = { player = player }
+        self.raid = raid or false
+        if raid then self.units.raid1 = player end
+        for i, member in ipairs(members) do
+            member.level = member.level or 60
+            self.units[raid and ("raid" .. (i + 1)) or ("party" .. i)] = member
+        end
+        self:fire("GROUP_ROSTER_UPDATE")
+        return self:advance(1)
+    end
+
+    ---Puts a buff on a unit, for `seconds` (nil: without end), or takes it off.
+    function client:buff(token, spellID, seconds)
+        local unit = self.units[token]
+        unit.buffs = unit.buffs or {}
+        unit.buffs[spellID] = seconds and (seconds == 0 and 0 or self.time + seconds) or nil
+        self:fire("UNIT_AURA", token)
+        return self:advance(0.5)
+    end
+
+    ---An addon message arrives from a group member.
+    function client:receive(sender, text, channel, prefix)
+        self:fire("CHAT_MSG_ADDON", prefix or "PLPWR", text, channel or "PARTY", sender)
+        return self:advance(0.5)
+    end
+
+    ---The texts of the messages sent since the last call, in order.
+    ---@return string[]
+    function client:takeSent()
+        self:advance(4)
+        local out = {}
+        for _, sent in ipairs(self.sent) do
+            out[#out + 1] = sent[2]
+        end
+        wipe(self.sent)
+        return out
+    end
+
+    ---Combat begins or ends. The client says it begins just before it locks the secure frames.
+    function client:combat(on)
+        if on then self:fire("PLAYER_REGEN_DISABLED") end
+        self.inCombat = on
+        if not on then self:fire("PLAYER_REGEN_ENABLED") end
+        return self:advance(0.5)
+    end
+
+    ---Runs a frame's script, as the client does on a click, a drag and so on.
+    function client:run(frame, script, ...)
+        assert(frame.scripts[script], "no " .. script)(frame, ...)
+        return self:advance(0.5)
+    end
+
+    ---Picks the entry of the open menu with this text.
+    function client:pick(text)
+        for _, entry in ipairs(self.menu) do
+            if entry.text == text then
+                entry.callback()
+                return self:advance(0.5)
+            end
+        end
+        error("no menu entry " .. text)
+    end
+
+    ---Runs a line of the addon's slash command the way the chat box does; `command` picks another
+    ---of its commands (the alias), the addon's own name by default.
+    function client:slash(message, command)
+        SlashCmdList["ACECONSOLE_" .. (command or addonName):upper()](message)
+        return self:advance(0.5)
+    end
+
+    function client:printedContains(text)
+        for _, line in ipairs(self.printed) do
+            if line:find(text, 1, true) then return true end
+        end
+        return false
+    end
+
+    return client
+end
+
+function Saved()
+    return _G[TOC_SAVED]
+end

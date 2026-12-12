@@ -1,0 +1,195 @@
+local _, ns = ...
+
+-- What the window and the bar share: names, icons and colours for what is in the plan, how a player
+-- does in a cell, and the cells' tooltip.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+local status = Addon.status
+
+-- A cell's fill by how it is doing.
+---@type table<string, number[]>
+Addon.STATUS_COLORS = {
+    [status.none] = { 0, 0, 0, 0 },
+    [status.unknown] = { 0.45, 0.45, 0.45, 0.55 },
+    [status.missing] = { 0.8, 0.15, 0.1, 0.65 },
+    [status.some] = { 0.85, 0.65, 0.1, 0.6 },
+    [status.good] = { 0.15, 0.65, 0.2, 0.55 },
+}
+
+-- The paladins' colours, by their place in the alphabet, so everyone sees the same ones.
+local PALADIN_COLORS = {
+    { 0.96, 0.55, 0.73 },
+    { 0.4, 0.78, 1 },
+    { 1, 0.82, 0.3 },
+    { 0.55, 0.9, 0.55 },
+    { 0.78, 0.62, 1 },
+    { 1, 0.6, 0.35 },
+    { 0.45, 0.9, 0.85 },
+    { 0.85, 0.85, 0.85 },
+}
+
+local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"
+local PET_ICON = "Interface\\Icons\\Ability_Hunter_BeastCall"
+local GREY = { 0.6, 0.6, 0.6 }
+
+---@param class string
+---@return string
+function Addon.ClassName(class)
+    return class == Addon.PET and PETS or LOCALIZED_CLASS_NAMES_MALE[class] --[[@as string]]
+end
+
+---Puts a class's icon in a texture.
+---@param texture Texture
+---@param class string
+function Addon.SetClassIcon(texture, class)
+    local coords = CLASS_ICON_TCOORDS[class] --[[@as number[]?]]
+    texture:SetTexture(coords and CLASS_ICONS or PET_ICON)
+    if coords then
+        texture:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+    else
+        texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    end
+end
+
+---A blessing's name without its "Blessing of".
+---@param key string
+---@return string
+function Addon.BlessingName(key)
+    return L["BLESSING_" .. key:upper()]
+end
+
+---@param gift AddonGift
+---@return string|number|nil
+function Addon.GiftIcon(gift)
+    return (C_Spell.GetSpellTexture(gift.ranks[1]))
+end
+
+---An aura's own name.
+---@param key string
+---@return string
+function Addon.AuraName(key)
+    return C_Spell.GetSpellName(Addon.auraDefs[key].ranks[1]) or key
+end
+
+---A name as short as the cells have room for: without the surname or realm.
+---@param name string
+---@return string
+function Addon.ShortName(name)
+    return name:match("^[^ %-]+") or name
+end
+
+---@param name string
+---@return number[]
+function Addon.PaladinColor(name)
+    local place = 1
+    for index, other in ipairs(Addon.plan:Names()) do
+        if other == name then place = index end
+    end
+    return PALADIN_COLORS[(place - 1) % #PALADIN_COLORS + 1]
+end
+
+---Time left in one short word: "14m", "45s".
+---@param expires number
+---@return string
+function Addon.TimeLeft(expires)
+    local seconds = math.max(0, expires - GetTime())
+    if seconds >= 60 then return ("%dm"):format(seconds / 60) end
+    return ("%ds"):format(seconds)
+end
+
+---The short text of a cell: who is short, else the time until the first runs out.
+---@param cell AddonCell
+---@return string
+function Addon.CellText(cell)
+    if cell.total == 0 then return "" end
+    if cell.status == status.good and cell.expires then return Addon.TimeLeft(cell.expires) end
+    return ("%d/%d"):format(cell.have, cell.total)
+end
+
+---The paladin who should give a player this blessing.
+---@param member AddonMember
+---@param key string
+---@return string? name
+function Addon.Giver(member, key)
+    for _, name in ipairs(Addon.plan:Names()) do
+        if Addon.plan.BlessingFor(Addon.plan.paladins[name], member) == key then return name end
+    end
+    return nil
+end
+
+---How one player is doing with a blessing. none: nobody should give it, or nobody can now.
+---@param member AddonMember
+---@param key string
+---@param giver string?
+---@return string status
+---@return number? expires nil without an end
+function Addon.MemberStatus(member, key, giver)
+    if not giver or not member.online or member.dead then return status.none end
+    local buffs = Addon.buffs[member.name]
+    local has = Addon.Coverage.Has(buffs, key, GetTime())
+    if has == nil then return status.unknown end
+    if not has then return status.missing end
+    local expires = buffs[key]
+    return status.good, expires > 0 and expires or nil
+end
+
+---A player's state in words.
+---@param member AddonMember
+---@param key string
+---@param giver string
+---@return string
+local function StateText(member, key, giver)
+    if not member.online then return L.STATE_OFFLINE end
+    if member.dead then return L.STATE_DEAD end
+    local state, expires = Addon.MemberStatus(member, key, giver)
+    if state == status.unknown then return L.STATE_UNKNOWN end
+    if state == status.missing then return L.STATE_MISSING end
+    return expires and Addon.TimeLeft(expires) or L.STATE_HAS
+end
+
+---Opens the tooltip beside a frame, with a title.
+---@param owner Frame
+---@param title string
+function Addon.OpenTooltip(owner, title)
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(title)
+end
+
+---A grey line saying what the mouse does.
+---@param text string
+function Addon.AddHint(text)
+    GameTooltip:AddLine(text, GREY[1], GREY[2], GREY[3], true)
+end
+
+function Addon.CloseTooltip()
+    GameTooltip:Hide()
+end
+
+---The tooltip of a class's or a player's cell: from whom, and how everyone is doing.
+---@param owner Frame
+---@param class string
+---@param key string
+---@param only AddonMember? one player's cell
+---@param hint string?
+function Addon:ShowCellTooltip(owner, class, key, only, hint)
+    self.OpenTooltip(owner, L.CELL_TITLE:format(self.BlessingName(key), self.ClassName(class)))
+    local row = self.coverage.byClass[class]
+    local paladins = row and row.cells[key].paladins
+    if paladins and #paladins > 0 then
+        GameTooltip:AddLine(L.CELL_FROM:format(table.concat(paladins, ", ")), 1, 1, 1)
+    else
+        GameTooltip:AddLine(L.CELL_NOBODY, 1, 1, 1)
+    end
+    for _, member in ipairs(self.members) do
+        local giver = (member == only or not only and member.class == class) and self.Giver(member, key)
+        if giver then
+            local color = self.PaladinColor(giver)
+            local text = StateText(member, key, giver)
+            GameTooltip:AddDoubleLine(member.name, text, color[1], color[2], color[3], 1, 1, 1)
+        end
+    end
+    if hint then self.AddHint(hint) end
+    GameTooltip:Show()
+end

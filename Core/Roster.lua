@@ -1,0 +1,185 @@
+local _, ns = ...
+
+-- Who is in the group: name, class, level, raid group, and whether a blessing can reach them now. On
+-- Era the pets too. The members' tables are reused between reads.
+
+---@type Addon
+local Addon = ns
+
+local JOIN_DELAY = 2 -- seconds after joining before talking, as PallyPower waits
+local RETRY_DELAY = 1 -- seconds until a newcomer the client doesn't know yet is looked at again
+
+---The group in unit order, and the same members by name and by unit.
+---@type AddonMember[]
+Addon.members = {}
+---@type table<string, AddonMember>
+Addon.memberByName = {}
+---@type table<string, AddonMember>
+Addon.memberByUnit = {}
+
+-- Every member ever made, by name.
+---@type table<string, AddonMember>
+local pool = {}
+-- Who said they are of a specialization that hits things (LibSpecialization), by name.
+---@type table<string, boolean>
+local melee = {}
+local inGroup, incomplete = false, false
+
+---A unit's whole name: "First Last" on Forever, where UnitName's second value is the surname;
+---"Name-Realm" on Era for a player from another realm. nil while the client doesn't know it.
+---@param unit string
+---@return string?
+function Addon.FullName(unit)
+    ---@type string?, string?
+    local name, second = UnitName(unit) --[[@as string]]
+    if not Addon.Readable(name) or name == UNKNOWNOBJECT then return nil end
+    if not Addon.Readable(second) or second == "" then return name end
+    return name .. (Addon.isEra and "-" or " ") .. second
+end
+
+---What a unit function answers; false when the client hides it.
+---@param value GameValue
+---@return boolean
+local function Yes(value)
+    return Addon.Readable(value) and value == true
+end
+
+---What changes without a roster event.
+---@param member AddonMember
+local function ReadState(member)
+    local unit = member.unit
+    member.online = Yes(UnitIsConnected(member.owner or unit))
+    local dead, visible = Yes(UnitIsDeadOrGhost(unit)), Yes(UnitIsVisible(unit))
+    -- Back in sight or back to life: what was read before says nothing any more.
+    if visible and (not member.visible or dead ~= member.dead) then Addon:BuffsChanged(member) end
+    member.dead, member.visible = dead, visible
+    member.level = UnitLevel(unit)
+end
+
+---@param unit string
+---@param name string
+---@param class string
+---@param subgroup number
+---@param owner string? a pet's owner's unit
+local function Add(unit, name, class, subgroup, owner)
+    local member = pool[name]
+    if not member then
+        member = { name = name } --[[@as AddonMember]]
+        pool[name] = member
+    end
+    member.unit, member.class, member.subgroup, member.owner = unit, class, subgroup, owner
+    member.melee = melee[name] or false
+    member.visible = false
+    table.insert(Addon.members, member)
+    Addon.memberByName[name] = member
+    Addon.memberByUnit[unit] = member
+    ReadState(member)
+end
+
+---Adds a unit, and on Era its pet. A pet's name has its owner's behind it: two can be called Cat.
+---@param unit string
+---@param pet string its pet's unit
+---@param subgroup number
+local function AddUnit(unit, pet, subgroup)
+    if not UnitExists(unit) then return end
+    local name, _, class = Addon.FullName(unit), UnitClass(unit)
+    if not name or not class then
+        incomplete = true
+        return
+    end
+    Add(unit, name, class, subgroup)
+    local petName = Addon.isEra and UnitExists(pet) and Addon.FullName(pet)
+    if petName then Add(pet, ("%s (%s)"):format(petName, name), Addon.PET, subgroup, unit) end
+end
+
+---@param name string
+---@return boolean
+local function IsMember(name)
+    return Addon.memberByName[name] ~= nil
+end
+
+---Forgets the paladins of the plan who are not in the group, once the client knows everyone's name.
+function Addon:PrunePlan()
+    if not incomplete then self.plan:Prune(IsMember) end
+end
+
+---Reads the group anew. Joining one starts the talking with the other paladins.
+function Addon:ReadRoster()
+    wipe(self.members)
+    wipe(self.memberByName)
+    wipe(self.memberByUnit)
+    incomplete = false
+    if IsInRaid() then
+        for i = 1, GetNumGroupMembers() do
+            local _, _, subgroup = GetRaidRosterInfo(i)
+            AddUnit("raid" .. i, "raidpet" .. i, subgroup or 1)
+        end
+    else
+        AddUnit("player", "pet", 1)
+        for i = 1, 4 do
+            AddUnit("party" .. i, "partypet" .. i, 1)
+        end
+    end
+    if incomplete then self:Soon("ReadRoster", RETRY_DELAY) end
+    self:PrunePlan()
+    self:QueueRefresh()
+
+    local was = inGroup
+    inGroup = IsInGroup()
+    if inGroup and not was then self:Soon("Greet", JOIN_DELAY) end
+end
+
+---Looks again at what changes without a roster event.
+function Addon:ReadStates()
+    for _, member in ipairs(self.members) do
+        ReadState(member)
+    end
+end
+
+---The raid group a player is in; the one and only outside a raid.
+---@param name string
+---@return number?
+function Addon.GroupOf(name)
+    local member = Addon.memberByName[name]
+    return member and member.subgroup
+end
+
+---Whether a player may change everyone's assignments.
+---@param name string
+---@return boolean
+function Addon.IsLead(name)
+    local member = Addon.memberByName[name]
+    if not member then return false end
+    return Yes(UnitIsGroupLeader(member.unit)) or Yes(UnitIsGroupAssistant(member.unit))
+end
+
+---The group member an addon message came from. The game may give the name with the realm on it, and
+---on Forever perhaps only the first name; that will do when one member has it.
+---@param sender string
+---@return string? name
+function Addon.SenderName(sender)
+    local name = Ambiguate(sender, "none")
+    if Addon.memberByName[name] then return name end
+    ---@type string?
+    local found
+    for _, member in ipairs(Addon.members) do
+        if member.name:match("^%S+") == name then
+            if found then return nil end
+            found = member.name
+        end
+    end
+    return found
+end
+
+---Listens to the specializations the group's players say they have: LibSpecialization, which only
+---Forever's .toc loads.
+function Addon:SetupSpecs()
+    local specs = LibStub("LibSpecialization", true) --[[@as AddonLibSpecialization?]]
+    if not specs then return end
+    specs.RegisterGroup(self, function(specID, _, _, player)
+        local name = self.SenderName(player)
+        if not name then return end
+        melee[name] = self.MELEE_SPECS[specID] or false
+        self.memberByName[name].melee = melee[name]
+    end)
+end

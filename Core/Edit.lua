@@ -1,0 +1,201 @@
+local _, ns = ...
+
+-- Changing the plan from the window: each change is made here, told to the group, and refused when
+-- the group's addons would refuse it too.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+local Wire = Addon.Wire
+
+---Whether you may change a paladin's assignments, by the rule the receivers apply. In a group the
+---game made (battleground, group finder) its leader has no say.
+---@param name string
+---@return boolean
+function Addon:CanEdit(name)
+    if name == self.player then return true end
+    if self.plan.paladins[name].free then return true end
+    return not IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and self.IsLead(self.player)
+end
+
+---@param name string
+---@return boolean
+local function CanEdit(name)
+    return Addon:CanEdit(name)
+end
+
+---The paladins you may change who know a blessing, in order.
+---@param key string
+---@return string[]
+function Addon:PaladinsFor(key)
+    ---@type string[]
+    local names = {}
+    for _, name in ipairs(self.plan:Names()) do
+        if self.plan.paladins[name].known[key] and self:CanEdit(name) then names[#names + 1] = name end
+    end
+    return names
+end
+
+---@param name string
+---@param class string
+---@param key string? nil for none
+local function Assign(name, class, key)
+    Addon.plan.paladins[name].assign[class] = key
+    Addon:Send(Wire.Assign(name, class, key))
+end
+
+---Gives a class a blessing from a paladin, or takes theirs away. A cell needs one paladin: who had it
+---gets what this one gave before, when they know it. False when it may not or can't be.
+---@param name string
+---@param class string
+---@param key string? nil for none
+---@return boolean
+function Addon:SetBlessing(name, class, key)
+    local paladin = self.plan.paladins[name]
+    if not self:CanEdit(name) or (key and not paladin.known[key]) then return false end
+    local before = paladin.assign[class]
+    if key then
+        for other, theirs in pairs(self.plan.paladins) do
+            if other ~= name and theirs.assign[class] == key and self:CanEdit(other) then
+                Assign(other, class, before and theirs.known[before] and before or nil)
+            end
+        end
+    end
+    Assign(name, class, key)
+    self:PlanChanged()
+    return true
+end
+
+---The first of these paladins who gives a class this blessing.
+---@param names string[]
+---@param class string
+---@param key string
+---@return number index 0 for nobody
+local function Holder(names, class, key)
+    for index, name in ipairs(names) do
+        if Addon.plan.paladins[name].assign[class] == key then return index end
+    end
+    return 0
+end
+
+---Nobody you may change gives a class this blessing any more.
+---@param class string
+---@param key string
+function Addon:ClearCell(class, key)
+    for _, name in ipairs(self:PaladinsFor(key)) do
+        if self.plan.paladins[name].assign[class] == key then self:SetBlessing(name, class, nil) end
+    end
+end
+
+---The next paladin who can, then nobody, then the first again.
+---@param class string
+---@param key string
+---@param step number 1 or -1
+function Addon:CycleBlessing(class, key, step)
+    local names = self:PaladinsFor(key)
+    local index = (Holder(names, class, key) + step) % (#names + 1)
+    if index == 0 then
+        self:ClearCell(class, key)
+    else
+        self:SetBlessing(names[index], class, key)
+    end
+end
+
+---Gives one player a blessing of their own from a paladin; the one of their class ends it.
+---@param name string
+---@param member AddonMember
+---@param key string?
+---@return boolean
+function Addon:SetOverride(name, member, key)
+    local paladin = self.plan.paladins[name]
+    if not self:CanEdit(name) or (key and not paladin.known[key]) then return false end
+    ---@type string?
+    local override = key ~= paladin.assign[member.class] and key or nil
+    paladin.overrides[member.name] = override
+    self:SendOverrides(name, { [member.name] = override or false })
+    self:PlanChanged()
+    return true
+end
+
+---@param name string
+---@param aura string? nil for none
+---@return boolean
+function Addon:SetAura(name, aura)
+    local paladin = self.plan.paladins[name]
+    if not self:CanEdit(name) or (aura and not paladin.auras[aura]) then return false end
+    paladin.aura = aura
+    self:Send(Wire.Aura(name, aura))
+    self:PlanChanged()
+    return true
+end
+
+---The next aura a paladin knows, then none, then the first again.
+---@param name string
+---@param step number 1 or -1
+function Addon:CycleAura(name, step)
+    local paladin = self.plan.paladins[name]
+    ---@type string[]
+    local auras = {}
+    local index = 0
+    for _, aura in ipairs(self.AURA_ORDER) do
+        if paladin.auras[aura] then
+            auras[#auras + 1] = aura
+            if aura == paladin.aura then index = #auras end
+        end
+    end
+    self:SetAura(name, auras[(index + step) % (#auras + 1)])
+end
+
+---Makes a paladin's whole part as given, and tells the group what changed.
+---@param name string
+---@param assign table<string, string>
+---@param overrides table<string, string>
+---@param aura string?
+local function SetAll(name, assign, overrides, aura)
+    local paladin = Addon.plan.paladins[name]
+    local before = Wire.Row(name, paladin.assign)
+    Addon.plan:SetRow(name, assign)
+    local row = Wire.Row(name, paladin.assign)
+    if row ~= before then Addon:Send(row) end
+
+    ---@type table<string, string|false>
+    local changes = {}
+    for player in pairs(paladin.overrides) do
+        if not overrides[player] then changes[player] = false end
+    end
+    for player, key in pairs(overrides) do
+        if paladin.overrides[player] ~= key then changes[player] = key end
+    end
+    for player, key in pairs(changes) do
+        paladin.overrides[player] = key or nil
+    end
+    Addon:SendOverrides(name, changes)
+
+    if paladin.aura ~= aura then
+        paladin.aura = aura
+        Addon:Send(Wire.Aura(name, aura))
+    end
+end
+
+---Hands out the blessings and auras over the paladins you may change.
+function Addon:AutoAssignAll()
+    local rows = self.AutoAssign.Blessings(self.plan, self.CLASS_ORDER, CanEdit)
+    if not next(rows) then
+        self:Print(L.NOTHING_TO_ASSIGN)
+        return
+    end
+    local overrides = self.AutoAssign.Overrides(self.plan, rows, self.members)
+    local auras = self.AutoAssign.Auras(self.plan, self.GroupOf, CanEdit)
+    for name, assign in pairs(rows) do
+        SetAll(name, assign, overrides[name], auras[name])
+    end
+    self:PlanChanged()
+end
+
+---Takes away every assignment of the paladins you may change.
+function Addon:ClearAll()
+    for _, name in ipairs(self.plan:Names()) do
+        if self:CanEdit(name) then SetAll(name, {}, {}, nil) end
+    end
+    self:PlanChanged()
+end

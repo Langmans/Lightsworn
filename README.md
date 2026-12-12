@@ -1,0 +1,114 @@
+# Lightsworn
+
+Paladin blessings by **coverage**: which class has which blessing, from whom, and who still misses
+it. For WoW: Forever and Classic Era. It speaks PallyPower's protocol, so it shares a group with
+PallyPower and Benediction users: you see their assignments and they see yours.
+
+- **The window** (`/lightsworn`): a row per class, a column per blessing. A cell shows the paladin
+  who gives it, how many have it (`4/5`) or when the first runs out (`12m`), in green, yellow or red.
+- **Assign** by clicking a cell, by dragging a paladin onto it, or with the mouse wheel. When a
+  paladin takes another's cell the two swap. **Auto-assign** hands everything out, each blessing to
+  the paladin with the best rank and talents.
+- **One player something else:** click a class to see its players, then a player's cell. A blue corner
+  on the class's cell says somebody differs.
+- **Auras:** each paladin above the matrix shows the aura they hold; click or wheel for another. Two
+  paladins in reach with the same aura turn red.
+- **The bar:** the same matrix as small squares that cast. Yours have a gold border: left-click
+  blesses the class (the greater blessing when you know it and have a Symbol of Kings), right-click
+  the one player who needs it most, at the highest rank their level allows. The most urgent one glows.
+- **A key** for the most urgent blessing: Options > Key Bindings > AddOns > Lightsworn.
+- **ElvUI:** with ElvUI loaded, everything takes ElvUI's look.
+
+You may change your own assignments; the group's leader and assistants everyone's; and anyone those
+of a paladin with *free assign* on. In a battleground or finder group only your own.
+
+On Forever the bar moves and scales in the game's Edit Mode, per layout. On Era drag it by its handle.
+
+## Commands
+
+`/lightsworn`, or `/lsw`:
+
+| Command | Does |
+|---|---|
+| (nothing) | opens or closes the window |
+| `auto` | hands out the blessings and auras |
+| `clear` | takes away every assignment |
+| `bar always\|group\|never` | when the bar shows |
+| `options` | opens the options |
+
+## Limits of the game
+
+- In combat no addon may change what a button casts or on whom: the bar's colours keep up, its casts
+  are those from before the fight.
+- Forever hides buffs from addons at times. The last ones read stand until the game shows them again,
+  and still run out on time.
+- Forever also shuts addons out of the chat at times. What there was to say is sent when it opens.
+
+## How it works
+
+Everything turns around three tables: the **plan** (who gives what), the **members** with their
+**buffs**, and the **coverage** computed from them. A change in the first two asks for a refresh; a
+burst of them gives one. The window and the bar only draw the coverage.
+
+| File | Does |
+|---|---|
+| `Core\Addon.lua` | the addon object, saved data, events, the refresh |
+| `Core\Data.lua` | blessings, auras, classes and priorities of this client |
+| `Core\Wire.lua` | PallyPower's messages to tables and back |
+| `Core\Plan.lua` | the plan, and who may change whom |
+| `Core\Coverage.lua` | the matrix's data |
+| `Core\AutoAssign.lua` | the automatic assignment |
+| `Core\Roster.lua`, `Buffs.lua`, `Spells.lua` | the group, its blessings, your own spells |
+| `Core\Comm.lua` | talking to the group |
+| `Core\Edit.lua` | changes made here: checked, made, sent |
+| `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
+| `UI\Skin.lua` | the look, plain or ElvUI's |
+| `UI\Common.lua` | names, colours and tooltips both frames use |
+| `UI\Matrix.lua`, `UI\Bar.lua` | the window; the bar and the key |
+
+`Data`, `Wire`, `Plan`, `Coverage` and `AutoAssign` make no game calls.
+
+### Protocol
+
+PallyPower's, prefix `PLPWR`, raw text on the group's channel through ChatThrottleLib. A digit is a
+blessing: 1 Wisdom, 2 Might, 3 Kings, 4 Salvation, 5 Light, 6 Sanctuary. Classes go in the order
+Warrior, Rogue, Priest, Druid, Paladin, Hunter, Mage, Warlock, and ninth Shaman (Forever) or pets (Era).
+
+| Message | Says |
+|---|---|
+| `REQ` | tell me what you have |
+| `SELF <rank+talent per blessing>@<digit per class>` | what I can give and to whom; `n` is none |
+| `ASELF <rank+talent per aura>@<aura>` | the same for auras |
+| `FREEASSIGN YES\|NO \| SYMCOUNT <n> \| COOLDOWNS:…` | my status |
+| `ASSIGN <paladin> <class> <blessing>` | one cell; 0 is none |
+| `PASSIGN <paladin>@<digit per class>` | a whole row |
+| `MASSIGN <paladin> <blessing>` | one blessing for every class |
+| `NASSIGN <paladin> <class> <player> <blessing>@…` | single players; a space in a name is `_` |
+| `AASSIGN <paladin> <aura>` | an aura |
+| `CLEAR [SKIP]` | take everything away (`SKIP`: but the auras) |
+
+### Messages for other addons
+
+Through AceEvent: `LIGHTSWORN_PLAN_CHANGED` (an assignment, override or aura changed, here or by the
+group) and `LIGHTSWORN_COVERAGE_CHANGED` (the coverage was computed again). The addon object is
+`LibStub("AceAddon-3.0"):GetAddon("Lightsworn")`, with `plan` and `coverage` to read.
+
+## Development
+
+`tests\check.lua` runs StyLua, WoW Lua LS and the busted specs, with 100% line and type coverage;
+`tests\setup-lua.ps1` builds the Lua it needs. `tests\wow.lua` is a simulated client, Forever or Era.
+In the game, `InGame\Tests.lua` checks with [WoWUnit](https://github.com/Jaliborc/WoWUnit) what that
+client only assumes.
+
+A copy straight from the repository has a *Dev screenshots* switch in its options: the first time each
+kind of moment happens it says so in chat and takes one screenshot.
+
+### Renaming
+
+Every name the game or another addon sees comes from the folder's name. A rename is: the folder, the two
+`.toc` files (their names and `SavedVariables`), `Bindings.xml`, the rockspec, `.wowluarc.json` and
+the texts here. `tests\names_spec.lua` guards it.
+
+## License
+
+MIT. Libraries keep their own.

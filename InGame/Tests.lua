@@ -1,0 +1,66 @@
+--@debug@
+local _, ns = ...
+
+-- Tests that run in the game, through WoWUnit (an addon of its own: install it to run them). They
+-- check what only the real client can say and the busted specs' test client assumes: that the calls
+-- exist, what they return, and that the spell IDs in Core\Data.lua are this client's.
+-- tests/ingame_spec.lua runs the same tests on the test client.
+
+local Unit = WoWUnit
+if not Unit then return end
+
+---@type Addon
+local Addon = ns
+local AreEqual, IsTrue, Exists = Unit.AreEqual, Unit.IsTrue, Unit.Exists
+local Tests = Unit(Addon.NAME, "PLAYER_LOGIN")
+
+function Tests:CallsExist()
+    Exists(C_UnitAuras.GetAuraDataByIndex)
+    Exists(C_Spell.IsSpellInRange)
+    Exists(C_SpellBook.IsSpellKnown)
+    Exists(C_ChatInfo.RegisterAddonMessagePrefix)
+    Exists(MenuUtil.CreateContextMenu)
+    Exists(CLASS_ICON_TCOORDS)
+    Exists(PETS)
+end
+
+function Tests:EverySpellIsKnownToTheClient()
+    for _, defs in ipairs({ Addon.blessingDefs, Addon.auraDefs }) do
+        for _, def in pairs(defs) do
+            for _, id in ipairs(def.ranks) do
+                Exists(C_Spell.GetSpellName(id))
+            end
+            Exists(C_Spell.GetSpellTexture(def.ranks[1]))
+        end
+    end
+end
+
+function Tests:TheRanksOfABlessingShareItsName()
+    local might = Addon.blessingDefs.might.ranks
+    AreEqual(C_Spell.GetSpellName(might[1]), C_Spell.GetSpellName(might[#might]))
+end
+
+function Tests:YouAreInTheGroup()
+    Exists(Addon.memberByName[Addon.player])
+end
+
+function Tests:YourOwnNameIsWhole()
+    local first, second = UnitName("player")
+    local whole = not Addon.isEra and second and second ~= "" and first .. " " .. second or first
+    AreEqual(whole, Addon.player)
+end
+
+function Tests:ASecureButtonTakesACast()
+    local button = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
+    button:SetAttribute("spell1", "test")
+    AreEqual("test", button:GetAttribute("spell1"))
+    button:Hide()
+end
+
+function Tests:TheSelfMessageReadsBack()
+    local text = Addon.Wire.Self({ might = { rank = 7, talent = 5 } }, { WARRIOR = "might" })
+    local message = Addon.Wire.Decode(text) --[[@as AddonMessage]]
+    AreEqual(5, message.known.might.talent)
+    IsTrue(message.assign.WARRIOR == "might")
+end
+--@end-debug@

@@ -1,0 +1,126 @@
+local _, ns = ...
+
+-- Talking with the group's PallyPower, Benediction and Lightsworn users: PallyPower's messages as raw
+-- addon messages through ChatThrottleLib. Forever can shut addons out of the chat for a while; what
+-- there was to say waits until it opens.
+
+---@type Addon
+local Addon = ns
+local Wire = Addon.Wire
+
+local ANSWER_DELAY = 1 -- seconds to gather several questions, or changes of your own, into one answer
+
+-- Texts waiting for the chat to open.
+---@type string[]
+local waiting = {}
+-- Your spells and assignments as last told.
+local toldSelf, toldAuras = "", ""
+
+---The group's channel, nil when alone.
+---@return string?
+local function Channel()
+    if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then return "INSTANCE_CHAT" end
+    if IsInRaid() then return "RAID" end
+    return IsInGroup() and "PARTY" or nil
+end
+
+---@return boolean
+local function ChatClosed()
+    return C_ChatInfo.InChatMessagingLockdown ~= nil and C_ChatInfo.InChatMessagingLockdown()
+end
+
+---Sends a text to the group, if there is one.
+---@param text string
+function Addon:Send(text)
+    local channel = Channel()
+    if not channel then return end
+    if ChatClosed() then
+        waiting[#waiting + 1] = text
+        return
+    end
+    ChatThrottleLib:SendAddonMessage("NORMAL", Wire.PREFIX, text, channel)
+end
+
+---The chat may have opened: says what was waiting.
+function Addon:SendWaiting()
+    if ChatClosed() then return end
+    for _, text in ipairs(waiting) do
+        self:Send(text)
+    end
+    wipe(waiting)
+end
+
+---Sends a paladin's overrides for players of the group.
+---@param name string
+---@param overrides table<string, string|false> player -> blessing, false to take it away
+function Addon:SendOverrides(name, overrides)
+    ---@type AddonOverride[]
+    local list = {}
+    for player, key in pairs(overrides) do
+        local member = self.memberByName[player]
+        if member then list[#list + 1] = { player = player, class = member.class, key = key or nil } end
+    end
+    for _, text in ipairs(Wire.Overrides(name, list)) do
+        self:Send(text)
+    end
+end
+
+---Tells the group your free assign setting and your symbols.
+function Addon:SendStatus()
+    local me = self.me --[[@as AddonPaladin]]
+    self:Send(Wire.Status(me.free, me.symbols))
+end
+
+---Tells the group what you can give and whom.
+function Addon:Announce()
+    local me = self.me
+    if not me then return end
+    toldSelf, toldAuras = Wire.Self(me.known, me.assign), Wire.Auras(me.auras, me.aura)
+    self:Send(toldSelf)
+    self:Send(toldAuras)
+    self:SendStatus()
+    self:SendOverrides(me.name, me.overrides)
+end
+
+---Announces when your spells are no longer what you told.
+function Addon:AnnounceChanges()
+    local me = self.me
+    if not me then return end
+    if Wire.Self(me.known, me.assign) ~= toldSelf or Wire.Auras(me.auras, me.aura) ~= toldAuras then
+        self:Soon("Announce", ANSWER_DELAY)
+    end
+end
+
+---Just joined: says who you are and asks the same.
+function Addon:Greet()
+    self:Announce()
+    self:Send(Wire.REQ)
+end
+
+---@param _ string the event
+---@param prefix string
+---@param text string
+---@param _channel string
+---@param sender string
+function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
+    if prefix ~= Wire.PREFIX or not self.Readable(text) or not self.Readable(sender) then return end
+    local name = self.SenderName(sender)
+    if not name or name == self.player then return end
+    local message = Wire.Decode(text)
+    if not message then return end
+    if message.kind == Wire.kinds.req then
+        self:Soon("Announce", ANSWER_DELAY)
+    elseif self.plan:Apply(name, message, self.IsLead) then
+        -- A leader's message can name someone who has just left.
+        self:PrunePlan()
+        self:PlanChanged()
+    end
+end
+
+function Addon:SetupComm()
+    C_ChatInfo.RegisterAddonMessagePrefix(Wire.PREFIX)
+    self:RegisterEvent("CHAT_MSG_ADDON", "OnAddonMessage")
+    if C_EventUtils.IsEventValid("ADDON_RESTRICTION_STATE_CHANGED") then
+        self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", "SendWaiting")
+    end
+end
