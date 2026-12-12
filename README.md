@@ -44,6 +44,16 @@ On Classic Era there is more to give, and pets to give it to:
 A cell in pale green with `+1` is a blessing somebody has though nobody is assigned to it, from a
 paladin outside the group for instance.
 
+## Options
+
+`/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
+
+![The options window on its General page: free assign; the bar's when, glow, lock, scale, from how many players the greater blessing is cast, and when Righteous Fury counts as missing; the window's scale and the minimap button](media/options.svg)
+
+**Profiles** keeps different settings per character or shares them.
+
+## With other paladin addons
+
 Run one paladin addon at a time in a group: with PallyPower or PP Forever next to Lightsworn both tell
 the group your assignments, and they may differ.
 
