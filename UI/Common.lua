@@ -172,6 +172,32 @@ function Addon.CloseTooltip()
     GameTooltip:Hide()
 end
 
+---How well a paladin knows a spell, in words.
+---@param spell AddonKnown
+---@return string
+function Addon.RankText(spell)
+    if spell.talent > 0 then return L.RANK_TALENT:format(spell.rank, spell.talent) end
+    return L.RANK:format(spell.rank)
+end
+
+---A line for who gives a blessing, with their rank of it.
+---@param name string
+---@param key string
+local function AddGiver(name, key)
+    local paladin = Addon.plan.paladins[name]
+    local spell = paladin and paladin.known[key]
+    GameTooltip:AddDoubleLine(
+        L.CELL_FROM:format(name),
+        spell and Addon.RankText(spell) or "",
+        1,
+        1,
+        1,
+        GREY[1],
+        GREY[2],
+        GREY[3]
+    )
+end
+
 ---The tooltip of a class's or a player's cell: from whom, and how everyone is doing.
 ---@param owner Frame
 ---@param class string
@@ -182,8 +208,15 @@ function Addon:ShowCellTooltip(owner, class, key, only, hint)
     self.OpenTooltip(owner, L.CELL_TITLE:format(self.BlessingName(key), self.ClassName(class)))
     local row = self.coverage.byClass[class]
     local cell = row and row.cells[key]
-    local from = cell and (#cell.paladins > 0 and table.concat(cell.paladins, ", ") or cell.giver)
-    GameTooltip:AddLine(from and L.CELL_FROM:format(from) or L.CELL_NOBODY, 1, 1, 1)
+    if cell and #cell.paladins > 0 then
+        for _, name in ipairs(cell.paladins) do
+            AddGiver(name, key)
+        end
+    elseif cell and cell.giver then
+        AddGiver(cell.giver, key)
+    else
+        GameTooltip:AddLine(L.CELL_NOBODY, 1, 1, 1)
+    end
     for _, member in ipairs(self.members) do
         if member == only or not only and member.class == class then
             local giver = self.Giver(member, key)

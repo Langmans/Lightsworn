@@ -32,7 +32,7 @@ L.OVERRIDE_CLEAR = "As the rest of the class"
 
 -- Tooltips. A cell's title: blessing, class.
 L.CELL_TITLE = "%s: %s"
--- Who gives it; %s is a list of names.
+-- Who gives it, a line each with their rank on the right; %s is a name.
 L.CELL_FROM = "From %s"
 L.CELL_NOBODY = "Nobody is assigned"
 -- A player's state on the right of their name, when there is no time to show.
@@ -53,7 +53,7 @@ L.OWN_AURA_NONE = "No aura is assigned to you"
 L.OWN_AURA_HINT = "Click: cast it."
 L.OWN_FURY_HINT = "Left-click: cast it. Right-click: take it off, out of combat."
 L.OWN_FURY_EXTRA = "It is on, but you don't tank."
--- A paladin above the matrix: the rank of a spell, and the talent points in its improved version.
+-- The rank a paladin has of a spell, and the talent points in its improved version.
 L.RANK = "rank %d"
 L.RANK_TALENT = "rank %d, improved +%d"
 L.AURA_CONFLICT = "Another paladin in reach holds the same aura."

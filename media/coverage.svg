@@ -179,7 +179,7 @@
   <!-- The tooltip of the square that glows -->
   <rect class="ttBox" x="540" y="267" width="340" height="101" rx="4"/>
   <text class="ttTitle" x="551" y="284">Wisdom: Mage</text>
-  <text class="white" x="551" y="299">From Aldo Dawn</text>
+  <text class="white" x="551" y="299">From Aldo Dawn</text><text class="hint" x="869" y="299" text-anchor="end">rank 5</text>
   <text class="aldo" x="551" y="314">Mira Vale</text><text class="right" x="869" y="314">missing</text>
   <text class="aldo" x="551" y="329">Nox Ember</text><text class="right" x="869" y="329">missing</text>
   <text class="hint" x="551" y="344">Left-click: bless the class. Right-click: bless the one</text>

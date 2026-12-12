@@ -255,8 +255,7 @@ end
 ---@param label string
 ---@param spell AddonKnown
 local function AddSpell(label, spell)
-    local text = spell.talent > 0 and L.RANK_TALENT:format(spell.rank, spell.talent) or L.RANK:format(spell.rank)
-    GameTooltip:AddDoubleLine(label, text, 1, 1, 1, 0.8, 0.8, 0.8)
+    GameTooltip:AddDoubleLine(label, Addon.RankText(spell), 1, 1, 1, 0.8, 0.8, 0.8)
 end
 
 ---What a paladin can do, and why you can't change them.

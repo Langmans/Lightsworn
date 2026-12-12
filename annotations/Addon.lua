@@ -116,6 +116,7 @@
 ---@field OpenTooltip fun(owner: Frame, title: string)
 ---@field AddHint fun(text: string)
 ---@field CloseTooltip fun()
+---@field RankText fun(spell: AddonKnown): string
 ---@field ShowCellTooltip fun(self: Addon, owner: Frame, class: string, key: string, only: AddonMember?, hint: string?)
 ---@field window AddonWindow
 ---@field SetupMatrix fun(self: Addon)

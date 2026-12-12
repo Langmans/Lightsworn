@@ -256,7 +256,16 @@ describe("the window", function()
         assert.are.equal("Aldo", might.who.text)
         assert.is_true(might.corner.shown)
         client:run(might.frame, "OnEnter")
-        assert.is_true(tooltipHas(client, "From " .. ME))
+        assert.is_true(tooltipHas(client, "From " .. ME, "rank 1"))
+    end)
+
+    it("a cell's tooltip has a line with the rank for each paladin who gives it", function()
+        Addon:SetBlessing(BO, "WARRIOR", "might")
+        client:advance(0.5):run(cell(window, "WARRIOR", "might").frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "From " .. BO, "rank 7, improved +5"))
+        Addon.plan.paladins[BO].known.might = nil
+        client:run(cell(window, "WARRIOR", "might").frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "From " .. BO, ""), "a paladin whose ranks are not in yet")
     end)
 
     it("a chip without improved blessings has its name in the middle", function()
