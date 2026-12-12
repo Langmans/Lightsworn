@@ -40,7 +40,7 @@ You may change your own assignments; the group's leader and assistants everyone'
 of a paladin with *free assign* on. In a battleground or finder group only your own.
 
 To move the bar, put the mouse on it out of combat and drag it by the strip that comes up above it. A
-click on the strip opens the window, a right-click the options, which lock the bar and scale it. A
+click on the strip opens the window, a right-click the options, which lock the bar, size its buttons and scale it. A
 right-click beside your aura and Righteous Fury opens the window too.
 
 On Classic Era there is more to give, and pets to give it to:
@@ -54,7 +54,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: free assign; the bar's when, glow, lock, scale, from how many players the greater blessing is cast, and when Righteous Fury counts as missing; the window's scale and the minimap button](media/options.svg)
+![The options window on its General page: free assign; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, and when Righteous Fury counts as missing; the window's scale and the minimap button](media/options.svg)
 
 **Profiles** keeps different settings per character or shares them.
 

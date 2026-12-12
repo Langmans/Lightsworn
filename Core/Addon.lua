@@ -65,6 +65,7 @@ local DEFAULTS = {
         windowScale = 1,
         window = {},
         barScale = 1,
+        barSize = 18,
         barPlace = {},
         -- The players a class needs for the greater blessing. On Era it lasts longer than the plain
         -- one, on Forever as long.

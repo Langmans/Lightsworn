@@ -12,7 +12,7 @@ local Skin = Addon.Skin
 local status = Addon.status
 local barModes = Addon.barModes
 
-local SQUARE, GAP, HANDLE, LABEL_WIDTH, PAD = 18, 2, 10, 34, 3
+local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 10, 34, 3
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local DARK = 0.4 -- an icon whose square casts nothing, as dark as an unusable one on an action bar
 
@@ -47,16 +47,29 @@ local function NewCaster(name, parent, template)
     return button
 end
 
+---Makes a square or a row's icon as large as the settings say.
+---@param part AddonSquare|AddonRowFrame
+---@param size number
+---@return boolean changed its place has to follow
+local function Resize(part, size)
+    if part.size == size then return false end
+    part.size = size
+    part.frame:SetSize(size, size)
+    return true
+end
+
+---A square without a size yet.
 ---@param parent Frame
 ---@param ShowTooltip fun()
 ---@return AddonSquare
 local function NewSquare(parent, ShowTooltip)
     local frame = NewCaster(nil, parent, "SecureActionButtonTemplate,BackdropTemplate")
-    frame:SetSize(SQUARE, SQUARE)
     Skin.Box(frame)
     local square = { frame = frame } --[[@as AddonSquare]]
-    square.icon = Skin.Icon(frame, SQUARE - 2)
-    square.icon:SetPoint("CENTER")
+    square.icon = frame:CreateTexture(nil, "ARTWORK")
+    Skin.Crop(square.icon)
+    square.icon:SetPoint("TOPLEFT", 1, -1)
+    square.icon:SetPoint("BOTTOMRIGHT", -1, 1)
     -- The colour lies over the icon.
     square.fill = frame:CreateTexture(nil, "ARTWORK", nil, 1)
     square.fill:SetPoint("TOPLEFT", 1, -1)
@@ -125,7 +138,6 @@ local function NewOwnRow(bar)
     local rest = CreateFrame("Button", nil, bar) --[[@as Button]]
     rest:SetPoint("TOPLEFT", own.fury.frame, "TOPRIGHT", GAP, 0)
     rest:SetPoint("TOPRIGHT", -PAD, -PAD)
-    rest:SetHeight(SQUARE)
     rest:RegisterForClicks("RightButtonUp")
     rest:SetScript("OnClick", function()
         Addon:ToggleWindow()
@@ -145,7 +157,6 @@ end
 ---@return AddonRowFrame
 local function NewRow(bar)
     local frame = CreateFrame("Frame", nil, bar.frame)
-    frame:SetSize(SQUARE, SQUARE)
     local row = { frame = frame, cells = {} } --[[@as AddonRowFrame]]
     row.icon = frame:CreateTexture(nil, "ARTWORK")
     row.icon:SetAllPoints()
@@ -272,10 +283,14 @@ local function Missing(data)
     return data.total - data.have - data.unknown
 end
 
----Gives your own squares their casts. Returns the one that needs a click now.
+---Gives your own squares their size and casts. Returns the one that needs a click now.
 ---@param own AddonOwnRow
+---@param size number
 ---@return AddonSquare?
-local function LayOutOwn(own)
+local function LayOutOwn(own, size)
+    Resize(own.aura, size)
+    Resize(own.fury, size)
+    own.rest:SetHeight(size)
     local key = Addon.me and Addon.me.aura
     local aura, fury = Addon:OwnAuraSpell(), Addon:FurySpell()
     SetCast(own.aura.frame, "1", aura, aura and "player")
@@ -291,11 +306,26 @@ local function LayOutOwn(own)
     return nil
 end
 
+---Takes the glow off before its square changes size: it keeps the size it was made at. On a hidden
+---square it goes at once, without fading.
+---@param bar AddonBar
+local function DropGlow(bar)
+    local frame = bar.glowing
+    if not frame then return end
+    frame:Hide()
+    LibStub("LibButtonGlow-1.0").HideOverlayGlow(frame)
+    frame:Show()
+    bar.glowing = nil
+end
+
 ---Lays out the rows and gives the squares their casts. Only out of combat.
 ---@param bar AddonBar
 local function LayOut(bar)
     local columns = Addon.coverage.columns
-    local mine = LayOutOwn(bar.own)
+    local size = Addon.db.profile.barSize --[[@as number]]
+    local step = size + GAP
+    if bar.own.aura.size ~= size then DropGlow(bar) end
+    local mine = LayOutOwn(bar.own, size)
     ---@type AddonSquare?, string?, number
     local urgent, unit, most = mine, mine and "player", mine and math.huge or 0
     bar.count = #Addon.coverage.rows
@@ -303,20 +333,26 @@ local function LayOut(bar)
         local row = bar.rows[index]
         if not row then
             row = NewRow(bar)
-            row.frame:SetPoint("TOPLEFT", PAD, -(PAD + index * (SQUARE + GAP)))
             bar.rows[index] = row
+        end
+        if Resize(row, size) then
+            row.frame:ClearAllPoints()
+            row.frame:SetPoint("TOPLEFT", PAD, -(PAD + index * step))
         end
         row.class = data.class
         Addon.SetClassIcon(row.icon, data.class)
         row.label:ClearAllPoints()
-        row.label:SetPoint("LEFT", row.frame, "RIGHT", #columns * (SQUARE + GAP) + 4, 0)
+        row.label:SetPoint("LEFT", row.frame, "RIGHT", #columns * step + 4, 0)
         row.frame:Show()
         for column, key in ipairs(columns) do
             local square = row.cells[column]
             if not square then
                 square = NewCell(row)
-                square.frame:SetPoint("LEFT", row.frame, "RIGHT", GAP + (column - 1) * (SQUARE + GAP), 0)
                 row.cells[column] = square
+            end
+            if Resize(square, size) then
+                square.frame:ClearAllPoints()
+                square.frame:SetPoint("LEFT", row.frame, "RIGHT", GAP + (column - 1) * step, 0)
             end
             square.class, square.key = data.class, key
             square.icon:SetTexture(Addon.GiftIcon(Addon.blessingDefs[key]))
@@ -335,10 +371,7 @@ local function LayOut(bar)
     for index = bar.count + 1, #bar.rows do
         bar.rows[index].frame:Hide()
     end
-    bar.frame:SetSize(
-        2 * PAD + SQUARE + #columns * (SQUARE + GAP) + 4 + LABEL_WIDTH,
-        2 * PAD - GAP + (1 + bar.count) * (SQUARE + GAP)
-    )
+    bar.frame:SetSize(2 * PAD + size + #columns * step + 4 + LABEL_WIDTH, 2 * PAD - GAP + (1 + bar.count) * step)
 
     SetCast(bar.bless, "", urgent and urgent.frame:GetAttribute("spell1"), unit)
     local glow = LibStub("LibButtonGlow-1.0") --[[@as AddonLibButtonGlow]]

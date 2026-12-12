@@ -492,6 +492,37 @@ describe("the bar", function()
         assert.is_true(dark(kings), "nobody in reach")
     end)
 
+    it("its squares are as large as set, and the bar with them, after combat when in it", function()
+        local square, aura, warriors = cell(bar, "WARRIOR", "kings"), bar.own.aura, row(bar, "WARRIOR")
+        local function size(pixels)
+            Addon.db.profile.barSize = pixels
+            Addon:ApplySettings()
+        end
+        local function sizes()
+            return { square.frame.width, aura.frame.height, warriors.frame.width, bar.own.rest.height }
+        end
+        local columns, rows = #Addon.coverage.columns, 1 + bar.count
+        assert.are.same({ 18, 18, 18, 18 }, sizes())
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        client:advance(0.5)
+        assert.is_true(client.glowing[square.frame])
+        local width, height, top = bar.frame.width, bar.frame.height, -warriors.frame.points[1][3]
+        size(30)
+        assert.are.same({ 30, 30, 30, 30 }, sizes())
+        assert.is_true(client.glowing[square.frame])
+        assert.is_true(square.frame.shown)
+        assert.are.equal(width + (1 + columns) * 12, bar.frame.width)
+        assert.are.equal(height + rows * 12, bar.frame.height)
+        assert.are.equal(1, #warriors.frame.points)
+        assert.is_true(-warriors.frame.points[1][3] > top)
+        client:combat(true)
+        size(24)
+        assert.are.equal(30, square.frame.width)
+        client:combat(false):advance(0.5)
+        assert.are.equal(24, square.frame.width)
+        assert.are.same({}, client.errors)
+    end)
+
     it("its handle opens the window", function()
         client:run(bar.handle, "OnClick")
         assert.is_true(Addon.window.frame.shown)

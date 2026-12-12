@@ -274,6 +274,7 @@
 ---@field frame Button
 ---@field fill Texture
 ---@field icon Texture on the bar only
+---@field size? number its width and height on the bar
 
 ---The bar's squares for yourself.
 ---@class AddonOwnRow
@@ -293,6 +294,7 @@
 
 ---@class AddonRowFrame
 ---@field frame Frame
+---@field size? number the icon's width and height (bar)
 ---@field toggle Texture a class's plus or minus (window)
 ---@field icon Texture
 ---@field label FontString
@@ -353,6 +355,7 @@
 ---@field windowScale number
 ---@field window AddonPlace
 ---@field barScale number
+---@field barSize number a square's width and height
 ---@field barPlace AddonPlace
 ---@field greaterFrom number players a class needs for the greater blessing
 ---@field furyMode string an Addon.furyModes value

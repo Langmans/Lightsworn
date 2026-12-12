@@ -110,6 +110,8 @@ L.BAR_MODE_ALWAYS = "Always"
 L.BAR_MODE_GROUP = "In a group"
 L.BAR_MODE_NEVER = "Never"
 L.BAR_LOCKED = "Lock the bar's place"
+L.BAR_SIZE = "Button size"
+L.BAR_SIZE_DESC = "The width and height of the bar's squares. The texts stay as they are; the bar's scale makes everything larger."
 L.BAR_SCALE = "Bar scale"
 L.BAR_LOCKED_DESC =
     "Out of combat, the mouse on the bar brings up a strip above it to drag it by. Locked, the strip stays away."
