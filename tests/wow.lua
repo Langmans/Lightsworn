@@ -594,8 +594,8 @@ function NewClient(opts)
     function Region:SetTexture(texture)
         self.texture = texture
     end
-    function Region:SetDesaturated(on)
-        self.desaturated = on
+    function Region:SetVertexColor(r, g, b)
+        self.vertexColor = { r, g, b }
     end
     local function newRegion(fields)
         fields = fields or {}

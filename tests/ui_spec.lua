@@ -437,15 +437,21 @@ describe("the bar", function()
         assert.is_true(tooltipHas(client, "Kings: Warrior"), "a class that left during combat")
     end)
 
-    it("a square has the blessing's icon, grey where nobody gives or has it", function()
-        Addon:SetBlessing(ME, "WARRIOR", "kings")
-        client:advance(0.5)
+    it("a square has the blessing's icon, dark where a click casts nothing", function()
         local kings, wisdom = cell(bar, "WARRIOR", "kings"), cell(bar, "WARRIOR", "wisdom")
+        local function dark(square)
+            return square.icon.vertexColor[1] < 1
+        end
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        Addon:SetBlessing(BO, "WARRIOR", "wisdom")
+        client:advance(0.5)
         assert.are.equal(Addon.GiftIcon(Addon.blessingDefs.kings), kings.icon.texture)
-        assert.is_false(kings.icon.desaturated)
-        assert.are.equal(1, kings.icon.alpha)
-        assert.is_true(wisdom.icon.desaturated)
-        assert.is_true(wisdom.icon.alpha < 1)
+        assert.is_false(dark(kings))
+        assert.is_true(dark(wisdom), "another paladin's")
+        assert.is_true(dark(cell(bar, "WARRIOR", "might")), "nobody's")
+        client.units.party2.away, client.units.party3.away = true, true
+        client:advance(6)
+        assert.is_true(dark(kings), "nobody in reach")
     end)
 
     it("its handle opens the window", function()

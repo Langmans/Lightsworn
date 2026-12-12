@@ -14,7 +14,7 @@ local barModes = Addon.barModes
 local SQUARE, GAP, HANDLE, LABEL_WIDTH, PAD = 18, 2, 10, 34, 3
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local MIN_SCALE, MAX_SCALE = 0.5, 2
-local UNUSED_ALPHA = 0.35 -- the icon of a blessing nobody gives or has
+local DARK = 0.4 -- an icon whose square casts nothing, as dark as an unusable one on an action bar
 
 ---A button that casts, on press or release as the game's own setting says.
 ---@param name string?
@@ -138,11 +138,10 @@ local function Colour(bar)
         -- Gone when the class left during combat.
         local data = Addon.coverage.byClass[row.class]
         for _, square in ipairs(row.cells) do
-            local state = data and data.cells[square.key].status or status.none
-            local color = Addon.STATUS_COLORS[state]
+            local color = Addon.STATUS_COLORS[data and data.cells[square.key].status or status.none]
             square.fill:SetColorTexture(color[1], color[2], color[3], color[4])
-            square.icon:SetDesaturated(state == status.none)
-            square.icon:SetAlpha(state == status.none and UNUSED_ALPHA or 1)
+            local light = square.frame:GetAttribute("spell2") and 1 or DARK
+            square.icon:SetVertexColor(light, light, light)
         end
         local mine = data and Addon.me and data.cells[Addon.me.assign[row.class] or ""]
         row.label:SetText(mine and Addon.CellText(mine) or "")
