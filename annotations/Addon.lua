@@ -264,6 +264,7 @@
 ---@field Border fun(frame: Frame, gold: boolean)
 ---@field Text fun(frame: Frame, size: number?): FontString
 ---@field Crop fun(icon: Texture)
+---@field CropTo fun(icon: Texture, width: number, height: number)
 ---@field Icon fun(frame: Frame, size: number): Texture
 ---@field Toggle fun(texture: Texture, open: boolean)
 ---@field Button fun(parent: Frame, label: string): Button
@@ -274,7 +275,8 @@
 ---@field frame Button
 ---@field fill Texture
 ---@field icon Texture on the bar only
----@field size? number its width and height on the bar
+---@field width? number on the bar, as laid out
+---@field height? number on the bar, as laid out
 
 ---The bar's squares for yourself.
 ---@class AddonOwnRow
@@ -294,7 +296,8 @@
 
 ---@class AddonRowFrame
 ---@field frame Frame
----@field size? number the icon's width and height (bar)
+---@field width? number on the bar, as laid out
+---@field height? number on the bar, as laid out
 ---@field toggle Texture a class's plus or minus (window)
 ---@field icon Texture
 ---@field label FontString
@@ -355,7 +358,9 @@
 ---@field windowScale number
 ---@field window AddonPlace
 ---@field barScale number
----@field barSize number a square's width and height
+---@field barSize number a square's width, and its height with barKeepRatio
+---@field barKeepRatio boolean
+---@field barHeight number a square's height without barKeepRatio
 ---@field barPlace AddonPlace
 ---@field greaterFrom number players a class needs for the greater blessing
 ---@field furyMode string an Addon.furyModes value

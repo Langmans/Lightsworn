@@ -48,17 +48,18 @@
     <use href="#dropdown" x="40" y="162"/><text class="white right" x="180" y="177">In a group</text>
     <use href="#checked" x="42" y="194"/><text class="white" x="62" y="205">Glow on the most urgent square</text>
     <use href="#check" x="42" y="227"/><text class="white" x="62" y="238">Lock the bar's place</text>
-    <text class="gold mid" x="296" y="218">Button size</text>
-    <use href="#slider" x="214" y="223"/><use href="#thumb" x="233" y="221"/>
-    <text class="white" x="215" y="249">12</text><text class="white mid" x="296" y="249">18</text><text class="white right" x="377" y="249">60</text>
-    <text class="gold mid" x="122" y="265">Bar scale</text>
-    <use href="#slider" x="40" y="270"/><use href="#thumb" x="90" y="268"/>
-    <text class="white" x="41" y="296">0.5</text><text class="white mid" x="122" y="296">1</text><text class="white right" x="203" y="296">2</text>
-    <text class="gold mid" x="296" y="265">Greater blessing from</text>
-    <use href="#slider" x="214" y="270"/><use href="#thumb" x="228" y="268"/>
-    <text class="white" x="215" y="296">1</text><text class="white mid" x="296" y="296">2</text><text class="white right" x="377" y="296">10</text>
-    <text class="gold" x="42" y="312">Righteous Fury</text>
-    <use href="#dropdown" x="40" y="317"/><text class="white right" x="180" y="332">When I tank</text>
+    <use href="#checked" x="216" y="227"/><text class="white" x="236" y="238">Keep size ratio</text>
+    <text class="gold mid" x="122" y="265">Button size</text>
+    <use href="#slider" x="40" y="270"/><use href="#thumb" x="59" y="268"/>
+    <text class="white" x="41" y="296">12</text><text class="white mid" x="122" y="296">18</text><text class="white right" x="203" y="296">60</text>
+    <text class="gold mid" x="296" y="265">Bar scale</text>
+    <use href="#slider" x="214" y="270"/><use href="#thumb" x="264" y="268"/>
+    <text class="white" x="215" y="296">0.5</text><text class="white mid" x="296" y="296">1</text><text class="white right" x="377" y="296">2</text>
+    <text class="gold mid" x="122" y="312">Greater blessing from</text>
+    <use href="#slider" x="40" y="317"/><use href="#thumb" x="54" y="315"/>
+    <text class="white" x="41" y="343">1</text><text class="white mid" x="122" y="343">2</text><text class="white right" x="203" y="343">10</text>
+    <text class="gold" x="216" y="312">Righteous Fury</text>
+    <use href="#dropdown" x="214" y="317"/><text class="white right" x="354" y="332">When I tank</text>
 
     <text class="gold" x="38" y="368">Window</text>
     <rect class="group" x="28" y="374" width="504" height="60"/>
@@ -83,14 +84,15 @@
     <text class="note" y="217">Lights up what the key casts next.</text>
 
     <text class="noteHead" y="244">Button size</text>
-    <text class="note" y="259">The bar's squares; the texts stay.</text>
+    <text class="note" y="259">The bar's squares; the texts stay. Without</text>
+    <text class="note" y="273">the size ratio, a width and a height.</text>
 
-    <text class="noteHead" y="286">Greater blessing from</text>
-    <text class="note" y="301">Players of a class it takes to cast the</text>
-    <text class="note" y="315">greater one. At first 2 on Forever, 1 on Era.</text>
+    <text class="noteHead" y="300">Greater blessing from</text>
+    <text class="note" y="315">Players of a class it takes to cast the</text>
+    <text class="note" y="329">greater one. At first 2 on Forever, 1 on Era.</text>
 
-    <text class="noteHead" y="342">Righteous Fury</text>
-    <text class="note" y="357">When it counts as missing: when you</text>
-    <text class="note" y="371">tank, always, or never.</text>
+    <text class="noteHead" y="356">Righteous Fury</text>
+    <text class="note" y="371">When it counts as missing: when you</text>
+    <text class="note" y="385">tank, always, or never.</text>
   </g>
 </svg>

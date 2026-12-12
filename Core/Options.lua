@@ -86,7 +86,7 @@ local function BarOptions()
             type = "select",
             name = L.FURY_MODE,
             desc = L.FURY_MODE_DESC,
-            order = 7,
+            order = 9,
             values = furyModes,
             sorting = Addon.FURY_MODE_ORDER,
         }),
@@ -99,21 +99,42 @@ local function BarOptions()
         }),
         glow = Setting({ type = "toggle", name = L.GLOW, desc = L.GLOW_DESC, order = 2, width = "double" }),
         barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
+        barKeepRatio = Setting({
+            type = "toggle",
+            name = L.BAR_KEEP_RATIO,
+            desc = L.BAR_KEEP_RATIO_DESC,
+            order = 4,
+        }),
         barSize = Setting({
             type = "range",
-            name = L.BAR_SIZE,
+            ---@return string
+            name = function()
+                return Addon.db.profile.barKeepRatio and L.BAR_SIZE or L.BAR_WIDTH
+            end,
             desc = L.BAR_SIZE_DESC,
-            order = 4,
+            order = 5,
             min = 12,
             max = 60,
             step = 1,
         }),
-        barScale = Setting({ type = "range", name = L.BAR_SCALE, order = 5, min = 0.5, max = 2, step = 0.05 }),
+        barHeight = Setting({
+            type = "range",
+            name = L.BAR_HEIGHT,
+            order = 6,
+            min = 12,
+            max = 60,
+            step = 1,
+            ---@return boolean
+            hidden = function()
+                return Addon.db.profile.barKeepRatio --[[@as boolean]]
+            end,
+        }),
+        barScale = Setting({ type = "range", name = L.BAR_SCALE, order = 7, min = 0.5, max = 2, step = 0.05 }),
         greaterFrom = Setting({
             type = "range",
             name = L.GREATER_FROM,
             desc = L.GREATER_FROM_DESC,
-            order = 6,
+            order = 8,
             min = 1,
             max = 10,
             step = 1,

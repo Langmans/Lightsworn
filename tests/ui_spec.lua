@@ -523,6 +523,35 @@ describe("the bar", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("its squares have a height of their own without the size ratio, the icons cropped, not stretched", function()
+        local square, aura, warriors = cell(bar, "WARRIOR", "kings"), bar.own.aura, row(bar, "WARRIOR")
+        local function shape(width, height)
+            Addon.db.profile.barSize, Addon.db.profile.barHeight = width, height
+            Addon:ApplySettings()
+        end
+        local function crop()
+            local left, top, _, bottom, right = square.icon:GetTexCoord()
+            return ("%.2f %.2f %.2f %.2f"):format(left, right, top, bottom)
+        end
+        shape(40, 20)
+        assert.are.same({ 40, 40 }, { square.frame.width, square.frame.height }, "the ratio kept")
+        assert.are.equal("0.08 0.92 0.08 0.92", crop())
+        Addon.db.profile.barKeepRatio = false
+        Addon:ApplySettings()
+        assert.are.same({ 40, 20 }, { square.frame.width, square.frame.height })
+        assert.are.same({ 40, 20 }, { aura.frame.width, aura.frame.height })
+        assert.are.same({ 40, 20 }, { warriors.frame.width, warriors.frame.height })
+        assert.are.equal(20, bar.own.rest.height)
+        assert.are.equal("0.08 0.92 0.29 0.71", crop())
+        -- A class's round icon has no border to lose: it stays whole.
+        assert.are.same({ 20, 20 }, { warriors.icon.width, warriors.icon.height })
+        shape(20, 40)
+        assert.are.equal("0.29 0.71 0.08 0.92", crop())
+        assert.are.same({ 20, 20 }, { warriors.icon.width, warriors.icon.height })
+        assert.are.equal(2 * 3 - 2 + (1 + bar.count) * 42, bar.frame.height)
+        assert.are.same({}, client.errors)
+    end)
+
     it("its handle opens the window", function()
         client:run(bar.handle, "OnClick")
         assert.is_true(Addon.window.frame.shown)

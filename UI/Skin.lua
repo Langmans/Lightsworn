@@ -78,6 +78,18 @@ function Skin.Crop(icon)
     end
 end
 
+---Crops an icon to the shape of its square, so it is not stretched.
+---@param icon Texture
+---@param width number
+---@param height number
+function Skin.CropTo(icon, width, height)
+    Skin.Crop(icon)
+    local left, top, _, bottom, right = icon:GetTexCoord()
+    local trimX = (right - left) * math.max(0, 1 - width / height) / 2
+    local trimY = (bottom - top) * math.max(0, 1 - height / width) / 2
+    icon:SetTexCoord(left + trimX, right - trimX, top + trimY, bottom - trimY)
+end
+
 ---A square icon on a frame, cropped.
 ---@param frame Frame
 ---@param size number

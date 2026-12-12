@@ -49,6 +49,18 @@ describe("the options", function()
         assert.is_true(client.Addon.db.profile.barLocked)
     end)
 
+    it("the buttons' height is asked only without the size ratio", function()
+        NewClient():login()
+        local args = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args
+        local bar = args.general.args.barBox.args
+        assert.is_true(get({ "general", "barBox", "barKeepRatio" }))
+        assert.are.equal("Button size", bar.barSize.name())
+        assert.is_true(bar.barHeight.hidden())
+        set({ "general", "barBox", "barKeepRatio" }, false)
+        assert.are.equal("Button width", bar.barSize.name())
+        assert.is_false(bar.barHeight.hidden())
+    end)
+
     it("free assign is told to the group", function()
         local client = NewClient():login():group({ { name = "Bo", surname = "Lee", class = "PALADIN" } })
         client:takeSent()

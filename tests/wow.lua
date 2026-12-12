@@ -647,6 +647,14 @@ function NewClient(opts)
             return rawget(self, key)
         end
     end
+    function Region:SetTexCoord(left, right, top, bottom)
+        self.crop = { left, right, top, bottom }
+    end
+    -- The game gives the four corners: upper left, lower left, upper right, lower right.
+    function Region:GetTexCoord()
+        local left, right, top, bottom = unpack(self.crop)
+        return left, top, left, bottom, right, top, right, bottom
+    end
     -- ElvUI's toolkit, on every frame once it is loaded.
     if opts.elvui then
         function Region:SetTemplate(template)
@@ -657,6 +665,7 @@ function NewClient(opts)
         end
         function Region:SetTexCoords()
             self.elvCrop = true
+            self:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         end
     end
 
