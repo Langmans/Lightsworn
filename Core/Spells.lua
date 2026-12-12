@@ -99,12 +99,13 @@ end
 ---@return number? spellID
 function Addon:CastFor(key, member, greater)
     local def = self.blessingDefs[key]
-    local ids, levels = greater and def.greater or def.ranks, def.levels --[[@as number[] ]]
+    local ids = greater and def.greater or def.ranks
+    local levels = greater and def.greaterLevels or def.levels --[[@as number[] ]]
     local me = self.me --[[@as AddonPaladin]]
     if greater and me.symbols == 0 then return nil end
     for rank = #ids, 1, -1 do
         -- A level the client doesn't show is below 1.
-        local allowed = greater or member.level < 1 or member.level >= levels[rank] - LEVELS_BELOW
+        local allowed = member.level < 1 or member.level >= levels[rank] - LEVELS_BELOW
         if allowed and C_SpellBook.IsSpellKnown(ids[rank]) then return CastName(ids[rank]), ids[rank] end
     end
     return nil

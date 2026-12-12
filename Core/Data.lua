@@ -25,7 +25,7 @@ Addon.CLASS_ORDER = {
 }
 
 -- Ranks from low to high with the level each is learned at. A rank works on a target at most ten
--- levels below that. talent: the first rank of the talent that improves it (Era only).
+-- levels below that. The greater ones the same. talent: the first rank of the talent that improves it (Era only).
 ---@type table<string, AddonGift>
 local allBlessings = {
     might = {
@@ -33,6 +33,7 @@ local allBlessings = {
         ranks = { 19740, 19834, 19835, 19836, 19837, 19838, 25291 },
         levels = { 4, 12, 22, 32, 42, 52, 60 },
         greater = { 25782, 25916 },
+        greaterLevels = { 52, 60 },
         talent = 20042,
     },
     wisdom = {
@@ -40,17 +41,33 @@ local allBlessings = {
         ranks = { 19742, 19850, 19852, 19853, 19854, 25290 },
         levels = { 14, 24, 34, 44, 54, 60 },
         greater = { 25894, 25918 },
+        greaterLevels = { 54, 60 },
         talent = 20244,
     },
-    kings = { wire = 3, ranks = { 20217 }, levels = { 20 }, greater = { 25898 } },
-    salvation = { wire = 4, ranks = { 1038 }, levels = { 26 }, greater = { 25895 }, eraOnly = true },
-    light = { wire = 5, ranks = { 19977, 19978, 19979 }, levels = { 40, 50, 60 }, greater = { 25890 }, eraOnly = true },
+    kings = { wire = 3, ranks = { 20217 }, levels = { 20 }, greater = { 25898 }, greaterLevels = { 60 } },
+    salvation = {
+        wire = 4,
+        ranks = { 1038 },
+        levels = { 26 },
+        greater = { 25895 },
+        greaterLevels = { 60 },
+        eraOnly = true,
+    },
+    light = {
+        wire = 5,
+        ranks = { 19977, 19978, 19979 },
+        levels = { 40, 50, 60 },
+        greater = { 25890 },
+        greaterLevels = { 60 },
+        eraOnly = true,
+    },
     -- A talent, so its column only shows once a paladin has it.
     sanctuary = {
         wire = 6,
         ranks = { 20911, 20912, 20913, 20914 },
         levels = { 30, 40, 50, 60 },
         greater = { 25899 },
+        greaterLevels = { 60 },
         eraOnly = true,
         optional = true,
     },

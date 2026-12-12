@@ -118,6 +118,7 @@
 ---@field ranks number[] spell IDs from low to high
 ---@field levels? number[] the level each rank is learned at: every blessing has it
 ---@field greater? number[] the greater blessing's ranks: every blessing has them
+---@field greaterLevels? number[] the level each greater rank is learned at: every blessing has it
 ---@field talent? number the first rank of the talent that improves it
 ---@field eraOnly? boolean
 ---@field optional? boolean a talent: its column shows once a paladin has it

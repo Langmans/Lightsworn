@@ -18,7 +18,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **The bar:** the same matrix as small squares that cast. Yours have a gold border: left-click
   blesses the class (the greater blessing when you know it and have a Symbol of Kings), right-click
   the one player who needs it most, at the highest rank their level allows. The most urgent one glows.
-  A dark icon casts nothing: not yours to give, or nobody in reach.
+  A dark icon casts nothing: not yours to give, or nobody in reach. What you give one player apart, a
+  pet, or a player too low for the greater blessing, is always the plain one.
 - **A key** for the most urgent blessing: Options > Key Bindings > AddOns > Lightsworn.
 - **ElvUI:** with ElvUI loaded, everything takes ElvUI's look.
 

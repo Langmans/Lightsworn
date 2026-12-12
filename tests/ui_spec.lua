@@ -380,6 +380,18 @@ describe("the bar", function()
         assert.are.equal("party2", attributes("might").unit1)
     end)
 
+    it("one player's own blessing is a plain one: the greater would go over the class's", function()
+        use({ 19740, 25782, 20217, 25898 })
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        Addon:SetOverride(ME, Addon.memberByName.Wyn, "might")
+        client:advance(0.5)
+        assert.are.equal("Greater Blessing of Kings", attributes("kings").spell1)
+        assert.are.equal("Blessing of Might(Rank 1)", attributes("might").spell1)
+        assert.are.equal(attributes("might").unit2, attributes("might").unit1)
+        client:buff("party3", 20217, 0):advance(1)
+        assert.are.equal("Blessing of Might(Rank 1)", bar.bless.attributes.spell, "the key too")
+    end)
+
     it("Era: pets get the plain blessing, the greater one is the warriors' too", function()
         use({ 19740, 25782 }, { era = true })
         client.units.pet = { name = "Cat", class = "WARRIOR", level = 60 }

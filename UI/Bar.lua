@@ -135,8 +135,10 @@ local function SetCasts(square, mine)
     if mine then
         member, plain = Neediest(square.class, square.key)
     end
-    -- A greater blessing on a pet is one on every warrior.
-    local greater = member and square.class ~= Addon.PET and Addon:CastFor(square.key, member, true)
+    -- A greater blessing goes to the whole class: not for one player's own, and one on a pet is one
+    -- on every warrior.
+    local whole = square.class ~= Addon.PET and Addon.me and Addon.me.assign[square.class] == square.key
+    local greater = member and whole and Addon:CastFor(square.key, member, true)
     local unit = member and member.unit
     SetCast(square.frame, "1", greater or plain, unit)
     SetCast(square.frame, "2", plain, unit)
