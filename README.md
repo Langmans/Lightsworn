@@ -28,6 +28,10 @@ of a paladin with *free assign* on. In a battleground or finder group only your 
 To move the bar, put the mouse on it out of combat and drag it by the strip that comes up above it. A
 click on the strip opens the window. The options lock the bar and scale it.
 
+On Classic Era there is more to give, and pets to give it to:
+
+![The same window and bar on Classic Era: columns for Might, Wisdom, Kings, Salvation and Light, the paladins' talents under their names, and a row for the pets](media/coverage-era.svg)
+
 A cell in pale green with `+1` is a blessing somebody has though nobody is assigned to it, from a
 paladin outside the group for instance.
 

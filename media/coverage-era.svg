@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 334" width="1040" height="334" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+  <title>Lightsworn on Classic Era: the window for a raid with four paladins, with columns for Salvation and Light and a row for the pets, and next to it the bar with the same cells as small squares</title>
+  <defs>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+    <style>
+      .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
+      .panel { fill: #0d0d0d; stroke: #000000; }
+      .box { fill: #1f1f1f; stroke: #000000; }
+      .missing { fill: #cc2619; fill-opacity: 0.65; }
+      .some { fill: #d9a61a; fill-opacity: 0.6; }
+      .good { fill: #26a633; fill-opacity: 0.55; }
+      .dark { fill: #000000; fill-opacity: 0.6; }
+      .mine { fill: none; stroke: #ffd100; stroke-width: 1; }
+      .white { fill: #ffffff; }
+      .head { fill: #ffffff; font-size: 13px; }
+      .right { fill: #ffffff; text-anchor: end; }
+      .aldo { fill: #f58cba; }
+      .bo { fill: #66c7ff; }
+      .cera { fill: #ffd14d; }
+      .dain { fill: #8ce68c; }
+      .name { font-size: 12px; }
+      .talents { fill: #b0b0b0; font-size: 9px; }
+      .button { fill: #5a1410; stroke: #8c6a2a; }
+      .buttonText { fill: #ffd100; text-anchor: middle; }
+      .letter { fill: #101010; font-size: 10px; font-weight: bold; text-anchor: middle; }
+      .note { fill: #8a8fa3; }
+    </style>
+    <!-- Class marks: the class's colour with its letter, a paw for the pets. 18 wide, as the rows' icons. -->
+    <g id="warrior"><circle cx="9" cy="9" r="8" fill="#c79c6e"/><text class="letter" x="9" y="12.5">W</text></g>
+    <g id="rogue"><circle cx="9" cy="9" r="8" fill="#fff569"/><text class="letter" x="9" y="12.5">R</text></g>
+    <g id="priest"><circle cx="9" cy="9" r="8" fill="#ffffff"/><text class="letter" x="9" y="12.5">P</text></g>
+    <g id="hunter"><circle cx="9" cy="9" r="8" fill="#abd473"/><text class="letter" x="9" y="12.5">H</text></g>
+    <g id="mage"><circle cx="9" cy="9" r="8" fill="#69ccf0"/><text class="letter" x="9" y="12.5">M</text></g>
+    <g id="pets"><rect width="18" height="18" rx="2" fill="#4a3a22"/><g fill="#f0d8a8"><ellipse cx="9" cy="12" rx="3.600" ry="3"/><circle cx="4.200" cy="8.500" r="1.500"/><circle cx="7.200" cy="5.500" r="1.500"/><circle cx="10.800" cy="5.500" r="1.500"/><circle cx="13.800" cy="8.500" r="1.500"/></g></g>
+    <!-- Blessing and aura marks, drawn here rather than the game's icons: fist, drop, crown, arrow down, sun; shield, spikes, eye, flame -->
+    <g id="might"><rect width="18" height="18" rx="2" fill="#7a2c1a"/><path d="M4 11V7.500h2V6h2.500V5H11v1h2.500v5.500L12 14H6z" fill="#ffd9a0"/></g>
+    <g id="wisdom"><rect width="18" height="18" rx="2" fill="#1d4a7a"/><path d="M9 3c3 4 4.500 6 4.500 8a4.500 4.500 0 0 1-9 0C4.500 9 6 7 9 3z" fill="#a8dcff"/></g>
+    <g id="kings"><rect width="18" height="18" rx="2" fill="#6b4a0c"/><path d="M3.500 13.500V6l3 3L9 4l2.500 5 3-3v7.500z" fill="#ffe27a"/></g>
+    <g id="salvation"><rect width="18" height="18" rx="2" fill="#4b2a6b"/><path d="M7 3.500h4V9h3.500L9 15 3.500 9H7z" fill="#e2c8ff"/></g>
+    <g id="light"><rect width="18" height="18" rx="2" fill="#7d6a1e"/><circle cx="9" cy="9" r="3.300" fill="#fff6c8"/><path d="M9 2.500v2M9 13.500v2M2.500 9h2M13.500 9h2M4.400 4.400l1.400 1.400M12.200 12.200l1.400 1.400M13.600 4.400l-1.400 1.400M5.800 12.200l-1.400 1.400" stroke="#fff6c8" stroke-width="1.400"/></g>
+    <g id="devotion"><rect width="24" height="24" rx="2" fill="#2f5d8c"/><path d="M12 4l7 2.500v5c0 4-3 7-7 8.500-4-1.500-7-4.500-7-8.500v-5z" fill="#dbe9ff"/></g>
+    <g id="retribution"><rect width="24" height="24" rx="2" fill="#5c2a78"/><path d="M12 3l2 6 6-2-4 5 4 5-6-2-2 6-2-6-6 2 4-5-4-5 6 2z" fill="#e7c6ff"/></g>
+    <g id="concentration"><rect width="24" height="24" rx="2" fill="#7a5a14"/><path d="M3 12c5-7 13-7 18 0-5 7-13 7-18 0z" fill="#fff1c2"/><circle cx="12" cy="12" r="3" fill="#7a5a14"/></g>
+    <g id="fire"><rect width="24" height="24" rx="2" fill="#7a2410"/><path d="M12 3c1 5 6 6 6 11.500a6 6 0 0 1-12 0C6 11.500 8 10.500 8.500 8c1.500 1 2 2 2 3C12 9 12.500 6 12 3z" fill="#ffc27a"/></g>
+    <!-- The window's cells -->
+    <rect id="empty" class="box" width="112" height="22"/>
+    <g id="cellGood"><use href="#empty"/><rect class="good" x="1" y="1" width="110" height="20"/></g>
+    <g id="cellSome"><use href="#empty"/><rect class="some" x="1" y="1" width="110" height="20"/></g>
+    <g id="cellMissing"><use href="#empty"/><rect class="missing" x="1" y="1" width="110" height="20"/></g>
+    <!-- The bar's five squares of a row, dark; Aldo's own get a light icon on top -->
+    <g id="squares">
+      <use href="#might" x="20"/><use href="#wisdom" x="40"/><use href="#kings" x="60"/><use href="#salvation" x="80"/><use href="#light" x="100"/>
+      <path class="dark" d="M20 0h18v18H20zM40 0h18v18H40zM60 0h18v18H60zM80 0h18v18H80zM100 0h18v18h-18z"/>
+    </g>
+    <rect id="good" class="good" x="1" y="1" width="16" height="16"/>
+    <rect id="some" class="some" x="1" y="1" width="16" height="16"/>
+    <rect id="missing" class="missing" x="1" y="1" width="16" height="16"/>
+    <rect id="mine" class="mine" width="18" height="18"/>
+  </defs>
+  <rect width="1040" height="334" rx="12" fill="#1b1d26"/>
+
+  <text class="col" x="20" y="36">Classic Era: Salvation and Light too, and a row for the pets</text>
+  <text class="col" x="756" y="36">The bar</text>
+
+  <!-- The window, at its real sizes: chips 148 x 30, label 130, cells 112 x 22 every 114 and 24 -->
+  <g transform="translate(20,52)">
+    <rect class="panel" width="716" height="262"/>
+    <text class="head" x="8" y="17">Lightsworn</text>
+    <path d="M699 7l8 8m0-8l-8 8" stroke="#ffd100" stroke-width="2"/>
+
+    <!-- A chip per paladin: the aura they hold, and the talents that better a blessing -->
+    <rect class="box" x="8" y="24" width="148" height="30"/><use href="#devotion" x="11" y="27"/><text class="aldo name" x="40" y="38">Aldo</text><text class="talents" x="40" y="49">Wisdom +2</text>
+    <rect class="box" x="158" y="24" width="148" height="30"/><use href="#retribution" x="161" y="27"/><text class="bo name" x="190" y="38">Bo</text><text class="talents" x="190" y="49">Might +5</text>
+    <rect class="box" x="308" y="24" width="148" height="30"/><use href="#concentration" x="311" y="27"/><text class="cera name" x="340" y="43">Cera</text>
+    <rect class="box" x="458" y="24" width="148" height="30"/><use href="#fire" x="461" y="27"/><text class="dain name" x="490" y="43">Dain</text>
+
+    <use href="#might" x="140" y="60"/><text class="white" x="162" y="73">Might</text>
+    <use href="#wisdom" x="254" y="60"/><text class="white" x="276" y="73">Wisdom</text>
+    <use href="#kings" x="368" y="60"/><text class="white" x="390" y="73">Kings</text>
+    <use href="#salvation" x="482" y="60"/><text class="white" x="504" y="73">Salvation</text>
+    <use href="#light" x="596" y="60"/><text class="white" x="618" y="73">Light</text>
+
+    <g transform="translate(8,80)">
+      <use href="#warrior" x="2" y="2"/><text class="white" x="24" y="15">Warrior (6)</text>
+      <use href="#cellGood" x="130"/><text class="bo" x="135" y="15">Bo</text><text class="right" x="237" y="15">12m</text>
+      <use href="#empty" x="244"/>
+      <use href="#cellGood" x="358"/><text class="cera" x="363" y="15">Cera</text><text class="right" x="465" y="15">14m</text>
+      <use href="#empty" x="472"/>
+      <use href="#cellSome" x="586"/><text class="dain" x="591" y="15">Dain</text><text class="right" x="693" y="15">4/6</text>
+    </g>
+    <g transform="translate(8,104)">
+      <use href="#rogue" x="2" y="2"/><text class="white" x="24" y="15">Rogue (3)</text>
+      <use href="#cellGood" x="130"/><text class="bo" x="135" y="15">Bo</text><text class="right" x="237" y="15">12m</text>
+      <use href="#empty" x="244"/>
+      <use href="#cellGood" x="358"/><text class="cera" x="363" y="15">Cera</text><text class="right" x="465" y="15">14m</text>
+      <use href="#cellGood" x="472"/><text class="dain" x="477" y="15">Dain</text><text class="right" x="579" y="15">11m</text>
+      <use href="#cellMissing" x="586"/><text class="aldo" x="591" y="15">Aldo</text><text class="right" x="693" y="15">0/3</text>
+    </g>
+    <g transform="translate(8,128)">
+      <use href="#priest" x="2" y="2"/><text class="white" x="24" y="15">Priest (4)</text>
+      <use href="#empty" x="130"/>
+      <use href="#cellGood" x="244"/><text class="aldo" x="249" y="15">Aldo</text><text class="right" x="351" y="15">13m</text>
+      <use href="#cellGood" x="358"/><text class="cera" x="363" y="15">Cera</text><text class="right" x="465" y="15">14m</text>
+      <use href="#cellGood" x="472"/><text class="dain" x="477" y="15">Dain</text><text class="right" x="579" y="15">11m</text>
+      <use href="#cellGood" x="586"/><text class="bo" x="591" y="15">Bo</text><text class="right" x="693" y="15">9m</text>
+    </g>
+    <g transform="translate(8,152)">
+      <use href="#hunter" x="2" y="2"/><text class="white" x="24" y="15">Hunter (3)</text>
+      <use href="#cellGood" x="130"/><text class="bo" x="135" y="15">Bo</text><text class="right" x="237" y="15">12m</text>
+      <use href="#cellSome" x="244"/><text class="aldo" x="249" y="15">Aldo</text><text class="right" x="351" y="15">1/3</text>
+      <use href="#cellGood" x="358"/><text class="cera" x="363" y="15">Cera</text><text class="right" x="465" y="15">14m</text>
+      <use href="#cellGood" x="472"/><text class="dain" x="477" y="15">Dain</text><text class="right" x="579" y="15">11m</text>
+      <use href="#empty" x="586"/>
+    </g>
+    <g transform="translate(8,176)">
+      <use href="#mage" x="2" y="2"/><text class="white" x="24" y="15">Mage (5)</text>
+      <use href="#empty" x="130"/>
+      <use href="#cellGood" x="244"/><text class="aldo" x="249" y="15">Aldo</text><text class="right" x="351" y="15">13m</text>
+      <use href="#cellGood" x="358"/><text class="cera" x="363" y="15">Cera</text><text class="right" x="465" y="15">14m</text>
+      <use href="#cellMissing" x="472"/><text class="dain" x="477" y="15">Dain</text><text class="right" x="579" y="15">0/5</text>
+      <use href="#cellGood" x="586"/><text class="bo" x="591" y="15">Bo</text><text class="right" x="693" y="15">9m</text>
+    </g>
+    <g transform="translate(8,200)">
+      <use href="#pets" x="2" y="2"/><text class="white" x="24" y="15">Pets (3)</text>
+      <use href="#cellGood" x="130"/><text class="bo" x="135" y="15">Bo</text><text class="right" x="237" y="15">4m</text>
+      <use href="#empty" x="244"/>
+      <use href="#cellSome" x="358"/><text class="cera" x="363" y="15">Cera</text><text class="right" x="465" y="15">2/3</text>
+      <use href="#empty" x="472"/>
+      <use href="#empty" x="586"/>
+    </g>
+
+    <rect class="button" x="8" y="232" width="100" height="22" rx="3"/><text class="buttonText" x="58" y="247">Auto-assign</text>
+    <rect class="button" x="112" y="232" width="100" height="22" rx="3"/><text class="buttonText" x="162" y="247">Clear</text>
+    <rect class="button" x="216" y="232" width="100" height="22" rx="3"/><text class="buttonText" x="266" y="247">Options</text>
+  </g>
+
+  <!-- The bar as Aldo sees it, half as large again -->
+  <g transform="translate(756,52) scale(1.5)">
+    <rect class="panel" width="162" height="124"/>
+    <g transform="translate(3,3)">
+      <use href="#warrior"/><use href="#squares"/>
+      <use href="#good" x="20"/><use href="#good" x="60"/><use href="#some" x="100"/>
+    </g>
+    <g transform="translate(3,23)">
+      <rect x="98" y="-2" width="22" height="22" rx="3" fill="none" stroke="#ffe566" stroke-width="4" filter="url(#glow)"/>
+      <use href="#rogue"/><use href="#squares"/>
+      <use href="#good" x="20"/><use href="#good" x="60"/><use href="#good" x="80"/>
+      <use href="#light" x="100"/><use href="#missing" x="100"/><use href="#mine" x="100"/>
+      <text class="white" x="124" y="13">0/3</text>
+    </g>
+    <g transform="translate(3,43)">
+      <use href="#priest"/><use href="#squares"/>
+      <use href="#wisdom" x="40"/><use href="#good" x="40"/><use href="#mine" x="40"/>
+      <use href="#good" x="60"/><use href="#good" x="80"/><use href="#good" x="100"/>
+      <text class="white" x="124" y="13">13m</text>
+    </g>
+    <g transform="translate(3,63)">
+      <use href="#hunter"/><use href="#squares"/>
+      <use href="#wisdom" x="40"/><use href="#some" x="40"/><use href="#mine" x="40"/>
+      <use href="#good" x="20"/><use href="#good" x="60"/><use href="#good" x="80"/>
+      <text class="white" x="124" y="13">1/3</text>
+    </g>
+    <g transform="translate(3,83)">
+      <use href="#mage"/><use href="#squares"/>
+      <use href="#wisdom" x="40"/><use href="#good" x="40"/><use href="#mine" x="40"/>
+      <use href="#good" x="60"/><use href="#missing" x="80"/><use href="#good" x="100"/>
+      <text class="white" x="124" y="13">13m</text>
+    </g>
+    <g transform="translate(3,103)">
+      <use href="#pets"/><use href="#squares"/>
+      <use href="#good" x="20"/><use href="#some" x="60"/>
+    </g>
+  </g>
+
+  <text class="note" x="756" y="262">Pets get the plain, shorter blessing.</text>
+  <text class="note" x="756" y="286">Sanctuary has a column too, once a</text>
+  <text class="note" x="756" y="302">paladin has the talent for it.</text>
+</svg>
