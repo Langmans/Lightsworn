@@ -146,17 +146,18 @@ function Addon:CycleAura(name, step)
     self:SetAura(name, auras[(index + step) % (#auras + 1)])
 end
 
----Makes a paladin's whole part as given, and tells the group what changed.
+---Makes a paladin's whole part as given, and tells the group what changed. Ask CanEdit first, and end
+---with PlanChanged.
 ---@param name string
 ---@param assign table<string, string>
 ---@param overrides table<string, string>
 ---@param aura string?
-local function SetAll(name, assign, overrides, aura)
-    local paladin = Addon.plan.paladins[name]
+function Addon:SetPart(name, assign, overrides, aura)
+    local paladin = self.plan.paladins[name]
     local before = Wire.Row(name, paladin.assign)
-    Addon.plan:SetRow(name, assign)
+    self.plan:SetRow(name, assign)
     local row = Wire.Row(name, paladin.assign)
-    if row ~= before then Addon:Send(row) end
+    if row ~= before then self:Send(row) end
 
     ---@type table<string, string|false>
     local changes = {}
@@ -169,11 +170,11 @@ local function SetAll(name, assign, overrides, aura)
     for player, key in pairs(changes) do
         paladin.overrides[player] = key or nil
     end
-    Addon:SendOverrides(name, changes)
+    self:SendOverrides(name, changes)
 
     if paladin.aura ~= aura then
         paladin.aura = aura
-        Addon:Send(Wire.Aura(name, aura))
+        self:Send(Wire.Aura(name, aura))
     end
 end
 
@@ -187,7 +188,7 @@ function Addon:AutoAssignAll()
     local overrides = self.AutoAssign.Overrides(self.plan, rows, self.members)
     local auras = self.AutoAssign.Auras(self.plan, self.GroupOf, CanEdit)
     for name, assign in pairs(rows) do
-        SetAll(name, assign, overrides[name], auras[name])
+        self:SetPart(name, assign, overrides[name], auras[name])
     end
     self:PlanChanged()
 end
@@ -195,7 +196,7 @@ end
 ---Takes away every assignment of the paladins you may change.
 function Addon:ClearAll()
     for _, name in ipairs(self.plan:Names()) do
-        if self:CanEdit(name) then SetAll(name, {}, {}, nil) end
+        if self:CanEdit(name) then self:SetPart(name, {}, {}, nil) end
     end
     self:PlanChanged()
 end

@@ -11,6 +11,16 @@ L.AUTO = "Auto-assign"
 L.AUTO_TIP = "Hands the blessings and auras out over the paladins you may change: each class's most useful blessing first, to the paladin with the best rank and talents."
 L.CLEAR = "Clear"
 L.CLEAR_TIP = "Takes away every blessing and aura of the paladins you may change."
+-- The button for the named setups, its tooltip, its menu's entries after the setups, and the popups: %s
+-- is a setup's name.
+L.SETUPS = "Setups"
+L.SETUPS_TIP = "Click: load who gives what from a setup, or save it as one."
+L.SETUP_SAVE = "Save as..."
+L.SETUP_RENAME = "Rename"
+L.SETUP_DELETE = "Delete"
+L.SETUP_SAVE_TEXT = "Save who gives what as:\n(a setup with that name is replaced)"
+L.SETUP_RENAME_TEXT = "Another name for %s:"
+L.SETUP_DELETE_TEXT = "Delete the setup %s?"
 L.OPTIONS = "Options"
 -- The button that is there when a paladin without an addon has something new to hear; its tooltip shows
 -- the texts, then this line.
@@ -101,10 +111,24 @@ L.BINDING_BLESS = "Cast what is needed most"
 -- Chat lines.
 L.NOTHING_TO_ASSIGN = "There is no paladin here you may change."
 L.NOTHING_TO_REPORT = "Nobody gives anything yet: nothing to report."
+-- About setups: %s is a setup's name.
+L.SETUP_SAVED = "Setup saved: %s"
+L.SETUP_LOADED = "Setup loaded: %s"
+L.SETUP_UNKNOWN = "There is no setup named %s."
+L.SETUP_TAKEN = "There is a setup named %s already."
+-- After loading one, %s is a paladin, or several. The first two are followed by what stays undone, like
+-- "Might to Warrior; Devotion Aura".
+L.SETUP_CANT = "%s can't give: "
+L.SETUP_LEFT = "Nobody for the part of %s: "
+L.SETUP_SPARE = "No part in it: %s"
 -- /lightsworn help, a line per command.
 L.HELP_TOGGLE = "opens or closes the window"
 L.HELP_AUTO = "hands out the blessings and auras"
 L.HELP_CLEAR = "takes away every assignment"
+-- What stands for a setup's name after the word.
+L.HELP_NAME = "<name>"
+L.HELP_LOAD = "puts a setup back"
+L.HELP_SAVE = "saves who gives what as a setup"
 L.HELP_BAR = "when the bar shows"
 L.HELP_OPTIONS = "opens the options"
 

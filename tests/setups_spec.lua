@@ -1,0 +1,198 @@
+-- Named setups: who gives what, saved and put back (Core/Setups.lua, the window's Setups button).
+
+local ME, BO, CY = "Aldo Dawn", "Bo Lee", "Cy Moe"
+local ALL_THREE = "607010nnnnnn@nnnnnnnnn" -- Wisdom 6, Might 7, Kings 1
+
+describe("a setup", function()
+    local client, Addon
+
+    local function paladin(name, surname)
+        return { name = name, surname = surname, class = "PALADIN" }
+    end
+    local function warrior()
+        return { name = "Wyn", surname = "Far", class = "WARRIOR" }
+    end
+    local function start(opts)
+        client = NewClient(opts):login():slash("")
+        Addon = client.Addon
+    end
+    ---You and Bo, with Bo's Might on warriors, yours on Wyn apart, and an aura each.
+    local function plan()
+        client:group({ paladin("Bo", "Lee"), warrior() })
+        client:receive(BO, "SELF " .. ALL_THREE):receive(BO, "ASELF 70nnnnnnnnnnnn@0")
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        Addon:SetBlessing(BO, "WARRIOR", "might")
+        Addon:SetOverride(ME, Addon.memberByName["Wyn Far"], "wisdom")
+        Addon:SetAura(BO, "devotion")
+        client:advance(0.5)
+    end
+    local function part(name)
+        local theirs = Addon.plan.paladins[name]
+        return { theirs.assign.WARRIOR, theirs.overrides["Wyn Far"], theirs.aura }
+    end
+    local function openMenu()
+        client:run(Addon.window.buttons.setups, "OnClick")
+        local texts = {}
+        for index, entry in ipairs(client.menu) do
+            texts[index] = entry.text
+        end
+        return texts
+    end
+
+    before_each(function()
+        start()
+    end)
+
+    it("puts back who gave what, players apart and auras included, and tells the group", function()
+        plan()
+        Addon:SaveSetup("Raid")
+        client:slash("clear")
+        assert.are.same({}, part(BO))
+        client:advance(2)
+        client.sent = {}
+        Addon:LoadSetup("Raid")
+        client:advance(2)
+        assert.are.same({ "kings", "wisdom" }, part(ME))
+        assert.are.same({ "might", nil, "devotion" }, part(BO))
+        assert.is_true(#client.sent > 0)
+        assert.is_true(client:printedContains("Setup loaded: Raid"))
+        assert.are.same({}, client.errors)
+    end)
+
+    it("is a copy: later changes don't touch it", function()
+        plan()
+        Addon:SaveSetup("Raid")
+        Addon:SetBlessing(BO, "WARRIOR", "wisdom")
+        Addon:LoadSetup("Raid")
+        Addon:SetBlessing(BO, "WARRIOR", nil)
+        Addon:LoadSetup("Raid")
+        assert.are.equal("might", part(BO)[1])
+    end)
+
+    it("is there for another character of the account, after a restart", function()
+        plan()
+        Addon:SaveSetup("Raid")
+        client:logout()
+        client = NewClient({ saved = Saved() })
+        client.units.player.name = "Alt"
+        client:login()
+        assert.are.same({ "Raid" }, client.Addon:SetupNames())
+    end)
+
+    it("gives a part of who is not here to who does it best", function()
+        plan()
+        Addon:SetOverride(BO, Addon.memberByName["Wyn Far"], "wisdom")
+        Addon:SaveSetup("Raid")
+        client:group({ paladin("Cy", "Moe"), paladin("Dee", "Low"), warrior() })
+        client:receive(CY, "SELF 60n010nnnnnn@nnnnnnnnn"):receive("Dee Low", "SELF " .. ALL_THREE)
+        Addon:LoadSetup("Raid")
+        assert.are.same({ "kings", "wisdom" }, part(ME))
+        assert.are.same({ "might", "wisdom" }, part("Dee Low"))
+        assert.are.same({}, part(CY))
+        assert.is_true(client:printedContains("No part in it: Cy Moe"))
+        assert.is_true(client:printedContains("Dee Low can't give: Devotion Aura"))
+    end)
+
+    it("says what nobody is there for, but not what gives nothing here", function()
+        plan()
+        Addon.plan:Paladin("Eve None")
+        Addon:SaveSetup("Raid")
+        client:group({ warrior() })
+        Addon:LoadSetup("Raid")
+        assert.is_true(client:printedContains("Nobody for the part of Bo Lee: Might to Warrior; Devotion Aura"))
+        assert.is_false(client:printedContains("Eve None"))
+        client.printed = {}
+        client:group({})
+        Addon.db.global.setups.Raid[BO].aura = nil
+        Addon:LoadSetup("Raid")
+        assert.is_false(client:printedContains("Bo Lee"))
+    end)
+
+    it("changes only who you may change, and only to what they know", function()
+        plan()
+        Addon:SaveSetup("Raid")
+        client:slash("clear")
+        client.units.player.leader = false
+        client:receive(BO, "SELF 60n010nnnnnn@nnnnnnnnn")
+        Addon:LoadSetup("Raid")
+        assert.are.same({ "kings", "wisdom" }, part(ME))
+        assert.are.same({}, part(BO))
+        assert.is_false(client:printedContains("Bo Lee"), "their part is theirs")
+        client.units.player.leader = true
+        Addon:LoadSetup("Raid")
+        assert.is_nil(part(BO)[1])
+        assert.is_true(client:printedContains("Bo Lee can't give: Might to Warrior"))
+    end)
+
+    it("is nothing without a paladin to save or to change", function()
+        start({ class = "MAGE" })
+        Addon:SaveSetup("Raid")
+        assert.are.same({}, Addon:SetupNames())
+        assert.is_true(client:printedContains("No paladins in the group"))
+        Addon.db.global.setups.Raid = { [BO] = { assign = {}, overrides = {} } }
+        Addon:LoadSetup("Raid")
+        assert.is_true(client:printedContains("no paladin here you may change"))
+    end)
+
+    it("is found however its name is typed, also by the slash command", function()
+        plan()
+        client:slash("save  Molten Core ")
+        assert.are.same({ "Molten Core" }, Addon:SetupNames())
+        client:slash("clear"):slash("LOAD molten core")
+        assert.are.equal("might", part(BO)[1])
+        client:slash("save MOLTEN core")
+        assert.are.same({ "MOLTEN core" }, Addon:SetupNames())
+        client:slash("load Onyxia")
+        assert.is_true(client:printedContains("There is no setup named Onyxia"))
+        client.printed = {}
+        client:slash("load")
+        assert.is_true(client:printedContains("load <name>"))
+        client.printed = {}
+        client:slash("save ||")
+        assert.is_true(client:printedContains("save <name>"))
+        assert.are.equal(1, #Addon:SetupNames())
+    end)
+
+    for name, era in pairs({ Forever = false, Era = true }) do
+        it("is saved, renamed and deleted from the window's button: " .. name, function()
+            start({ era = era })
+            assert.are.same({ "Setups", "Save as..." }, openMenu())
+            client:pick("Save as...")
+            assert.are.equal("", client.popup.box.text)
+            client:answer("")
+            assert.are.same({}, Addon:SetupNames())
+            openMenu()
+            client:pick("Save as...")
+            client:answer("Raid")
+            assert.is_false(client.popup.shown)
+            assert.are.same({ "Setups", "Raid", "Save as...", "Rename", "Delete" }, openMenu())
+            client:pick("Save as...")
+            assert.are.equal("Raid", client.popup.box.text, "the last one used, to save over")
+            client:answer("Boss", true)
+            assert.are.same({ "Boss", "Raid" }, Addon:SetupNames())
+            openMenu()
+            client:pick("Rename", "Raid")
+            assert.are.equal("Raid", client.popup.box.text)
+            client:answer("boss")
+            assert.is_true(client:printedContains("There is a setup named Boss already"))
+            openMenu()
+            client:pick("Rename", "Raid")
+            client:answer("RAID")
+            assert.are.same({ "Boss", "RAID" }, Addon:SetupNames())
+            openMenu()
+            client:pick("Delete", "Boss")
+            assert.are.equal("Delete the setup Boss?", client.popup.said)
+            assert.are.equal(2, #Addon:SetupNames())
+            client:answer(nil, true)
+            assert.are.same({ "RAID" }, Addon:SetupNames())
+            openMenu()
+            client:pick("RAID")
+            assert.is_true(client:printedContains("Setup loaded: RAID"))
+            client.popup.info = StaticPopupDialogs.LIGHTSWORN_SAVE_SETUP
+            client.popup.shown = true
+            client.popup.info.EditBoxOnEscapePressed(client.popup.box)
+            assert.is_false(client.popup.shown)
+            assert.are.same({}, client.errors)
+        end)
+    end
+end)

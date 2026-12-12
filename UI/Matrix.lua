@@ -10,7 +10,7 @@ local L = Addon.L
 local Skin = Addon.Skin
 
 local PAD, GAP, TITLE = 8, 2, 24
-local BUTTON_WIDTH, BUTTON_HEIGHT = 90, 22 -- five of them fit under Forever's three columns
+local BUTTON_WIDTH, BUTTON_HEIGHT = 75, 22 -- six of them fit under Forever's three columns
 local CHIP_WIDTH, CHIP_HEIGHT, ICON = 148, 30, 24
 local LABEL_WIDTH, CELL_WIDTH, ROW_HEIGHT, HEADER_HEIGHT = 130, 112, 22, 22
 local TOGGLE = 12 -- the plus or minus of a class
@@ -599,7 +599,11 @@ function Addon:SetupMatrix()
     local clear = AddButton(window, "clear", L.CLEAR, L.CLEAR_TIP, auto, function()
         self:ClearAll()
     end)
-    local options = AddButton(window, "options", L.OPTIONS, nil, clear, function()
+    local setups ---@type Button
+    setups = AddButton(window, "setups", L.SETUPS, L.SETUPS_TIP, clear, function()
+        self:OpenSetupMenu(setups)
+    end)
+    local options = AddButton(window, "options", L.OPTIONS, nil, setups, function()
         self:OpenOptions()
     end)
     local chat ---@type Button

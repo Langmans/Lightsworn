@@ -81,6 +81,12 @@ describe("development screenshots", function()
             function()
                 client:target({ name = "Pop", surname = "Far", class = "WARRIOR" })
             end,
+            function()
+                client:run(Addon.window.buttons.setups, "OnClick")
+            end,
+            function()
+                Addon:LoadSetup("Raid")
+            end,
         }
         for _, step in ipairs(steps) do
             step()
@@ -103,6 +109,8 @@ describe("development screenshots", function()
             "bar: somebody outside the group, flagged for PvP",
             "bar: somebody outside the group, by target",
             "tooltip of a cell",
+            "setups: the menu",
+            "setups: one loaded",
             "options window",
         }) do
             assert.is_true(shots[kind], kind)

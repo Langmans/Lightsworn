@@ -16,6 +16,7 @@
     <Script file="Remind.lua"/>
     <Script file="Edit.lua"/>
     <Script file="Report.lua"/>
+    <Script file="Setups.lua"/>
     <Script file="Silent.lua"/>
     <Script file="Ask.lua"/>
     <Script file="Broker.lua"/>

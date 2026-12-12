@@ -2,6 +2,7 @@
     <!-- Skin.lua first: the window and the bar take every frame's look from it. -->
     <Script file="Skin.lua"/>
     <Script file="Common.lua"/>
+    <Script file="SetupMenu.lua"/>
     <Script file="Matrix.lua"/>
     <Script file="Bar.lua"/>
 </Ui>

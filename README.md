@@ -11,6 +11,10 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **Assign** by clicking a cell, by dragging a paladin onto it, or with the mouse wheel. When a
   paladin takes another's cell the two swap. **Auto-assign** hands everything out, each blessing to
   the paladin with the best rank and talents.
+- **Setups:** save who gives what under a name, such as one for the raid and one per boss that needs a
+  resistance aura, and put it back with one click, for all your characters. Each paladin gets their own
+  part again, players apart and aura included; the part of one who is not here goes to whoever does it
+  best. It changes only the paladins you may change, and chat says what nobody can give.
 - **One player something else:** click a class (the plus) to see its players, then a player's cell. A blue corner
   on the class's cell says somebody differs.
 - **Auras:** each paladin above the matrix shows the aura they hold; click or wheel for another. Two
@@ -91,6 +95,8 @@ the group your assignments, and they may differ.
 | (nothing) | opens or closes the window |
 | `auto` | hands out the blessings and auras |
 | `clear` | takes away every assignment |
+| `load <name>` | puts a setup back |
+| `save <name>` | saves who gives what as a setup |
 | `bar always\|group\|never` | when the bar shows |
 | `options` | opens the options |
 
@@ -122,6 +128,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Comm.lua` | talking to the group |
 | `Core\Edit.lua` | changes made here: checked, made, sent |
 | `Core\Report.lua` | the plan in words, for the chat |
+| `Core\Setups.lua`, `UI\SetupMenu.lua` | named setups: saving, loading, their menu |
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
 | `Core\Ask.lua` | the answer to `!bless` |
 | `Core\Social.lua` | who outside the group to bless next |

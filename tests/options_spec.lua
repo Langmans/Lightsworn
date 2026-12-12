@@ -101,7 +101,7 @@ describe("the slash command", function()
         assert.is_true(client:printedContains("/lightsworn bar always||group||never"))
         wipe(client.printed)
         client:slash("what")
-        assert.are.equal(5, #client.printed)
+        assert.are.equal(7, #client.printed)
     end)
 end)
 

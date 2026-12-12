@@ -97,7 +97,8 @@
 ---@field FindSilent fun(self: Addon)
 ---@field SeenFrom fun(self: Addon, unit: string, key: string)
 ---@field Channel fun(): string?
----@field PartLines fun(self: Addon, name: string, start: string): string[]
+---@field lastSetup? string the setup saved, loaded or renamed last
+---@field PartLines fun(self: Addon, part: AddonPart, start: string): string[]
 ---@field Say fun(self: Addon, line: string, channel: string, target: string?)
 ---@field Report fun(self: Addon, channel: string, silentOnly: boolean)
 ---@field News fun(self: Addon, name: string): string[]?
@@ -207,14 +208,22 @@
 ---@field Status fun(free: boolean, symbols: number): string
 ---@field Decode fun(text: string): AddonMessage?
 
----A paladin in the plan.
----@class AddonPaladin
----@field name string
----@field known table<string, AddonKnown> blessings
----@field auras table<string, AddonKnown>
+---What a paladin gives, in the plan or in a setup.
+---@class AddonPart
 ---@field assign table<string, string> class -> blessing
 ---@field overrides table<string, string> player -> blessing
 ---@field aura? string the one held
+
+---A popup of the game.
+---@class AddonDialog: Frame
+---@field GetEditBox? fun(self: AddonDialog): EditBox
+---@field editBox EditBox without GetEditBox
+
+---A paladin in the plan.
+---@class AddonPaladin: AddonPart
+---@field name string
+---@field known table<string, AddonKnown> blessings
+---@field auras table<string, AddonKnown>
 ---@field free boolean anyone may change them
 ---@field symbols number of Kings
 ---@field heard boolean their addon has spoken; until then what they know is a guess
@@ -422,4 +431,9 @@
 ---@class AddonDB: AceDBObject-3.0
 ---@field profile AddonProfile
 ---@field char AddonChar
----@field global { dev: AddonDevData? }
+---@field global AddonGlobal
+
+---For the whole account. setups: name -> paladin -> their part.
+---@class AddonGlobal
+---@field dev? AddonDevData
+---@field setups table<string, table<string, AddonPart>>

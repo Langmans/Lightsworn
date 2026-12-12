@@ -24,6 +24,10 @@ function Tests:CallsExist()
     Exists(PETS)
 end
 
+function Tests:APopupHasAnEditBox()
+    Exists(StaticPopup1.GetEditBox or StaticPopup1.editBox)
+end
+
 function Tests:EverySpellIsKnownToTheClient()
     for _, defs in ipairs({ Addon.blessingDefs, Addon.auraDefs }) do
         for _, def in pairs(defs) do

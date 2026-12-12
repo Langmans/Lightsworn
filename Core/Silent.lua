@@ -101,7 +101,7 @@ end
 ---@param name string
 ---@return string[]
 local function Part(name)
-    return Addon:PartLines(name, L.WHISPER_START:format(Addon.NAME))
+    return Addon:PartLines(Addon.plan.paladins[name], L.WHISPER_START:format(Addon.NAME))
 end
 
 ---Whispers a paladin their part, or that they have none yet.

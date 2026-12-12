@@ -760,25 +760,72 @@ function NewClient(opts)
     end
 
     -- Blizzard's context menu: client.menu is the last one opened, its entries { kind, text,
-    -- callback, isSelected }.
+    -- callback, isSelected }; a button's own entries, its submenu, are in the button's.
+    local MenuPart = {}
+    MenuPart.__index = MenuPart
+    local function addEntry(menu, entry)
+        menu[#menu + 1] = setmetatable(entry, MenuPart)
+        return entry
+    end
+    function MenuPart:CreateTitle(text)
+        return addEntry(self, { kind = "title", text = text })
+    end
+    function MenuPart:CreateButton(text, callback)
+        return addEntry(self, { kind = "button", text = text, callback = callback })
+    end
+    function MenuPart:CreateRadio(text, isSelected, callback)
+        return addEntry(self, { kind = "radio", text = text, isSelected = isSelected, callback = callback })
+    end
+    function MenuPart:CreateDivider() end
     MenuUtil = {
         CreateContextMenu = function(owner, generator)
-            local menu = { owner = owner }
-            local root = {}
-            function root:CreateTitle(text)
-                menu[#menu + 1] = { kind = "title", text = text }
-            end
-            function root:CreateButton(text, callback)
-                menu[#menu + 1] = { kind = "button", text = text, callback = callback }
-            end
-            function root:CreateRadio(text, isSelected, callback)
-                menu[#menu + 1] = { kind = "radio", text = text, isSelected = isSelected, callback = callback }
-            end
-            function root:CreateDivider() end
-            generator(owner, root)
+            local menu = setmetatable({ owner = owner }, MenuPart)
+            generator(owner, menu)
             client.menu = menu
         end,
     }
+
+    -- Blizzard's popups. client.popup: the one that is up, its text with the arguments filled in. The
+    -- edit box is a method of it on Forever and a field on an older client.
+    StaticPopupDialogs = {}
+    StaticPopup1 = opts.era and { editBox = {} } or { GetEditBox = noop }
+    function StaticPopup_Show(which, text1, text2, data)
+        local info = assert(StaticPopupDialogs[which], "no dialog " .. which)
+        local dialog = CreateFrame("Frame")
+        local box = CreateFrame("EditBox", nil, dialog)
+        dialog.info, dialog.data = info, data
+        dialog.said = info.text:format(text1, text2)
+        if opts.era then
+            dialog.editBox = box
+        else
+            function dialog:GetEditBox()
+                return box
+            end
+        end
+        dialog.box = box
+        client.popup = dialog
+        if info.OnShow then info.OnShow(dialog, data) end
+        return dialog
+    end
+    ---Answers the popup: types `text` (nil: leaves what is there) and presses Enter or clicks the first button.
+    function client:answer(text, click)
+        local dialog = self.popup
+        if text then dialog.box:SetText(text) end
+        if click then
+            dialog.info.OnAccept(dialog, dialog.data)
+            dialog:Hide()
+        else
+            dialog.info.EditBoxOnEnterPressed(dialog.box, dialog.data)
+        end
+        return self:advance(0.5)
+    end
+    function CopyTable(source)
+        local copy = {}
+        for key, value in pairs(source) do
+            copy[key] = type(value) == "table" and CopyTable(value) or value
+        end
+        return copy
+    end
 
     -- GlobalStrings LibAboutPanel labels its fields with.
     GAME_VERSION_LABEL, CATEGORY = "Version", "Category"
@@ -1043,9 +1090,13 @@ function NewClient(opts)
     end
 
     ---Picks the entry of the open menu with this text.
-    function client:pick(text)
+    function client:pick(text, child)
         for _, entry in ipairs(self.menu) do
             if entry.text == text then
+                for _, sub in ipairs(child and entry or {}) do
+                    if sub.text == child then entry = sub end
+                end
+                assert(not child or entry.text == child, "no entry " .. tostring(child))
                 entry.callback()
                 return self:advance(0.5)
             end

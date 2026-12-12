@@ -109,6 +109,16 @@ hooksecurefunc(Addon.toasts, "Show", function(_, toast)
     Flush()
 end)
 
+hooksecurefunc(Addon, "OpenSetupMenu", function()
+    Notice("setups: the menu")
+    Flush()
+end)
+
+hooksecurefunc(Addon, "LoadSetup", function()
+    Notice("setups: one loaded")
+    Flush()
+end)
+
 hooksecurefunc(Addon, "ShowCellTooltip", function()
     Notice("tooltip of a cell")
     Flush()

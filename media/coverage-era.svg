@@ -135,10 +135,11 @@
     <!-- A plus to fold a class out -->
     <path d="M11 91h9M15.500 86.500v9M11 115h9M15.500 110.500v9M11 139h9M15.500 134.500v9M11 163h9M15.500 158.500v9M11 187h9M15.500 182.500v9M11 211h9M15.500 206.500v9" stroke="#d8d8e0" stroke-width="2"/>
 
-    <rect class="button" x="8" y="232" width="90" height="22" rx="3"/><text class="buttonText" x="53" y="247">Auto-assign</text>
-    <rect class="button" x="102" y="232" width="90" height="22" rx="3"/><text class="buttonText" x="147" y="247">Clear</text>
-    <rect class="button" x="196" y="232" width="90" height="22" rx="3"/><text class="buttonText" x="241" y="247">Options</text>
-    <rect class="button" x="290" y="232" width="90" height="22" rx="3"/><text class="buttonText" x="335" y="247">To chat</text>
+    <rect class="button" x="8" y="232" width="75" height="22" rx="3"/><text class="buttonText" x="45.500" y="247">Auto-assign</text>
+    <rect class="button" x="87" y="232" width="75" height="22" rx="3"/><text class="buttonText" x="124.500" y="247">Clear</text>
+    <rect class="button" x="166" y="232" width="75" height="22" rx="3"/><text class="buttonText" x="203.500" y="247">Setups</text>
+    <rect class="button" x="245" y="232" width="75" height="22" rx="3"/><text class="buttonText" x="282.500" y="247">Options</text>
+    <rect class="button" x="324" y="232" width="75" height="22" rx="3"/><text class="buttonText" x="361.500" y="247">To chat</text>
   </g>
 
   <!-- The bar as Aldo sees it, half as large again -->

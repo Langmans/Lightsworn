@@ -67,7 +67,7 @@ Addon.messages = {
     coverageChanged = addonName:upper() .. "_COVERAGE_CHANGED",
 }
 
--- The saved data: the settings per profile, your own assignments per character.
+-- The saved data: the settings per profile, your own assignments per character, the setups for all.
 local DEFAULTS = {
     profile = {
         freeAssign = false,
@@ -94,6 +94,7 @@ local DEFAULTS = {
         toast = {},
     },
     char = { assign = {}, overrides = {} },
+    global = { setups = {} },
 }
 
 local ROSTER_DELAY = 0.2 -- seconds to gather a burst of roster events into one read

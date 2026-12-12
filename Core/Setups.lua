@@ -1,0 +1,230 @@
+local _, ns = ...
+
+-- Named setups: who gives what, saved for the whole account and put back with one click. A part goes to
+-- the paladin it was saved for; those of paladins who are not here go to the others, the best first.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+
+-- A blessing or aura a paladin knows counts for more than any rank and talent of another.
+local KNOWN = 1000
+
+---The saved setups: name -> paladin -> their part.
+---@return table<string, table<string, AddonPart>>
+local function Setups()
+    return Addon.db.global.setups
+end
+
+---A typed name as it is kept: without the bars the game reads as a code.
+---@param name string
+---@return string
+local function Clean(name)
+    return strtrim((name:gsub("|", "")))
+end
+
+---@param one string
+---@param other string
+---@return boolean
+local function Before(one, other)
+    return one:lower() < other:lower()
+end
+
+---The setups' names in alphabetical order.
+---@return string[]
+function Addon:SetupNames()
+    ---@type string[]
+    local names = {}
+    for name in pairs(Setups()) do
+        names[#names + 1] = name
+    end
+    table.sort(names, Before)
+    return names
+end
+
+---The name a setup has, however it is typed; nil when there is none.
+---@param typed string
+---@return string?
+local function Find(typed)
+    for name in pairs(Setups()) do
+        if name:lower() == typed:lower() then return name end
+    end
+    return nil
+end
+
+---Saves who gives what now, over a setup with that name.
+---@param typed string
+function Addon:SaveSetup(typed)
+    local name = Clean(typed)
+    if name == "" then return end
+    if #self.plan:Names() == 0 then
+        self:Print(L.NO_PALADINS)
+        return
+    end
+    ---@type table<string, AddonPart>
+    local parts = {}
+    for paladinName, paladin in pairs(self.plan.paladins) do
+        parts[paladinName] = {
+            assign = CopyTable(paladin.assign),
+            overrides = CopyTable(paladin.overrides),
+            aura = paladin.aura,
+        }
+    end
+    local old = Find(name)
+    if old then Setups()[old] = nil end
+    Setups()[name] = parts
+    self.lastSetup = name
+    self:Print(L.SETUP_SAVED:format(name))
+end
+
+---@param name string
+---@param typed string
+function Addon:RenameSetup(name, typed)
+    local new = Clean(typed)
+    if new == "" then return end
+    local taken = Find(new)
+    if taken and taken ~= name then
+        self:Print(L.SETUP_TAKEN:format(taken))
+        return
+    end
+    local parts = Setups()[name]
+    Setups()[name] = nil
+    Setups()[new] = parts
+    self.lastSetup = new
+end
+
+---@param name string
+function Addon:DeleteSetup(name)
+    Setups()[name] = nil
+    if self.lastSetup == name then self.lastSetup = nil end
+end
+
+---@param spell AddonKnown?
+---@return number
+local function Worth(spell)
+    return spell and KNOWN + spell.rank * 16 + spell.talent or 0
+end
+
+---How well a paladin can do a part; 0 when they can do nothing of it.
+---@param paladin AddonPaladin
+---@param part AddonPart
+---@return number
+local function Fit(paladin, part)
+    local score = Worth(paladin.auras[part.aura or ""])
+    for _, key in pairs(part.assign) do
+        score = score + Worth(paladin.known[key])
+    end
+    for _, key in pairs(part.overrides) do
+        score = score + Worth(paladin.known[key])
+    end
+    return score
+end
+
+---Gives the paladins without a part those that are left, the best fit first. Who and what is handed out
+---leaves the lists.
+---@param parts table<string, AddonPart>
+---@param free string[] paladins
+---@param left string[] whose parts
+---@param given table<string, AddonPart> filled in: paladin -> part
+local function HandOut(parts, free, left, given)
+    while true do
+        ---@type number?, number?, number
+        local who, what, most = nil, nil, 0
+        for index, name in ipairs(free) do
+            for place, owner in ipairs(left) do
+                local score = Fit(Addon.plan.paladins[name], parts[owner])
+                if score > most then
+                    who, what, most = index, place, score
+                end
+            end
+        end
+        if not who or not what then return end
+        given[table.remove(free, who)] = parts[table.remove(left, what)]
+    end
+end
+
+---Splits what a paladin is to give in what they know and what they don't.
+---@param from table<string, string> class or player -> blessing
+---@param known table<string, AddonKnown>
+---@return table<string, string> can
+---@return table<string, string> cannot
+local function Split(from, known)
+    ---@type table<string, string>
+    local can = {}
+    ---@type table<string, string>
+    local cannot = {}
+    for target, key in pairs(from) do
+        local into = known[key] and can or cannot
+        into[target] = key
+    end
+    return can, cannot
+end
+
+---Says what stays undone of a part, for the classes and players who are here.
+---@param part AddonPart
+---@param start string
+local function PrintPart(part, start)
+    for _, line in ipairs(Addon:PartLines(part, start)) do
+        Addon:Print(line)
+    end
+end
+
+---Gives a paladin their part as far as they can, and says what they can't.
+---@param name string
+---@param part AddonPart
+local function Give(name, part)
+    local paladin = Addon.plan.paladins[name]
+    local assign, noAssign = Split(part.assign, paladin.known)
+    local overrides, noOverrides = Split(part.overrides, paladin.known)
+    local aura = part.aura
+    local knows = aura ~= nil and paladin.auras[aura] ~= nil
+    Addon:SetPart(name, assign, overrides, knows and aura or nil)
+    local rest = { assign = noAssign, overrides = noOverrides, aura = not knows and aura or nil }
+    PrintPart(rest, L.SETUP_CANT:format(name))
+end
+
+---Puts a setup back, for the paladins you may change. Who gets no part gives nothing any more.
+---@param typed string
+function Addon:LoadSetup(typed)
+    local name = Find(Clean(typed))
+    if not name then
+        self:Print(L.SETUP_UNKNOWN:format(Clean(typed)))
+        return
+    end
+    local parts = Setups()[name]
+    ---@type table<string, AddonPart>
+    local given = {}
+    ---@type string[]
+    local free = {}
+    for _, paladin in ipairs(self.plan:Names()) do
+        if self:CanEdit(paladin) then
+            given[paladin] = parts[paladin]
+            if not parts[paladin] then free[#free + 1] = paladin end
+        end
+    end
+    if not next(given) and #free == 0 then
+        self:Print(L.NOTHING_TO_ASSIGN)
+        return
+    end
+    ---@type string[]
+    local left = {}
+    for owner in pairs(parts) do
+        if not self.plan.paladins[owner] then left[#left + 1] = owner end
+    end
+    table.sort(left)
+    HandOut(parts, free, left, given)
+
+    self:Print(L.SETUP_LOADED:format(name))
+    for _, paladin in ipairs(self.plan:Names()) do
+        if given[paladin] then Give(paladin, given[paladin]) end
+    end
+    for _, paladin in ipairs(free) do
+        self:SetPart(paladin, {}, {}, nil)
+    end
+    if #free > 0 then self:Print(L.SETUP_SPARE:format(table.concat(free, ", "))) end
+    for _, owner in ipairs(left) do
+        PrintPart(parts[owner], L.SETUP_LEFT:format(owner))
+    end
+    self.lastSetup = name
+    self:PlanChanged()
+end

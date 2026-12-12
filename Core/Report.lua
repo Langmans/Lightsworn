@@ -44,29 +44,28 @@ end
 
 ---A paladin's part as chat lines: "Might to Warrior, Rogue; Wisdom to Priest; Devotion Aura", for the
 ---classes and players who are here. The table is used again by the next call.
----@param name string
+---@param part AddonPart
 ---@param start string what every line begins with
 ---@return string[]
-function Addon:PartLines(name, start)
+function Addon:PartLines(part, start)
     wipe(lines)
-    local paladin = self.plan.paladins[name]
     for _, key in ipairs(self.BLESSING_ORDER) do
         local first = true
         for _, row in ipairs(self.coverage.rows) do
-            if paladin.assign[row.class] == key then
+            if part.assign[row.class] == key then
                 AddTarget(start, key, first, self.ClassName(row.class))
                 first = false
             end
         end
         for _, member in ipairs(self.members) do
-            if paladin.overrides[member.name] == key then
+            if part.overrides[member.name] == key then
                 AddTarget(start, key, first, self.ShortName(member.name))
                 first = false
             end
         end
     end
-    if paladin.aura then
-        local aura = self.AuraName(paladin.aura)
+    if part.aura then
+        local aura = self.AuraName(part.aura)
         Append(start, "; ", aura, aura)
     end
     return lines
@@ -87,8 +86,9 @@ end
 function Addon:Report(channel, silentOnly)
     local empty = true
     for _, name in ipairs(self.plan:Names()) do
-        if not (silentOnly and self.plan.paladins[name].heard) then
-            for _, line in ipairs(self:PartLines(name, name .. ": ")) do
+        local paladin = self.plan.paladins[name]
+        if not (silentOnly and paladin.heard) then
+            for _, line in ipairs(self:PartLines(paladin, name .. ": ")) do
                 self:Say(line, channel)
                 empty = false
             end
