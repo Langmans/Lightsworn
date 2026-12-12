@@ -2,32 +2,6 @@
 -- calls, noting what was asked. By the library's folder in Libs/.
 
 FAKE_LIBS = {
-    -- client.editMode: the frames added with their callback, default and settings.
-    ["LibEditMode"] = {
-        name = "LibEditMode",
-        make = function(client, lib)
-            lib.SettingType = { Dropdown = 0, Checkbox = 1, Slider = 2 }
-            lib.frames, lib.callbacks, lib.active = {}, { layout = {}, enter = {}, exit = {} }, nil
-            client.editMode = lib
-            function lib:AddFrame(frame, callback, default, name)
-                self.frames[frame] = { callback = callback, default = default, name = name, settings = {} }
-            end
-            function lib:AddFrameSettings(frame, settings)
-                assert(self.frames[frame], "frame must be registered").settings = settings
-            end
-            function lib:RegisterCallback(event, callback)
-                table.insert(self.callbacks[event], callback)
-            end
-            ---The game loads a layout, or opens or closes Edit Mode.
-            function client:editModeEvent(event, layout)
-                lib.active = layout or lib.active
-                for _, callback in ipairs(lib.callbacks[event]) do
-                    callback(lib.active)
-                end
-                return self:advance(0.5)
-            end
-        end,
-    },
     -- client.spec(name, specID): a group member's LibSpecialization says what they are.
     ["LibSpecialization"] = {
         name = "LibSpecialization",

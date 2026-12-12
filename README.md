@@ -25,8 +25,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 You may change your own assignments; the group's leader and assistants everyone's; and anyone those
 of a paladin with *free assign* on. In a battleground or finder group only your own.
 
-Drag the bar by the strip on top. On Forever the game's Edit Mode moves and scales it too, and every
-Edit Mode layout has its own place for it.
+To move the bar, put the mouse on it out of combat and drag it by the strip that comes up above it. A
+click on the strip opens the window. The options lock the bar and scale it.
 
 A cell in pale green with `+1` is a blessing somebody has though nobody is assigned to it, from a
 paladin outside the group for instance.

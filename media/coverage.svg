@@ -123,8 +123,9 @@
 
   <!-- The bar as Aldo sees it, half as large again: class, a square per blessing, his own cell's text -->
   <g transform="translate(540,52) scale(1.5)">
-    <rect class="panel" width="122" height="118"/>
-    <rect class="box" x="3" y="3" width="116" height="10"/>
+    <rect class="panel" y="12" width="122" height="104"/>
+    <!-- The strip to drag it by, there while the mouse is on the bar -->
+    <rect class="box" y="2" width="122" height="10"/>
     <g transform="translate(3,15)">
       <use href="#warrior"/><use href="#squares"/>
       <rect class="some" x="21" y="1" width="16" height="16"/>

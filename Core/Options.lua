@@ -69,7 +69,6 @@ function Addon:ApplySettings()
     self:ApplyMinimapButton()
 end
 
----The bar's options: Edit Mode has its scale on Forever, so there only a word about it.
 ---@return table
 local function BarOptions()
     ---@type table<string, string>
@@ -86,30 +85,9 @@ local function BarOptions()
             sorting = Addon.BAR_MODE_ORDER,
         }),
         glow = Setting({ type = "toggle", name = L.GLOW, desc = L.GLOW_DESC, order = 2, width = "double" }),
-        barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, order = 3 }),
+        barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
+        barScale = Setting({ type = "range", name = L.BAR_SCALE, order = 4, min = 0.5, max = 2, step = 0.05 }),
     }
-    if Addon.isEra then
-        args.barScale = {
-            type = "range",
-            name = L.BAR_SCALE,
-            order = 4,
-            min = 0.5,
-            max = 2,
-            step = 0.05,
-            ---@return number
-            get = function()
-                return Addon:BarPlace("").scale or 1
-            end,
-            ---@param _ table AceConfig's info
-            ---@param value number
-            set = function(_, value)
-                Addon:BarPlace("").scale = value
-                Addon:BarMoved()
-            end,
-        }
-    else
-        args.editMode = { type = "description", name = L.BAR_EDIT_MODE, order = 4 }
-    end
     return { type = "group", inline = true, name = L.BAR, order = 3, args = args }
 end
 

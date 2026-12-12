@@ -110,7 +110,6 @@
 ---@field bar AddonBar
 ---@field SetupBar fun(self: Addon)
 ---@field UpdateBar fun(self: Addon)
----@field BarPlace fun(self: Addon, layout: string): AddonPlace
 ---@field BarMoved fun(self: Addon)
 
 ---A blessing or aura.
@@ -292,9 +291,8 @@
 ---@field bless Button the key's
 ---@field rows AddonRowFrame[]
 ---@field count number rows laid out
----@field layout string the Edit Mode layout, "" on Era
 ---@field placed boolean
----@field editing? boolean Edit Mode is open
+---@field moving boolean being dragged
 ---@field glowing? Button
 
 ---A frame's saved place; every field falls back to a default.
@@ -302,7 +300,6 @@
 ---@field point? string
 ---@field x? number
 ---@field y? number
----@field scale? number
 
 ---@class AddonProfile
 ---@field freeAssign boolean
@@ -311,7 +308,8 @@
 ---@field glow boolean
 ---@field windowScale number
 ---@field window AddonPlace
----@field layouts table<string, AddonPlace>
+---@field barScale number
+---@field barPlace AddonPlace
 ---@field minimap LibDBIcon.button.DB
 
 ---Your own assignments.

@@ -68,10 +68,7 @@ externals:
   Libs/LibButtonGlow-1.0:
     url: https://repos.wowace.com/wow/libbuttonglow-1-0
     commit: 59e89a8f7290091b1013c7c78121110b65d86865
-  # Forever only: the bar in Blizzard's Edit Mode, and the group's specializations.
-  Libs/LibEditMode:
-    url: https://github.com/p3lim-wow/LibEditMode.git
-    commit: b4816be444fec1160eac31d9a841f74636898acc
+  # Forever only: the group's specializations.
   Libs/LibSpecialization:
     url: https://github.com/BigWigsMods/LibSpecialization.git
     commit: cb0fbc331b2ad63bc117228ac522ec984f9db0e1

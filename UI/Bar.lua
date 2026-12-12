@@ -13,8 +13,20 @@ local barModes = Addon.barModes
 
 local SQUARE, GAP, HANDLE, LABEL_WIDTH, PAD = 18, 2, 10, 34, 3
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
-local MIN_SCALE, MAX_SCALE = 0.5, 2
 local DARK = 0.4 -- an icon whose square casts nothing, as dark as an unusable one on an action bar
+
+---Shows the handle above the bar while the mouse is on either, out of combat and unless locked.
+local function UpdateHandle()
+    local bar = Addon.bar
+    local over = bar.moving or bar.frame:IsMouseOver() or bar.handle:IsMouseOver()
+    bar.handle:SetShown(over and not Addon.db.profile.barLocked and not InCombatLockdown())
+end
+
+---The mouse left a part of the bar.
+local function OnLeave()
+    Addon.CloseTooltip()
+    UpdateHandle()
+end
 
 ---A button that casts, on press or release as the game's own setting says.
 ---@param name string?
@@ -44,8 +56,9 @@ local function NewSquare(row)
         local data = Addon.coverage.byClass[row.class]
         local mine = data and data.cells[square.key].mine
         Addon:ShowCellTooltip(frame, row.class, square.key, nil, mine and L.BAR_HINT or nil)
+        UpdateHandle()
     end)
-    frame:SetScript("OnLeave", Addon.CloseTooltip)
+    frame:SetScript("OnLeave", OnLeave)
     return square
 end
 
@@ -166,7 +179,7 @@ local function LayOut(bar)
         local row = bar.rows[index]
         if not row then
             row = NewRow(bar)
-            row.frame:SetPoint("TOPLEFT", PAD, -(PAD + HANDLE + GAP + (index - 1) * (SQUARE + GAP)))
+            row.frame:SetPoint("TOPLEFT", PAD, -(PAD + (index - 1) * (SQUARE + GAP)))
             bar.rows[index] = row
         end
         row.class = data.class
@@ -200,7 +213,7 @@ local function LayOut(bar)
     end
     bar.frame:SetSize(
         2 * PAD + SQUARE + #columns * (SQUARE + GAP) + 4 + LABEL_WIDTH,
-        2 * PAD + HANDLE + bar.count * (SQUARE + GAP)
+        2 * PAD - GAP + bar.count * (SQUARE + GAP)
     )
 
     SetCast(bar.bless, "", urgent and urgent.frame:GetAttribute("spell1"), target and target.unit)
@@ -212,27 +225,18 @@ local function LayOut(bar)
     bar.glowing = glowing
 end
 
----Where the bar is in an Edit Mode layout, made when missing; "" for the one place on Era.
----@param layout string
----@return AddonPlace
-function Addon:BarPlace(layout)
-    local layouts = self.db.profile.layouts --[[@as table<string, AddonPlace>]]
-    layouts[layout] = layouts[layout] or {}
-    return layouts[layout]
-end
-
 ---Has the bar put in place again, at once or after combat.
 function Addon:BarMoved()
     self.bar.placed = false
     self:UpdateBar()
 end
 
----Puts the bar where its layout has it.
+---Puts the bar at its saved place and scale.
 ---@param bar AddonBar
 local function Place(bar)
-    local saved = Addon:BarPlace(bar.layout)
+    local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
     local point = saved.point or DEFAULT_PLACE.point
-    bar.frame:SetScale(saved.scale or 1)
+    bar.frame:SetScale(Addon.db.profile.barScale)
     bar.frame:ClearAllPoints()
     bar.frame:SetPoint(point, UIParent, point, saved.x or DEFAULT_PLACE.x, saved.y or DEFAULT_PLACE.y)
     bar.placed = true
@@ -240,7 +244,6 @@ end
 
 ---@return boolean
 local function Wanted()
-    if Addon.bar.editing then return true end
     local mode = Addon.db.profile.bar
     if mode == barModes.never or not Addon.me then return false end
     return mode == barModes.always or IsInGroup()
@@ -254,103 +257,56 @@ function Addon:UpdateBar()
         bar.frame:SetShown(Wanted())
     end
     Colour(bar)
-end
-
----@param layout string
----@param point string
----@param x number
----@param y number
-local function SavePlace(layout, point, x, y)
-    local saved = Addon:BarPlace(layout)
-    saved.point, saved.x, saved.y = point, x, y
-    Addon:BarMoved()
-end
-
----Forever: Blizzard's Edit Mode moves and scales the bar too, and each layout has its own place.
----@param bar AddonBar
----@param edit LibEditMode
-local function UseEditMode(bar, edit)
-    ---@param _ Frame the bar's
-    ---@param layout string
-    ---@param point string
-    ---@param x number
-    ---@param y number
-    local function OnMoved(_, layout, point, x, y)
-        SavePlace(layout, point, x, y)
-    end
-    edit:AddFrame(bar.frame, OnMoved, DEFAULT_PLACE, Addon.NAME)
-    edit:AddFrameSettings(bar.frame, {
-        {
-            kind = edit.SettingType.Slider,
-            name = L.BAR_SCALE,
-            default = 1,
-            minValue = MIN_SCALE,
-            maxValue = MAX_SCALE,
-            valueStep = 0.05,
-            ---@param layout string
-            ---@return number
-            get = function(layout)
-                return Addon:BarPlace(layout).scale or 1
-            end,
-            ---@param layout string
-            ---@param value number
-            set = function(layout, value)
-                Addon:BarPlace(layout).scale = value
-                Addon:BarMoved()
-            end,
-        },
-    })
-    ---@param layout string?
-    edit:RegisterCallback("layout", function(layout)
-        bar.layout = layout or ""
-        Addon:BarMoved()
-    end)
-    edit:RegisterCallback("enter", function()
-        bar.editing = true
-        Addon:UpdateBar()
-    end)
-    edit:RegisterCallback("exit", function()
-        bar.editing = false
-        Addon:UpdateBar()
-    end)
+    UpdateHandle()
 end
 
 ---The handle drags the bar.
 ---@param bar AddonBar
 local function UseDragging(bar)
+    bar.frame:SetMovable(true)
     bar.handle:RegisterForDrag("LeftButton")
-    local moving = false
     bar.handle:SetScript("OnDragStart", function()
         if Addon.db.profile.barLocked or InCombatLockdown() then return end
-        moving = true
-        -- Each time: LibEditMode leaves the frame fixed when Edit Mode closes.
-        bar.frame:SetMovable(true)
+        bar.moving = true
         bar.frame:StartMoving()
     end)
     local function LetGo()
-        if not moving then return end
-        moving = false
+        if not bar.moving then return end
+        bar.moving = false
         bar.frame:StopMovingOrSizing()
+        local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
         local point, _, _, x, y = bar.frame:GetPoint(1)
-        SavePlace(bar.layout, point, x, y)
+        saved.point, saved.x, saved.y = point, x, y
+        Addon:BarMoved()
     end
     bar.handle:SetScript("OnDragStop", LetGo)
     -- Just before combat locks the bar, or it would hang on the mouse.
-    Addon:RegisterEvent("PLAYER_REGEN_DISABLED", LetGo)
+    Addon:RegisterEvent("PLAYER_REGEN_DISABLED", function()
+        LetGo()
+        bar.handle:Hide()
+    end)
 end
 
 function Addon:SetupBar()
     local frame = CreateFrame("Frame", self.Global("Bar"), UIParent, "BackdropTemplate")
     frame:SetFrameStrata("MEDIUM")
+    -- With room on the screen for the handle above it.
     frame:SetClampedToScreen(true)
+    frame:SetClampRectInsets(0, 0, HANDLE, 0)
     frame:Hide()
     Skin.Panel(frame)
+    -- Only to see the mouse come and go: clicks beside the squares go through.
+    frame:SetScript("OnEnter", UpdateHandle)
+    frame:SetScript("OnLeave", OnLeave)
+    frame:SetMouseClickEnabled(false)
+    frame:SetMouseMotionEnabled(true)
 
     local handle = CreateFrame("Button", nil, frame, "BackdropTemplate") --[[@as Button]]
-    Skin.Box(handle)
-    handle:SetPoint("TOPLEFT", PAD, -PAD)
-    handle:SetPoint("TOPRIGHT", -PAD, -PAD)
+    Skin.Panel(handle)
+    handle:SetPoint("BOTTOMLEFT", frame, "TOPLEFT")
+    handle:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT")
     handle:SetHeight(HANDLE)
+    handle:Hide()
     handle:SetScript("OnClick", function()
         self:ToggleWindow()
     end)
@@ -359,7 +315,7 @@ function Addon:SetupBar()
         self.AddHint(L.BAR_HANDLE)
         GameTooltip:Show()
     end)
-    handle:SetScript("OnLeave", self.CloseTooltip)
+    handle:SetScript("OnLeave", OnLeave)
 
     -- The key's button: shown, or the game would not click it, but without a size.
     local bless = NewCaster(self.Global("Bless"), UIParent, "SecureActionButtonTemplate")
@@ -367,9 +323,7 @@ function Addon:SetupBar()
     _G["BINDING_HEADER_" .. header] = self.NAME
     _G["BINDING_NAME_CLICK " .. self.Global("Bless") .. ":LeftButton"] = L.BINDING_BLESS
 
-    local bar = { frame = frame, handle = handle, bless = bless, rows = {}, count = 0, layout = "", placed = false } --[[@as AddonBar]]
+    local bar = { frame = frame, handle = handle, bless = bless, rows = {}, count = 0, placed = false, moving = false } --[[@as AddonBar]]
     self.bar = bar
-    local edit = LibStub("LibEditMode", true) --[[@as LibEditMode?]]
-    if edit then UseEditMode(bar, edit) end
     UseDragging(bar)
 end

@@ -14,5 +14,5 @@
     <Include file="Libs\LibDBIcon-1.0\lib.xml"/>
     <Include file="Libs\LibAboutPanel-2.0\lib.xml"/>
     <Script file="Libs\LibButtonGlow-1.0\LibButtonGlow-1.0.lua"/>
-    <!-- LibEditMode and LibSpecialization are for Forever only: its .toc names them. -->
+    <!-- LibSpecialization is for Forever only: its .toc names it. -->
 </Ui>

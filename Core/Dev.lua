@@ -83,7 +83,7 @@ end)
 hooksecurefunc(Addon, "UpdateBar", function()
     local bar = Addon.bar
     if not bar.frame:IsShown() then return end
-    if bar.editing then Notice("bar: in Edit Mode") end
+    if bar.handle:IsShown() then Notice("bar: its handle") end
     if bar.glowing then Notice("bar: a square glows") end
     if InCombatLockdown() then Notice("bar: in combat") end
     NoticeCells("bar")

@@ -61,10 +61,10 @@ describe("development screenshots", function()
                 client:receive("Bo Lee", "SELF 607010nnnnnn@3nnnnnnnn")
             end,
             function()
-                client:editModeEvent("enter")
+                client.mouseOver = Addon.bar.frame
             end,
             function()
-                client:editModeEvent("exit"):combat(true)
+                client:combat(true)
             end,
             function()
                 client:combat(false):group(party(), true)
@@ -85,7 +85,7 @@ describe("development screenshots", function()
             "bar: a cell missing",
             "bar: a square glows",
             "bar: in combat",
-            "bar: in Edit Mode",
+            "bar: its handle",
             "tooltip of a cell",
             "options window",
         }) do

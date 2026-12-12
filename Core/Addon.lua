@@ -60,8 +60,8 @@ local DEFAULTS = {
         glow = true,
         windowScale = 1,
         window = {},
-        -- The bar's place and scale per Edit Mode layout; Era has one, "".
-        layouts = {},
+        barScale = 1,
+        barPlace = {},
         minimap = {},
     },
     char = { assign = {}, overrides = {} },

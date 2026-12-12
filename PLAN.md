@@ -259,10 +259,12 @@ addon with a window and dev screenshots), the in-game tests from LibDataGrid-1.0
 
 - Libraries embedded from pinned `.pkgmeta` externals: Ace3, LibDataBroker + LibDBIcon (minimap
   button), LibAboutPanel (About page), LibButtonGlow (the most urgent square), and on Forever only
-  LibEditMode (the bar's place per layout) and LibSpecialization (a feral druid, enhancement shaman
-  or ret/prot paladin gets Might from auto-assign when nobody gives their class Might).
-- A `.toc` per client (`Lightsworn_Forever.toc`, `Lightsworn_Vanilla.toc`), because LibEditMode errors
-  on Era; the code tells the client apart by `WOW_PROJECT_ID`.
+  LibSpecialization (a feral druid, enhancement shaman or ret/prot paladin gets Might from
+  auto-assign when nobody gives their class Might).
+- The bar stays out of Blizzard's Edit Mode (Ruben, 2026-12-12): a strip above it, there only out of
+  combat with the mouse on the bar, drags it. One place and scale, the same on both clients.
+- A `.toc` per client (`Lightsworn_Forever.toc`, `Lightsworn_Vanilla.toc`): only Forever loads
+  LibSpecialization; the code tells the client apart by `WOW_PROJECT_ID`.
 - The key is the game's own `Bindings.xml` with a secure button, not LibKeyBound: its newest tagged
   release misses the Classic templates.
 - Spec first (busted), `tests/check.lua` at 100% line and type coverage; types in
