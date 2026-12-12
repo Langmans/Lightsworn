@@ -456,12 +456,18 @@ local function Place(bar)
     bar.placed = true
 end
 
+---Whether the settings want the bar here.
+---@return boolean
+function Addon:BarInUse()
+    local mode = self.db.profile.bar
+    return self.me ~= nil and (mode == barModes.always or mode == barModes.group and IsInGroup())
+end
+
 ---Whether the bar should show. Hidden outside a group, it still comes up for who gave you something.
 ---@return boolean
 local function Wanted()
-    local mode = Addon.db.profile.bar
-    if mode == barModes.never or not Addon.me then return false end
-    if mode == barModes.always or IsInGroup() then return true end
+    if Addon:BarInUse() then return true end
+    if Addon.db.profile.bar == barModes.never or not Addon.me then return false end
     return Addon.stranger ~= nil and Addon.stranger.till ~= nil
 end
 

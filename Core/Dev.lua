@@ -98,6 +98,13 @@ hooksecurefunc(Addon, "UpdateBar", function()
     Flush()
 end)
 
+---@param _ LibCheersToaster
+---@param toast LibCheersToast
+hooksecurefunc(Addon.toasts, "Show", function(_, toast)
+    Notice("toast " .. toast.key)
+    Flush()
+end)
+
 hooksecurefunc(Addon, "ShowCellTooltip", function()
     Notice("tooltip of a cell")
     Flush()

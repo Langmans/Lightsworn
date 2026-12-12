@@ -45,6 +45,12 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   targeted or see their nameplate.
 - **A key** for what is needed most, your own aura and Righteous Fury (missing, or under five minutes)
   before the blessings: Options > Key Bindings > AddOns > Lightsworn.
+- **Reminders:** a toast when your aura or Righteous Fury is off, or when players miss a blessing of yours
+  (or have less than a minute left), with their names and your key. It comes where the bar is shown, out
+  of combat, and not in a town, on a mount or on a flight: once for each thing, again after five minutes,
+  at a ready check and when you are alive again. Each has a switch. Drag a toast to move it, right-click to close it; the
+  options change its look, such as ElvUI's, big text, or through LibSink floating text or chat. The toasts come from
+  [LibCheers](https://github.com/Langmans/LibCheers-1.0).
 - **ElvUI:** with ElvUI loaded, everything takes ElvUI's look.
 
 You may change your own assignments; the group's leader and assistants everyone's; and anyone those
@@ -66,7 +72,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: free assign; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the window's scale and the minimap button](media/options.svg)
+![The options window on its General page: free assign; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, their look, an example and their place; the window's scale and the minimap button](media/options.svg)
 
 **Profiles** keeps different settings per character or shares them.
 
@@ -118,6 +124,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
 | `Core\Ask.lua` | the answer to `!bless` |
 | `Core\Social.lua` | who outside the group to bless next |
+| `Core\Remind.lua` | the toasts: what is needed, when to say it |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
 | `UI\Skin.lua` | the look, plain or ElvUI's |
 | `UI\Common.lua` | names, colours and tooltips both frames use |

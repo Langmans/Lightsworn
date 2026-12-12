@@ -67,6 +67,7 @@ function Addon:ApplySettings()
     self:PlaceWindow()
     self:BarMoved()
     self:ApplyMinimapButton()
+    self:Remind()
 end
 
 ---@return table
@@ -158,6 +159,63 @@ local function BarOptions()
 end
 
 ---@return table
+local function RemindOptions()
+    local toasts = Addon.toasts
+    local cheers = LibStub("LibCheers-1.0") --[[@as LibCheers]]
+    local look = cheers.skins[toasts:SkinFor()]
+    local lookOptions = look.GetOptions and look:GetOptions(toasts) or nil
+    if lookOptions then
+        lookOptions.inline, lookOptions.order = true, 20
+    end
+    local args = {
+        desc = { type = "description", name = L.REMIND_DESC, order = 1 },
+        remindAura = Setting({ type = "toggle", name = L.REMIND_AURA, order = 2 }),
+        remindFury = Setting({ type = "toggle", name = L.FURY_MODE, order = 3 }),
+        remindBless = Setting({ type = "toggle", name = L.REMIND_BLESSINGS, order = 4 }),
+        look = {
+            type = "select",
+            name = L.LOOK,
+            desc = L.LOOK_DESC,
+            order = 5,
+            width = "double",
+            ---@return table<string, string>
+            values = function()
+                local names = cheers:SkinNames()
+                names[""] = L.LOOK_AUTO:format(names[cheers:DefaultSkin()])
+                return names
+            end,
+            ---@return string
+            get = function()
+                return toasts.Settings().skin or ""
+            end,
+            ---@param _ table? AceConfig's info
+            ---@param value string
+            set = function(_, value)
+                toasts.Settings().skin = value ~= "" and value or nil
+            end,
+        },
+        test = {
+            type = "execute",
+            name = L.REMIND_TEST,
+            desc = L.REMIND_TEST_DESC,
+            order = 6,
+            func = Addon.ShowExampleToast,
+        },
+        place = {
+            type = "execute",
+            name = L.REMIND_PLACE,
+            order = 7,
+            func = function()
+                toasts:ResetPosition()
+                Addon.ShowExampleToast()
+            end,
+        },
+        lookOptions = lookOptions,
+    }
+    return { type = "group", inline = true, name = L.REMINDERS, order = 5, args = args }
+end
+
+---@return table
 local function GeneralOptions()
     return {
         type = "group",
@@ -174,11 +232,12 @@ local function GeneralOptions()
             }),
             answer = Setting({ type = "toggle", name = L.ANSWER, desc = L.ANSWER_DESC, order = 3, width = "full" }),
             barBox = BarOptions(),
+            remindBox = RemindOptions(),
             windowBox = {
                 type = "group",
                 inline = true,
                 name = L.WINDOW,
-                order = 5,
+                order = 6,
                 args = {
                     windowScale = Setting({
                         type = "range",

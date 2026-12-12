@@ -88,6 +88,10 @@ local DEFAULTS = {
         furyMode = Addon.furyModes.tank,
         social = Addon.socialModes.target,
         minimap = {},
+        remindAura = true,
+        remindFury = true,
+        remindBless = true,
+        toast = {},
     },
     char = { assign = {}, overrides = {} },
 }
@@ -126,6 +130,7 @@ function Addon:OnEnable()
     self:SetupAsk()
     self:SetupSpecs()
     self:SetupSocial()
+    self:SetupRemind()
     self:SetupMatrix()
     self:SetupBar()
     for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PARTY_LEADER_CHANGED", "UNIT_CONNECTION" }) do
@@ -162,10 +167,11 @@ function Addon:QueueRefresh()
     self:Soon("Refresh", REFRESH_DELAY)
 end
 
----Computes the coverage and redraws the window and the bar.
+---Computes the coverage, redraws the window and the bar, and reminds of what is needed.
 function Addon:Refresh()
     self.Coverage.Build(self.coverage, self.plan, self.members, self.buffs, GetTime())
     self:SendMessage(self.messages.coverageChanged)
     self:UpdateMatrix()
     self:UpdateBar()
+    self:Remind()
 end

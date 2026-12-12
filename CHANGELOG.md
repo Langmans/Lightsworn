@@ -8,5 +8,6 @@
 - A blessing of their own for single players; an aura per paladin.
 - A bar with the same matrix as squares that cast, and a key for the most urgent blessing.
 - Works together with PallyPower and Benediction in the same group.
+- Toasts that remind you of your aura, Righteous Fury and your blessings, in a look you choose.
 - ElvUI's look when ElvUI is loaded.
 - WoW: Forever and Classic Era.

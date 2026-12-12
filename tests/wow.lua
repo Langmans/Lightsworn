@@ -239,6 +239,20 @@ function NewClient(opts)
     function IsMounted()
         return client.mounted == true
     end
+    function IsResting()
+        return client.resting == true
+    end
+    function UnitOnTaxi()
+        return client.onTaxi == true
+    end
+    -- client.bindings: command -> key.
+    client.bindings = {}
+    function GetBindingKey(command)
+        return client.bindings[command]
+    end
+    function GetBindingText(key)
+        return key
+    end
     function UnitIsDeadOrGhost(token)
         return unitOf(token) ~= nil and unitOf(token).dead == true
     end
@@ -658,6 +672,7 @@ function NewClient(opts)
     function Region:CreateTexture()
         return newRegion({ parent = self, kind = "Texture" })
     end
+    Region.CreateMaskTexture = Region.CreateTexture
     function Region:CreateFontString()
         return newRegion({ parent = self, kind = "FontString" })
     end

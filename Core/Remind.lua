@@ -1,0 +1,169 @@
+local _, ns = ...
+
+-- Toasts (LibCheers) for what is yours to cast and is missing or runs out: your aura, Righteous Fury,
+-- your blessings. A toast says it and names the key; casting stays yours. Looked at on every refresh,
+-- so it makes no tables until there is something to say.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+
+local PREFIX = "remind:" -- of the toasts' keys
+local AGAIN = 300 -- seconds until a toast for the same thing comes again
+local AGAIN_SOLVED = 60 -- the same once it was solved in between: people come and go
+local LOW = 60 -- seconds left at which a blessing is worth casting again
+local MOST_NAMES = 5
+
+-- The toasts, with the settings kept in the profile.
+local cheers = LibStub("LibCheers-1.0") --[[@as LibCheers]]
+---@return LibCheersSettings
+local function Settings()
+    return Addon.db.profile.toast --[[@as LibCheersSettings]]
+end
+local toasts = cheers:NewToaster(Addon.NAME, Settings, { accent = { 0.96, 0.55, 0.73 } })
+Addon.toasts = toasts
+
+-- Who needs a blessing of yours, as last looked at.
+---@type string[]
+local needy = {}
+-- The blessing the first of them needs.
+---@type string?
+local needed
+
+---The blessing of yours a player needs now; nil when they have it, or you can't give it.
+---@param member AddonMember
+---@return string?
+local function Needs(member)
+    if not member.online or member.dead or not member.visible then return nil end
+    local key = Addon.plan.BlessingFor(Addon.me --[[@as AddonPaladin]], member)
+    local buffs = Addon.buffs[member.name]
+    if not key or not buffs then return nil end
+    if Addon.Coverage.Has(buffs, key, GetTime() + LOW) then return nil end
+    return Addon:CastFor(key, member) and key
+end
+
+-- In the order the key casts them.
+---@type AddonReminder[]
+local reminders = {
+    {
+        key = PREFIX .. "aura",
+        setting = "remindAura",
+        solved = true,
+        Due = function()
+            local me = Addon.me --[[@as AddonPaladin]]
+            return Addon:OwnAuraSpell() ~= nil and Addon:OwnDue(me.aura, true)
+        end,
+        ---@param toast LibCheersToast
+        Fill = function(toast)
+            local me = Addon.me --[[@as AddonPaladin]]
+            local key = me.aura --[[@as string]]
+            toast.title = L.REMIND_OFF:format(Addon.AuraName(key))
+            toast.icon = Addon.GiftIcon(Addon.auraDefs[key])
+        end,
+    },
+    {
+        key = PREFIX .. "fury",
+        setting = "remindFury",
+        solved = true,
+        Due = function()
+            return Addon:FurySpell() ~= nil and Addon:OwnDue("fury", Addon:WantsFury())
+        end,
+        ---@param toast LibCheersToast
+        Fill = function(toast)
+            local name = C_Spell.GetSpellName(Addon.RIGHTEOUS_FURY) or ""
+            local _, expires = Addon:OwnStatus("fury", true)
+            toast.title = expires and L.REMIND_LOW:format(name, Addon.TimeLeft(expires)) or L.REMIND_OFF:format(name)
+            toast.icon = C_Spell.GetSpellTexture(Addon.RIGHTEOUS_FURY)
+        end,
+    },
+    {
+        key = PREFIX .. "bless",
+        setting = "remindBless",
+        solved = true,
+        Due = function()
+            wipe(needy)
+            needed = nil
+            for _, member in ipairs(Addon.members) do
+                local key = Needs(member)
+                if key then
+                    needy[#needy + 1] = Addon.ShortName(member.name)
+                    needed = needed or key
+                end
+            end
+            return needed ~= nil
+        end,
+        ---@param toast LibCheersToast
+        Fill = function(toast)
+            toast.title = L.REMIND_BLESS
+            toast.text = table.concat(needy, ", ", 1, math.min(#needy, MOST_NAMES))
+            if #needy > MOST_NAMES then toast.text = ("%s, +%d"):format(toast.text, #needy - MOST_NAMES) end
+            toast.icon = Addon.GiftIcon(Addon.blessingDefs[needed])
+        end,
+    },
+}
+
+---Shows a reminder's toast, with the key that casts, or where to click without one.
+---@param reminder AddonReminder
+local function Show(reminder)
+    local bound = GetBindingKey("CLICK " .. Addon.Global("Bless") .. ":LeftButton")
+    local hint = bound and L.REMIND_KEY:format(GetBindingText(bound)) or L.REMIND_CLICK
+    local toast = { key = reminder.key, source = Addon.NAME, hint = hint } --[[@as LibCheersToast]]
+    reminder.Fill(toast)
+    toasts:Show(toast)
+end
+
+---Whether this is a moment to be reminded: where the bar is for, and you could cast.
+---@return boolean
+local function Awake()
+    return Addon:BarInUse()
+        and not (
+            InCombatLockdown()
+            or UnitIsDeadOrGhost("player")
+            or IsResting()
+            or IsMounted()
+            or UnitOnTaxi("player")
+        )
+end
+
+---Shows what is needed and takes away what no longer is.
+function Addon:Remind()
+    local awake, now = Awake(), GetTime()
+    for _, reminder in ipairs(reminders) do
+        if not awake or not self.db.profile[reminder.setting] then
+            toasts:Drop(reminder.key)
+        elseif not reminder.Due() then
+            reminder.solved = true
+            toasts:Drop(reminder.key)
+        elseif not reminder.at or now - reminder.at >= (reminder.solved and AGAIN_SOLVED or AGAIN) then
+            reminder.at, reminder.solved = now, false
+            Show(reminder)
+        end
+    end
+end
+
+---Has everything that is needed said again: at a ready check, and when you are alive again.
+function Addon:RemindAgain()
+    for _, reminder in ipairs(reminders) do
+        reminder.at = nil
+    end
+    self:QueueRefresh()
+end
+
+---A toast to see the look by, and to drag to its place.
+function Addon.ShowExampleToast()
+    toasts:Hide()
+    toasts:Show({
+        key = "example",
+        title = L.REMIND_OFF:format(Addon.AuraName("devotion")),
+        text = L.REMIND_EXAMPLE,
+        hint = L.REMIND_EXAMPLE_HINT,
+        source = Addon.NAME,
+        icon = Addon.GiftIcon(Addon.auraDefs.devotion),
+    })
+end
+
+function Addon:SetupRemind()
+    for _, event in ipairs({ "READY_CHECK", "PLAYER_ALIVE", "PLAYER_UNGHOST" }) do
+        self:RegisterEvent(event, "RemindAgain")
+    end
+end

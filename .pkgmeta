@@ -68,6 +68,10 @@ externals:
   Libs/LibButtonGlow-1.0:
     url: https://repos.wowace.com/wow/libbuttonglow-1-0
     commit: 59e89a8f7290091b1013c7c78121110b65d86865
+  # The reminders' toasts; our own library, the commit of its MINOR 1.
+  Libs/LibCheers-1.0:
+    url: https://github.com/Langmans/LibCheers-1.0.git
+    commit: 91285eaaa751fddbac6c45e97e8b325769e628eb
   # Forever only: the group's specializations.
   Libs/LibSpecialization:
     url: https://github.com/BigWigsMods/LibSpecialization.git

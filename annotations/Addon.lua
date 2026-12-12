@@ -237,6 +237,15 @@
 ---@field visible boolean near enough to read
 ---@field melee boolean a mana class's player who hits things
 
+---Something of yours a toast reminds of.
+---@class AddonReminder
+---@field key string its toast's
+---@field setting string its switch in the profile
+---@field Due fun(): boolean
+---@field Fill fun(toast: LibCheersToast) gives the toast its title, text and icon
+---@field at? number when its toast last came
+---@field solved boolean it was not due at some time since
+
 ---A player outside the group to bless.
 ---@class AddonStranger
 ---@field name string
@@ -394,6 +403,10 @@
 ---@field furyMode string an Addon.furyModes value
 ---@field social string an Addon.socialModes value
 ---@field minimap LibDBIcon.button.DB
+---@field remindAura boolean
+---@field remindFury boolean
+---@field remindBless boolean
+---@field toast LibCheersSettings
 
 ---Your own assignments.
 ---@class AddonChar
