@@ -85,6 +85,9 @@ hooksecurefunc(Addon, "UpdateBar", function()
     if not bar.frame:IsShown() then return end
     if bar.handle:IsShown() then Notice("bar: its handle") end
     if bar.glowing then Notice("bar: a square glows") end
+    local aura = Addon.me and Addon.me.aura
+    if aura then Notice("bar: your aura " .. Addon:OwnStatus(aura, true)) end
+    if Addon.tanking then Notice("bar: Righteous Fury " .. Addon:OwnStatus("fury", Addon:WantsFury())) end
     if InCombatLockdown() then Notice("bar: in combat") end
     NoticeCells("bar")
     Flush()

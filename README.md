@@ -22,7 +22,12 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   pet, or a player too low for the greater blessing, is always the plain one. The
   options say how many players of a class the greater one is worth: from two on Forever, where both
   last as long, and from one on Era.
-- **A key** for the most urgent blessing: Options > Key Bindings > AddOns > Lightsworn.
+- **Yourself:** the bar's top row is the aura assigned to you and Righteous Fury with its time left.
+  Red is off: click to cast. Right-click takes Righteous Fury off; it is yellow when it is on while
+  you don't tank. It counts as missing only while you tank, always, or never, as the options say. You
+  tank in a tank specialization on Forever, and with most of your talent points in Protection on Era.
+- **A key** for what is needed most, your own aura and Righteous Fury (missing, or under five minutes)
+  before the blessings: Options > Key Bindings > AddOns > Lightsworn.
 - **ElvUI:** with ElvUI loaded, everything takes ElvUI's look.
 
 You may change your own assignments; the group's leader and assistants everyone's; and anyone those
@@ -77,6 +82,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Coverage.lua` | the matrix's data |
 | `Core\AutoAssign.lua` | the automatic assignment |
 | `Core\Roster.lua`, `Buffs.lua`, `Spells.lua` | the group, its blessings, your own spells |
+| `Core\Own.lua` | your own aura and Righteous Fury: on, wanted, due; whether you tank |
 | `Core\Comm.lua` | talking to the group |
 | `Core\Edit.lua` | changes made here: checked, made, sent |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |

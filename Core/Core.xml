@@ -9,6 +9,7 @@
     <Script file="AutoAssign.lua"/>
     <Script file="Roster.lua"/>
     <Script file="Buffs.lua"/>
+    <Script file="Own.lua"/>
     <Script file="Spells.lua"/>
     <Script file="Comm.lua"/>
     <Script file="Edit.lua"/>

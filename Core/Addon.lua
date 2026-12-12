@@ -44,6 +44,10 @@ end
 Addon.BAR_MODE_ORDER = { "always", "group", "never" }
 Addon.barModes = Addon.SelfKeyed(Addon.BAR_MODE_ORDER)
 
+-- When Righteous Fury counts as missing: while you tank, always, or never.
+Addon.FURY_MODE_ORDER = { "tank", "always", "never" }
+Addon.furyModes = Addon.SelfKeyed(Addon.FURY_MODE_ORDER)
+
 -- Public messages (AceEvent SendMessage). planChanged: an assignment, override or aura changed, by
 -- you or by a message from the group. coverageChanged: the coverage was computed again.
 Addon.messages = {
@@ -65,6 +69,7 @@ local DEFAULTS = {
         -- The players a class needs for the greater blessing. On Era it lasts longer than the plain
         -- one, on Forever as long.
         greaterFrom = Addon.isEra and 1 or 2,
+        furyMode = Addon.furyModes.tank,
         minimap = {},
     },
     char = { assign = {}, overrides = {} },
@@ -110,8 +115,8 @@ function Addon:OnEnable()
     if self.isEra then self:RegisterEvent("UNIT_PET", "OnRosterEvent") end
     self:RegisterEvent("UNIT_AURA", "OnUnitAura")
     self:RegisterEvent("SPELLS_CHANGED", "OnSpellsChanged")
-    if C_EventUtils.IsEventValid("CHARACTER_POINTS_CHANGED") then
-        self:RegisterEvent("CHARACTER_POINTS_CHANGED", "OnSpellsChanged")
+    for _, event in ipairs({ "CHARACTER_POINTS_CHANGED", "ACTIVE_TALENT_GROUP_CHANGED" }) do
+        if C_EventUtils.IsEventValid(event) then self:RegisterEvent(event, "OnSpellsChanged") end
     end
     -- What the bar could not do in combat.
     self:RegisterEvent("PLAYER_REGEN_ENABLED", "QueueRefresh")

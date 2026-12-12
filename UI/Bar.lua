@@ -1,8 +1,9 @@
 local _, ns = ...
 
--- The bar: the matrix as small squares that cast. Left-click on a square of yours gives the class its
--- blessing, right-click the one player who needs it most; a key does the most urgent one. The game
--- allows no change to a casting button in combat, so then only colours and texts follow.
+-- The bar: your own aura and Righteous Fury, and under them the matrix as small squares that cast.
+-- Left-click on a square of yours gives the class its blessing, right-click the one player who needs
+-- it most; a key does the most urgent thing. The game allows no change to a casting button in combat,
+-- so then only colours and texts follow.
 
 ---@type Addon
 local Addon = ns
@@ -39,13 +40,14 @@ local function NewCaster(name, parent, template)
     return button
 end
 
----@param row AddonRowFrame
----@return AddonCellFrame
-local function NewSquare(row)
-    local frame = NewCaster(nil, row.frame, "SecureActionButtonTemplate,BackdropTemplate")
+---@param parent Frame
+---@param ShowTooltip fun()
+---@return AddonSquare
+local function NewSquare(parent, ShowTooltip)
+    local frame = NewCaster(nil, parent, "SecureActionButtonTemplate,BackdropTemplate")
     frame:SetSize(SQUARE, SQUARE)
     Skin.Box(frame)
-    local square = { frame = frame, class = row.class } --[[@as AddonCellFrame]]
+    local square = { frame = frame } --[[@as AddonSquare]]
     square.icon = Skin.Icon(frame, SQUARE - 2)
     square.icon:SetPoint("CENTER")
     -- The colour lies over the icon.
@@ -53,13 +55,65 @@ local function NewSquare(row)
     square.fill:SetPoint("TOPLEFT", 1, -1)
     square.fill:SetPoint("BOTTOMRIGHT", -1, 1)
     frame:SetScript("OnEnter", function()
-        local data = Addon.coverage.byClass[row.class]
-        local mine = data and data.cells[square.key].mine
-        Addon:ShowCellTooltip(frame, row.class, square.key, nil, mine and L.BAR_HINT or nil)
+        ShowTooltip()
         UpdateHandle()
     end)
     frame:SetScript("OnLeave", OnLeave)
     return square
+end
+
+---A square of the matrix.
+---@param row AddonRowFrame
+---@return AddonCellFrame
+local function NewCell(row)
+    local cell ---@type AddonCellFrame
+    cell = NewSquare(row.frame, function()
+        local data = Addon.coverage.byClass[row.class]
+        local mine = data and data.cells[cell.key].mine
+        Addon:ShowCellTooltip(cell.frame, row.class, cell.key, nil, mine and L.BAR_HINT or nil)
+    end) --[[@as AddonCellFrame]]
+    return cell
+end
+
+---Your aura's state, or Righteous Fury's, in the tooltip of its square.
+---@param state string
+---@param expires number?
+local function AddOwnState(state, expires)
+    local text = expires and Addon.TimeLeft(expires)
+        or state == status.unknown and L.STATE_UNKNOWN
+        or (state == status.good or state == status.some) and L.STATE_HAS
+        or L.STATE_MISSING
+    GameTooltip:AddLine(text, 1, 1, 1)
+end
+
+---The squares above the classes: your own aura and Righteous Fury, with its time left beside it.
+---@param bar Frame
+---@return AddonOwnRow
+local function NewOwnRow(bar)
+    local own = {} --[[@as AddonOwnRow]]
+    own.aura = NewSquare(bar, function()
+        local key = Addon.me and Addon.me.aura
+        Addon.OpenTooltip(own.aura.frame, key and Addon.AuraName(key) or L.OWN_AURA_NONE)
+        if key then
+            AddOwnState(Addon:OwnStatus(key, true))
+            Addon.AddHint(L.OWN_AURA_HINT)
+        end
+        GameTooltip:Show()
+    end)
+    own.aura.frame:SetPoint("TOPLEFT", PAD, -PAD)
+    own.fury = NewSquare(bar, function()
+        local state, expires = Addon:OwnStatus("fury", Addon:WantsFury())
+        Addon.OpenTooltip(own.fury.frame, C_Spell.GetSpellName(Addon.RIGHTEOUS_FURY) or "")
+        AddOwnState(state, expires)
+        if state == status.some then GameTooltip:AddLine(L.OWN_FURY_EXTRA, 1, 0.8, 0.2, true) end
+        Addon.AddHint(L.OWN_FURY_HINT)
+        GameTooltip:Show()
+    end)
+    own.fury.frame:SetPoint("LEFT", own.aura.frame, "RIGHT", GAP, 0)
+    own.fury.frame:SetAttribute("type2", "cancelaura")
+    own.label = Skin.Text(bar)
+    own.label:SetPoint("LEFT", own.fury.frame, "RIGHT", 4, 0)
+    return own
 end
 
 ---@param bar AddonBar
@@ -154,18 +208,32 @@ local function SetCasts(square, mine)
     return member
 end
 
+---Colours a square, its icon dark when it casts nothing.
+---@param square AddonSquare
+---@param state string
+---@param casts boolean
+local function Paint(square, state, casts)
+    local color = Addon.STATUS_COLORS[state]
+    square.fill:SetColorTexture(color[1], color[2], color[3], color[4])
+    local light = casts and 1 or DARK
+    square.icon:SetVertexColor(light, light, light)
+end
+
 ---Colours the squares and writes the labels of the rows as they were laid out.
 ---@param bar AddonBar
 local function Colour(bar)
+    local own = bar.own
+    Paint(own.aura, (Addon:OwnStatus(Addon.me and Addon.me.aura, true)), own.aura.frame:GetAttribute("spell1") ~= nil)
+    local fury, expires = Addon:OwnStatus("fury", Addon:WantsFury())
+    Paint(own.fury, fury, true)
+    own.label:SetText(expires and own.fury.frame:IsShown() and Addon.TimeLeft(expires) or "")
     for index = 1, bar.count do
         local row = bar.rows[index]
         -- Gone when the class left during combat.
         local data = Addon.coverage.byClass[row.class]
         for _, square in ipairs(row.cells) do
-            local color = Addon.STATUS_COLORS[data and data.cells[square.key].status or status.none]
-            square.fill:SetColorTexture(color[1], color[2], color[3], color[4])
-            local light = square.frame:GetAttribute("spell2") and 1 or DARK
-            square.icon:SetVertexColor(light, light, light)
+            local state = data and data.cells[square.key].status or status.none
+            Paint(square, state, square.frame:GetAttribute("spell2") ~= nil)
         end
         local mine = data and Addon.me and data.cells[Addon.me.assign[row.class] or ""]
         row.label:SetText(mine and Addon.CellText(mine) or "")
@@ -179,18 +247,38 @@ local function Missing(data)
     return data.total - data.have - data.unknown
 end
 
+---Gives your own squares their casts. Returns the one that needs a click now.
+---@param own AddonOwnRow
+---@return AddonSquare?
+local function LayOutOwn(own)
+    local key = Addon.me and Addon.me.aura
+    local aura, fury = Addon:OwnAuraSpell(), Addon:FurySpell()
+    SetCast(own.aura.frame, "1", aura, aura and "player")
+    own.aura.icon:SetTexture(key and Addon.GiftIcon(Addon.auraDefs[key]) or nil)
+    Skin.Border(own.aura.frame, aura ~= nil)
+    SetCast(own.fury.frame, "1", fury, fury and "player")
+    own.fury.frame:SetAttribute("spell2", fury)
+    own.fury.icon:SetTexture(C_Spell.GetSpellTexture(Addon.RIGHTEOUS_FURY))
+    Skin.Border(own.fury.frame, true)
+    own.fury.frame:SetShown(fury ~= nil)
+    if aura and Addon:OwnDue(key, true) then return own.aura end
+    if fury and Addon:OwnDue("fury", Addon:WantsFury()) then return own.fury end
+    return nil
+end
+
 ---Lays out the rows and gives the squares their casts. Only out of combat.
 ---@param bar AddonBar
 local function LayOut(bar)
     local columns = Addon.coverage.columns
-    ---@type AddonCellFrame?, AddonMember?, number
-    local urgent, target, most = nil, nil, 0
+    local mine = LayOutOwn(bar.own)
+    ---@type AddonSquare?, string?, number
+    local urgent, unit, most = mine, mine and "player", mine and math.huge or 0
     bar.count = #Addon.coverage.rows
     for index, data in ipairs(Addon.coverage.rows) do
         local row = bar.rows[index]
         if not row then
             row = NewRow(bar)
-            row.frame:SetPoint("TOPLEFT", PAD, -(PAD + (index - 1) * (SQUARE + GAP)))
+            row.frame:SetPoint("TOPLEFT", PAD, -(PAD + index * (SQUARE + GAP)))
             bar.rows[index] = row
         end
         row.class = data.class
@@ -201,7 +289,7 @@ local function LayOut(bar)
         for column, key in ipairs(columns) do
             local square = row.cells[column]
             if not square then
-                square = NewSquare(row)
+                square = NewCell(row)
                 square.frame:SetPoint("LEFT", row.frame, "RIGHT", GAP + (column - 1) * (SQUARE + GAP), 0)
                 row.cells[column] = square
             end
@@ -212,7 +300,7 @@ local function LayOut(bar)
             Skin.Border(square.frame, cell.mine)
             square.frame:Show()
             if member and Missing(cell) > most then
-                urgent, target, most = square, member, Missing(cell)
+                urgent, unit, most = square, member.unit, Missing(cell)
             end
         end
         for column = #columns + 1, #row.cells do
@@ -224,10 +312,10 @@ local function LayOut(bar)
     end
     bar.frame:SetSize(
         2 * PAD + SQUARE + #columns * (SQUARE + GAP) + 4 + LABEL_WIDTH,
-        2 * PAD - GAP + bar.count * (SQUARE + GAP)
+        2 * PAD - GAP + (1 + bar.count) * (SQUARE + GAP)
     )
 
-    SetCast(bar.bless, "", urgent and urgent.frame:GetAttribute("spell1"), target and target.unit)
+    SetCast(bar.bless, "", urgent and urgent.frame:GetAttribute("spell1"), unit)
     local glow = LibStub("LibButtonGlow-1.0") --[[@as AddonLibButtonGlow]]
     ---@type Button?
     local glowing = urgent and Addon.db.profile.glow and urgent.frame or nil
@@ -334,7 +422,16 @@ function Addon:SetupBar()
     _G["BINDING_HEADER_" .. header] = self.NAME
     _G["BINDING_NAME_CLICK " .. self.Global("Bless") .. ":LeftButton"] = L.BINDING_BLESS
 
-    local bar = { frame = frame, handle = handle, bless = bless, rows = {}, count = 0, placed = false, moving = false } --[[@as AddonBar]]
+    local bar = {
+        frame = frame,
+        handle = handle,
+        bless = bless,
+        own = NewOwnRow(frame),
+        rows = {},
+        count = 0,
+        placed = false,
+        moving = false,
+    } --[[@as AddonBar]]
     self.bar = bar
     UseDragging(bar)
 end

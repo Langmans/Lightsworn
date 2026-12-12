@@ -19,6 +19,20 @@
 ---@field Readable fun(value: GameValue): boolean not nil and not a secret value
 ---@field BAR_MODE_ORDER string[]
 ---@field barModes table<string, string> when the bar shows: barModes.group is "group"
+---@field FURY_MODE_ORDER string[]
+---@field furyModes table<string, string> when Righteous Fury counts as missing: furyModes.tank is "tank"
+---@field RIGHTEOUS_FURY number
+---@field ownBySpell table<number, string>
+---@field ownBuffs? table<string, number> your own aura and "fury" -> when it runs out, 0 for never; nil until read
+---@field tanking boolean
+---@field CastName fun(id: number): string?
+---@field OwnAuraSpell fun(self: Addon): string?
+---@field FurySpell fun(self: Addon): string?
+---@field WantsFury fun(self: Addon): boolean
+---@field OwnStatus fun(self: Addon, key: string?, wanted: boolean): (string, number?)
+---@field OwnDue fun(self: Addon, key: string?, wanted: boolean): boolean
+---@field ReadTanking fun(self: Addon, spent: number[])
+---@field FollowRole fun(self: Addon, specs: AddonLibSpecialization)
 ---@field messages { planChanged: string, coverageChanged: string } public AceEvent messages
 ---@field Soon fun(self: Addon, method: string, delay: number)
 ---@field PlanChanged fun(self: Addon)
@@ -241,10 +255,19 @@
 ---@field CloseButton fun(parent: Frame): Button
 
 ---A cell of the window or a square of the bar.
----@class AddonCellFrame
+---A coloured square with an icon in it.
+---@class AddonSquare
 ---@field frame Button
 ---@field fill Texture
----@field icon Texture the blessing's (bar)
+---@field icon Texture on the bar only
+
+---The bar's squares for yourself.
+---@class AddonOwnRow
+---@field aura AddonSquare
+---@field fury AddonSquare
+---@field label FontString Righteous Fury's time left
+
+---@class AddonCellFrame: AddonSquare
 ---@field class string
 ---@field key string
 ---@field member? AddonMember a single player's cell
@@ -291,6 +314,7 @@
 ---@field frame Frame
 ---@field handle Button
 ---@field bless Button the key's
+---@field own AddonOwnRow
 ---@field rows AddonRowFrame[]
 ---@field count number rows laid out
 ---@field placed boolean
@@ -313,6 +337,7 @@
 ---@field barScale number
 ---@field barPlace AddonPlace
 ---@field greaterFrom number players a class needs for the greater blessing
+---@field furyMode string an Addon.furyModes value
 ---@field minimap LibDBIcon.button.DB
 
 ---Your own assignments.

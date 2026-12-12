@@ -64,6 +64,12 @@ describe("development screenshots", function()
                 client.mouseOver = Addon.bar.frame
             end,
             function()
+                Addon:SetAura(ME, "devotion")
+            end,
+            function()
+                client:respec("TANK"):buff("player", 25780, 1500)
+            end,
+            function()
                 client:combat(true)
             end,
             function()
@@ -86,6 +92,8 @@ describe("development screenshots", function()
             "bar: a square glows",
             "bar: in combat",
             "bar: its handle",
+            "bar: your aura missing",
+            "bar: Righteous Fury good",
             "tooltip of a cell",
             "options window",
         }) do

@@ -450,7 +450,7 @@ describe("the bar", function()
         client:advance(0.5)
         assert.is_nil(LightswornBless.attributes.type)
         assert.are.equal("Lightsworn", BINDING_HEADER_LIGHTSWORN)
-        assert.are.equal("Bless who needs it most", _G["BINDING_NAME_CLICK LightswornBless:LeftButton"])
+        assert.are.equal("Cast what is needed most", _G["BINDING_NAME_CLICK LightswornBless:LeftButton"])
     end)
 
     it("shows the same tooltip as the window, with what a click does on yours", function()

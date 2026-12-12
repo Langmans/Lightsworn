@@ -76,7 +76,20 @@ local function BarOptions()
     for _, mode in ipairs(Addon.BAR_MODE_ORDER) do
         modes[mode] = L["BAR_MODE_" .. mode:upper()]
     end
+    ---@type table<string, string>
+    local furyModes = {}
+    for _, mode in ipairs(Addon.FURY_MODE_ORDER) do
+        furyModes[mode] = L["FURY_MODE_" .. mode:upper()]
+    end
     local args = {
+        furyMode = Setting({
+            type = "select",
+            name = L.FURY_MODE,
+            desc = L.FURY_MODE_DESC,
+            order = 6,
+            values = furyModes,
+            sorting = Addon.FURY_MODE_ORDER,
+        }),
         bar = Setting({
             type = "select",
             name = L.BAR_MODE,

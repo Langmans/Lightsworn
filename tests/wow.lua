@@ -37,6 +37,7 @@ local SPELLS = {
     [20138] = { "Improved Devotion Aura", { 20138 } },
     [20091] = { "Improved Retribution Aura", { 20091 } },
     [20254] = { "Improved Concentration Aura", { 20254 } },
+    [25780] = { "Righteous Fury", { 25780 } },
 }
 local SPELL_NAMES, SPELL_RANKS = {}, {}
 for _, spell in pairs(SPELLS) do
@@ -129,8 +130,10 @@ function NewClient(opts)
         symbols = 10,
         cursor = { 0, 0 },
         menus = {},
-        -- The player's talents on Era, by name: { ["Improved Blessing of Might"] = 5 }.
+        -- The player's talents on Era, by name: { ["Improved Blessing of Might"] = 5 }, and their
+        -- points in the second tree.
         talents = {},
+        protection = 0,
     }
     -- The units by token. client:group sets them; the player alone to begin with.
     local class = opts.class or "PALADIN"
@@ -181,7 +184,7 @@ function NewClient(opts)
         return client.inCombat
     end
     -- The events only one of the two clients has.
-    local ERA_ONLY = { CHARACTER_POINTS_CHANGED = true }
+    local ERA_ONLY = { CHARACTER_POINTS_CHANGED = true, ACTIVE_TALENT_GROUP_CHANGED = true }
     C_EventUtils = {
         IsEventValid = function(event)
             return opts.era or not ERA_ONLY[event]
@@ -267,14 +270,17 @@ function NewClient(opts)
     end
 
     -- A unit's buffs are unit.buffs, { spell ID = expiration time }, 0 for none. unit.hidden: the
-    -- client answers with secret fields, as Forever does in combat.
+    -- client answers with secret fields, as Forever does in combat. unit.others: the spell IDs of
+    -- those somebody else cast.
     C_UnitAuras = {
         GetAuraDataByIndex = function(token, index, filter)
-            assert(filter == "HELPFUL")
+            local mine = filter == "HELPFUL|PLAYER"
+            assert(mine or filter == "HELPFUL")
             local unit, ids = unitOf(token), {}
             if not unit or unit.away then return nil end
+            if unit.hidden and index == 1 then return { spellId = SECRET, expirationTime = SECRET } end
             for id in pairs(unit.buffs or {}) do
-                ids[#ids + 1] = id
+                if not (mine and unit.others and unit.others[id]) then ids[#ids + 1] = id end
             end
             table.sort(ids)
             local id = ids[index]
@@ -312,7 +318,8 @@ function NewClient(opts)
             return client.symbols
         end,
     }
-    -- The talent frame's API, on Era only: one tab with the talents given.
+    -- The talent frame's API, on Era only: the talents given in the first of the three trees, one
+    -- talent in each of the others.
     GetNumTalentTabs, GetNumTalents, GetTalentInfo = nil, nil, nil
     if opts.era then
         local function list()
@@ -324,12 +331,14 @@ function NewClient(opts)
             return names
         end
         function GetNumTalentTabs()
-            return 1
+            return 3
         end
-        function GetNumTalents()
-            return #list()
+        function GetNumTalents(tab)
+            return tab == 1 and #list() or 1
         end
-        function GetTalentInfo(_, index)
+        function GetTalentInfo(tab, index, inspect)
+            assert(not inspect, "that asks for the talents of who you inspect")
+            if tab > 1 then return "Talent " .. tab, 0, 1, 1, tab == 2 and client.protection or 0, 5 end
             local name = list()[index]
             return name, 0, 1, 1, client.talents[name], 5
         end

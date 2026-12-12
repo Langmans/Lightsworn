@@ -35,6 +35,11 @@ function Tests:EverySpellIsKnownToTheClient()
     end
 end
 
+function Tests:YourOwnBuffsCanBeAskedFor()
+    Exists(C_Spell.GetSpellName(Addon.RIGHTEOUS_FURY))
+    IsTrue((pcall(C_UnitAuras.GetAuraDataByIndex, "player", 1, "HELPFUL|PLAYER")))
+end
+
 function Tests:TheRanksOfABlessingShareItsName()
     local might = Addon.blessingDefs.might.ranks
     AreEqual(C_Spell.GetSpellName(might[1]), C_Spell.GetSpellName(might[#might]))

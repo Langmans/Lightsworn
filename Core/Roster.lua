@@ -176,6 +176,7 @@ end
 function Addon:SetupSpecs()
     local specs = LibStub("LibSpecialization", true) --[[@as AddonLibSpecialization?]]
     if not specs then return end
+    self:FollowRole(specs)
     specs.RegisterGroup(self, function(specID, _, _, player)
         local name = self.SenderName(player)
         if not name then return end

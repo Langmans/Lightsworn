@@ -124,6 +124,18 @@ for key, def in pairs(Addon.blessingDefs) do
     end
 end
 
+-- Righteous Fury: more threat, for a paladin who tanks.
+Addon.RIGHTEOUS_FURY = 25780
+
+---Spell ID -> what you keep on yourself: an aura of the matrix, or "fury".
+---@type table<number, string>
+Addon.ownBySpell = { [Addon.RIGHTEOUS_FURY] = "fury" }
+for key, def in pairs(Addon.auraDefs) do
+    for _, id in ipairs(def.ranks) do
+        Addon.ownBySpell[id] = key
+    end
+end
+
 -- The item a greater blessing costs.
 Addon.SYMBOL_OF_KINGS = 21177
 

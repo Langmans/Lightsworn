@@ -42,7 +42,7 @@ describe("the in-game tests", function()
             assert.are.equal(1, #unit.groups)
             assert.are.equal("Lightsworn", unit.groups[1].name)
             assert.are.same({ "PLAYER_LOGIN" }, unit.groups[1].events)
-            assert.are.equal(7, #unit.groups[1].tests)
+            assert.are.equal(8, #unit.groups[1].tests)
             for _, test in ipairs(unit.groups[1].tests) do
                 local ok, err = pcall(test.run)
                 assert(ok, test.name .. ": " .. tostring(err))

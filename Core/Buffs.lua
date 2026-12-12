@@ -19,19 +19,21 @@ local changed = {}
 ---@type table<string, number>
 local found = {}
 
----Reads a member's blessings into `found`. False when the client won't say.
+---Reads a unit's buffs into `found`. False when the client won't say.
 ---@param unit string
+---@param filter string
+---@param keyBySpell table<number, string> the buffs to look for
 ---@return boolean
-local function Read(unit)
+local function Read(unit, filter, keyBySpell)
     wipe(found)
     local index = 1
     while true do
         -- The client may also refuse the call outright.
-        local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, unit, index, "HELPFUL")
+        local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, unit, index, filter)
         if not ok then return false end
         if aura == nil then return true end
         if not Addon.Readable(aura) or not Addon.Readable(aura.spellId) then return false end
-        local key = Addon.blessingBySpell[
+        local key = keyBySpell[
             aura.spellId --[[@as number]]
         ]
         if key then found[key] = Addon.Readable(aura.expirationTime) and aura.expirationTime or 0 end
@@ -39,19 +41,26 @@ local function Read(unit)
     end
 end
 
+---The table with `found` in it instead of what it had.
+---@param buffs table<string, number>? nil for a new one
+---@return table<string, number>
+local function Keep(buffs)
+    buffs = wipe(buffs or {})
+    for key, expires in pairs(found) do
+        buffs[key] = expires
+    end
+    return buffs
+end
+
 ---Reads the members whose buffs changed. One out of sight keeps what they had.
 function Addon:ReadBuffs()
     for member in pairs(changed) do
-        if UnitIsVisible(member.unit) and Read(member.unit) then
-            local buffs = self.buffs[member.name]
-            if not buffs then
-                buffs = {}
-                self.buffs[member.name] = buffs
-            end
-            wipe(buffs)
-            for key, expires in pairs(found) do
-                buffs[key] = expires
-            end
+        if UnitIsVisible(member.unit) and Read(member.unit, "HELPFUL", self.blessingBySpell) then
+            self.buffs[member.name] = Keep(self.buffs[member.name])
+        end
+        -- Another paladin's aura is on you as well; PLAYER leaves only what you cast.
+        if member.name == self.player and Read("player", "HELPFUL|PLAYER", self.ownBySpell) then
+            self.ownBuffs = Keep(self.ownBuffs)
         end
     end
     wipe(changed)

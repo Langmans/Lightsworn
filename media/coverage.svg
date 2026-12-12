@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 386" width="900" height="386" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
   <title>Lightsworn's window for a raid with three paladins, a row per class and a column per blessing with the druids folded out, next to it the bar with the same cells as small squares, and the tooltip of the square that glows</title>
   <defs>
     <linearGradient id="tt" x1="0" y1="0" x2="0" y2="1">
@@ -43,6 +43,7 @@
     <g id="might"><rect width="18" height="18" rx="2" fill="#7a2c1a"/><path d="M4 11V7.500h2V6h2.500V5H11v1h2.500v5.500L12 14H6z" fill="#ffd9a0"/></g>
     <g id="wisdom"><rect width="18" height="18" rx="2" fill="#1d4a7a"/><path d="M9 3c3 4 4.500 6 4.500 8a4.500 4.500 0 0 1-9 0C4.500 9 6 7 9 3z" fill="#a8dcff"/></g>
     <g id="kings"><rect width="18" height="18" rx="2" fill="#6b4a0c"/><path d="M3.500 13.500V6l3 3L9 4l2.500 5 3-3v7.500z" fill="#ffe27a"/></g>
+    <g id="fury"><rect width="18" height="18" rx="2" fill="#7a1420"/><path d="M9 3c1 3 4.500 5 4.500 8.500A4.500 4.500 0 0 1 9 15.500a4.500 4.500 0 0 1-4.500-4C4.500 9 6.500 8.500 6.500 6 8 6.500 9 5.500 9 3z" fill="#ffc04d"/></g>
     <!-- The bar's three squares of a row, before their colours: dark, Aldo's own get a light icon on top -->
     <g id="squares">
       <use href="#might" x="20"/><use href="#wisdom" x="40"/><use href="#kings" x="60"/>
@@ -52,7 +53,7 @@
     <g id="retribution"><rect width="24" height="24" rx="2" fill="#5c2a78"/><path d="M12 3l2 6 6-2-4 5 4 5-6-2-2 6-2-6-6 2 4-5-4-5 6 2z" fill="#e7c6ff"/></g>
     <g id="concentration"><rect width="24" height="24" rx="2" fill="#7a5a14"/><path d="M3 12c5-7 13-7 18 0-5 7-13 7-18 0z" fill="#fff1c2"/><circle cx="12" cy="12" r="3" fill="#7a5a14"/></g>
   </defs>
-  <rect width="900" height="360" rx="12" fill="#1b1d26"/>
+  <rect width="900" height="386" rx="12" fill="#1b1d26"/>
 
   <text class="col" x="20" y="36">The window: who gives what, and who misses it</text>
   <text class="col" x="540" y="36">The bar: the same, to cast from</text>
@@ -123,35 +124,41 @@
 
   <!-- The bar as Aldo sees it, half as large again: class, a square per blessing, his own cell's text -->
   <g transform="translate(540,52) scale(1.5)">
-    <rect class="panel" y="12" width="122" height="104"/>
+    <rect class="panel" y="12" width="122" height="124"/>
     <!-- The strip to drag it by, there while the mouse is on the bar -->
     <rect class="box" y="2" width="122" height="10"/>
+    <!-- His own aura and Righteous Fury -->
     <g transform="translate(3,15)">
+      <use href="#devotion" transform="scale(0.75)"/><rect class="good" x="1" y="1" width="16" height="16"/><rect class="mine" width="18" height="18"/>
+      <use href="#fury" x="20"/><rect class="good" x="21" y="1" width="16" height="16"/><rect class="mine" x="20" width="18" height="18"/>
+      <text class="white" x="42" y="13">24m</text>
+    </g>
+    <g transform="translate(3,35)">
       <use href="#warrior"/><use href="#squares"/>
       <rect class="some" x="21" y="1" width="16" height="16"/>
       <rect class="good" x="61" y="1" width="16" height="16"/>
     </g>
-    <g transform="translate(3,35)">
+    <g transform="translate(3,55)">
       <use href="#priest"/><use href="#squares"/>
       <use href="#wisdom" x="40"/><rect class="good" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
       <rect class="missing" x="61" y="1" width="16" height="16"/>
       <text class="white" x="84" y="13">51m</text>
     </g>
-    <g transform="translate(3,55)">
+    <g transform="translate(3,75)">
       <use href="#druid"/><use href="#squares"/>
       <use href="#might" x="20"/><rect class="good" x="21" y="1" width="16" height="16"/><rect class="mine" x="20" width="18" height="18"/>
       <use href="#wisdom" x="40"/><rect class="good" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
       <rect class="some" x="61" y="1" width="16" height="16"/>
       <text class="white" x="84" y="13">51m</text>
     </g>
-    <g transform="translate(3,75)">
+    <g transform="translate(3,95)">
       <use href="#paladin"/><use href="#squares"/>
       <rect class="good" x="21" y="1" width="16" height="16"/>
       <use href="#wisdom" x="40"/><rect class="good" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
       <rect class="good" x="61" y="1" width="16" height="16"/>
       <text class="white" x="84" y="13">55m</text>
     </g>
-    <g transform="translate(3,95)">
+    <g transform="translate(3,115)">
       <rect x="38" y="-2" width="22" height="22" rx="3" fill="none" stroke="#ffe566" stroke-width="4" filter="url(#glow)"/>
       <use href="#mage"/><use href="#squares"/>
       <use href="#wisdom" x="40"/><rect class="missing" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
@@ -160,20 +167,21 @@
     </g>
   </g>
 
-  <text class="note" x="738" y="68">Gold border: yours.</text>
-  <text class="note" x="738" y="84">Dark: not yours to cast.</text>
-  <text class="note" x="738" y="116">Green: everyone has it.</text>
-  <text class="note" x="738" y="132">Yellow: some do.</text>
-  <text class="note" x="738" y="148">Red: nobody does.</text>
-  <text class="note" x="738" y="196">It glows: most in need.</text>
-  <text class="note" x="738" y="212">A key can cast it too.</text>
+  <text class="note" x="738" y="88">Your aura, Righteous Fury.</text>
+  <text class="note" x="738" y="116">Gold border: yours.</text>
+  <text class="note" x="738" y="132">Dark: not yours to cast.</text>
+  <text class="note" x="738" y="160">Green: everyone has it.</text>
+  <text class="note" x="738" y="176">Yellow: some do.</text>
+  <text class="note" x="738" y="192">Red: nobody does.</text>
+  <text class="note" x="738" y="230">It glows: most in need.</text>
+  <text class="note" x="738" y="246">A key can cast it too.</text>
 
   <!-- The tooltip of the square that glows -->
-  <rect class="ttBox" x="540" y="237" width="340" height="101" rx="4"/>
-  <text class="ttTitle" x="551" y="254">Wisdom: Mage</text>
-  <text class="white" x="551" y="269">From Aldo Dawn</text>
-  <text class="aldo" x="551" y="284">Mira Vale</text><text class="right" x="869" y="284">missing</text>
-  <text class="aldo" x="551" y="299">Nox Ember</text><text class="right" x="869" y="299">missing</text>
-  <text class="hint" x="551" y="314">Left-click: bless the class. Right-click: bless the one</text>
-  <text class="hint" x="551" y="329">player who needs it most.</text>
+  <rect class="ttBox" x="540" y="267" width="340" height="101" rx="4"/>
+  <text class="ttTitle" x="551" y="284">Wisdom: Mage</text>
+  <text class="white" x="551" y="299">From Aldo Dawn</text>
+  <text class="aldo" x="551" y="314">Mira Vale</text><text class="right" x="869" y="314">missing</text>
+  <text class="aldo" x="551" y="329">Nox Ember</text><text class="right" x="869" y="329">missing</text>
+  <text class="hint" x="551" y="344">Left-click: bless the class. Right-click: bless the one</text>
+  <text class="hint" x="551" y="359">player who needs it most.</text>
 </svg>

@@ -47,6 +47,12 @@ L.CLASS_HINT = "Click to see each player."
 L.PLAYER_HINT = "Click to pick a paladin for this player alone."
 -- The same for a square of the bar that is yours.
 L.BAR_HINT = "Left-click: bless the class. Right-click: bless the one player who needs it most."
+-- The bar's squares for yourself: no aura is assigned to you, what the mouse does, and Righteous Fury
+-- on while the settings say you need it only to tank.
+L.OWN_AURA_NONE = "No aura is assigned to you"
+L.OWN_AURA_HINT = "Click: cast it."
+L.OWN_FURY_HINT = "Left-click: cast it. Right-click: take it off, out of combat."
+L.OWN_FURY_EXTRA = "It is on, but you don't tank."
 -- A paladin above the matrix: the rank of a spell, and the talent points in its improved version.
 L.RANK = "rank %d"
 L.RANK_TALENT = "rank %d, improved +%d"
@@ -58,7 +64,7 @@ L.PALADIN_HINT = "Drag onto a cell to assign. Click or mouse wheel on the aura: 
 L.BAR_HANDLE = "Click: open the window. Drag: move the bar."
 L.BROKER_HINT = "Click: open the window. Right-click: options."
 -- The key in the game's Key Bindings.
-L.BINDING_BLESS = "Bless who needs it most"
+L.BINDING_BLESS = "Cast what is needed most"
 
 -- Chat lines.
 L.NOTHING_TO_ASSIGN = "There is no paladin here you may change."
@@ -86,8 +92,14 @@ L.BAR_LOCKED_DESC =
 L.GREATER_FROM = "Greater blessing from"
 L.GREATER_FROM_DESC =
     "How many players of a class it takes for a left-click to cast the greater blessing. With fewer it casts the plain one, a player per click, which costs no symbol."
+-- When Righteous Fury counts as missing.
+L.FURY_MODE = "Righteous Fury"
+L.FURY_MODE_DESC = "When the bar and the key ask for Righteous Fury. Never also takes its square off the bar."
+L.FURY_MODE_TANK = "When I tank"
+L.FURY_MODE_ALWAYS = "Always"
+L.FURY_MODE_NEVER = "Never"
 L.GLOW = "Glow on the most urgent square"
-L.GLOW_DESC = "The square of yours with the most players missing the blessing lights up."
+L.GLOW_DESC = "What the key casts next lights up: your own aura or Righteous Fury when it is missing, else the square of yours with the most players missing the blessing."
 L.WINDOW = "Window"
 L.WINDOW_SCALE = "Window scale"
 L.MINIMAP = "Minimap button"

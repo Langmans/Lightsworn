@@ -12,6 +12,9 @@ local LEVELS_BELOW = 10
 ---Talent name -> points spent, filled for each read.
 ---@type table<string, number>
 local points = {}
+---Talent points spent by tab.
+---@type number[]
+local spent = {}
 ---Spell ID -> what to hand the cast: "Blessing of Might(Rank 3)".
 ---@type table<number, string>
 local castNames = {}
@@ -22,11 +25,17 @@ local function ReadTalents()
     wipe(points)
     if not Addon.isEra then return end
     for tab = 1, GetNumTalentTabs() do ---@diagnostic disable-line: wrong-flavor-api
+        spent[tab] = 0
         for index = 1, GetNumTalents(tab) do ---@diagnostic disable-line: wrong-flavor-api
-            local name, _, _, _, rank = GetTalentInfo(tab, index, 1)
-            if name then points[name] = rank end
+            -- Without its third argument it answers for yourself and the specialization you are in.
+            local name, _, _, _, rank = GetTalentInfo(tab, index) ---@diagnostic disable-line: missing-parameter
+            if name then
+                points[name] = rank
+                spent[tab] = spent[tab] + rank
+            end
         end
     end
+    Addon:ReadTanking(spent)
 end
 
 ---@param defs table<string, AddonGift>
@@ -82,7 +91,7 @@ end
 ---A spell as the cast wants it, with its rank when it has one.
 ---@param id number
 ---@return string?
-local function CastName(id)
+function Addon.CastName(id)
     if not castNames[id] then
         local name, rank = C_Spell.GetSpellName(id), C_Spell.GetSpellSubtext(id)
         castNames[id] = name and rank and rank ~= "" and ("%s(%s)"):format(name, rank) or name
@@ -106,7 +115,7 @@ function Addon:CastFor(key, member, greater)
     for rank = #ids, 1, -1 do
         -- A level the client doesn't show is below 1.
         local allowed = member.level < 1 or member.level >= levels[rank] - LEVELS_BELOW
-        if allowed and C_SpellBook.IsSpellKnown(ids[rank]) then return CastName(ids[rank]), ids[rank] end
+        if allowed and C_SpellBook.IsSpellKnown(ids[rank]) then return self.CastName(ids[rank]), ids[rank] end
     end
     return nil
 end
