@@ -140,7 +140,7 @@ local function BarOptions()
             step = 1,
         }),
     }
-    return { type = "group", inline = true, name = L.BAR, order = 3, args = args }
+    return { type = "group", inline = true, name = L.BAR, order = 4, args = args }
 end
 
 ---@return table
@@ -158,12 +158,13 @@ local function GeneralOptions()
                 order = 2,
                 width = "full",
             }),
+            answer = Setting({ type = "toggle", name = L.ANSWER, desc = L.ANSWER_DESC, order = 3, width = "full" }),
             barBox = BarOptions(),
             windowBox = {
                 type = "group",
                 inline = true,
                 name = L.WINDOW,
-                order = 4,
+                order = 5,
                 args = {
                     windowScale = Setting({
                         type = "range",

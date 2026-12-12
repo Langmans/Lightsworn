@@ -97,6 +97,29 @@ function Addon:SeenFrom(unit, key)
     self:PlanChanged()
 end
 
+---A paladin's part as whispers.
+---@param name string
+---@return string[]
+local function Part(name)
+    return Addon:PartLines(name, L.WHISPER_START:format(Addon.NAME))
+end
+
+---Whispers a paladin their part, or that they have none yet.
+---@param name string
+---@param target string the name as the game takes it for a whisper
+function Addon:TellPart(name, target)
+    local part = self.plan.paladins[name] and Part(name)
+    if not part or #part == 0 then
+        self:Say(L.NO_PART:format(self.NAME), "WHISPER", target)
+        return
+    end
+    told[name] = table.concat(part, "\n")
+    for _, line in ipairs(part) do
+        self:Say(line, "WHISPER", target)
+    end
+    self:UpdateMatrix()
+end
+
 ---What a paladin without an addon should hear from you now; nil when there is nothing new, or it is
 ---not yours to say.
 ---@param name string
@@ -105,7 +128,7 @@ function Addon:News(name)
     local member = self.memberByName[name]
     if not member or not member.online or self.ChatClosed() then return nil end
     if self.plan.paladins[name].heard or not self:CanEdit(name) then return nil end
-    local part = self:PartLines(name, L.WHISPER_START:format(self.NAME))
+    local part = Part(name)
     if #part == 0 or table.concat(part, "\n") == told[name] then return nil end
     return part
 end
@@ -121,13 +144,6 @@ end
 ---Whispers every paladin without an addon what is new in their part.
 function Addon:WhisperNews()
     for _, name in ipairs(self.plan:Names()) do
-        local part = self:News(name)
-        if part then
-            told[name] = table.concat(part, "\n")
-            for _, line in ipairs(part) do
-                self:Say(line, "WHISPER", name)
-            end
-        end
+        if self:News(name) then self:TellPart(name, name) end
     end
-    self:UpdateMatrix()
 end

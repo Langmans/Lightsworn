@@ -59,6 +59,7 @@ Addon.messages = {
 local DEFAULTS = {
     profile = {
         freeAssign = false,
+        answer = true,
         bar = Addon.barModes.group,
         barLocked = false,
         glow = true,
@@ -109,6 +110,7 @@ end
 function Addon:OnEnable()
     self:SetupPlan()
     self:SetupComm()
+    self:SetupAsk()
     self:SetupSpecs()
     self:SetupMatrix()
     self:SetupBar()

@@ -19,6 +19,7 @@ L.WHISPER_HINT = "Click: tell the paladins without an addon what they give."
 -- What such a whisper begins with: %s is the addon's name. Then who gets which blessing, "Might to
 -- Warrior, Rogue; Wisdom to Priest": the blessing, then a class or player.
 L.WHISPER_START = "[%s] Please give: "
+L.NO_PART = "[%s] Nothing for you yet."
 L.PART_GIVES = "%s to %s"
 -- The button that tells the group who gives what, its tooltip, and its menu: a title, then for each
 -- chat (%s) these two.
@@ -103,7 +104,10 @@ L.HELP_OPTIONS = "opens the options"
 L.GENERAL = "General"
 L.GENERAL_DESC = "Who gives which blessing to which class, and who still misses it. Works together with PallyPower."
 L.FREE_ASSIGN = "Free assign"
-L.FREE_ASSIGN_DESC = "Anyone in the group may change your assignments, not only its leader and assistants."
+L.ANSWER = "Answer !bless"
+L.ANSWER_DESC =
+    "A paladin of your group who says !bless, in a whisper to you or in the group's chat, gets their part whispered back. In the group's chat only one of you answers: the leader first."
+L.FREE_ASSIGN_DESC ="Anyone in the group may change your assignments, not only its leader and assistants."
 L.BAR = "Bar"
 L.BAR_MODE = "Show the bar"
 L.BAR_MODE_ALWAYS = "Always"

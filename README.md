@@ -19,6 +19,9 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   under their name and what their level gives them (a talent's blessing once somebody has it). Assign
   them like the others; Auto-assign does. As leader or assistant you then get a **Whisper** button: one
   click tells each of them their part, and it comes back only when there is something new.
+- **!bless:** a paladin of the group who says this, in a whisper to you or in the group's chat, gets
+  their part whispered back. In the group's chat one of you answers: of the paladins with an addon the
+  leader, else an assistant, else the first by name. The options can switch it off.
 - **To chat:** tells the party or raid who gives what, a line per paladin, of everyone or only of those
   without an addon. A raid's leader and assistants can make it a raid warning.
 - **The bar:** the same matrix as small squares that cast. Yours have a gold border: left-click
@@ -55,7 +58,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: free assign; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, and when Righteous Fury counts as missing; the window's scale and the minimap button](media/options.svg)
+![The options window on its General page: free assign; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, and when Righteous Fury counts as missing; the window's scale and the minimap button](media/options.svg)
 
 **Profiles** keeps different settings per character or shares them.
 
@@ -105,6 +108,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Edit.lua` | changes made here: checked, made, sent |
 | `Core\Report.lua` | the plan in words, for the chat |
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
+| `Core\Ask.lua` | the answer to `!bless` |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
 | `UI\Skin.lua` | the look, plain or ElvUI's |
 | `UI\Common.lua` | names, colours and tooltips both frames use |

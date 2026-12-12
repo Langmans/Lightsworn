@@ -144,13 +144,21 @@ function Addon.GroupOf(name)
     return member and member.subgroup
 end
 
+---How much a player leads the group: 2 its leader, 1 an assistant, else 0.
+---@param name string
+---@return number
+function Addon.Rank(name)
+    local member = Addon.memberByName[name]
+    if not member then return 0 end
+    if Yes(UnitIsGroupLeader(member.unit)) then return 2 end
+    return Yes(UnitIsGroupAssistant(member.unit)) and 1 or 0
+end
+
 ---Whether a player may change everyone's assignments.
 ---@param name string
 ---@return boolean
 function Addon.IsLead(name)
-    local member = Addon.memberByName[name]
-    if not member then return false end
-    return Yes(UnitIsGroupLeader(member.unit)) or Yes(UnitIsGroupAssistant(member.unit))
+    return Addon.Rank(name) > 0
 end
 
 ---The group member an addon message came from. The game may give the name with the realm on it, and

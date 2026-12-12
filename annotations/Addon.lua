@@ -70,6 +70,7 @@
 ---@field ReadStates fun(self: Addon)
 ---@field PrunePlan fun(self: Addon)
 ---@field GroupOf fun(name: string): number?
+---@field Rank fun(name: string): number
 ---@field IsLead fun(name: string): boolean
 ---@field SenderName fun(sender: string): string?
 ---@field SetupSpecs fun(self: Addon)
@@ -90,6 +91,9 @@
 ---@field News fun(self: Addon, name: string): string[]?
 ---@field HasNews fun(self: Addon): boolean
 ---@field WhisperNews fun(self: Addon)
+---@field TellPart fun(self: Addon, name: string, target: string)
+---@field OnChat fun(self: Addon, event: string, text: string, sender: string)
+---@field SetupAsk fun(self: Addon)
 ---@field SendStatus fun(self: Addon)
 ---@field AnnounceChanges fun(self: Addon)
 ---@field CanEdit fun(self: Addon, name: string): boolean
@@ -352,6 +356,7 @@
 
 ---@class AddonProfile
 ---@field freeAssign boolean
+---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
 ---@field glow boolean
