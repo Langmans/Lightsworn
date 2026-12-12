@@ -507,6 +507,17 @@ describe("the bar", function()
         assert.is_table(LibStub("AceConfigDialog-3.0").OpenFrames.Lightsworn)
     end)
 
+    it("a right-click beside your aura and Righteous Fury opens the window, and its tooltip says so", function()
+        local rest = bar.own.rest
+        assert.are.same({ "RightButtonUp" }, rest.clicks)
+        client:run(rest, "OnEnter")
+        assert.is_true(tooltipHas(client, "Right-click: open the window"))
+        client:run(rest, "OnLeave"):run(rest, "OnClick", "RightButton")
+        assert.is_true(Addon.window.frame.shown)
+        client:run(rest, "OnClick", "RightButton")
+        assert.is_false(Addon.window.frame.shown)
+    end)
+
     it("the tooltip of a square keeps up with it", function()
         client.units.player.buffs = nil
         local square = cell(bar, "PALADIN", "might").frame

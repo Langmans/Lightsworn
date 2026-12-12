@@ -47,12 +47,13 @@ L.CLASS_HINT = "Click to see each player."
 L.PLAYER_HINT = "Click to pick a paladin for this player alone."
 -- The same for a square of the bar that is yours.
 L.BAR_HINT = "Left-click: bless the class. Right-click: bless the one player who needs it most."
--- The bar's squares for yourself: no aura is assigned to you, what the mouse does, and Righteous Fury
--- on while the settings say you need it only to tank.
+-- The bar's squares for yourself: no aura is assigned to you, what the mouse does, Righteous Fury on
+-- while the settings say you need it only to tank, and the empty part beside them.
 L.OWN_AURA_NONE = "No aura is assigned to you"
 L.OWN_AURA_HINT = "Click: cast it."
 L.OWN_FURY_HINT = "Left-click: cast it. Right-click: take it off, out of combat."
 L.OWN_FURY_EXTRA = "It is on, but you don't tank."
+L.OWN_REST_HINT = "Right-click: open the window."
 -- The rank a paladin has of a spell, and the talent points in its improved version.
 L.RANK = "rank %d"
 L.RANK_TALENT = "rank %d, improved +%d"

@@ -268,6 +268,7 @@
 ---@field aura AddonSquare
 ---@field fury AddonSquare
 ---@field label FontString Righteous Fury's time left
+---@field rest Button the empty part of the row, to open the window with
 
 ---A cell of the window or a square of the bar.
 ---@class AddonCellFrame: AddonSquare

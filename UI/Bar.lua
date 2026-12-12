@@ -94,7 +94,8 @@ local function AddOwnState(state, expires)
     GameTooltip:AddLine(text, 1, 1, 1)
 end
 
----The squares above the classes: your own aura and Righteous Fury, with its time left beside it.
+---The squares above the classes: your own aura and Righteous Fury, with its time left beside it. The
+---rest of that row opens the window.
 ---@param bar Frame
 ---@return AddonOwnRow
 local function NewOwnRow(bar)
@@ -121,6 +122,22 @@ local function NewOwnRow(bar)
     own.fury.frame:SetAttribute("type2", "cancelaura")
     own.label = Skin.Text(bar)
     own.label:SetPoint("LEFT", own.fury.frame, "RIGHT", 4, 0)
+    local rest = CreateFrame("Button", nil, bar) --[[@as Button]]
+    rest:SetPoint("TOPLEFT", own.fury.frame, "TOPRIGHT", GAP, 0)
+    rest:SetPoint("TOPRIGHT", -PAD, -PAD)
+    rest:SetHeight(SQUARE)
+    rest:RegisterForClicks("RightButtonUp")
+    rest:SetScript("OnClick", function()
+        Addon:ToggleWindow()
+    end)
+    rest:SetScript("OnEnter", function()
+        Addon.OpenTooltip(rest, Addon.NAME)
+        Addon.AddHint(L.OWN_REST_HINT)
+        GameTooltip:Show()
+        UpdateHandle()
+    end)
+    rest:SetScript("OnLeave", OnLeave)
+    own.rest = rest
     return own
 end
 
@@ -414,7 +431,7 @@ function Addon:SetupBar()
     frame:SetClampRectInsets(0, 0, HANDLE, 0)
     frame:Hide()
     Skin.Panel(frame)
-    -- Only to see the mouse come and go: clicks beside the squares go through.
+    -- Only to see the mouse come and go: clicks between the squares go through.
     frame:SetScript("OnEnter", UpdateHandle)
     frame:SetScript("OnLeave", OnLeave)
     frame:SetMouseClickEnabled(false)
