@@ -87,6 +87,7 @@ ignore:
   - annotations
   - coverage
   - InGame
+  - media
   - tests
   - lightsworn-dev-1.rockspec
   - stylua.toml
