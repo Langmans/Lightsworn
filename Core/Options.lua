@@ -87,6 +87,15 @@ local function BarOptions()
         glow = Setting({ type = "toggle", name = L.GLOW, desc = L.GLOW_DESC, order = 2, width = "double" }),
         barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
         barScale = Setting({ type = "range", name = L.BAR_SCALE, order = 4, min = 0.5, max = 2, step = 0.05 }),
+        greaterFrom = Setting({
+            type = "range",
+            name = L.GREATER_FROM,
+            desc = L.GREATER_FROM_DESC,
+            order = 5,
+            min = 1,
+            max = 10,
+            step = 1,
+        }),
     }
     return { type = "group", inline = true, name = L.BAR, order = 3, args = args }
 end

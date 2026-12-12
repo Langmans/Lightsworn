@@ -312,6 +312,7 @@
 ---@field window AddonPlace
 ---@field barScale number
 ---@field barPlace AddonPlace
+---@field greaterFrom number players a class needs for the greater blessing
 ---@field minimap LibDBIcon.button.DB
 
 ---Your own assignments.

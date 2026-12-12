@@ -125,6 +125,18 @@ local function SetCast(frame, suffix, spell, unit)
     frame:SetAttribute("unit" .. suffix, unit)
 end
 
+---Whether a class should get a blessing of yours as the greater one, which goes to all of it: not
+---what only one player gets, not on a pet, as every warrior would get it too, and not for a class
+---smaller than the settings say is worth the symbol.
+---@param class string
+---@param key string
+---@return boolean
+local function WantsGreater(class, key)
+    local me = Addon.me --[[@as AddonPaladin]]
+    if class == Addon.PET or me.assign[class] ~= key then return false end
+    return Addon.coverage.byClass[class].count >= Addon.db.profile.greaterFrom
+end
+
 ---Gives a square its casts. Returns who it would bless.
 ---@param square AddonCellFrame
 ---@param mine boolean
@@ -135,10 +147,7 @@ local function SetCasts(square, mine)
     if mine then
         member, plain = Neediest(square.class, square.key)
     end
-    -- A greater blessing goes to the whole class: not for one player's own, and one on a pet is one
-    -- on every warrior.
-    local whole = square.class ~= Addon.PET and Addon.me and Addon.me.assign[square.class] == square.key
-    local greater = member and whole and Addon:CastFor(square.key, member, true)
+    local greater = member and WantsGreater(square.class, square.key) and Addon:CastFor(square.key, member, true)
     local unit = member and member.unit
     SetCast(square.frame, "1", greater or plain, unit)
     SetCast(square.frame, "2", plain, unit)

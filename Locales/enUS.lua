@@ -83,6 +83,9 @@ L.BAR_LOCKED = "Lock the bar's place"
 L.BAR_SCALE = "Bar scale"
 L.BAR_LOCKED_DESC =
     "Out of combat, the mouse on the bar brings up a strip above it to drag it by. Locked, the strip stays away."
+L.GREATER_FROM = "Greater blessing from"
+L.GREATER_FROM_DESC =
+    "How many players of a class it takes for a left-click to cast the greater blessing. With fewer it casts the plain one, a player per click, which costs no symbol."
 L.GLOW = "Glow on the most urgent square"
 L.GLOW_DESC = "The square of yours with the most players missing the blessing lights up."
 L.WINDOW = "Window"

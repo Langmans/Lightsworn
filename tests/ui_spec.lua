@@ -392,6 +392,23 @@ describe("the bar", function()
         assert.are.equal("Blessing of Might(Rank 1)", bar.bless.attributes.spell, "the key too")
     end)
 
+    it("the greater blessing is for a class of so many, as set: two on Forever, one on Era", function()
+        local greater, plain = "Greater Blessing of Kings", "Blessing of Kings"
+        for _, era in ipairs({ false, true }) do
+            use({ 20217, 25898 }, { era = era })
+            Addon:SetBlessing(Addon.player, "WARRIOR", "kings")
+            client:advance(0.5)
+            assert.are.equal(greater, attributes("kings").spell1)
+            Addon.db.profile.greaterFrom = 3
+            Addon:ApplySettings()
+            assert.are.equal(plain, attributes("kings").spell1)
+            assert.are.equal(plain, bar.bless.attributes.spell, "the key too")
+            Addon.db:ResetProfile()
+            client:group({ bo(), war("Wyn") }):advance(0.5)
+            assert.are.equal(era and greater or plain, attributes("kings").spell1)
+        end
+    end)
+
     it("Era: pets get the plain blessing, the greater one is the warriors' too", function()
         use({ 19740, 25782 }, { era = true })
         client.units.pet = { name = "Cat", class = "WARRIOR", level = 60 }

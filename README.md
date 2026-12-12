@@ -19,7 +19,9 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   blesses the class (the greater blessing when you know it and have a Symbol of Kings), right-click
   the one player who needs it most, at the highest rank their level allows. The most urgent one glows.
   A dark icon casts nothing: not yours to give, or nobody in reach. What you give one player apart, a
-  pet, or a player too low for the greater blessing, is always the plain one.
+  pet, or a player too low for the greater blessing, is always the plain one. The
+  options say how many players of a class the greater one is worth: from two on Forever, where both
+  last as long, and from one on Era.
 - **A key** for the most urgent blessing: Options > Key Bindings > AddOns > Lightsworn.
 - **ElvUI:** with ElvUI loaded, everything takes ElvUI's look.
 
