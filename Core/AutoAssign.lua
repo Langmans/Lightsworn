@@ -47,12 +47,28 @@ local function Best(plan, free, key, field)
     return best
 end
 
+---The order a class wants its blessings in: that of those who hit things when all of it does.
+---@param class string
+---@param members AddonMember[]
+---@return string[]
+local function Priorities(class, members)
+    local melee = false
+    for _, member in ipairs(members) do
+        if member.class == class then
+            if not member.melee then return Addon.PRIORITIES[class] end
+            melee = true
+        end
+    end
+    return melee and Addon.MELEE_PRIORITY or Addon.PRIORITIES[class]
+end
+
 ---A blessing per class for every paladin you may change, around those of the ones you may not.
 ---@param plan AddonPlan
 ---@param classes string[]
+---@param members AddonMember[]
 ---@param canEdit fun(name: string): boolean
 ---@return table<string, table<string, string>> rows name -> class -> blessing
-function AutoAssign.Blessings(plan, classes, canEdit)
+function AutoAssign.Blessings(plan, classes, members, canEdit)
     ---@type table<string, table<string, string>>
     local rows = {}
     local names = plan:Names()
@@ -71,7 +87,7 @@ function AutoAssign.Blessings(plan, classes, canEdit)
                 given[plan.paladins[name].assign[class] or ""] = true
             end
         end
-        for _, key in ipairs(Addon.PRIORITIES[class]) do
+        for _, key in ipairs(Priorities(class, members)) do
             local best = not given[key] and Best(plan, free, key, "known")
             if best then rows[table.remove(free, best)][class] = key end
         end

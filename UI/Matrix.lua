@@ -169,7 +169,8 @@ local function FillCell(cell, class, key, member)
         state, count, corner = status, expires and Addon.TimeLeft(expires) or "", false
     else
         local data = Addon.coverage.byClass[class].cells[key]
-        who, count, state, corner = data.paladins[1], Addon.CellText(data), data.status, data.exceptions > 0
+        who, count = data.paladins[1] or data.giver, Addon.CellText(data)
+        state, corner = data.status, data.exceptions > 0
         -- One is enough; more of them is a waste to see.
         if #data.paladins > 1 then others = " +" .. #data.paladins - 1 end
     end
@@ -321,7 +322,6 @@ local function NewChip(window)
     chip.conflict:SetAllPoints(chip.icon)
     chip.conflict:SetColorTexture(0.9, 0.1, 0.1, 0.45)
     chip.label, chip.talents = Skin.Text(frame, 12), Skin.Text(frame, 9)
-    chip.label:SetPoint("TOPLEFT", ICON + 8, -4)
     chip.talents:SetPoint("BOTTOMLEFT", ICON + 8, 4)
     chip.talents:SetPoint("RIGHT", -3, 0)
     chip.talents:SetJustifyH("LEFT")
@@ -390,6 +390,9 @@ local function FillChip(window, index, name, perLine)
         end
     end
     chip.talents:SetText(table.concat(talents, "  "))
+    -- In the middle when there is nothing under it.
+    chip.label:ClearAllPoints()
+    chip.label:SetPoint("TOPLEFT", chip.frame, "TOPLEFT", ICON + 8, #talents > 0 and -4 or -9)
     chip.frame:Show()
 end
 

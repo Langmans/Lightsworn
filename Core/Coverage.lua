@@ -6,8 +6,9 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 
--- How a cell is doing. none: nobody should have it. unknown: nobody's buffs can be read.
-Addon.status = Addon.SelfKeyed({ "none", "unknown", "missing", "some", "good" })
+-- How a cell is doing. none: nobody should have it. extra: nobody should, but someone does. unknown:
+-- nobody's buffs can be read.
+Addon.status = Addon.SelfKeyed({ "none", "extra", "unknown", "missing", "some", "good" })
 local status = Addon.status
 
 local Coverage = {}
@@ -31,7 +32,7 @@ end
 ---@param cell AddonCell
 local function Reset(cell)
     wipe(cell.paladins)
-    cell.mine, cell.status, cell.expires = false, status.none, nil
+    cell.mine, cell.status, cell.expires, cell.giver = false, status.none, nil, nil
     cell.have, cell.total, cell.unknown, cell.exceptions, cell.extra = 0, 0, 0, 0, 0
 end
 
@@ -61,6 +62,7 @@ local function Count(cell, plan, member, buffs, now)
         expected = expected or gives
         exception = exception or gives ~= byClass
         if gives and name == plan.me then cell.mine = true end
+        if gives and not byClass and (not cell.giver or name < cell.giver) then cell.giver = name end
     end
     if exception then cell.exceptions = cell.exceptions + 1 end
 
@@ -82,7 +84,7 @@ end
 ---@param cell AddonCell
 ---@return string
 local function StatusOf(cell)
-    if cell.total == 0 then return status.none end
+    if cell.total == 0 then return cell.extra > 0 and status.extra or status.none end
     if cell.unknown == cell.total then return status.unknown end
     if cell.have + cell.unknown == cell.total then return status.good end
     return cell.have == 0 and status.missing or status.some

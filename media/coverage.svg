@@ -15,6 +15,7 @@
       .missing { fill: #cc2619; fill-opacity: 0.65; }
       .some { fill: #d9a61a; fill-opacity: 0.6; }
       .good { fill: #26a633; fill-opacity: 0.55; }
+      .unused { fill: #151515; fill-opacity: 0.8; }
       .corner { fill: #4db3ff; }
       .mine { fill: none; stroke: #ffd100; stroke-width: 1; }
       .white { fill: #ffffff; }
@@ -42,6 +43,8 @@
     <g id="might"><rect width="18" height="18" rx="2" fill="#7a2c1a"/><path d="M4 11V7.500h2V6h2.500V5H11v1h2.500v5.500L12 14H6z" fill="#ffd9a0"/></g>
     <g id="wisdom"><rect width="18" height="18" rx="2" fill="#1d4a7a"/><path d="M9 3c3 4 4.500 6 4.500 8a4.500 4.500 0 0 1-9 0C4.500 9 6 7 9 3z" fill="#a8dcff"/></g>
     <g id="kings"><rect width="18" height="18" rx="2" fill="#6b4a0c"/><path d="M3.500 13.500V6l3 3L9 4l2.500 5 3-3v7.500z" fill="#ffe27a"/></g>
+    <!-- The bar's three squares of a row, before their colours -->
+    <g id="squares"><use href="#might" x="20"/><use href="#wisdom" x="40"/><use href="#kings" x="60"/></g>
     <g id="devotion"><rect width="24" height="24" rx="2" fill="#2f5d8c"/><path d="M12 4l7 2.500v5c0 4-3 7-7 8.500-4-1.500-7-4.500-7-8.500v-5z" fill="#dbe9ff"/></g>
     <g id="retribution"><rect width="24" height="24" rx="2" fill="#5c2a78"/><path d="M12 3l2 6 6-2-4 5 4 5-6-2-2 6-2-6-6 2 4-5-4-5 6 2z" fill="#e7c6ff"/></g>
     <g id="concentration"><rect width="24" height="24" rx="2" fill="#7a5a14"/><path d="M3 12c5-7 13-7 18 0-5 7-13 7-18 0z" fill="#fff1c2"/><circle cx="12" cy="12" r="3" fill="#7a5a14"/></g>
@@ -81,7 +84,7 @@
     <!-- The druids, folded out: Fay is feral and gets Might where the others get Wisdom -->
     <g transform="translate(8,128)">
       <use href="#druid" x="2" y="2"/><text class="white" x="24" y="15">Druid (2)</text>
-      <rect class="box" x="130" width="112" height="22"/><rect class="good" x="131" y="1" width="110" height="20"/><text class="right" x="233" y="15">46m</text><rect class="corner" x="236" y="1" width="5" height="5"/>
+      <rect class="box" x="130" width="112" height="22"/><rect class="good" x="131" y="1" width="110" height="20"/><text class="aldo" x="135" y="15">Aldo</text><text class="right" x="233" y="15">46m</text><rect class="corner" x="236" y="1" width="5" height="5"/>
       <rect class="box" x="244" width="112" height="22"/><rect class="good" x="245" y="1" width="110" height="20"/><text class="aldo" x="249" y="15">Aldo</text><text class="right" x="347" y="15">51m</text><rect class="corner" x="350" y="1" width="5" height="5"/>
       <rect class="box" x="358" width="112" height="22"/><rect class="some" x="359" y="1" width="110" height="20"/><text class="cera" x="363" y="15">Cera</text><text class="right" x="465" y="15">1/2</text>
     </g>
@@ -120,38 +123,38 @@
     <rect class="panel" width="122" height="118"/>
     <rect class="box" x="3" y="3" width="116" height="10"/>
     <g transform="translate(3,15)">
-      <use href="#warrior"/>
-      <rect class="box" x="20" width="18" height="18"/><rect class="some" x="21" y="1" width="16" height="16"/>
-      <rect class="box" x="40" width="18" height="18"/>
-      <rect class="box" x="60" width="18" height="18"/><rect class="good" x="61" y="1" width="16" height="16"/>
+      <use href="#warrior"/><use href="#squares"/>
+      <rect class="some" x="21" y="1" width="16" height="16"/>
+      <rect class="unused" x="41" y="1" width="16" height="16"/>
+      <rect class="good" x="61" y="1" width="16" height="16"/>
     </g>
     <g transform="translate(3,35)">
-      <use href="#priest"/>
-      <rect class="box" x="20" width="18" height="18"/>
-      <rect class="box" x="40" width="18" height="18"/><rect class="good" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
-      <rect class="box" x="60" width="18" height="18"/><rect class="missing" x="61" y="1" width="16" height="16"/>
+      <use href="#priest"/><use href="#squares"/>
+      <rect class="unused" x="21" y="1" width="16" height="16"/>
+      <rect class="good" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
+      <rect class="missing" x="61" y="1" width="16" height="16"/>
       <text class="white" x="84" y="13">51m</text>
     </g>
     <g transform="translate(3,55)">
-      <use href="#druid"/>
-      <rect class="box" x="20" width="18" height="18"/><rect class="good" x="21" y="1" width="16" height="16"/><rect class="mine" x="20" width="18" height="18"/>
-      <rect class="box" x="40" width="18" height="18"/><rect class="good" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
-      <rect class="box" x="60" width="18" height="18"/><rect class="some" x="61" y="1" width="16" height="16"/>
+      <use href="#druid"/><use href="#squares"/>
+      <rect class="good" x="21" y="1" width="16" height="16"/><rect class="mine" x="20" width="18" height="18"/>
+      <rect class="good" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
+      <rect class="some" x="61" y="1" width="16" height="16"/>
       <text class="white" x="84" y="13">51m</text>
     </g>
     <g transform="translate(3,75)">
-      <use href="#paladin"/>
-      <rect class="box" x="20" width="18" height="18"/><rect class="good" x="21" y="1" width="16" height="16"/>
-      <rect class="box" x="40" width="18" height="18"/><rect class="good" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
-      <rect class="box" x="60" width="18" height="18"/><rect class="good" x="61" y="1" width="16" height="16"/>
+      <use href="#paladin"/><use href="#squares"/>
+      <rect class="good" x="21" y="1" width="16" height="16"/>
+      <rect class="good" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
+      <rect class="good" x="61" y="1" width="16" height="16"/>
       <text class="white" x="84" y="13">55m</text>
     </g>
     <g transform="translate(3,95)">
-      <use href="#mage"/>
-      <rect class="box" x="20" width="18" height="18"/>
       <rect x="38" y="-2" width="22" height="22" rx="3" fill="none" stroke="#ffe566" stroke-width="4" filter="url(#glow)"/>
-      <rect class="box" x="40" width="18" height="18"/><rect class="missing" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
-      <rect class="box" x="60" width="18" height="18"/><rect class="good" x="61" y="1" width="16" height="16"/>
+      <use href="#mage"/><use href="#squares"/>
+      <rect class="unused" x="21" y="1" width="16" height="16"/>
+      <rect class="missing" x="41" y="1" width="16" height="16"/><rect class="mine" x="40" width="18" height="18"/>
+      <rect class="good" x="61" y="1" width="16" height="16"/>
       <text class="white" x="84" y="13">0/2</text>
     </g>
   </g>

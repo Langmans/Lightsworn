@@ -179,7 +179,7 @@ end
 
 ---Hands out the blessings and auras over the paladins you may change.
 function Addon:AutoAssignAll()
-    local rows = self.AutoAssign.Blessings(self.plan, self.CLASS_ORDER, CanEdit)
+    local rows = self.AutoAssign.Blessings(self.plan, self.CLASS_ORDER, self.members, CanEdit)
     if not next(rows) then
         self:Print(L.NOTHING_TO_ASSIGN)
         return

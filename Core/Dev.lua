@@ -52,6 +52,7 @@ local function Flush()
     for _, kind in ipairs(pending) do
         shots[kind] = true
         print("|cff888888[" .. Addon.NAME .. " dev] " .. kind .. "|r")
+        Addon.Log("dev", kind)
     end
     wipe(pending)
     lastShot = GetTime()

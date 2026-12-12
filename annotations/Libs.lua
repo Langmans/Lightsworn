@@ -1,6 +1,6 @@
 ---@meta
 -- The libraries and addons that ship no types, as far as this addon uses them: LibEditMode,
--- LibSpecialization, LibButtonGlow, LibAboutPanel, ElvUI and WoWUnit.
+-- LibSpecialization, LibButtonGlow, LibAboutPanel, ElvUI, WoWUnit and _DebugLog.
 
 ---@class LibEditModeSetting
 ---@field kind number a LibEditMode.SettingType value
@@ -79,3 +79,10 @@ ElvUI = nil
 ---WoWUnit (github.com/Jaliborc/WoWUnit); nil when it is not loaded.
 ---@type WoWUnitLibrary?
 WoWUnit = nil
+
+---@class DebugLogApi
+---@field DebugLog fun(tab: string, format: string, ...: string) adds a line to the tab, made on first use
+
+---_DebugLog; nil when it is not loaded.
+---@type DebugLogApi?
+DLAPI = nil

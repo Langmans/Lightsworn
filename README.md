@@ -24,7 +24,14 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 You may change your own assignments; the group's leader and assistants everyone's; and anyone those
 of a paladin with *free assign* on. In a battleground or finder group only your own.
 
-On Forever the bar moves and scales in the game's Edit Mode, per layout. On Era drag it by its handle.
+Drag the bar by the strip on top. On Forever the game's Edit Mode moves and scales it too, and every
+Edit Mode layout has its own place for it.
+
+A cell in pale green with `+1` is a blessing somebody has though nobody is assigned to it, from a
+paladin outside the group for instance.
+
+Run one paladin addon at a time in a group: with PallyPower or PP Forever next to Lightsworn both tell
+the group your assignments, and they may differ.
 
 ## Commands
 
@@ -55,6 +62,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | File | Does |
 |---|---|
 | `Core\Addon.lua` | the addon object, saved data, events, the refresh |
+| `Core\Debug.lua` | lines for the _DebugLog addon, when installed: messages in and out, what the buttons cast |
 | `Core\Data.lua` | blessings, auras, classes and priorities of this client |
 | `Core\Wire.lua` | PallyPower's messages to tables and back |
 | `Core\Plan.lua` | the plan, and who may change whom |

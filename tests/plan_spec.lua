@@ -174,12 +174,16 @@ describe("the coverage", function()
         assert.are.equal(status.good, cells.might.status)
         assert.is_true(cells.might.mine)
         assert.are.same({}, cells.might.paladins)
+        assert.are.equal("Me", cells.might.giver)
+        assert.is_nil(cells.kings.giver, "only for those who differ")
+        plan:Paladin("Bo").overrides.Al = "might"
+        assert.are.equal("Bo", build().WARRIOR.cells.might.giver, "the first of two")
     end)
 
     it("shows a blessing nobody is assigned to but someone has", function()
         buffs.Al.wisdom = 400
         local cell = build().WARRIOR.cells.wisdom
-        assert.are.equal(status.none, cell.status)
+        assert.are.equal(status.extra, cell.status)
         assert.are.equal(1, cell.extra)
     end)
 
@@ -241,7 +245,7 @@ describe("the automatic assignment", function()
     it("gives each class its blessings in order of priority, one per paladin", function()
         plan:Paladin("Me").known = all
         plan:Paladin("Bo").known = all
-        local rows = AutoAssign.Blessings(plan, { "WARRIOR", "PRIEST" }, canEdit)
+        local rows = AutoAssign.Blessings(plan, { "WARRIOR", "PRIEST" }, {}, canEdit)
         assert.are.same({ WARRIOR = "kings", PRIEST = "wisdom" }, rows.Bo)
         assert.are.same({ WARRIOR = "might", PRIEST = "kings" }, rows.Me)
     end)
@@ -249,10 +253,10 @@ describe("the automatic assignment", function()
     it("takes the better rank and talent, and keeps the paladin who can do more for later", function()
         plan:Paladin("Bo").known = { might = rank(7) }
         plan:Paladin("Me").known = { might = rank(7, 5) }
-        assert.are.equal("might", AutoAssign.Blessings(plan, { "ROGUE" }, canEdit).Me.ROGUE)
+        assert.are.equal("might", AutoAssign.Blessings(plan, { "ROGUE" }, {}, canEdit).Me.ROGUE)
         plan.paladins.Bo.known = { might = rank(7), kings = rank(1) }
         plan.paladins.Me.known = { might = rank(7) }
-        local rows = AutoAssign.Blessings(plan, { "ROGUE" }, canEdit)
+        local rows = AutoAssign.Blessings(plan, { "ROGUE" }, {}, canEdit)
         assert.are.equal("might", rows.Me.ROGUE)
         assert.are.equal("kings", rows.Bo.ROGUE)
     end)
@@ -261,7 +265,7 @@ describe("the automatic assignment", function()
         plan:Paladin("Me").known = all
         plan:Paladin("Bo").known = all
         plan.paladins.Bo.assign.WARRIOR = "kings"
-        local rows = AutoAssign.Blessings(plan, { "WARRIOR" }, function(name)
+        local rows = AutoAssign.Blessings(plan, { "WARRIOR" }, {}, function(name)
             return name == "Me"
         end)
         assert.is_nil(rows.Bo)

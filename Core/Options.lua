@@ -69,7 +69,7 @@ function Addon:ApplySettings()
     self:ApplyMinimapButton()
 end
 
----The bar's options: Edit Mode has its place and scale on Forever, so there only a word about it.
+---The bar's options: Edit Mode has its scale on Forever, so there only a word about it.
 ---@return table
 local function BarOptions()
     ---@type table<string, string>
@@ -86,9 +86,9 @@ local function BarOptions()
             sorting = Addon.BAR_MODE_ORDER,
         }),
         glow = Setting({ type = "toggle", name = L.GLOW, desc = L.GLOW_DESC, order = 2, width = "double" }),
+        barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, order = 3 }),
     }
     if Addon.isEra then
-        args.barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, order = 3 })
         args.barScale = {
             type = "range",
             name = L.BAR_SCALE,
@@ -108,7 +108,7 @@ local function BarOptions()
             end,
         }
     else
-        args.editMode = { type = "description", name = L.BAR_EDIT_MODE, order = 3 }
+        args.editMode = { type = "description", name = L.BAR_EDIT_MODE, order = 4 }
     end
     return { type = "group", inline = true, name = L.BAR, order = 3, args = args }
 end

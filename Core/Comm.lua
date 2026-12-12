@@ -36,8 +36,10 @@ function Addon:Send(text)
     if not channel then return end
     if ChatClosed() then
         waiting[#waiting + 1] = text
+        self.Log("out", text, "waits")
         return
     end
+    self.Log("out", text)
     ChatThrottleLib:SendAddonMessage("NORMAL", Wire.PREFIX, text, channel)
 end
 
@@ -105,16 +107,28 @@ end
 function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
     if prefix ~= Wire.PREFIX or not self.Readable(text) or not self.Readable(sender) then return end
     local name = self.SenderName(sender)
-    if not name or name == self.player then return end
+    if name == self.player then return end
+    local line = sender .. ": " .. text
+    if not name then
+        self.Log("in", line, "not in the group")
+        return
+    end
     local message = Wire.Decode(text)
-    if not message then return end
+    if not message then
+        self.Log("in", line, "not understood")
+        return
+    end
     if message.kind == Wire.kinds.req then
         self:Soon("Announce", ANSWER_DELAY)
     elseif self.plan:Apply(name, message, self.IsLead) then
         -- A leader's message can name someone who has just left.
         self:PrunePlan()
         self:PlanChanged()
+    else
+        self.Log("in", line, "not allowed")
+        return
     end
+    self.Log("in", line)
 end
 
 function Addon:SetupComm()

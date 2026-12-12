@@ -12,6 +12,7 @@ local status = Addon.status
 ---@type table<string, number[]>
 Addon.STATUS_COLORS = {
     [status.none] = { 0, 0, 0, 0 },
+    [status.extra] = { 0.15, 0.65, 0.2, 0.2 },
     [status.unknown] = { 0.45, 0.45, 0.45, 0.55 },
     [status.missing] = { 0.8, 0.15, 0.1, 0.65 },
     [status.some] = { 0.85, 0.65, 0.1, 0.6 },
@@ -99,10 +100,12 @@ function Addon.TimeLeft(expires)
     return ("%ds"):format(seconds)
 end
 
----The short text of a cell: who is short, else the time until the first runs out.
+---The short text of a cell: who is short, else the time until the first runs out; "+1" for who has it
+---though nobody should.
 ---@param cell AddonCell
 ---@return string
 function Addon.CellText(cell)
+    if cell.status == status.extra then return ("+%d"):format(cell.extra) end
     if cell.total == 0 then return "" end
     if cell.status == status.good and cell.expires then return Addon.TimeLeft(cell.expires) end
     return ("%d/%d"):format(cell.have, cell.total)
@@ -119,26 +122,28 @@ function Addon.Giver(member, key)
     return nil
 end
 
----How one player is doing with a blessing. none: nobody should give it, or nobody can now.
+---How one player is doing with a blessing, as a cell does. none also when nobody can give it now.
 ---@param member AddonMember
 ---@param key string
 ---@param giver string?
 ---@return string status
 ---@return number? expires nil without an end
 function Addon.MemberStatus(member, key, giver)
-    if not giver or not member.online or member.dead then return status.none end
+    if not member.online or member.dead then return status.none end
     local buffs = Addon.buffs[member.name]
     local has = Addon.Coverage.Has(buffs, key, GetTime())
-    if has == nil then return status.unknown end
-    if not has then return status.missing end
+    if not has then
+        if not giver then return status.none end
+        return has == nil and status.unknown or status.missing
+    end
     local expires = buffs[key]
-    return status.good, expires > 0 and expires or nil
+    return giver and status.good or status.extra, expires > 0 and expires or nil
 end
 
 ---A player's state in words.
 ---@param member AddonMember
 ---@param key string
----@param giver string
+---@param giver string?
 ---@return string
 local function StateText(member, key, giver)
     if not member.online then return L.STATE_OFFLINE end
@@ -176,18 +181,18 @@ end
 function Addon:ShowCellTooltip(owner, class, key, only, hint)
     self.OpenTooltip(owner, L.CELL_TITLE:format(self.BlessingName(key), self.ClassName(class)))
     local row = self.coverage.byClass[class]
-    local paladins = row and row.cells[key].paladins
-    if paladins and #paladins > 0 then
-        GameTooltip:AddLine(L.CELL_FROM:format(table.concat(paladins, ", ")), 1, 1, 1)
-    else
-        GameTooltip:AddLine(L.CELL_NOBODY, 1, 1, 1)
-    end
+    local cell = row and row.cells[key]
+    local from = cell and (#cell.paladins > 0 and table.concat(cell.paladins, ", ") or cell.giver)
+    GameTooltip:AddLine(from and L.CELL_FROM:format(from) or L.CELL_NOBODY, 1, 1, 1)
     for _, member in ipairs(self.members) do
-        local giver = (member == only or not only and member.class == class) and self.Giver(member, key)
-        if giver then
-            local color = self.PaladinColor(giver)
-            local text = StateText(member, key, giver)
-            GameTooltip:AddDoubleLine(member.name, text, color[1], color[2], color[3], 1, 1, 1)
+        if member == only or not only and member.class == class then
+            local giver = self.Giver(member, key)
+            -- Grey: they have it from somebody the plan doesn't know.
+            if giver or self.MemberStatus(member, key) == status.extra then
+                local color = giver and self.PaladinColor(giver) or GREY
+                local text = StateText(member, key, giver)
+                GameTooltip:AddDoubleLine(member.name, text, color[1], color[2], color[3], 1, 1, 1)
+            end
         end
     end
     if hint then self.AddHint(hint) end

@@ -125,6 +125,8 @@ Addon.PRIORITIES = {
     SHAMAN = { "wisdom", "kings", "might" },
     PET = { "might", "kings" },
 }
+-- A mana class of which everyone in the group hits things.
+Addon.MELEE_PRIORITY = { "might", "kings", "wisdom", "light" }
 Addon.AURA_PRIORITY = { "devotion", "retribution", "concentration", "sanctity", "fire", "shadow", "frost" }
 
 -- The specializations of mana classes that hit things, by LibSpecialization's Forever IDs: they

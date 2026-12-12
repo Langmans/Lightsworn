@@ -14,6 +14,7 @@ local barModes = Addon.barModes
 local SQUARE, GAP, HANDLE, LABEL_WIDTH, PAD = 18, 2, 10, 34, 3
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local MIN_SCALE, MAX_SCALE = 0.5, 2
+local UNUSED_ALPHA = 0.35 -- the icon of a blessing nobody gives or has
 
 ---A button that casts, on press or release as the game's own setting says.
 ---@param name string?
@@ -33,7 +34,10 @@ local function NewSquare(row)
     frame:SetSize(SQUARE, SQUARE)
     Skin.Box(frame)
     local square = { frame = frame, class = row.class } --[[@as AddonCellFrame]]
-    square.fill = frame:CreateTexture(nil, "ARTWORK")
+    square.icon = Skin.Icon(frame, SQUARE - 2)
+    square.icon:SetPoint("CENTER")
+    -- The colour lies over the icon.
+    square.fill = frame:CreateTexture(nil, "ARTWORK", nil, 1)
     square.fill:SetPoint("TOPLEFT", 1, -1)
     square.fill:SetPoint("BOTTOMRIGHT", -1, 1)
     frame:SetScript("OnEnter", function()
@@ -101,6 +105,8 @@ end
 ---@param spell string?
 ---@param unit string?
 local function SetCast(frame, suffix, spell, unit)
+    if frame:GetAttribute("spell" .. suffix) == spell and frame:GetAttribute("unit" .. suffix) == unit then return end
+    if spell then Addon.Log("cast", ("%s on %s"):format(spell, unit)) end
     frame:SetAttribute("type" .. suffix, spell and "spell" or nil)
     frame:SetAttribute("spell" .. suffix, spell)
     frame:SetAttribute("unit" .. suffix, unit)
@@ -132,8 +138,11 @@ local function Colour(bar)
         -- Gone when the class left during combat.
         local data = Addon.coverage.byClass[row.class]
         for _, square in ipairs(row.cells) do
-            local color = Addon.STATUS_COLORS[data and data.cells[square.key].status or status.none]
+            local state = data and data.cells[square.key].status or status.none
+            local color = Addon.STATUS_COLORS[state]
             square.fill:SetColorTexture(color[1], color[2], color[3], color[4])
+            square.icon:SetDesaturated(state == status.none)
+            square.icon:SetAlpha(state == status.none and UNUSED_ALPHA or 1)
         end
         local mine = data and Addon.me and data.cells[Addon.me.assign[row.class] or ""]
         row.label:SetText(mine and Addon.CellText(mine) or "")
@@ -174,6 +183,7 @@ local function LayOut(bar)
                 row.cells[column] = square
             end
             square.class, square.key = data.class, key
+            square.icon:SetTexture(Addon.GiftIcon(Addon.blessingDefs[key]))
             local cell = data.cells[key]
             local member = SetCasts(square, cell.mine)
             Skin.Border(square.frame, cell.mine)
@@ -257,7 +267,7 @@ local function SavePlace(layout, point, x, y)
     Addon:BarMoved()
 end
 
----Forever: Blizzard's Edit Mode moves and scales the bar, per layout.
+---Forever: Blizzard's Edit Mode moves and scales the bar too, and each layout has its own place.
 ---@param bar AddonBar
 ---@param edit LibEditMode
 local function UseEditMode(bar, edit)
@@ -306,15 +316,16 @@ local function UseEditMode(bar, edit)
     end)
 end
 
----Era has no Edit Mode: the handle drags the bar.
+---The handle drags the bar.
 ---@param bar AddonBar
 local function UseDragging(bar)
-    bar.frame:SetMovable(true)
     bar.handle:RegisterForDrag("LeftButton")
     local moving = false
     bar.handle:SetScript("OnDragStart", function()
         if Addon.db.profile.barLocked or InCombatLockdown() then return end
         moving = true
+        -- Each time: LibEditMode leaves the frame fixed when Edit Mode closes.
+        bar.frame:SetMovable(true)
         bar.frame:StartMoving()
     end)
     local function LetGo()
@@ -360,9 +371,6 @@ function Addon:SetupBar()
     local bar = { frame = frame, handle = handle, bless = bless, rows = {}, count = 0, layout = "", placed = false } --[[@as AddonBar]]
     self.bar = bar
     local edit = LibStub("LibEditMode", true) --[[@as LibEditMode?]]
-    if edit then
-        UseEditMode(bar, edit)
-    else
-        UseDragging(bar)
-    end
+    if edit then UseEditMode(bar, edit) end
+    UseDragging(bar)
 end

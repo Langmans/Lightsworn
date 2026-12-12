@@ -35,6 +35,7 @@
 ---@field blessingBySpell table<number, string>
 ---@field SYMBOL_OF_KINGS number
 ---@field PRIORITIES table<string, string[]>
+---@field MELEE_PRIORITY string[]
 ---@field AURA_PRIORITY string[]
 ---@field MELEE_SPECS table<number, boolean>
 ---@field Wire AddonWire
@@ -62,6 +63,7 @@
 ---@field SetupPlan fun(self: Addon)
 ---@field CastFor fun(self: Addon, key: string, member: AddonMember, greater: boolean?): (string?, number?)
 ---@field SetupComm fun(self: Addon)
+---@field Log fun(category: string, text: string, problem: string?)
 ---@field Send fun(self: Addon, text: string)
 ---@field SendOverrides fun(self: Addon, name: string, overrides: table<string, string|false>)
 ---@field SendStatus fun(self: Addon)
@@ -196,6 +198,7 @@
 ---@field key string
 ---@field class string
 ---@field paladins string[] who gives it to the class
+---@field giver? string the first paladin who gives it to single players only
 ---@field mine boolean you give it to someone of the class
 ---@field status string an Addon.status value
 ---@field have number
@@ -223,7 +226,7 @@
 ---@field AuraConflict fun(plan: AddonPlan, name: string, groupOf: fun(name: string): number?): boolean
 
 ---@class AddonAutoAssign
----@field Blessings fun(plan: AddonPlan, classes: string[], canEdit: fun(name: string): boolean): table<string, table<string, string>>
+---@field Blessings fun(plan: AddonPlan, classes: string[], members: AddonMember[], canEdit: fun(name: string): boolean): table<string, table<string, string>>
 ---@field Overrides fun(plan: AddonPlan, rows: table<string, table<string, string>>, members: AddonMember[]): table<string, table<string, string>>
 ---@field Auras fun(plan: AddonPlan, groupOf: (fun(name: string): number?), canEdit: fun(name: string): boolean): table<string, string>
 
@@ -240,6 +243,7 @@
 ---@class AddonCellFrame
 ---@field frame Button
 ---@field fill Texture
+---@field icon Texture the blessing's (bar)
 ---@field class string
 ---@field key string
 ---@field member? AddonMember a single player's cell

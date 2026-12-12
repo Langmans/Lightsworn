@@ -5,7 +5,7 @@
 ## Author: Langmans
 ## Version: @project-version@
 ## SavedVariables: LightswornDB
-## OptionalDeps: Ace3, LibStub, LibButtonGlow-1.0, LibDBIcon-1.0, LibEditMode, LibSpecialization, ElvUI, WoWUnit
+## OptionalDeps: Ace3, LibStub, LibButtonGlow-1.0, LibDBIcon-1.0, LibEditMode, LibSpecialization, ElvUI, WoWUnit, _DebugLog
 ## IconTexture: Interface\Icons\Spell_Holy_GreaterBlessingofKings
 ## X-License: MIT
 ## X-Website: https://github.com/Langmans/Lightsworn
