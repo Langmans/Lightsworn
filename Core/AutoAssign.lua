@@ -47,6 +47,58 @@ local function Best(plan, free, key, field)
     return best
 end
 
+---How well a paladin gives `key`: the rank counts first, then the talent points.
+---@param plan AddonPlan
+---@param name string
+---@param key string
+---@param field "known"|"auras"
+---@return number score -math.huge when they can't
+local function Score(plan, name, key, field)
+    ---@type table<string, AddonKnown>
+    local known = plan.paladins[name][field]
+    local spell = known[key]
+    return spell and spell.rank * 16 + spell.talent or -math.huge
+end
+
+---Hands `keys` out in order, one per paladin, each to the best of who is left. Then two trade as
+---long as that makes them better together: who has the talent for Might gives it, though Kings came
+---first.
+---@param plan AddonPlan
+---@param free string[] emptied of who gets one
+---@param keys string[]
+---@param field "known"|"auras"
+---@return table<string, string> given name -> key
+local function HandOut(plan, free, keys, field)
+    ---@type table<string, string>
+    local given = {}
+    ---@type string[]
+    local givers = {}
+    for _, key in ipairs(keys) do
+        local best = Best(plan, free, key, field)
+        if best then
+            local name = table.remove(free, best)
+            given[name] = key
+            givers[#givers + 1] = name
+        end
+    end
+    local traded
+    repeat
+        traded = false
+        for index, one in ipairs(givers) do
+            for other = index + 1, #givers do
+                local two = givers[other]
+                local mine, theirs = given[one], given[two]
+                local now = Score(plan, one, mine, field) + Score(plan, two, theirs, field)
+                if Score(plan, one, theirs, field) + Score(plan, two, mine, field) > now then
+                    given[one], given[two] = theirs, mine
+                    traded = true
+                end
+            end
+        end
+    until not traded
+    return given
+end
+
 ---The order a class wants its blessings in: that of those who hit things when all of it does.
 ---@param class string
 ---@param members AddonMember[]
@@ -79,17 +131,21 @@ function AutoAssign.Blessings(plan, classes, members, canEdit)
         ---@type string[]
         local free = {}
         ---@type table<string, boolean>
-        local given = {}
+        local taken = {}
         for _, name in ipairs(names) do
             if rows[name] then
                 free[#free + 1] = name
             else
-                given[plan.paladins[name].assign[class] or ""] = true
+                taken[plan.paladins[name].assign[class] or ""] = true
             end
         end
+        ---@type string[]
+        local keys = {}
         for _, key in ipairs(Priorities(class, members)) do
-            local best = not given[key] and Best(plan, free, key, "known")
-            if best then rows[table.remove(free, best)][class] = key end
+            if not taken[key] then keys[#keys + 1] = key end
+        end
+        for name, key in pairs(HandOut(plan, free, keys, "known")) do
+            rows[name][class] = key
         end
     end
     return rows
@@ -160,13 +216,14 @@ function AutoAssign.Auras(plan, groupOf, canEdit)
     end
     table.sort(order)
     for _, group in ipairs(order) do
-        local free = groups[group]
+        ---@type string[]
+        local keys = {}
         for _, key in ipairs(Addon.AURA_PRIORITY) do
-            local best = Addon.auras[key] and not given[Place(key, group)] and Best(plan, free, key, "auras")
-            if best then
-                auras[table.remove(free, best)] = key
-                given[Place(key, group)] = true
-            end
+            if Addon.auras[key] and not given[Place(key, group)] then keys[#keys + 1] = key end
+        end
+        for name, key in pairs(HandOut(plan, groups[group], keys, "auras")) do
+            auras[name] = key
+            given[Place(key, group)] = true
         end
     end
     return auras

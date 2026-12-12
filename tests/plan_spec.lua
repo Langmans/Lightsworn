@@ -261,6 +261,35 @@ describe("the automatic assignment", function()
         assert.are.equal("kings", rows.Bo.ROGUE)
     end)
 
+    it("keeps who has the better rank or talent of a later blessing for that one", function()
+        local function known(might, wisdom)
+            return { might = might, wisdom = wisdom, kings = rank(1) }
+        end
+        local function warriors()
+            return AutoAssign.Blessings(plan, { "WARRIOR" }, {}, canEdit)
+        end
+        plan:Paladin("Bo").known = known(rank(7, 5), rank(6))
+        plan:Paladin("Me").known = known(rank(7), rank(6, 2))
+        assert.are.equal("might", warriors().Bo.WARRIOR)
+        assert.are.equal("kings", warriors().Me.WARRIOR)
+        plan.paladins.Bo.known.might, plan.paladins.Me.known.might = rank(7), rank(6)
+        assert.are.equal("might", warriors().Bo.WARRIOR)
+        plan:Paladin("Cy").known = known(rank(7, 3), rank(6))
+        local rows = AutoAssign.Blessings(plan, { "DRUID" }, {}, canEdit)
+        assert.are.equal("kings", rows.Bo.DRUID)
+        assert.are.equal("might", rows.Cy.DRUID)
+        assert.are.equal("wisdom", rows.Me.DRUID)
+    end)
+
+    it("does the same with the auras", function()
+        plan:Paladin("Bo").auras = { devotion = rank(7), retribution = rank(5, 2) }
+        plan:Paladin("Me").auras = { devotion = rank(7), retribution = rank(5) }
+        local function sameGroup()
+            return 1
+        end
+        assert.are.same({ Bo = "retribution", Me = "devotion" }, AutoAssign.Auras(plan, sameGroup, canEdit))
+    end)
+
     it("works around a paladin it may not change", function()
         plan:Paladin("Me").known = all
         plan:Paladin("Bo").known = all
