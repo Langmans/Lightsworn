@@ -14,6 +14,16 @@ function Addon:ApplyMinimapButton()
     LibStub("LibDBIcon-1.0"):Refresh(self.NAME, self.db.profile.minimap)
 end
 
+---A click on the launcher or on the bar's handle.
+---@param button string
+function Addon:Launch(button)
+    if button == "RightButton" then
+        self:OpenOptions()
+    else
+        self:ToggleWindow()
+    end
+end
+
 function Addon:SetupBroker()
     local launcher = LibStub("LibDataBroker-1.1"):NewDataObject(self.NAME, {
         type = "launcher",
@@ -22,11 +32,7 @@ function Addon:SetupBroker()
         ---@param _ Frame the display's frame
         ---@param button string
         OnClick = function(_, button)
-            if button == "RightButton" then
-                self:OpenOptions()
-            else
-                self:ToggleWindow()
-            end
+            self:Launch(button)
         end,
         ---@param tooltip GameTooltip
         OnTooltipShow = function(tooltip)

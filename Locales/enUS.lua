@@ -61,7 +61,7 @@ L.SYMBOLS = "Symbols of Kings: %d"
 L.PALADIN_LOCKED = "You can't change this paladin: you are not leader or assistant, and their free assign is off."
 L.PALADIN_HINT = "Drag onto a cell to assign. Click or mouse wheel on the aura: another aura."
 -- The bar's handle, and the minimap button.
-L.BAR_HANDLE = "Click: open the window. Drag: move the bar."
+L.BAR_HANDLE = "Click: open the window. Right-click: options. Drag: move the bar."
 L.BROKER_HINT = "Click: open the window. Right-click: options."
 -- The key in the game's Key Bindings.
 L.BINDING_BLESS = "Cast what is needed most"

@@ -571,6 +571,9 @@ function NewClient(opts)
         if self.moving and client.dropPoint then self.points = { client.dropPoint } end
         self.moving = false
     end
+    function Region:RegisterForClicks(...)
+        self.clicks = { ... }
+    end
     -- client.mouseOver: the frame the mouse is on.
     function Region:IsMouseOver()
         return client.mouseOver == self

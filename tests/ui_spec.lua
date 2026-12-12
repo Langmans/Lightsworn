@@ -488,11 +488,40 @@ describe("the bar", function()
         assert.is_true(Addon.window.frame.shown)
         client:run(bar.handle, "OnEnter")
         assert.is_true(tooltipHas(client, "open the window"))
+        assert.is_true(tooltipHas(client, "Right-click"))
+    end)
+
+    it("a right-click on its handle opens the options", function()
+        assert.are.same({ "LeftButtonUp", "RightButtonUp" }, bar.handle.clicks)
+        client:run(bar.handle, "OnClick", "RightButton")
+        assert.is_false(Addon.window.frame.shown)
+        assert.is_table(LibStub("AceConfigDialog-3.0").OpenFrames.Lightsworn)
+    end)
+
+    it("the tooltip of a square keeps up with it", function()
+        client.units.player.buffs = nil
+        local square = cell(bar, "PALADIN", "might").frame
+        Addon:SetBlessing(ME, "PALADIN", "might")
+        client:advance(0.5):run(square, "OnEnter")
+        assert.is_true(tooltipHas(client, ME, "missing"))
+        client:buff("player", 19740, 1500)
+        assert.is_true(tooltipHas(client, ME, "24m"))
+        client:run(square, "OnLeave")
+        local before = client.tooltipLines[1]
+        client:buff("player", 19740)
+        assert.are.equal(before, client.tooltipLines[1], "left alone")
     end)
 
     ---Puts the mouse on a frame, or on none.
     local function mouse(frame)
         client.mouseOver = frame
+    end
+    ---Presses the handle and moves the mouse far enough for the game to call it a drag.
+    local function drag()
+        client:run(bar.handle, "OnMouseDown", "LeftButton"):run(bar.handle, "OnDragStart")
+    end
+    local function letGo()
+        client:run(bar.handle, "OnMouseUp", "LeftButton"):run(bar.handle, "OnDragStop")
     end
 
     it("shows its handle while the mouse is on it, out of combat and not locked", function()
@@ -524,28 +553,55 @@ describe("the bar", function()
 
     it("keeps its handle while it is dragged", function()
         mouse(bar.handle)
-        client:run(bar.frame, "OnEnter"):run(bar.handle, "OnDragStart")
+        client:run(bar.frame, "OnEnter")
+        drag()
         mouse(nil)
         client:run(bar.handle, "OnLeave")
         assert.is_true(bar.handle.shown)
-        client:run(bar.handle, "OnDragStop")
+        letGo()
         assert.is_false(bar.handle.shown)
+    end)
+
+    it("a quick drag: the mouse leaves the handle before the game calls it a drag", function()
+        mouse(bar.handle)
+        client:run(bar.frame, "OnEnter"):run(bar.handle, "OnMouseDown", "LeftButton")
+        mouse(nil)
+        client:run(bar.handle, "OnLeave")
+        assert.is_true(bar.handle.shown, "hidden, it would get no drag")
+        client:run(bar.handle, "OnDragStart")
+        assert.is_true(bar.frame.moving)
+        letGo()
+        assert.is_false(bar.frame.moving)
+        assert.is_false(bar.handle.shown)
+    end)
+
+    it("a drag that starts after the button came up is none", function()
+        client:run(bar.handle, "OnMouseDown", "LeftButton"):run(bar.handle, "OnMouseUp", "LeftButton")
+        client:run(bar.handle, "OnDragStart")
+        assert.is_falsy(bar.frame.moving)
     end)
 
     it("dragging the handle moves it, unless locked or in combat", function()
         client.dropPoint = { "TOP", nil, "TOP", 5, -6 }
-        client:run(bar.handle, "OnDragStart"):run(bar.handle, "OnDragStop")
+        drag()
+        letGo()
         assert.are.same({ "TOP", UIParent, "TOP", 5, -6 }, bar.frame.points[1])
         client.dropPoint = { "LEFT", nil, "LEFT", 0, 0 }
         Addon.db.profile.barLocked = true
-        client:run(bar.handle, "OnDragStart"):run(bar.handle, "OnDragStop")
+        drag()
+        letGo()
         Addon.db.profile.barLocked = false
         client:combat(true)
-        client:run(bar.handle, "OnDragStart"):run(bar.handle, "OnDragStop")
+        drag()
+        letGo()
         assert.are.equal("TOP", bar.frame.points[1][1])
-        client:combat(false):run(bar.handle, "OnDragStart"):combat(true)
+        client:combat(false)
+        drag()
+        client:combat(true)
         assert.are.equal("LEFT", bar.frame.points[1][1], "combat lets go of it")
-        client:run(bar.handle, "OnDragStop")
+        letGo()
+        client:combat(false):advance(0.5)
+        assert.is_false(bar.handle.shown)
         assert.are.same({}, client.errors)
         client:logout()
         client = NewClient({ saved = Saved() }):login()

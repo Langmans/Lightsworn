@@ -16,15 +16,22 @@ local SQUARE, GAP, HANDLE, LABEL_WIDTH, PAD = 18, 2, 10, 34, 3
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local DARK = 0.4 -- an icon whose square casts nothing, as dark as an unusable one on an action bar
 
----Shows the handle above the bar while the mouse is on either, out of combat and unless locked.
+---Opens the tooltip of the square under the mouse; nil when it is on none.
+---@type fun()?
+local ShowHovered
+
+---Shows the handle above the bar while the mouse is on either, out of combat and unless locked. It
+---stays while it is held: the mouse may leave it before the game calls that a drag, and a hidden
+---frame gets no drag.
 local function UpdateHandle()
     local bar = Addon.bar
-    local over = bar.moving or bar.frame:IsMouseOver() or bar.handle:IsMouseOver()
+    local over = bar.held or bar.moving or bar.frame:IsMouseOver() or bar.handle:IsMouseOver()
     bar.handle:SetShown(over and not Addon.db.profile.barLocked and not InCombatLockdown())
 end
 
 ---The mouse left a part of the bar.
 local function OnLeave()
+    ShowHovered = nil
     Addon.CloseTooltip()
     UpdateHandle()
 end
@@ -55,6 +62,7 @@ local function NewSquare(parent, ShowTooltip)
     square.fill:SetPoint("TOPLEFT", 1, -1)
     square.fill:SetPoint("BOTTOMRIGHT", -1, 1)
     frame:SetScript("OnEnter", function()
+        ShowHovered = ShowTooltip
         ShowTooltip()
         UpdateHandle()
     end)
@@ -356,6 +364,7 @@ function Addon:UpdateBar()
         bar.frame:SetShown(Wanted())
     end
     Colour(bar)
+    if ShowHovered then ShowHovered() end
     UpdateHandle()
 end
 
@@ -365,11 +374,13 @@ local function UseDragging(bar)
     bar.frame:SetMovable(true)
     bar.handle:RegisterForDrag("LeftButton")
     bar.handle:SetScript("OnDragStart", function()
-        if Addon.db.profile.barLocked or InCombatLockdown() then return end
+        -- Without the button down nothing would end it, and the bar would hang on the mouse.
+        if not bar.held or Addon.db.profile.barLocked or InCombatLockdown() then return end
         bar.moving = true
         bar.frame:StartMoving()
     end)
     local function LetGo()
+        bar.held = false
         if not bar.moving then return end
         bar.moving = false
         bar.frame:StopMovingOrSizing()
@@ -379,6 +390,15 @@ local function UseDragging(bar)
         Addon:BarMoved()
     end
     bar.handle:SetScript("OnDragStop", LetGo)
+    ---@param _ Frame
+    ---@param button string
+    bar.handle:SetScript("OnMouseDown", function(_, button)
+        bar.held = button == "LeftButton"
+    end)
+    bar.handle:SetScript("OnMouseUp", function()
+        LetGo()
+        UpdateHandle()
+    end)
     -- Just before combat locks the bar, or it would hang on the mouse.
     Addon:RegisterEvent("PLAYER_REGEN_DISABLED", function()
         LetGo()
@@ -406,8 +426,11 @@ function Addon:SetupBar()
     handle:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT")
     handle:SetHeight(HANDLE)
     handle:Hide()
-    handle:SetScript("OnClick", function()
-        self:ToggleWindow()
+    handle:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    ---@param _ Frame
+    ---@param button string
+    handle:SetScript("OnClick", function(_, button)
+        self:Launch(button)
     end)
     handle:SetScript("OnEnter", function()
         self.OpenTooltip(handle, self.NAME)
@@ -430,6 +453,7 @@ function Addon:SetupBar()
         rows = {},
         count = 0,
         placed = false,
+        held = false,
         moving = false,
     } --[[@as AddonBar]]
     self.bar = bar
