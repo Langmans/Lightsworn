@@ -633,6 +633,22 @@ describe("the look", function()
         assert.are.same({ 0.1, 0.1, 0.1, 1 }, cell(Addon.bar, "WARRIOR", "might").frame.borderColor)
     end)
 
+    it("a class has a plus to fold it out, then a minus; ElvUI's own when it is there", function()
+        for elvui, plus in pairs({ [false] = "Interface\\Buttons\\UI-PlusButton-Up", [true] = "elvui-plus" }) do
+            local minus = plus:gsub("Plus", "Minus"):gsub("plus", "minus")
+            local client, Addon = start({ elvui = elvui })
+            client:slash("")
+            local warriors = row(Addon.window, "WARRIOR")
+            assert.is_true(warriors.toggle.shown)
+            assert.are.equal(plus, warriors.toggle.texture)
+            client:run(warriors.frame, "OnClick")
+            assert.are.equal(minus, warriors.toggle.texture)
+            assert.is_false(row(Addon.window, "Wyn").toggle.shown)
+            client:run(warriors.frame, "OnClick")
+            assert.are.equal(plus, warriors.toggle.texture)
+        end
+    end)
+
     it("crops the icons as ElvUI is set to, the pets' too", function()
         local client, Addon = start({ elvui = true, era = true })
         client.units.pet = { name = "Cat", class = "WARRIOR", level = 60 }

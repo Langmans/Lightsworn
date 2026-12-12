@@ -89,6 +89,18 @@ function Skin.Icon(frame, size)
     return icon
 end
 
+---Gives a texture the minus of what is folded out, or the plus of what is folded in.
+---@param texture Texture
+---@param open boolean
+function Skin.Toggle(texture, open)
+    if E then
+        local media = E.Media.Textures
+        texture:SetTexture(open and media.MinusButton or media.PlusButton)
+    else
+        texture:SetTexture("Interface\\Buttons\\UI-" .. (open and "Minus" or "Plus") .. "Button-Up")
+    end
+end
+
 ---A push button with a label.
 ---@param parent Frame
 ---@param label string

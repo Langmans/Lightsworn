@@ -11,7 +11,7 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **Assign** by clicking a cell, by dragging a paladin onto it, or with the mouse wheel. When a
   paladin takes another's cell the two swap. **Auto-assign** hands everything out, each blessing to
   the paladin with the best rank and talents.
-- **One player something else:** click a class to see its players, then a player's cell. A blue corner
+- **One player something else:** click a class (the plus) to see its players, then a player's cell. A blue corner
   on the class's cell says somebody differs.
 - **Auras:** each paladin above the matrix shows the aura they hold; click or wheel for another. Two
   paladins in reach with the same aura turn red.

@@ -824,6 +824,7 @@ function NewClient(opts)
         ElvUI = {
             {
                 media = { bordercolor = { 0.1, 0.1, 0.1 } },
+                Media = { Textures = { PlusButton = "elvui-plus", MinusButton = "elvui-minus" } },
                 GetModule = function(_, name)
                     assert(name == "Skins")
                     return skins

@@ -12,6 +12,7 @@ local Skin = Addon.Skin
 local PAD, GAP, TITLE, BUTTON_HEIGHT = 8, 2, 24, 22
 local CHIP_WIDTH, CHIP_HEIGHT, ICON = 148, 30, 24
 local LABEL_WIDTH, CELL_WIDTH, ROW_HEIGHT, HEADER_HEIGHT = 130, 112, 22, 22
+local TOGGLE = 12 -- the plus or minus of a class
 local LOCKED_ALPHA = 0.5
 
 ---The classes folded out to their players.
@@ -133,11 +134,14 @@ local function NewRow(window)
     local frame = CreateFrame("Button", nil, window.frame) --[[@as Button]]
     frame:SetSize(LABEL_WIDTH, ROW_HEIGHT)
     local row = { frame = frame, cells = {} } --[[@as AddonRowFrame]]
+    row.toggle = frame:CreateTexture(nil, "ARTWORK")
+    row.toggle:SetSize(TOGGLE, TOGGLE)
+    row.toggle:SetPoint("LEFT", 2, 0)
     row.icon = frame:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(ROW_HEIGHT - 4, ROW_HEIGHT - 4)
-    row.icon:SetPoint("LEFT", 2, 0)
+    row.icon:SetPoint("LEFT", TOGGLE + 6, 0)
     row.label = Skin.Text(frame)
-    row.label:SetPoint("LEFT", ROW_HEIGHT + 2, 0)
+    row.label:SetPoint("LEFT", TOGGLE + ROW_HEIGHT + 6, 0)
     row.label:SetPoint("RIGHT", -2, 0)
     row.label:SetJustifyH("LEFT")
     frame:SetScript("OnClick", function()
@@ -204,9 +208,11 @@ local function FillRow(window, index, y, class, member)
     row.frame:SetPoint("TOPLEFT", PAD, y)
     row.frame:Show()
     row.icon:SetShown(not member)
+    row.toggle:SetShown(not member)
     if member then
         row.label:SetText("  " .. member.name)
     else
+        Skin.Toggle(row.toggle, expanded[class] == true)
         Addon.SetClassIcon(row.icon, class)
         row.label:SetText(L.CLASS_ROW:format(Addon.ClassName(class), Addon.coverage.byClass[class].count))
     end

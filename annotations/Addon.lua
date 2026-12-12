@@ -253,10 +253,10 @@
 ---@field Text fun(frame: Frame, size: number?): FontString
 ---@field Crop fun(icon: Texture)
 ---@field Icon fun(frame: Frame, size: number): Texture
+---@field Toggle fun(texture: Texture, open: boolean)
 ---@field Button fun(parent: Frame, label: string): Button
 ---@field CloseButton fun(parent: Frame): Button
 
----A cell of the window or a square of the bar.
 ---A coloured square with an icon in it.
 ---@class AddonSquare
 ---@field frame Button
@@ -269,6 +269,7 @@
 ---@field fury AddonSquare
 ---@field label FontString Righteous Fury's time left
 
+---A cell of the window or a square of the bar.
 ---@class AddonCellFrame: AddonSquare
 ---@field class string
 ---@field key string
@@ -279,6 +280,7 @@
 
 ---@class AddonRowFrame
 ---@field frame Frame
+---@field toggle Texture a class's plus or minus (window)
 ---@field icon Texture
 ---@field label FontString
 ---@field cells AddonCellFrame[]
