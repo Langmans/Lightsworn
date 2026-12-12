@@ -1,0 +1,297 @@
+-- A blessing for somebody outside the group (Core/Social.lua): who you target, and who just gave you
+-- something.
+
+local KINGS, MIGHT, FORTITUDE = 20217, 19740, 1243
+
+describe("a blessing for a passer-by", function()
+    local client, Addon, square
+
+    local function start(opts)
+        client = NewClient(opts):login()
+        Addon = client.Addon
+        Addon.db.profile.bar = "always"
+        Addon:ApplySettings()
+        square = Addon.bar.own.social.frame
+    end
+    local function mode(value)
+        Addon.db.profile.social = value
+        Addon:ApplySettings()
+    end
+    local function wyn(fields)
+        local member = { name = "Wyn", surname = "Far", class = "WARRIOR" }
+        for key, value in pairs(fields or {}) do
+            member[key] = value
+        end
+        return member
+    end
+    ---Somebody near gives the player a buff.
+    local function gift(member, spellID, seconds)
+        member.level = member.level or 60
+        client.units.nameplate1 = member
+        client.units.player.sources = { [spellID or FORTITUDE] = "nameplate1" }
+        client:buff("player", spellID or FORTITUDE, seconds or 1800)
+    end
+    ---A mouse button goes down and up on the square, and what it casts goes off.
+    local function click(button, spellID)
+        client:run(square, "PostClick", button, true)
+        client:run(square, "PostClick", button, false)
+        if spellID then client:fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", spellID) end
+        client:advance(0.5)
+    end
+
+    it("is offered to who you target, the best they don't have", function()
+        start()
+        assert.is_false(square.shown)
+        client:target(wyn())
+        assert.is_true(square.shown)
+        assert.are.same(
+            { "spell", "Blessing of Kings", "target" },
+            { square.attributes.type1, square.attributes.spell1, square.attributes.unit1 }
+        )
+        client:buff("target", KINGS, 600)
+        client.units.target.others = { [KINGS] = true }
+        client:buff("target", FORTITUDE, 600)
+        assert.are.equal("Blessing of Might(Rank 1)", square.attributes.spell1)
+        client:target()
+        assert.is_false(square.shown)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("is offered to your focus and to who those two target, in that order", function()
+        start()
+        for _, unit in ipairs({ "focustarget", "targettarget", "focus", "target" }) do
+            client.units[unit] = wyn({ name = unit, level = 60 })
+            client:advance(5)
+            assert.are.same(
+                { "spell", unit, unit .. " Far" },
+                { square.attributes.type1, square.attributes.unit1, Addon.stranger.name }
+            )
+        end
+        client.units.target.enemy = true
+        client:advance(5)
+        assert.are.equal("focus", square.attributes.unit1)
+        client.units.focus = nil
+        client:fire("PLAYER_FOCUS_CHANGED"):advance(0.5)
+        assert.are.equal("targettarget", square.attributes.unit1)
+        client.units.targettarget = nil
+        client:fire("UNIT_TARGET", "target"):advance(0.5)
+        assert.are.equal("focustarget", square.attributes.unit1)
+    end)
+
+    it("is not offered to who has one of yours, the group, an enemy, the dead or a creature", function()
+        start()
+        for _, fields in ipairs({
+            { buffs = { [MIGHT] = 0 } },
+            { enemy = true },
+            { dead = true },
+            { npc = true },
+            { hidden = true, buffs = { [MIGHT] = 0 } },
+            { pvp = true },
+        }) do
+            client:target(wyn(fields))
+            assert.is_false(square.shown, next(fields))
+        end
+        client.units.player.pvp = true
+        client:target(wyn({ pvp = true }))
+        assert.is_true(square.shown, "you are flagged already")
+        client:group({ wyn() })
+        client:target(wyn())
+        assert.is_false(square.shown)
+    end)
+
+    it("waits in an instance, on a mount, in combat, and when switched off", function()
+        start()
+        client:target(wyn())
+        for _, where in ipairs({ "inInstance", "mounted" }) do
+            client[where] = true
+            client:advance(5)
+            assert.is_false(square.shown, where)
+            client[where] = nil
+            client:advance(5)
+            assert.is_true(square.shown, where)
+        end
+        client:combat(true)
+        assert.is_false(square.shown)
+        client:combat(false):advance(0.5)
+        assert.is_true(square.shown)
+        mode("gift")
+        assert.is_false(square.shown)
+        gift(wyn())
+        assert.is_true(square.shown)
+        mode("never")
+        assert.is_false(square.shown)
+        mode("target")
+        assert.is_true(square.shown)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("is offered to everyone near, when so set, by their nameplates", function()
+        start()
+        local function plate(index, member)
+            if member then member.level = 60 end
+            client.units["nameplate" .. index] = member
+            client:fire("NAME_PLATE_UNIT_" .. (member and "ADDED" or "REMOVED"), "nameplate" .. index):advance(1)
+        end
+        plate(1, wyn({ name = "Xan", far = true }))
+        plate(2, wyn({ name = "Yve", class = "PRIEST" }))
+        plate(3, wyn({ name = "Zed" }))
+        assert.is_false(square.shown)
+        mode("nearby")
+        assert.is_truthy(square.attributes.macrotext1:find("/target Yve Far\n", 1, true), "who is in range")
+        click("LeftButton", MIGHT)
+        assert.is_truthy(square.attributes.macrotext1:find("/target Zed Far\n", 1, true))
+        client.units.nameplate2.buffs = { [MIGHT] = 0 }
+        plate(3)
+        client:advance(20)
+        assert.is_false(square.shown, "has one of yours")
+        client:target(wyn())
+        assert.are.equal("spell", square.attributes.type1)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("is offered for a minute to who gave you something, by name", function()
+        start()
+        gift(wyn({ name = "Pia", surname = "Near", class = "PRIEST" }))
+        client.units.nameplate1 = nil
+        client:advance(1)
+        assert.is_true(square.shown)
+        assert.are.equal("macro", square.attributes.type1)
+        assert.are.equal(
+            "/target Pia Near\n/cast [help,nodead] Blessing of Wisdom(Rank 1)\n/cleartarget",
+            square.attributes.macrotext1
+        )
+        client:target(wyn({ enemy = true }))
+        assert.are.equal(
+            "/target Pia Near\n/cast [help,nodead] Blessing of Wisdom(Rank 1)\n/targetlasttarget",
+            square.attributes.macrotext1
+        )
+        client:advance(65)
+        assert.is_false(square.shown)
+    end)
+
+    it("knows who gave you something without their nameplate, on Forever", function()
+        start()
+        local function unseen(guid, info, seconds)
+            client.guids[guid] = info
+            client.units.player.casters = { [FORTITUDE] = guid }
+            client:buff("player", FORTITUDE, seconds)
+        end
+        unseen("Creature-1", nil, 100)
+        assert.is_false(square.shown)
+        unseen("Player-1", { class = "PRIEST", name = "Pia", surname = "Near", level = 12 }, 200)
+        assert.is_true(square.shown)
+        assert.are.equal("Pia Near", Addon.stranger.name)
+        assert.are.equal("Blessing of Wisdom(Rank 1)", square.attributes.spell1)
+        click("LeftButton", 19742)
+        assert.is_false(square.shown)
+        unseen("Player-2", { class = "WARRIOR", name = "Low", surname = "Bie", level = 3 }, 300)
+        assert.are.equal("Blessing of Might(Rank 1)", square.attributes.spell1, "too low for Kings")
+        assert.are.same({}, client.errors)
+    end)
+
+    it("is not offered again for the same gift, nor for what you had at login or cast yourself", function()
+        client = NewClient()
+        client.units.player.buffs = { [FORTITUDE] = 2000 }
+        client.units.player.sources = { [FORTITUDE] = "nameplate1" }
+        client.units.nameplate1 = wyn({ level = 60 })
+        client:login()
+        Addon = client.Addon
+        square = Addon.bar.own.social.frame
+        client:buff("player", MIGHT, 300)
+        assert.is_false(square.shown)
+        gift(wyn())
+        assert.is_true(square.shown, "renewed")
+        click("LeftButton", KINGS)
+        assert.is_false(square.shown, "given back")
+        client:buff("player", MIGHT, 300)
+        assert.is_false(square.shown)
+        client.units.player.sources[MIGHT] = "player"
+        client:buff("player", MIGHT, 600)
+        assert.is_false(square.shown)
+    end)
+
+    it("goes to who gave you something before your target, and once to who is both", function()
+        start()
+        client:target(wyn())
+        gift(wyn({ name = "Pia", surname = "Near", class = "PRIEST" }))
+        assert.are.equal("macro", square.attributes.type1)
+        click("LeftButton", KINGS)
+        assert.are.equal("target", square.attributes.unit1)
+        gift(client.units.target, FORTITUDE, 1900)
+        assert.are.equal("spell", square.attributes.type1)
+        client:buff("target", KINGS, 300)
+        assert.is_false(square.shown)
+        client:target()
+        assert.is_false(square.shown, "has had theirs")
+    end)
+
+    it("passes over somebody for five minutes on a right-click", function()
+        start()
+        client:target(wyn())
+        click("RightButton")
+        assert.is_false(square.shown)
+        client:target(wyn({ name = "Xan" }))
+        assert.is_true(square.shown)
+        client:target(wyn())
+        assert.is_false(square.shown)
+        client:advance(301)
+        assert.is_true(square.shown)
+    end)
+
+    it("brings up a bar that hides alone, for a gift only", function()
+        client = NewClient():login()
+        Addon = client.Addon
+        client:target(wyn())
+        assert.is_false(Addon.bar.frame.shown)
+        gift(wyn({ name = "Pia", surname = "Near", class = "PRIEST" }))
+        assert.is_true(Addon.bar.frame.shown)
+        client:combat(true)
+        assert.is_false(Addon.bar.frame.shown)
+        client:combat(false):advance(0.5)
+        assert.is_true(Addon.bar.frame.shown)
+        Addon.db.profile.bar = "never"
+        Addon:ApplySettings()
+        assert.is_false(Addon.bar.frame.shown)
+    end)
+
+    it("says in its tooltip who gets what, and why", function()
+        start()
+        client:target(wyn())
+        client:run(square, "OnEnter")
+        local function lines()
+            local out = {}
+            for _, line in ipairs(client.tooltipLines) do
+                out[#out + 1] = line[1]
+            end
+            return table.concat(out, "|")
+        end
+        assert.are.equal(
+            "Kings: Wyn Far|Not in your group.|Left-click: bless them. Right-click: not for 5 minutes.",
+            lines()
+        )
+        gift(wyn({ name = "Pia", surname = "Near", class = "PRIEST" }))
+        assert.are.equal(
+            "Wisdom: Pia Near|Just gave you something.|Left-click: bless them. Right-click: not for 5 minutes.",
+            lines()
+        )
+        client:run(square, "OnLeave"):target()
+        assert.are.same({}, client.errors)
+    end)
+
+    it("on Era never is Salvation, and goes to a whole name", function()
+        start({ era = true, known = { 1038, MIGHT } })
+        client:target(wyn({ class = "ROGUE", surname = nil }))
+        assert.are.equal("Blessing of Might(Rank 1)", square.attributes.spell1)
+        client:target(wyn({ class = "PRIEST" }))
+        assert.is_false(square.shown)
+        gift({ name = "Rog", class = "ROGUE" })
+        assert.is_truthy(square.attributes.macrotext1:find("/targetexact Rog\n", 1, true))
+    end)
+
+    it("is nothing for who is no paladin", function()
+        client = NewClient({ class = "WARRIOR" }):login():target(wyn())
+        gift(wyn())
+        assert.is_false(client.Addon.bar.own.social.frame.shown)
+        assert.are.same({}, client.errors)
+    end)
+end)

@@ -12,6 +12,7 @@
     <Script file="Own.lua"/>
     <Script file="Spells.lua"/>
     <Script file="Comm.lua"/>
+    <Script file="Social.lua"/>
     <Script file="Edit.lua"/>
     <Script file="Report.lua"/>
     <Script file="Silent.lua"/>

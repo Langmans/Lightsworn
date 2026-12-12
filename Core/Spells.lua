@@ -102,7 +102,7 @@ end
 ---What to cast to give a player a blessing: the highest rank their level allows, or with `greater`
 ---the greater blessing, which needs a Symbol of Kings. nil when you can't.
 ---@param key string
----@param member AddonMember
+---@param member AddonMember|AddonStranger
 ---@param greater boolean?
 ---@return string? spell
 ---@return number? spellID

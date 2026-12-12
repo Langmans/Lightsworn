@@ -35,6 +35,14 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   Red is off: click to cast. Right-click takes Righteous Fury off; it is yellow when it is on while
   you don't tank. It counts as missing only while you tank, always, or never, as the options say. You
   tank in a tank specialization on Forever, and with most of your talent points in Protection on Era.
+- **Outside your group:** a square at the right of that row offers a blessing to who just buffed you, for
+  a minute, and to your target, your focus and who those two target. Left-click casts it, right-click
+  passes them over for five minutes. It gives the first blessing of their class they don't have, never
+  Salvation, and nothing to who has one of yours or would flag you for PvP. Out of combat only, not in
+  an instance or on a mount. The options can limit it to who buffed you, switch it off, or widen it to
+  everyone near in range, which works only with friendly nameplates on. Hidden outside a group, the bar
+  still comes up for who buffed you. On Classic Era the game tells who that was only if you have them
+  targeted or see their nameplate.
 - **A key** for what is needed most, your own aura and Righteous Fury (missing, or under five minutes)
   before the blessings: Options > Key Bindings > AddOns > Lightsworn.
 - **ElvUI:** with ElvUI loaded, everything takes ElvUI's look.
@@ -58,7 +66,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: free assign; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, and when Righteous Fury counts as missing; the window's scale and the minimap button](media/options.svg)
+![The options window on its General page: free assign; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the window's scale and the minimap button](media/options.svg)
 
 **Profiles** keeps different settings per character or shares them.
 
@@ -109,6 +117,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Report.lua` | the plan in words, for the chat |
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
 | `Core\Ask.lua` | the answer to `!bless` |
+| `Core\Social.lua` | who outside the group to bless next |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
 | `UI\Skin.lua` | the look, plain or ElvUI's |
 | `UI\Common.lua` | names, colours and tooltips both frames use |

@@ -223,6 +223,22 @@ function NewClient(opts)
     function UnitIsConnected(token)
         return unitOf(token) ~= nil and not unitOf(token).offline
     end
+    -- A unit is a friendly player, unless unit.npc or unit.enemy says else. unit.pvp: flagged.
+    function UnitIsPlayer(token)
+        return unitOf(token) ~= nil and not unitOf(token).npc
+    end
+    function UnitCanAssist(_, token)
+        return unitOf(token) ~= nil and not unitOf(token).enemy
+    end
+    function UnitIsPVP(token)
+        return unitOf(token) ~= nil and unitOf(token).pvp == true
+    end
+    function IsInInstance()
+        return client.inInstance == true
+    end
+    function IsMounted()
+        return client.mounted == true
+    end
     function UnitIsDeadOrGhost(token)
         return unitOf(token) ~= nil and unitOf(token).dead == true
     end
@@ -238,7 +254,9 @@ function NewClient(opts)
     function GetNumGroupMembers()
         local n = 0
         for token in pairs(client.units) do
-            if not token:find("pet") and (not client.raid or token:find("^raid")) then n = n + 1 end
+            if token:find(client.raid and "^raid%d" or "^party%d") or not client.raid and token == "player" then
+                n = n + 1
+            end
         end
         return n > 1 and n or 0
     end
@@ -271,8 +289,20 @@ function NewClient(opts)
 
     -- A unit's buffs are unit.buffs, { spell ID = expiration time }, 0 for none. unit.hidden: the
     -- client answers with secret fields, as Forever does in combat. unit.others: the spell IDs of
-    -- those somebody else cast. unit.sources: who cast one, { spell ID = unit token }.
+    -- those somebody else cast. unit.sources: who cast one, { spell ID = unit token }, for who has one;
+    -- unit.casters the same with GUIDs, of which client.guids knows the players (Forever only). An
+    -- aura's instance ID is its spell ID here.
+    client.guids = {}
+    function GetPlayerInfoByGUID(guid)
+        local info = client.guids[guid]
+        if not info then return nil end
+        return info.class, info.class, "Race", "Race", 2, info.name, info.surname, info.level
+    end
     C_UnitAuras = {
+        GetAuraCasterGUID = not opts.era and function(token, id)
+            local casters = unitOf(token).casters
+            return casters and casters[id]
+        end or nil,
         GetAuraDataByIndex = function(token, index, filter)
             local mine = filter == "HELPFUL|PLAYER"
             assert(mine or filter == "HELPFUL")
@@ -286,7 +316,12 @@ function NewClient(opts)
             local id = ids[index]
             if not id then return nil end
             if unit.hidden then return { spellId = SECRET, expirationTime = SECRET } end
-            return { spellId = id, expirationTime = unit.buffs[id], sourceUnit = unit.sources and unit.sources[id] }
+            return {
+                spellId = id,
+                auraInstanceID = id,
+                expirationTime = unit.buffs[id],
+                sourceUnit = unit.sources and unit.sources[id],
+            }
         end,
     }
     -- Spells. unit.far: out of range.
@@ -948,6 +983,15 @@ function NewClient(opts)
         unit.buffs = unit.buffs or {}
         unit.buffs[spellID] = seconds and (seconds == 0 and 0 or self.time + seconds) or nil
         self:fire("UNIT_AURA", token)
+        return self:advance(0.5)
+    end
+
+    ---The player targets somebody outside the group, or nobody.
+    ---@param member table?
+    function client:target(member)
+        if member then member.level = member.level or 60 end
+        self.units.target = member
+        self:fire("PLAYER_TARGET_CHANGED")
         return self:advance(0.5)
     end
 

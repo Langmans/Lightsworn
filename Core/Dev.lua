@@ -88,6 +88,7 @@ hooksecurefunc(Addon, "UpdateBar", function()
     local bar = Addon.bar
     if not bar.frame:IsShown() then return end
     if bar.handle:IsShown() then Notice("bar: its handle") end
+    if Addon.stranger then Notice("bar: somebody outside the group, by " .. (Addon.stranger.unit or "name")) end
     if bar.glowing then Notice("bar: a square glows") end
     local aura = Addon.me and Addon.me.aura
     if aura then Notice("bar: your aura " .. Addon:OwnStatus(aura, true)) end

@@ -5,6 +5,7 @@ local _, ns = ...
 
 ---@type Addon
 local Addon = ns
+local Yes = Addon.Yes
 
 local JOIN_DELAY = 2 -- seconds after joining before talking, as PallyPower waits
 local RETRY_DELAY = 1 -- seconds until a newcomer the client doesn't know yet is looked at again
@@ -25,23 +26,24 @@ local pool = {}
 local melee = {}
 local inGroup, incomplete = false, false
 
----A unit's whole name: "First Last" on Forever, where UnitName's second value is the surname;
----"Name-Realm" on Era for a player from another realm. nil while the client doesn't know it.
+---The two parts the game gives a name in as one: "First Last" on Forever, where the second is the
+---surname; "Name-Realm" on Era for a player from another realm. nil while the client doesn't know it.
+---@param name string?
+---@param second string?
+---@return string?
+function Addon.WholeName(name, second)
+    if not Addon.Readable(name) or name == UNKNOWNOBJECT then return nil end
+    if not Addon.Readable(second) or second == "" then return name end
+    return (name .. (Addon.isEra and "-" or " ") .. second) --[[@as string]]
+end
+
+---A unit's whole name.
 ---@param unit string
 ---@return string?
 function Addon.FullName(unit)
     ---@type string?, string?
     local name, second = UnitName(unit) --[[@as string]]
-    if not Addon.Readable(name) or name == UNKNOWNOBJECT then return nil end
-    if not Addon.Readable(second) or second == "" then return name end
-    return name .. (Addon.isEra and "-" or " ") .. second
-end
-
----What a unit function answers; false when the client hides it.
----@param value GameValue
----@return boolean
-local function Yes(value)
-    return Addon.Readable(value) and value == true
+    return Addon.WholeName(name, second)
 end
 
 ---What changes without a roster event.

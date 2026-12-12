@@ -19,20 +19,21 @@ local changed = {}
 ---@type table<string, number>
 local found = {}
 
----Reads a unit's buffs into `found`. False when the client won't say.
+---Reads a unit's buffs: key -> when it runs out, in a table the next call uses again. nil when the
+---client won't say.
 ---@param unit string
 ---@param filter string
 ---@param keyBySpell table<number, string> the buffs to look for
----@return boolean
-local function Read(unit, filter, keyBySpell)
+---@return table<string, number>?
+function Addon.ReadAuras(unit, filter, keyBySpell)
     wipe(found)
     local index = 1
     while true do
         -- The client may also refuse the call outright.
         local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, unit, index, filter)
-        if not ok then return false end
-        if aura == nil then return true end
-        if not Addon.Readable(aura) or not Addon.Readable(aura.spellId) then return false end
+        if not ok then return nil end
+        if aura == nil then return found end
+        if not Addon.Readable(aura) or not Addon.Readable(aura.spellId) then return nil end
         local key = keyBySpell[
             aura.spellId --[[@as number]]
         ]
@@ -58,11 +59,11 @@ end
 ---Reads the members whose buffs changed. One out of sight keeps what they had.
 function Addon:ReadBuffs()
     for member in pairs(changed) do
-        if UnitIsVisible(member.unit) and Read(member.unit, "HELPFUL", self.blessingBySpell) then
+        if UnitIsVisible(member.unit) and self.ReadAuras(member.unit, "HELPFUL", self.blessingBySpell) then
             self.buffs[member.name] = Keep(self.buffs[member.name])
         end
         -- Another paladin's aura is on you as well; PLAYER leaves only what you cast.
-        if member.name == self.player and Read("player", "HELPFUL|PLAYER", self.ownBySpell) then
+        if member.name == self.player and self.ReadAuras("player", "HELPFUL|PLAYER", self.ownBySpell) then
             self.ownBuffs = Keep(self.ownBuffs)
         end
     end
@@ -82,4 +83,5 @@ end
 function Addon:OnUnitAura(_, unit)
     local member = self.memberByUnit[unit]
     if member then self:BuffsChanged(member) end
+    self:SocialAura(unit)
 end

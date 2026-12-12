@@ -161,6 +161,25 @@ local function NewOwnRow(bar)
     end)
     rest:SetScript("OnLeave", OnLeave)
     own.rest = rest
+    own.social = NewSquare(bar, function()
+        local stranger = Addon.stranger
+        if not stranger then return end
+        local title = L.SOCIAL_TITLE:format(Addon.BlessingName(stranger.key), stranger.name)
+        Addon.OpenTooltip(own.social.frame, title)
+        GameTooltip:AddLine(stranger.till and L.SOCIAL_GIFT or L.SOCIAL_STRANGER, 1, 1, 1)
+        Addon.AddHint(L.SOCIAL_HINT)
+        GameTooltip:Show()
+    end)
+    local social = own.social.frame
+    social:SetPoint("TOPRIGHT", -PAD, -PAD)
+    social:SetFrameLevel(rest:GetFrameLevel() + 1)
+    ---@param _ Frame
+    ---@param button string
+    ---@param down boolean
+    social:SetScript("PostClick", function(_, button, down)
+        Addon:StrangerClicked(button, down)
+    end)
+    social:Hide()
     return own
 end
 
@@ -318,6 +337,25 @@ local function LayOutOwn(own, width, height)
     return nil
 end
 
+---Gives the square for somebody outside the group its cast, or hides it when there is nobody.
+---@param square AddonSquare
+---@param width number
+---@param height number
+local function LayOutSocial(square, width, height)
+    ResizeSquare(square, width, height)
+    Addon:FindStranger()
+    local stranger, frame = Addon.stranger, square.frame
+    frame:SetShown(stranger ~= nil)
+    if not stranger then return end
+    frame:SetAttribute("type1", stranger.unit and "spell" or "macro")
+    frame:SetAttribute("spell1", stranger.spell)
+    frame:SetAttribute("unit1", stranger.unit)
+    frame:SetAttribute("macrotext1", not stranger.unit and Addon.StrangerMacro(stranger) or nil)
+    square.icon:SetTexture(Addon.GiftIcon(Addon.blessingDefs[stranger.key]))
+    Paint(square, status.none, true)
+    Skin.Border(frame, true)
+end
+
 ---Takes the glow off before its square changes size: it keeps the size it was made at. On a hidden
 ---square it goes at once, without fading.
 ---@param bar AddonBar
@@ -340,6 +378,7 @@ local function LayOut(bar)
     local height = profile.barKeepRatio and width or profile.barHeight --[[@as number]]
     local stepX, stepY = width + GAP, height + GAP
     if bar.own.aura.width ~= width or bar.own.aura.height ~= height then DropGlow(bar) end
+    LayOutSocial(bar.own.social, width, height)
     local mine = LayOutOwn(bar.own, width, height)
     ---@type AddonSquare?, string?, number
     local urgent, unit, most = mine, mine and "player", mine and math.huge or 0
@@ -417,11 +456,13 @@ local function Place(bar)
     bar.placed = true
 end
 
+---Whether the bar should show. Hidden outside a group, it still comes up for who gave you something.
 ---@return boolean
 local function Wanted()
     local mode = Addon.db.profile.bar
     if mode == barModes.never or not Addon.me then return false end
-    return mode == barModes.always or IsInGroup()
+    if mode == barModes.always or IsInGroup() then return true end
+    return Addon.stranger ~= nil and Addon.stranger.till ~= nil
 end
 
 function Addon:UpdateBar()
@@ -471,6 +512,10 @@ local function UseDragging(bar)
     Addon:RegisterEvent("PLAYER_REGEN_DISABLED", function()
         LetGo()
         bar.handle:Hide()
+        -- Until after the fight: it could not follow another target.
+        Addon.stranger = nil
+        bar.own.social.frame:Hide()
+        bar.frame:SetShown(Wanted())
     end)
 end
 

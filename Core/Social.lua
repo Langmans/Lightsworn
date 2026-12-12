@@ -1,0 +1,279 @@
+local _, ns = ...
+
+-- A blessing for somebody outside the group: who just gave you something, your target, focus and who
+-- those target, or whoever is near with a nameplate. The game hides the buffs this reads in combat, and lets no addon change a
+-- casting button then, so it is for out of combat only.
+
+---@type Addon
+local Addon = ns
+local Yes = Addon.Yes
+local socialModes = Addon.socialModes
+
+local GIFT_TIME = 60 -- seconds in which to give something back
+local PASS_TIME = 300 -- seconds a right-click passes over somebody
+local DONE_TIME = 10 -- the same after blessing them: their buffs take a moment to show
+local CAST_TIME = 3 -- seconds within which a click's blessing goes off
+local SCAN_DELAY = 0.5 -- seconds to gather nameplates coming and going into one look
+local NAMEPLATES = 40
+
+-- The units a button can cast on, first choice first.
+local UNITS = { "target", "focus", "targettarget", "focustarget" }
+
+-- Who gave you something, by name.
+---@type table<string, AddonStranger>
+local givers = {}
+-- Until when somebody is passed over, by name.
+---@type table<string, number>
+local passed = {}
+-- Your buffs as last read: spell -> when it runs out. nil until the first read: what you had then is
+-- nobody's gift.
+---@type table<number, number>?
+local had
+-- The table for the next read; the two take turns.
+---@type table<number, number>
+local spare = {}
+-- The player of the unit looked at.
+local seen = {} --[[@as AddonStranger]]
+-- Whom the last click was for, and when.
+---@type string?, number
+local clicked, clickedAt = nil, 0
+
+---Picks a stranger's blessing: the first of their class's list they don't have. Never Salvation: they
+---may be tanking.
+---@param stranger AddonStranger
+---@param has table<string, number>? the blessings they have; nil when that can't be seen
+---@return boolean found
+local function Pick(stranger, has)
+    local me = Addon.me --[[@as AddonPaladin]]
+    for _, key in ipairs(Addon.PRIORITIES[stranger.class]) do
+        local open = key ~= "salvation" and me.known[key] and not (has and has[key])
+        local spell = open and Addon:CastFor(key, stranger)
+        if spell then
+            stranger.key, stranger.spell = key, spell
+            return true
+        end
+    end
+    return false
+end
+
+---Reads a unit: a living friendly player outside the group, who won't get you flagged for PvP, with
+---the blessing for them. Not who has one of yours, which another would replace, or whose buffs the
+---game won't tell.
+---@param unit string
+---@param stranger AddonStranger filled in
+---@return boolean
+local function ReadStranger(unit, stranger)
+    if not Yes(UnitIsPlayer(unit)) or not Yes(UnitCanAssist("player", unit)) then return false end
+    if Yes(UnitIsDeadOrGhost(unit)) or Yes(UnitIsPVP(unit)) and not Yes(UnitIsPVP("player")) then return false end
+    local name, _, class = Addon.FullName(unit), UnitClass(unit)
+    if not name or not Addon.Readable(class) or Addon.memberByName[name] then return false end
+    stranger.name, stranger.class, stranger.level = name, class, UnitLevel(unit)
+    local yours = Addon.ReadAuras(unit, "HELPFUL|PLAYER", Addon.blessingBySpell)
+    if not yours or next(yours) then return false end
+    local has = Addon.ReadAuras(unit, "HELPFUL", Addon.blessingBySpell)
+    return has ~= nil and Pick(stranger, has)
+end
+
+---Reads who cast an aura on you when they are no unit now: neither targeted nor with a nameplate.
+---Only Forever tells; their own buffs and PvP flag stay unknown.
+---@param aura AuraData
+---@param stranger AddonStranger filled in
+---@return boolean
+local function ReadCaster(aura, stranger)
+    local id = aura.auraInstanceID
+    if not C_UnitAuras.GetAuraCasterGUID or not Addon.Readable(id) then return false end
+    local guid = C_UnitAuras.GetAuraCasterGUID("player", id)
+    if not Addon.Readable(guid) then return false end
+    local _, class, _, _, _, first, second = GetPlayerInfoByGUID(guid --[[@as string]])
+    -- Forever's eighth value, which the annotations of the game don't have.
+    local level = select(8, GetPlayerInfoByGUID(guid --[[@as string]])) --[[@as number?]]
+    local name = Addon.WholeName(first, second)
+    if not name or not Addon.Readable(class) or not Addon.Readable(level) or Addon.memberByName[name] then
+        return false
+    end
+    stranger.name, stranger.class, stranger.level = name, class, level --[[@as number]]
+    return Pick(stranger)
+end
+
+---Whether somebody is not passed over now.
+---@param name string
+---@return boolean
+local function IsOpen(name)
+    local till = passed[name]
+    return not till or till <= GetTime()
+end
+
+---Who gave you something the longest ago and has nothing back yet.
+---@return AddonStranger?
+local function NextGiver()
+    ---@type AddonStranger?
+    local first
+    for name, giver in pairs(givers) do
+        if giver.till <= GetTime() or Addon.memberByName[name] then
+            givers[name] = nil
+        elseif IsOpen(name) and (not first or giver.till < first.till) then
+            first = giver
+        end
+    end
+    return first
+end
+
+---Looks whether a giver is one of UNITS now, to cast on directly.
+---@param giver AddonStranger
+---@return boolean open false when they turn out to need nothing: they are forgotten
+local function FindGiver(giver)
+    giver.unit = nil
+    for _, unit in ipairs(UNITS) do
+        if Addon.FullName(unit) == giver.name then
+            if ReadStranger(unit, giver) then
+                giver.unit = unit
+                return true
+            end
+            givers[giver.name] = nil
+            return false
+        end
+    end
+    return true
+end
+
+---The first of UNITS with something to give.
+---@return AddonStranger?
+local function NextUnit()
+    for _, unit in ipairs(UNITS) do
+        if ReadStranger(unit, seen) and IsOpen(seen.name) then
+            seen.unit = unit
+            return seen
+        end
+    end
+    return nil
+end
+
+---Somebody in range with a nameplate.
+---@return AddonStranger?
+local function NextNear()
+    seen.unit = nil
+    for index = 1, NAMEPLATES do
+        local unit = "nameplate" .. index
+        if ReadStranger(unit, seen) and IsOpen(seen.name) and Yes(C_Spell.IsSpellInRange(seen.spell, unit)) then
+            return seen
+        end
+    end
+    return nil
+end
+
+---Looks for who to bless next outside the group, into Addon.stranger.
+function Addon:FindStranger()
+    self.stranger = nil
+    local mode = self.db.profile.social --[[@as string]]
+    if not self.me or mode == socialModes.never or IsInInstance() or IsMounted() then return end
+    local giver = NextGiver()
+    while giver and not FindGiver(giver) do
+        giver = NextGiver()
+    end
+    self.stranger = giver or mode ~= socialModes.gift and NextUnit() or mode == socialModes.nearby and NextNear() or nil
+end
+
+---The macro for who is none of UNITS: the game takes no name of a player outside the group to cast
+---on, but does to target.
+---@param stranger AddonStranger
+---@return string
+function Addon.StrangerMacro(stranger)
+    return ("/%s %s\n/cast [help,nodead] %s\n/%s"):format(
+        Addon.isEra and "targetexact" or "target",
+        stranger.name,
+        stranger.spell,
+        UnitExists("target") and "targetlasttarget" or "cleartarget"
+    )
+end
+
+---Reads your buffs for new or renewed ones from a stranger.
+function Addon:ReadGifts()
+    if not self.me then return end
+    local now = wipe(spare)
+    local index = 1
+    while true do
+        local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, "player", index, "HELPFUL")
+        if not ok then return end
+        if aura == nil then break end
+        if not self.Readable(aura) or not self.Readable(aura.spellId) or not self.Readable(aura.expirationTime) then
+            return
+        end
+        local spell = aura.spellId --[[@as number]]
+        local expires = aura.expirationTime --[[@as number]]
+        now[spell] = expires
+        if had and (not had[spell] or expires > had[spell] + 1) then
+            local giver = { till = GetTime() + GIFT_TIME } --[[@as AddonStranger]]
+            local source = aura.sourceUnit --[[@as string]]
+            ---@type boolean
+            local found
+            if self.Readable(source) then
+                found = ReadStranger(source, giver)
+            else
+                found = ReadCaster(aura, giver)
+            end
+            if found then givers[giver.name] = giver end
+        end
+        index = index + 1
+    end
+    had, spare = now, had or {}
+end
+
+---Somebody's buffs changed: yours may be a gift, your target's change what to offer.
+---@param unit string
+function Addon:SocialAura(unit)
+    if unit == "player" then
+        self:ReadGifts()
+        self:QueueRefresh()
+    elseif unit == "target" or unit == "focus" then
+        self:QueueRefresh()
+    end
+end
+
+---A mouse button went down or up on the square for strangers. The cast itself is the game's.
+---@param button string
+---@param down boolean
+function Addon:StrangerClicked(button, down)
+    local stranger = self.stranger
+    if not stranger then return end
+    if button == "LeftButton" and down then
+        clicked, clickedAt = stranger.name, GetTime()
+    elseif button == "RightButton" and not down then
+        passed[stranger.name] = GetTime() + PASS_TIME
+        self:UpdateBar()
+    end
+end
+
+---@param _ string the event
+---@param unit string
+---@param _cast string
+---@param spellID number
+function Addon:OnSpellCast(_, unit, _cast, spellID)
+    if unit ~= "player" or not clicked or GetTime() - clickedAt > CAST_TIME then return end
+    if not self.Readable(spellID) or not self.blessingBySpell[spellID] then return end
+    givers[clicked] = nil
+    passed[clicked] = GetTime() + DONE_TIME
+    clicked = nil
+    self:QueueRefresh()
+end
+
+---@param _ string the event
+---@param unit string who has another target
+function Addon:OnUnitTarget(_, unit)
+    if unit == "target" or unit == "focus" then self:QueueRefresh() end
+end
+
+function Addon:OnNameplate()
+    if self.db.profile.social == socialModes.nearby then self:Soon("UpdateBar", SCAN_DELAY) end
+end
+
+function Addon:SetupSocial()
+    if not self.me then return end
+    self:ReadGifts()
+    for _, event in ipairs({ "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED" }) do
+        if C_EventUtils.IsEventValid(event) then self:RegisterEvent(event, "QueueRefresh") end
+    end
+    self:RegisterEvent("UNIT_TARGET", "OnUnitTarget")
+    self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
+    self:RegisterEvent("NAME_PLATE_UNIT_ADDED", "OnNameplate")
+    self:RegisterEvent("NAME_PLATE_UNIT_REMOVED", "OnNameplate")
+end

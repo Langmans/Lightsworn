@@ -28,6 +28,18 @@
 ---@field CastName fun(id: number): string?
 ---@field OwnAuraSpell fun(self: Addon): string?
 ---@field FurySpell fun(self: Addon): string?
+---@field SOCIAL_MODE_ORDER string[]
+---@field socialModes table<string, string> who outside the group is offered a blessing
+---@field stranger? AddonStranger who outside the group to bless next
+---@field Yes fun(value: GameValue): boolean
+---@field WholeName fun(name: string?, second: string?): string?
+---@field ReadAuras fun(unit: string, filter: string, keyBySpell: table<number, string>): table<string, number>?
+---@field FindStranger fun(self: Addon)
+---@field StrangerMacro fun(stranger: AddonStranger): string
+---@field StrangerClicked fun(self: Addon, button: string, down: boolean)
+---@field SocialAura fun(self: Addon, unit: string)
+---@field ReadGifts fun(self: Addon)
+---@field SetupSocial fun(self: Addon)
 ---@field WantsFury fun(self: Addon): boolean
 ---@field OwnStatus fun(self: Addon, key: string?, wanted: boolean): (string, number?)
 ---@field OwnDue fun(self: Addon, key: string?, wanted: boolean): boolean
@@ -76,7 +88,7 @@
 ---@field SetupSpecs fun(self: Addon)
 ---@field BuffsChanged fun(self: Addon, member: AddonMember)
 ---@field SetupPlan fun(self: Addon)
----@field CastFor fun(self: Addon, key: string, member: AddonMember, greater: boolean?): (string?, number?)
+---@field CastFor fun(self: Addon, key: string, member: AddonMember|AddonStranger, greater: boolean?): (string?, number?)
 ---@field SetupComm fun(self: Addon)
 ---@field Log fun(category: string, text: string, problem: string?)
 ---@field Send fun(self: Addon, text: string)
@@ -225,6 +237,16 @@
 ---@field visible boolean near enough to read
 ---@field melee boolean a mana class's player who hits things
 
+---A player outside the group to bless.
+---@class AddonStranger
+---@field name string
+---@field class string
+---@field level number
+---@field key string the blessing for them
+---@field spell string what to cast
+---@field unit? string the unit to cast on; without it a macro targets them by name
+---@field till? number who gave you something: until when they are offered one back
+
 ---A class and a blessing.
 ---@class AddonCell
 ---@field key string
@@ -288,6 +310,7 @@
 ---@field fury AddonSquare
 ---@field label FontString Righteous Fury's time left
 ---@field rest Button the empty part of the row, to open the window with
+---@field social AddonSquare for somebody outside the group, shown when there is one
 
 ---A cell of the window or a square of the bar.
 ---@class AddonCellFrame: AddonSquare
@@ -369,6 +392,7 @@
 ---@field barPlace AddonPlace
 ---@field greaterFrom number players a class needs for the greater blessing
 ---@field furyMode string an Addon.furyModes value
+---@field social string an Addon.socialModes value
 ---@field minimap LibDBIcon.button.DB
 
 ---Your own assignments.

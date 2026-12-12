@@ -40,6 +40,13 @@ function Addon.Readable(value)
     return value ~= nil and not (issecretvalue and issecretvalue(value))
 end
 
+---What a function of the game answers to a yes or no question; false when the client hides it.
+---@param value GameValue
+---@return boolean
+function Addon.Yes(value)
+    return Addon.Readable(value) and value == true
+end
+
 -- When the bar shows: always, in a group, or never.
 Addon.BAR_MODE_ORDER = { "always", "group", "never" }
 Addon.barModes = Addon.SelfKeyed(Addon.BAR_MODE_ORDER)
@@ -47,6 +54,11 @@ Addon.barModes = Addon.SelfKeyed(Addon.BAR_MODE_ORDER)
 -- When Righteous Fury counts as missing: while you tank, always, or never.
 Addon.FURY_MODE_ORDER = { "tank", "always", "never" }
 Addon.furyModes = Addon.SelfKeyed(Addon.FURY_MODE_ORDER)
+
+-- Who outside the group is offered a blessing, each with those before it: nobody, who gave you
+-- something, your target and focus, everyone near.
+Addon.SOCIAL_MODE_ORDER = { "never", "gift", "target", "nearby" }
+Addon.socialModes = Addon.SelfKeyed(Addon.SOCIAL_MODE_ORDER)
 
 -- Public messages (AceEvent SendMessage). planChanged: an assignment, override or aura changed, by
 -- you or by a message from the group. coverageChanged: the coverage was computed again.
@@ -74,6 +86,7 @@ local DEFAULTS = {
         -- one, on Forever as long.
         greaterFrom = Addon.isEra and 1 or 2,
         furyMode = Addon.furyModes.tank,
+        social = Addon.socialModes.target,
         minimap = {},
     },
     char = { assign = {}, overrides = {} },
@@ -112,6 +125,7 @@ function Addon:OnEnable()
     self:SetupComm()
     self:SetupAsk()
     self:SetupSpecs()
+    self:SetupSocial()
     self:SetupMatrix()
     self:SetupBar()
     for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PARTY_LEADER_CHANGED", "UNIT_CONNECTION" }) do
