@@ -20,6 +20,17 @@ L.WHISPER_HINT = "Click: tell the paladins without an addon what they give."
 -- Warrior, Rogue; Wisdom to Priest": the blessing, then a class or player.
 L.WHISPER_START = "[%s] Please give: "
 L.PART_GIVES = "%s to %s"
+-- The button that tells the group who gives what, its tooltip, and its menu: a title, then for each
+-- chat (%s) these two.
+L.TO_CHAT = "To chat"
+L.TO_CHAT_TIP = "Click: tell the group who gives what, of everyone or only of the paladins without an addon."
+L.TO_CHAT_TITLE = "Who gives what"
+L.REPORT_ALL = "%s: everyone"
+L.REPORT_SILENT = "%s: only those without an addon"
+L.CHAT_PARTY = "Party"
+L.CHAT_RAID = "Raid"
+L.CHAT_RAID_WARNING = "Raid Warning"
+L.CHAT_INSTANCE_CHAT = "Instance"
 -- The window without a paladin in the group.
 L.NO_PALADINS = "No paladins in the group"
 -- The blessings without their "Blessing of", above the columns and in menus and tooltips.
@@ -80,6 +91,7 @@ L.BINDING_BLESS = "Cast what is needed most"
 
 -- Chat lines.
 L.NOTHING_TO_ASSIGN = "There is no paladin here you may change."
+L.NOTHING_TO_REPORT = "Nobody gives anything yet: nothing to report."
 -- /lightsworn help, a line per command.
 L.HELP_TOGGLE = "opens or closes the window"
 L.HELP_AUTO = "hands out the blessings and auras"

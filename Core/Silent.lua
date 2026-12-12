@@ -8,7 +8,6 @@ local Addon = ns
 local L = Addon.L
 
 local SILENCE = 8 -- seconds seen online without a word; an addon speaks within three of joining
-local MAX_LENGTH = 255 -- bytes in a chat line
 
 -- Since when each silent paladin has been online.
 ---@type table<string, number>
@@ -16,9 +15,6 @@ local since = {}
 -- What each was last whispered.
 ---@type table<string, string>
 local told = {}
--- The chat lines being made.
----@type string[]
-local lines = {}
 
 ---Fills in the highest rank a level allows of every spell. One that takes a talent stays out, unless
 ---it is there already: somebody has it from them.
@@ -101,65 +97,6 @@ function Addon:SeenFrom(unit, key)
     self:PlanChanged()
 end
 
----Adds to the last line, or begins another where that has no room.
----@param start string what every line begins with
----@param separator string
----@param text string
----@param whole string the text as it reads at the beginning of a line
-local function Append(start, separator, text, whole)
-    local last = lines[#lines]
-    local longer = last and last .. separator .. text
-    if longer and #longer <= MAX_LENGTH then
-        lines[#lines] = longer
-    else
-        lines[#lines + 1] = start .. whole
-    end
-end
-
----Adds who gets a blessing.
----@param start string
----@param key string
----@param first boolean the first who gets this one
----@param target string
-local function AddTarget(start, key, first, target)
-    local whole = L.PART_GIVES:format(Addon.BlessingName(key), target)
-    if first then
-        Append(start, "; ", whole, whole)
-    else
-        Append(start, ", ", target, whole)
-    end
-end
-
----A paladin's part as chat lines: "Might to Warrior, Rogue; Wisdom to Priest; Devotion Aura", for the
----classes and players who are here. The table is used again by the next call.
----@param name string
----@param start string what every line begins with
----@return string[]
-function Addon:PartLines(name, start)
-    wipe(lines)
-    local paladin = self.plan.paladins[name]
-    for _, key in ipairs(self.BLESSING_ORDER) do
-        local first = true
-        for _, row in ipairs(self.coverage.rows) do
-            if paladin.assign[row.class] == key then
-                AddTarget(start, key, first, self.ClassName(row.class))
-                first = false
-            end
-        end
-        for _, member in ipairs(self.members) do
-            if paladin.overrides[member.name] == key then
-                AddTarget(start, key, first, self.ShortName(member.name))
-                first = false
-            end
-        end
-    end
-    if paladin.aura then
-        local aura = self.AuraName(paladin.aura)
-        Append(start, "; ", aura, aura)
-    end
-    return lines
-end
-
 ---What a paladin without an addon should hear from you now; nil when there is nothing new, or it is
 ---not yours to say.
 ---@param name string
@@ -188,8 +125,7 @@ function Addon:WhisperNews()
         if part then
             told[name] = table.concat(part, "\n")
             for _, line in ipairs(part) do
-                self.Log("out", line, "whispered to " .. name)
-                ChatThrottleLib:SendChatMessage("NORMAL", self.Wire.PREFIX, line, "WHISPER", nil, name)
+                self:Say(line, "WHISPER", name)
             end
         end
     end

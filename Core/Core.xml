@@ -13,6 +13,7 @@
     <Script file="Spells.lua"/>
     <Script file="Comm.lua"/>
     <Script file="Edit.lua"/>
+    <Script file="Report.lua"/>
     <Script file="Silent.lua"/>
     <Script file="Broker.lua"/>
     <Script file="Commands.lua"/>

@@ -9,7 +9,8 @@ local Addon = ns
 local L = Addon.L
 local Skin = Addon.Skin
 
-local PAD, GAP, TITLE, BUTTON_HEIGHT = 8, 2, 24, 22
+local PAD, GAP, TITLE = 8, 2, 24
+local BUTTON_WIDTH, BUTTON_HEIGHT = 90, 22 -- five of them fit under Forever's three columns
 local CHIP_WIDTH, CHIP_HEIGHT, ICON = 148, 30, 24
 local LABEL_WIDTH, CELL_WIDTH, ROW_HEIGHT, HEADER_HEIGHT = 130, 112, 22, 22
 local TOGGLE = 12 -- the plus or minus of a class
@@ -472,6 +473,7 @@ function Addon:UpdateMatrix()
     end
     HideFrom(window.rows, index + 1)
     window.frame:SetSize(width, -y + 2 * PAD + BUTTON_HEIGHT)
+    window.buttons.chat:SetShown(self.Channel() ~= nil and not self.ChatClosed())
     window.buttons.whisper:SetShown(self:HasNews())
 end
 
@@ -485,7 +487,7 @@ end
 ---@return Button
 local function AddButton(window, key, label, tip, previous, onClick)
     local button = Skin.Button(window.frame, label)
-    button:SetSize(100, BUTTON_HEIGHT)
+    button:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
     if previous then
         button:SetPoint("LEFT", previous, "RIGHT", 4, 0)
     else
@@ -502,6 +504,31 @@ local function AddButton(window, key, label, tip, previous, onClick)
     end
     window.buttons[key] = button
     return button
+end
+
+---Adds a chat to the menu: everyone, or only the paladins without an addon.
+---@param root RootMenuDescriptionProxy
+---@param channel string
+local function AddReports(root, channel)
+    local label = L["CHAT_" .. channel]
+    root:CreateButton(L.REPORT_ALL:format(label), function()
+        Addon:Report(channel, false)
+    end)
+    root:CreateButton(L.REPORT_SILENT:format(label), function()
+        Addon:Report(channel, true)
+    end)
+end
+
+---The chats to tell who gives what: the group's own, and for who may the raid warning.
+---@param button Button
+local function OpenReportMenu(button)
+    local channel = Addon.Channel()
+    if not channel then return end
+    MenuUtil.CreateContextMenu(button, function(_, root)
+        root:CreateTitle(L.TO_CHAT_TITLE)
+        AddReports(root, channel)
+        if channel == "RAID" and Addon.IsLead(Addon.player) then AddReports(root, "RAID_WARNING") end
+    end)
 end
 
 ---What the whisper button would say, and to whom.
@@ -575,7 +602,11 @@ function Addon:SetupMatrix()
     local options = AddButton(window, "options", L.OPTIONS, nil, clear, function()
         self:OpenOptions()
     end)
-    local whisper = AddButton(window, "whisper", L.WHISPER, nil, options, function()
+    local chat ---@type Button
+    chat = AddButton(window, "chat", L.TO_CHAT, L.TO_CHAT_TIP, options, function()
+        OpenReportMenu(chat)
+    end)
+    local whisper = AddButton(window, "whisper", L.WHISPER, nil, chat, function()
         self.CloseTooltip()
         self:WhisperNews()
     end)

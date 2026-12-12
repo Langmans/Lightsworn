@@ -18,7 +18,7 @@ local toldSelf, toldAuras = "", ""
 
 ---The group's channel, nil when alone.
 ---@return string?
-local function Channel()
+function Addon.Channel()
     if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then return "INSTANCE_CHAT" end
     if IsInRaid() then return "RAID" end
     return IsInGroup() and "PARTY" or nil
@@ -33,7 +33,7 @@ end
 ---Sends a text to the group, if there is one.
 ---@param text string
 function Addon:Send(text)
-    local channel = Channel()
+    local channel = self.Channel()
     if not channel then return end
     if self.ChatClosed() then
         waiting[#waiting + 1] = text

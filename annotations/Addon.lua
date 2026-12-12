@@ -83,7 +83,10 @@
 ---@field ChatClosed fun(): boolean
 ---@field FindSilent fun(self: Addon)
 ---@field SeenFrom fun(self: Addon, unit: string, key: string)
+---@field Channel fun(): string?
 ---@field PartLines fun(self: Addon, name: string, start: string): string[]
+---@field Say fun(self: Addon, line: string, channel: string, target: string?)
+---@field Report fun(self: Addon, channel: string, silentOnly: boolean)
 ---@field News fun(self: Addon, name: string): string[]?
 ---@field HasNews fun(self: Addon): boolean
 ---@field WhisperNews fun(self: Addon)
