@@ -80,6 +80,10 @@
 ---@field FullName fun(unit: string): string?
 ---@field ReadRoster fun(self: Addon)
 ---@field ReadStates fun(self: Addon)
+---@field IsOnlyPaladin fun(self: Addon): boolean
+---@field FillPart fun(self: Addon)
+---@field NotePicks fun(self: Addon)
+---@field ForgetPicks fun(self: Addon)
 ---@field PrunePlan fun(self: Addon)
 ---@field GroupOf fun(name: string): number?
 ---@field Rank fun(name: string): number
@@ -398,6 +402,7 @@
 
 ---@class AddonProfile
 ---@field freeAssign boolean
+---@field soloAssign boolean the only paladin of a group is assigned everything by itself
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
@@ -418,11 +423,18 @@
 ---@field remindBless boolean
 ---@field toast LibCheersSettings
 
+---What you chose as the only paladin of a group; false is nothing, until you leave it.
+---@class AddonPicks
+---@field assign table<string, string|false> class -> blessing
+---@field players table<string, boolean> player -> true: their own blessing was filled in, false: it may not be
+---@field aura? string|false
+
 ---Your own assignments.
 ---@class AddonChar
 ---@field assign table<string, string>
 ---@field overrides table<string, string>
 ---@field aura? string
+---@field picks AddonPicks
 
 ---@class AddonDevData
 ---@field on boolean

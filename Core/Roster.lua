@@ -100,6 +100,15 @@ local function IsMember(name)
     return Addon.memberByName[name] ~= nil
 end
 
+---Whether you are the one paladin here, with or without addons; false while somebody is not known yet.
+---@return boolean
+function Addon:IsOnlyPaladin()
+    for _, member in ipairs(self.members) do
+        if member.class == "PALADIN" and member.name ~= self.player then return false end
+    end
+    return not incomplete
+end
+
 ---Forgets the paladins of the plan who are not in the group, once the client knows everyone's name.
 function Addon:PrunePlan()
     if not incomplete then self.plan:Prune(IsMember) end
@@ -124,6 +133,7 @@ function Addon:ReadRoster()
     end
     if incomplete then self:Soon("ReadRoster", RETRY_DELAY) end
     self:PrunePlan()
+    self:FillPart()
     self:QueueRefresh()
 
     local was = inGroup
@@ -192,5 +202,6 @@ function Addon:SetupSpecs()
         if not name then return end
         melee[name] = self.MELEE_SPECS[specID] or false
         self.memberByName[name].melee = melee[name]
+        self:FillPart()
     end)
 end

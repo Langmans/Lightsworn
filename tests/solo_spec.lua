@@ -1,0 +1,173 @@
+-- The only paladin of a group gives everything without a click (Core/Solo.lua).
+
+local ME = "Aldo Dawn"
+local MIGHT, WISDOM, KINGS, DEVOTION, RETRIBUTION = 19740, 19742, 20217, 465, 7294
+local FERAL, RESTORATION = 11347, 1
+
+describe("the only paladin", function()
+    local client, Addon
+
+    local function player(name, class)
+        return { name = name, surname = "Far", class = class }
+    end
+    local function bo()
+        return { name = "Bo", surname = "Lee", class = "PALADIN" }
+    end
+    local function start(opts)
+        client = NewClient(opts or { known = { MIGHT, WISDOM, KINGS, DEVOTION, RETRIBUTION } }):login()
+        Addon = client.Addon
+    end
+    ---What you give these classes, "-" for nothing.
+    local function given(...)
+        local out = {}
+        for index, class in ipairs({ ... }) do
+            out[index] = Addon.me.assign[class] or "-"
+        end
+        return table.concat(out, " ")
+    end
+
+    before_each(function()
+        start()
+    end)
+
+    it("gives every class its best and an aura, and tells the group", function()
+        assert.are.equal("-", given("WARRIOR"), "nothing while alone")
+        client:group({ player("Wyn", "WARRIOR"), player("Pia", "PRIEST") })
+        assert.are.equal("kings wisdom might", given("WARRIOR", "PRIEST", "ROGUE"))
+        assert.are.equal("devotion", Addon.me.aura)
+        assert.is_true(#client:takeSent() > 0)
+        client:group({ player("Wyn", "WARRIOR"), player("Pia", "PRIEST"), player("Moe", "MAGE") })
+        assert.are.same({}, client:takeSent(), "nothing new to tell")
+        assert.are.same({}, client.errors)
+    end)
+
+    it("does nothing with another paladin, until they leave", function()
+        client:group({ bo(), player("Wyn", "WARRIOR") })
+        assert.are.equal("-", given("WARRIOR"))
+        Addon:SetBlessing(ME, "WARRIOR", "might")
+        client:group({ player("Wyn", "WARRIOR") })
+        assert.are.equal("kings", given("WARRIOR"), "might was for the two of you")
+    end)
+
+    it("does nothing for who is no paladin, or knows no blessing yet", function()
+        start({ class = "MAGE" })
+        client:group({ player("Wyn", "WARRIOR") })
+        assert.are.same({}, client.errors)
+        start({ known = {} })
+        Addon.me.assign.WARRIOR = "might"
+        client:group({ player("Wyn", "WARRIOR") })
+        assert.are.equal("might", given("WARRIOR"))
+    end)
+
+    it("keeps what you chose, in the next group and after a restart too", function()
+        client:group({ player("Wyn", "WARRIOR") })
+        Addon:SetBlessing(ME, "WARRIOR", "might")
+        Addon:SetAura(ME, "retribution")
+        client:group({ player("Wyn", "WARRIOR"), player("Pia", "PRIEST") })
+        assert.are.equal("might wisdom", given("WARRIOR", "PRIEST"))
+        client:group({})
+        client:group({ player("Wyn", "WARRIOR") })
+        assert.are.equal("might", given("WARRIOR"))
+        client:logout()
+        client = NewClient({ saved = Saved(), known = { MIGHT, WISDOM, KINGS, DEVOTION, RETRIBUTION } }):login()
+        Addon = client.Addon
+        client:group({ player("Wyn", "WARRIOR") })
+        assert.are.equal("might", given("WARRIOR"))
+        assert.are.equal("retribution", Addon.me.aura)
+    end)
+
+    it("gives what you chose only while you know it", function()
+        client:group({ player("Wyn", "WARRIOR") })
+        Addon:SetBlessing(ME, "WARRIOR", "might")
+        Addon:SetAura(ME, "retribution")
+        client.known[MIGHT], client.known[RETRIBUTION] = nil, nil
+        client:fire("SPELLS_CHANGED"):advance(2)
+        assert.are.equal("kings", given("WARRIOR"))
+        assert.are.equal("devotion", Addon.me.aura)
+    end)
+
+    it("leaves empty what you emptied, for as long as you are in that group", function()
+        client:group({ player("Wyn", "WARRIOR") })
+        Addon:SetBlessing(ME, "WARRIOR", nil)
+        Addon:SetAura(ME, nil)
+        client:group({ player("Wyn", "WARRIOR"), player("Pia", "PRIEST") })
+        assert.are.equal("- wisdom", given("WARRIOR", "PRIEST"))
+        assert.is_nil(Addon.me.aura)
+        client:group({})
+        client:group({ player("Wyn", "WARRIOR") })
+        assert.are.equal("kings", given("WARRIOR"))
+        assert.are.equal("devotion", Addon.me.aura)
+    end)
+
+    it("takes what you emptied while alone for nothing", function()
+        Addon:SetBlessing(ME, "WARRIOR", "might")
+        Addon:SetBlessing(ME, "PRIEST", "kings")
+        Addon:SetBlessing(ME, "WARRIOR", nil)
+        client:group({ player("Wyn", "WARRIOR") })
+        assert.are.equal("kings kings", given("WARRIOR", "PRIEST"))
+    end)
+
+    it("starts over at Auto-assign", function()
+        client:group({ player("Wyn", "WARRIOR") })
+        Addon:SetBlessing(ME, "WARRIOR", "might")
+        Addon:AutoAssignAll()
+        client:group({ player("Wyn", "WARRIOR"), player("Pia", "PRIEST") })
+        assert.are.equal("kings", given("WARRIOR"))
+    end)
+
+    it("leaves a loaded setup as it is", function()
+        client:group({ player("Wyn", "WARRIOR") })
+        Addon:SetBlessing(ME, "WARRIOR", "might")
+        Addon:SaveSetup("Raid")
+        Addon:AutoAssignAll()
+        Addon:LoadSetup("Raid")
+        client:group({ player("Wyn", "WARRIOR"), player("Pia", "PRIEST") })
+        assert.are.equal("might", given("WARRIOR"))
+    end)
+
+    it("leaves what the group's leader gave you", function()
+        client.units.player.leader = false
+        client:group({ { name = "Wyn", surname = "Far", class = "WARRIOR", leader = true } })
+        client:receive("Wyn Far", "ASSIGN Aldo Dawn 1 2")
+        local told = given("WARRIOR")
+        assert.are_not.equal("kings", told)
+        client:group({ { name = "Wyn", surname = "Far", class = "WARRIOR", leader = true }, player("Pia", "PRIEST") })
+        assert.are.equal(told, given("WARRIOR"))
+    end)
+
+    it("keeps the aura that is on", function()
+        client:buff("player", RETRIBUTION, 0):advance(1)
+        client:group({ player("Wyn", "WARRIOR") })
+        assert.are.equal("retribution", Addon.me.aura)
+    end)
+
+    it("gives who hits things Might, until you say otherwise", function()
+        client:group({ player("Dee", "DRUID"), player("Dot", "DRUID"), player("Dan", "DRUID") })
+        client:spec("Dee Far", FERAL)
+        assert.are.equal("wisdom", given("DRUID"))
+        assert.are.same({ ["Dee Far"] = "might" }, Addon.me.overrides)
+        client:spec("Dee Far", RESTORATION):spec("Dot Far", FERAL)
+        assert.are.same({ ["Dot Far"] = "might" }, Addon.me.overrides)
+        Addon:SetOverride(ME, Addon.memberByName["Dot Far"], nil)
+        Addon:SetOverride(ME, Addon.memberByName["Dan Far"], "kings")
+        client:spec("Dan Far", FERAL)
+        assert.are.same({ ["Dan Far"] = "kings" }, Addon.me.overrides)
+        client:group({})
+        client:group({ player("Dot", "DRUID"), player("Dan", "DRUID"), player("Dee", "DRUID") })
+        assert.are.same({ ["Dan Far"] = "kings", ["Dot Far"] = "might" }, Addon.me.overrides)
+    end)
+
+    it("does it by hand with the option off", function()
+        Addon.db.profile.soloAssign = false
+        client:group({ player("Wyn", "WARRIOR") })
+        assert.are.equal("-", given("WARRIOR"))
+        Addon.db.profile.soloAssign = true
+        Addon:ApplySettings()
+        assert.are.equal("kings", given("WARRIOR"))
+    end)
+
+    it("is a switch in the options", function()
+        local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1")
+        assert.are.equal("toggle", options.args.general.args.soloAssign.type)
+    end)
+end)

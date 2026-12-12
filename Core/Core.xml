@@ -15,6 +15,7 @@
     <Script file="Social.lua"/>
     <Script file="Remind.lua"/>
     <Script file="Edit.lua"/>
+    <Script file="Solo.lua"/>
     <Script file="Report.lua"/>
     <Script file="Setups.lua"/>
     <Script file="Silent.lua"/>

@@ -190,6 +190,7 @@ function Addon:AutoAssignAll()
     for name, assign in pairs(rows) do
         self:SetPart(name, assign, overrides[name], auras[name])
     end
+    self:ForgetPicks()
     self:PlanChanged()
 end
 

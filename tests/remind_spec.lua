@@ -13,6 +13,7 @@ describe("a reminder", function()
         client = NewClient(opts):login()
         Addon = client.Addon
         engine = LibStub("LibCheers-1.0").engine
+        Addon.db.profile.soloAssign = false
         client:slash("bar always")
         client:advance(0.5)
     end

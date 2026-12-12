@@ -64,6 +64,7 @@ function Addon:ApplySettings()
         me.free = self.db.profile.freeAssign
         self:SendStatus()
     end
+    self:FillPart()
     self:PlaceWindow()
     self:BarMoved()
     self:ApplyMinimapButton()
@@ -223,6 +224,13 @@ local function GeneralOptions()
         order = 1,
         args = {
             desc = { type = "description", name = L.GENERAL_DESC, order = 1 },
+            soloAssign = Setting({
+                type = "toggle",
+                name = L.SOLO_ASSIGN,
+                desc = L.SOLO_ASSIGN_DESC,
+                order = 1.5,
+                width = "full",
+            }),
             freeAssign = Setting({
                 type = "toggle",
                 name = L.FREE_ASSIGN,

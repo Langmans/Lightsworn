@@ -11,6 +11,9 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **Assign** by clicking a cell, by dragging a paladin onto it, or with the mouse wheel. When a
   paladin takes another's cell the two swap. **Auto-assign** hands everything out, each blessing to
   the paladin with the best rank and talents.
+- **The only paladin of a group** needs no click at all: every class gets its best by itself, and your
+  aura is the one that is on. What you choose yourself there stays, in the next group too; what you empty
+  stays empty until you leave. Auto-assign starts over. The options can switch it off.
 - **Setups:** save who gives what under a name, such as one for the raid and one per boss that needs a
   resistance aura, and put it back with one click, for all your characters. Each paladin gets their own
   part again, players apart and aura included; the part of one who is not here goes to whoever does it
@@ -77,7 +80,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: free assign; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, their look, an example and their place; the window's scale and the minimap button](media/options.svg)
+![The options window on its General page: assigning by itself as the only paladin; free assign; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, their look, an example and their place; the window's scale and the minimap button](media/options.svg)
 
 **Profiles** keeps different settings per character or shares them.
 
@@ -128,6 +131,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Comm.lua` | talking to the group |
 | `Core\Edit.lua` | changes made here: checked, made, sent |
 | `Core\Report.lua` | the plan in words, for the chat |
+| `Core\Solo.lua` | the only paladin of a group: assigned by itself, but for your own choices |
 | `Core\Setups.lua`, `UI\SetupMenu.lua` | named setups: saving, loading, their menu |
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
 | `Core\Ask.lua` | the answer to `!bless` |

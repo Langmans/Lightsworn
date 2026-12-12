@@ -64,6 +64,7 @@ end
 
 function Addon:OnSpellsChanged()
     self:ReadSpells()
+    self:FillPart()
     self:AnnounceChanges()
     self:QueueRefresh()
 end

@@ -71,6 +71,7 @@ Addon.messages = {
 local DEFAULTS = {
     profile = {
         freeAssign = false,
+        soloAssign = true,
         answer = true,
         bar = Addon.barModes.group,
         barLocked = false,
@@ -93,7 +94,7 @@ local DEFAULTS = {
         remindBless = true,
         toast = {},
     },
-    char = { assign = {}, overrides = {} },
+    char = { assign = {}, overrides = {}, picks = { assign = {}, players = {} } },
     global = { setups = {} },
 }
 
@@ -159,6 +160,7 @@ end
 
 ---The plan changed: saves your part, tells other addons, and has the coverage computed again.
 function Addon:PlanChanged()
+    self:NotePicks()
     self.db.char.aura = self.me and self.me.aura
     self:SendMessage(self.messages.planChanged)
     self:QueueRefresh()

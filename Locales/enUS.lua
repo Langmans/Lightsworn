@@ -135,6 +135,9 @@ L.HELP_OPTIONS = "opens the options"
 -- The options.
 L.GENERAL = "General"
 L.GENERAL_DESC = "Who gives which blessing to which class, and who still misses it. Works together with PallyPower."
+L.SOLO_ASSIGN = "Assign by itself as the only paladin"
+L.SOLO_ASSIGN_DESC =
+    "In a group without another paladin you give every class what Auto-assign would give it. What you choose yourself there stays."
 L.FREE_ASSIGN = "Free assign"
 L.ANSWER = "Answer !bless"
 L.ANSWER_DESC =
