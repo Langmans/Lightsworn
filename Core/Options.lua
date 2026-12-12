@@ -1,7 +1,7 @@
 local addonName, ns = ...
 
 -- The options, in the game's own AddOns settings and in a window of their own (`options` of the
--- slash command): the general page, then Profiles and About.
+-- slash command): the general page, what Auto-assign hands out, then Profiles and About.
 
 ---@type Addon
 local Addon = ns
@@ -22,6 +22,8 @@ local PROFILE_OPTIONS = {
     "deldesc",
     "delete",
 }
+
+local AUTO = "auto" -- a dropdown's entry for what Auto-assign would put first itself
 
 -- The options' own window: the size it opens at and the least it can be dragged to. AceGUI's
 -- frames are shared between addons, so its own least size comes back when the window closes.
@@ -64,6 +66,7 @@ function Addon:ApplySettings()
         me.free = self.db.profile.freeAssign
         self:SendStatus()
     end
+    self.AutoAssign.wishes = self.db.profile.wishes
     self:FillPart()
     self:PlaceWindow()
     self:BarMoved()
@@ -224,13 +227,6 @@ local function GeneralOptions()
         order = 1,
         args = {
             desc = { type = "description", name = L.GENERAL_DESC, order = 1 },
-            soloAssign = Setting({
-                type = "toggle",
-                name = L.SOLO_ASSIGN,
-                desc = L.SOLO_ASSIGN_DESC,
-                order = 1.5,
-                width = "full",
-            }),
             freeAssign = Setting({
                 type = "toggle",
                 name = L.FREE_ASSIGN,
@@ -278,6 +274,130 @@ local function GeneralOptions()
     }
 end
 
+---The profile's wishes; asked each time, for the profile can change.
+---@return AddonWishes
+local function Wishes()
+    return Addon.db.profile.wishes --[[@as AddonWishes]]
+end
+
+---A dropdown of which of `keys` comes first, AUTO for none in particular.
+---@param keys string[]
+---@param Name fun(key: string): string
+---@param usual string what comes first otherwise
+---@param Get fun(): string?
+---@param Set fun(key: string?)
+---@return table option without its name and order
+local function FirstChoice(keys, Name, usual, Get, Set)
+    ---@type table<string, string>
+    local values = { [AUTO] = L.FIRST_AUTO:format(Name(usual)) }
+    local sorting = { AUTO }
+    for _, key in ipairs(keys) do
+        values[key] = Name(key)
+        sorting[#sorting + 1] = key
+    end
+    return {
+        type = "select",
+        width = 0.9, -- three fit in a row
+        values = values,
+        sorting = sorting,
+        ---@return string
+        get = function()
+            return Get() or AUTO
+        end,
+        ---@param _ table AceConfig's info
+        ---@param key string
+        set = function(_, key)
+            Set(key ~= AUTO and key or nil)
+            Addon:ApplySettings()
+        end,
+    }
+end
+
+---What a class gets first without a wish.
+---@param class string
+---@return string
+local function Usual(class)
+    local keys = Addon.PRIORITIES[class]
+    local usual = keys[1]
+    for index = #keys, 1, -1 do
+        if not Wishes().never[keys[index]] then usual = keys[index] end
+    end
+    return usual
+end
+
+---The choice for a class. It takes the place of one made in the window, as does the aura's.
+---@param class string
+---@param order number
+---@return table
+local function ClassChoice(class, order)
+    local option = FirstChoice(Addon.BLESSING_ORDER, Addon.BlessingName, Usual(class), function()
+        return Wishes().first[class]
+    end, function(key)
+        Wishes().first[class] = key
+        Addon.db.char.picks.assign[class] = nil
+    end)
+    option.name, option.order = Addon.ClassName(class), order
+    return option
+end
+
+---The page that bends what Auto-assign hands out.
+---@return table
+local function AutoOptions()
+    ---@type table<string, table>
+    local classes = { desc = { type = "description", name = L.FIRST_DESC, order = 0 } }
+    for order, class in ipairs(Addon.CLASS_ORDER) do
+        classes[class] = ClassChoice(class, order)
+    end
+    local aura = FirstChoice(Addon.AURA_ORDER, Addon.AuraName, Addon.AURA_PRIORITY[1], function()
+        return Wishes().aura
+    end, function(key)
+        Wishes().aura = key
+        Addon.db.char.picks.aura = nil
+    end)
+    aura.name, aura.desc, aura.order, aura.width = L.FIRST_AURA, L.FIRST_AURA_DESC, 3, "double"
+    ---@type table<string, string>
+    local blessings = {}
+    for _, key in ipairs(Addon.BLESSING_ORDER) do
+        blessings[key] = Addon.BlessingName(key)
+    end
+    return {
+        type = "group",
+        name = L.AUTO,
+        order = 2,
+        args = {
+            soloAssign = Setting({
+                type = "toggle",
+                name = L.SOLO_ASSIGN,
+                desc = L.SOLO_ASSIGN_DESC,
+                order = 1,
+                width = "full",
+            }),
+            firstBox = { type = "group", inline = true, name = L.FIRST, order = 2, args = classes },
+            aura = aura,
+            never = {
+                type = "multiselect",
+                name = L.NEVER,
+                desc = L.NEVER_DESC,
+                order = 4,
+                values = blessings,
+                ---@param _ table AceConfig's info
+                ---@param key string
+                ---@return boolean
+                get = function(_, key)
+                    return Wishes().never[key] or false
+                end,
+                ---@param _ table AceConfig's info
+                ---@param key string
+                ---@param value boolean
+                set = function(_, key, value)
+                    Wishes().never[key] = value or nil
+                    Addon:ApplySettings()
+                end,
+            },
+        },
+    }
+end
+
 ---The Profiles page: AceDBOptions' group with a copy of only its own entries.
 ---@return table
 local function ProfileOptions()
@@ -300,16 +420,18 @@ function Addon.GetOptionsTable()
         type = "group",
         name = addonName,
         childGroups = "tab",
-        args = { general = GeneralOptions(), profiles = ProfileOptions(), about = about },
+        args = { general = GeneralOptions(), auto = AutoOptions(), profiles = ProfileOptions(), about = about },
     }
 end
 
 function Addon:SetupOptions()
+    self.AutoAssign.wishes = self.db.profile.wishes
     LibStub("AceConfig-3.0"):RegisterOptionsTable(addonName, self.GetOptionsTable)
     local dialog = LibStub("AceConfigDialog-3.0")
     dialog:SetDefaultSize(addonName, WINDOW_WIDTH, WINDOW_HEIGHT)
     dialog:AddToBlizOptions(addonName, addonName, nil, "general")
     local pages = self.GetOptionsTable().args --[[@as table<string, { name: string }>]]
+    dialog:AddToBlizOptions(addonName, pages.auto.name, addonName, "auto")
     dialog:AddToBlizOptions(addonName, pages.profiles.name, addonName, "profiles")
     dialog:AddToBlizOptions(addonName, pages.about.name, addonName, "about")
     for _, change in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do

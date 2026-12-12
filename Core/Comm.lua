@@ -139,7 +139,7 @@ function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
     elseif self.plan:Apply(name, message, self.IsLead) then
         -- A leader's message can name someone who has just left.
         self:PrunePlan()
-        self:PlanChanged()
+        self:PlanChanged(true)
     else
         self.Log("in", line, "not allowed")
         return

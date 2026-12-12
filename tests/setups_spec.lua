@@ -153,6 +153,14 @@ describe("a setup", function()
         assert.are.equal(1, #Addon:SetupNames())
     end)
 
+    it("is saved over from the window however long its name", function()
+        local long = ("Molten Core "):rep(5) .. "x"
+        client:slash("save " .. long)
+        openMenu()
+        client:pick("Save as...")
+        assert.is_true(client.popup.info.maxLetters >= #long)
+    end)
+
     for name, era in pairs({ Forever = false, Era = true }) do
         it("is saved, renamed and deleted from the window's button: " .. name, function()
             start({ era = era })

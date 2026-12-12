@@ -10,6 +10,25 @@ local Addon = ns
 local AutoAssign = {}
 Addon.AutoAssign = AutoAssign
 
+-- What the player wants otherwise: the profile's, once there is one.
+---@type AddonWishes
+AutoAssign.wishes = { first = {}, never = {} }
+
+---An order of priority with the one wished for in front, and without those never to be given.
+---@param keys string[]
+---@param first string?
+---@param never table<string, boolean>
+---@return string[]
+local function Order(keys, first, never)
+    ---@type string[]
+    local order = {}
+    if first and not never[first] then order[1] = first end
+    for _, key in ipairs(keys) do
+        if key ~= first and not never[key] then order[#order + 1] = key end
+    end
+    return order
+end
+
 ---@param known table<string, AddonKnown>
 ---@return number
 local function Size(known)
@@ -109,19 +128,31 @@ local function HandOut(plan, free, keys, field)
     return given
 end
 
----The order a class wants its blessings in: that of those who hit things when all of it does.
+---Whether everyone of a class who is here hits things.
+---@param class string
+---@param members AddonMember[]
+---@return boolean
+local function AllMelee(class, members)
+    local melee = false
+    for _, member in ipairs(members) do
+        if member.class == class then
+            if not member.melee then return false end
+            melee = true
+        end
+    end
+    return melee
+end
+
+---The order a class wants its blessings in. Who hits things has no use for a wish for Wisdom.
 ---@param class string
 ---@param members AddonMember[]
 ---@return string[]
 local function Priorities(class, members)
-    local melee = false
-    for _, member in ipairs(members) do
-        if member.class == class then
-            if not member.melee then return Addon.PRIORITIES[class] end
-            melee = true
-        end
-    end
-    return melee and Addon.MELEE_PRIORITY or Addon.PRIORITIES[class]
+    local wishes = AutoAssign.wishes
+    ---@type string?
+    local first = wishes.first[class]
+    if not AllMelee(class, members) then return Order(Addon.PRIORITIES[class], first, wishes.never) end
+    return Order(Addon.MELEE_PRIORITY, first ~= "wisdom" and first or nil, wishes.never)
 end
 
 ---A blessing per class for every paladin you may change, around those of the ones you may not.
@@ -173,6 +204,7 @@ function AutoAssign.Overrides(plan, rows, members)
     for name in pairs(rows) do
         overrides[name] = {}
     end
+    if AutoAssign.wishes.never.might then return overrides end
     for _, member in ipairs(members) do
         if member.melee then
             ---@type string?
@@ -225,10 +257,11 @@ function AutoAssign.Auras(plan, groupOf, canEdit)
         end
     end
     table.sort(order)
+    local priority = Order(Addon.AURA_PRIORITY, AutoAssign.wishes.aura, {})
     for _, group in ipairs(order) do
         ---@type string[]
         local keys = {}
-        for _, key in ipairs(Addon.AURA_PRIORITY) do
+        for _, key in ipairs(priority) do
             if Addon.auras[key] and not given[Place(key, group)] then keys[#keys + 1] = key end
         end
         for name, key in pairs(HandOut(plan, groups[group], keys, "auras")) do

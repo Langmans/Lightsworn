@@ -47,7 +47,7 @@
 ---@field FollowRole fun(self: Addon, specs: AddonLibSpecialization)
 ---@field messages { planChanged: string, coverageChanged: string } public AceEvent messages
 ---@field Soon fun(self: Addon, method: string, delay: number)
----@field PlanChanged fun(self: Addon)
+---@field PlanChanged fun(self: Addon, byGroup: boolean?)
 ---@field QueueRefresh fun(self: Addon)
 ---@field Refresh fun(self: Addon)
 ---@field PET string the pets' row, where a class would be
@@ -82,7 +82,7 @@
 ---@field ReadStates fun(self: Addon)
 ---@field IsOnlyPaladin fun(self: Addon): boolean
 ---@field FillPart fun(self: Addon)
----@field NotePicks fun(self: Addon)
+---@field NotePicks fun(self: Addon, byGroup: boolean)
 ---@field ForgetPicks fun(self: Addon)
 ---@field PrunePlan fun(self: Addon)
 ---@field GroupOf fun(name: string): number?
@@ -302,7 +302,14 @@
 ---@field Has fun(buffs: table<string, number>?, key: string, now: number): boolean?
 ---@field AuraConflict fun(plan: AddonPlan, name: string, groupOf: fun(name: string): number?): boolean
 
+---How the player bends the automatic assignment.
+---@class AddonWishes
+---@field first table<string, string> class -> the blessing it gets first
+---@field never table<string, boolean> blessings not to hand out
+---@field aura? string the aura to hand out first
+
 ---@class AddonAutoAssign
+---@field wishes AddonWishes
 ---@field Blessings fun(plan: AddonPlan, classes: string[], members: AddonMember[], canEdit: fun(name: string): boolean): table<string, table<string, string>>
 ---@field Overrides fun(plan: AddonPlan, rows: table<string, table<string, string>>, members: AddonMember[]): table<string, table<string, string>>
 ---@field Auras fun(plan: AddonPlan, groupOf: (fun(name: string): number?), canEdit: fun(name: string): boolean): table<string, string>
@@ -403,6 +410,7 @@
 ---@class AddonProfile
 ---@field freeAssign boolean
 ---@field soloAssign boolean the only paladin of a group is assigned everything by itself
+---@field wishes AddonWishes
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
@@ -427,6 +435,7 @@
 ---@class AddonPicks
 ---@field assign table<string, string|false> class -> blessing
 ---@field players table<string, boolean> player -> true: their own blessing was filled in, false: it may not be
+---@field lent table<string, boolean> classes whose blessing came from somebody else: kept until you leave
 ---@field aura? string|false
 
 ---Your own assignments.

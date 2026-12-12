@@ -23,9 +23,13 @@ local function Remember()
     seen = { assign = CopyTable(me.assign), overrides = CopyTable(me.overrides), aura = me.aura }
 end
 
----Forgets what was emptied.
+---Forgets what was for one group only: what was emptied, and what somebody else gave you.
 ---@param picks AddonPicks
-local function DropEmptied(picks)
+local function DropPassing(picks)
+    for class in pairs(picks.lent) do
+        picks.assign[class] = nil
+    end
+    wipe(picks.lent)
     for _, choices in ipairs({ picks.assign, picks.players }) do
         for key, choice in pairs(choices) do
             if choice == false then choices[key] = nil end
@@ -35,13 +39,16 @@ local function DropEmptied(picks)
 end
 
 ---Notes what changed in your part since it was last seen.
-function Addon:NotePicks()
+---@param byGroup boolean by somebody else's message
+function Addon:NotePicks(byGroup)
     if not seen then return end
     local me = self.me --[[@as AddonPaladin]]
-    local picks = self.db.char.picks
+    local picks = self.db.char.picks --[[@as AddonPicks]]
     for _, class in ipairs(self.CLASS_ORDER) do
         local key = me.assign[class]
-        if key ~= seen.assign[class] then picks.assign[class] = key or false end
+        if key ~= seen.assign[class] then
+            picks.assign[class], picks.lent[class] = key or false, byGroup or nil
+        end
     end
     for player in pairs(seen.overrides) do
         if not me.overrides[player] then picks.players[player] = false end
@@ -50,7 +57,7 @@ function Addon:NotePicks()
         if key ~= seen.overrides[player] then picks.players[player] = nil end
     end
     if me.aura ~= seen.aura then picks.aura = me.aura or false end
-    if not IsInGroup() then DropEmptied(picks) end
+    if not IsInGroup() then DropPassing(picks) end
     Remember()
 end
 
@@ -100,13 +107,15 @@ local function AuraOn()
     return nil
 end
 
----The aura: what you chose, else the one that is on, else the one you had, else the best.
+---The aura: what you chose here, else in the options, else the one that is on, else the one you had, else
+---the best.
 ---@param picks AddonPicks
 ---@return string?
 local function Aura(picks)
     if picks.aura == false then return nil end
     local me = Addon.me --[[@as AddonPaladin]]
-    for _, key in ipairs({ picks.aura or "", AuraOn() or "", me.aura or "" }) do
+    local wish = Addon.AutoAssign.wishes.aura
+    for _, key in ipairs({ picks.aura or "", wish or "", AuraOn() or "", me.aura or "" }) do
         if me.auras[key] then
             return key --[[@as string]]
         end
@@ -122,9 +131,9 @@ function Addon:FillPart()
         seen = nil
         return
     end
-    local picks = self.db.char.picks
+    local picks = self.db.char.picks --[[@as AddonPicks]]
     if not IsInGroup() then
-        DropEmptied(picks)
+        DropPassing(picks)
         Remember()
         return
     end
@@ -140,9 +149,10 @@ end
 function Addon:ForgetPicks()
     if not seen then return end
     local me = self.me --[[@as AddonPaladin]]
-    local picks = self.db.char.picks
+    local picks = self.db.char.picks --[[@as AddonPicks]]
     wipe(picks.assign)
     wipe(picks.players)
+    wipe(picks.lent)
     picks.aura = nil
     for player in pairs(me.overrides) do
         picks.players[player] = true

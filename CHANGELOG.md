@@ -5,6 +5,7 @@
 - A window with a row per class and a column per blessing: who gives it, how many have it, when the
   first runs out. Assign by menu, dragging or mouse wheel, or automatically.
 - As the only paladin of a group you are assigned everything by itself.
+- Options for what Auto-assign hands out: a class's first blessing, the first aura, and blessings it never gives.
 - Blessings somebody has from outside the plan show too.
 - A blessing of their own for single players; an aura per paladin.
 - Named setups: save who gives what and put it back with one click, for all your characters.

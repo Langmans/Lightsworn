@@ -133,6 +133,27 @@ describe("the only paladin", function()
         assert.are_not.equal("kings", told)
         client:group({ { name = "Wyn", surname = "Far", class = "WARRIOR", leader = true }, player("Pia", "PRIEST") })
         assert.are.equal(told, given("WARRIOR"))
+        client:receive("Wyn Far", "AASSIGN Aldo Dawn 2"):group({})
+        client:group({ player("Wyn", "WARRIOR") })
+        assert.are.equal("kings", given("WARRIOR"), "that was for their group")
+    end)
+
+    it("waits until the client knows the whole group", function()
+        Addon:SetBlessing(ME, "WARRIOR", "might")
+        local count = GetNumGroupMembers
+        client:group({ bo(), player("Wyn", "WARRIOR") })
+        Addon:SetBlessing(ME, "PRIEST", "kings")
+        local paladin = client.units.party1
+        client.units.party1 = nil
+        _G.GetNumGroupMembers = function()
+            return 3
+        end
+        client:fire("GROUP_ROSTER_UPDATE"):advance(0.5)
+        assert.are.equal("kings", given("PRIEST"))
+        client.units.party1, _G.GetNumGroupMembers = paladin, count
+        client:advance(2)
+        assert.are.equal("kings", given("PRIEST"))
+        assert.is_not_nil(Addon.memberByName["Bo Lee"], "looked again by itself")
     end)
 
     it("keeps the aura that is on", function()
@@ -168,6 +189,6 @@ describe("the only paladin", function()
 
     it("is a switch in the options", function()
         local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1")
-        assert.are.equal("toggle", options.args.general.args.soloAssign.type)
+        assert.are.equal("toggle", options.args.auto.args.soloAssign.type)
     end)
 end)

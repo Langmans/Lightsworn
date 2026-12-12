@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 530" width="900" height="530" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+  <title>Lightsworn's options on their Auto-assign page, on Forever: assigning by itself as the only paladin, a dropdown per class for its first blessing with Warrior set to Might, the first aura, and the blessings never to hand out, each with what it does</title>
+  <defs>
+    <style>
+      .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
+      .panel { fill: #0d0d0d; stroke: #000000; }
+      .page { fill: #161616; stroke: #3a3a3a; }
+      .group { fill: #1b1b1b; stroke: #3a3a3a; }
+      .field { fill: #0d0d0d; stroke: #4a4a4a; }
+      .tab { fill: #1b1b1b; stroke: #3a3a3a; }
+      .tabOn { fill: #5a1410; stroke: #8c6a2a; }
+      .button { fill: #5a1410; stroke: #8c6a2a; }
+      .white { fill: #ffffff; }
+      .gold { fill: #ffd100; }
+      .mid { text-anchor: middle; }
+      .right { text-anchor: end; }
+      .note { fill: #8a8fa3; }
+      .noteHead { fill: #d8d8e0; }
+      .tick { fill: none; stroke: #ffd100; stroke-width: 2.200; }
+      .arrow { fill: none; stroke: #ffd100; stroke-width: 2; }
+    </style>
+    <rect id="check" class="field" width="13" height="13"/>
+    <g id="checked"><use href="#check"/><path class="tick" d="M3 6.500l3 3.500 5-7.500"/></g>
+    <g id="dropdown"><rect class="field" width="150" height="22"/><path class="arrow" d="M132 8.500l5 5 5-5"/></g>
+  </defs>
+
+  <rect width="900" height="530" rx="10" fill="#1b1d26"/>
+  <text class="col" x="20" y="36">The options: what Auto-assign hands out</text>
+
+  <g transform="translate(20,52)">
+    <rect class="panel" width="560" height="458"/>
+    <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
+
+    <rect class="tab" x="26" y="32" width="72" height="24"/><text class="gold mid" x="62" y="48">General</text>
+    <rect class="tabOn" x="104" y="32" width="90" height="24"/><text class="gold mid" x="149" y="48">Auto-assign</text>
+    <rect class="tab" x="200" y="32" width="72" height="24"/><text class="gold mid" x="236" y="48">Profiles</text>
+    <rect class="tab" x="278" y="32" width="64" height="24"/><text class="gold mid" x="310" y="48">About</text>
+
+    <rect class="page" x="18" y="56" width="524" height="362"/>
+    <use href="#checked" x="32" y="70"/><text class="white" x="52" y="81">Assign by itself as the only paladin</text>
+
+    <text class="gold" x="38" y="107">First blessing per class</text>
+    <rect class="group" x="28" y="113" width="504" height="182"/>
+    <text class="white" x="40" y="131">With more paladins the class's other blessings follow in their usual order.</text>
+
+    <text class="gold" x="42" y="153">Warrior</text><use href="#dropdown" x="40" y="158"/><text class="white right" x="166" y="173">Might</text>
+    <text class="gold" x="204" y="153">Rogue</text><use href="#dropdown" x="202" y="158"/><text class="white right" x="328" y="173">Automatic (Might)</text>
+    <text class="gold" x="366" y="153">Priest</text><use href="#dropdown" x="364" y="158"/><text class="white right" x="490" y="173">Automatic (Wisdom)</text>
+
+    <text class="gold" x="42" y="199">Druid</text><use href="#dropdown" x="40" y="204"/><text class="white right" x="166" y="219">Automatic (Wisdom)</text>
+    <text class="gold" x="204" y="199">Paladin</text><use href="#dropdown" x="202" y="204"/><text class="white right" x="328" y="219">Automatic (Wisdom)</text>
+    <text class="gold" x="366" y="199">Hunter</text><use href="#dropdown" x="364" y="204"/><text class="white right" x="490" y="219">Automatic (Might)</text>
+
+    <text class="gold" x="42" y="245">Mage</text><use href="#dropdown" x="40" y="250"/><text class="white right" x="166" y="265">Automatic (Wisdom)</text>
+    <text class="gold" x="204" y="245">Warlock</text><use href="#dropdown" x="202" y="250"/><text class="white right" x="328" y="265">Automatic (Wisdom)</text>
+    <text class="gold" x="366" y="245">Shaman</text><use href="#dropdown" x="364" y="250"/><text class="white right" x="490" y="265">Automatic (Wisdom)</text>
+
+    <text class="gold" x="32" y="315">First aura</text>
+    <rect class="field" x="30" y="320" width="340" height="22"/><path class="arrow" d="M352 328.500l5 5 5-5"/>
+    <text class="white right" x="344" y="335">Automatic (Devotion Aura)</text>
+
+    <text class="gold" x="32" y="364">Never hand out</text>
+    <use href="#check" x="32" y="374"/><text class="white" x="52" y="385">Might</text>
+    <use href="#check" x="206" y="374"/><text class="white" x="226" y="385">Wisdom</text>
+    <use href="#check" x="380" y="374"/><text class="white" x="400" y="385">Kings</text>
+
+    <rect class="button" x="442" y="426" width="100" height="22" rx="3"/><text class="gold mid" x="492" y="441">Close</text>
+  </g>
+
+  <!-- What they do, each beside its row -->
+  <g transform="translate(604,52)">
+    <text class="noteHead" y="80">Assign by itself</text>
+    <text class="note" y="95">Without another paladin you give every</text>
+    <text class="note" y="109">class its best; your own choices stay.</text>
+
+    <text class="noteHead" y="150">First blessing per class</text>
+    <text class="note" y="165">What a class gets first. Choosing here</text>
+    <text class="note" y="179">replaces a choice made in the window.</text>
+    <text class="note" y="193">Who hits things gets Might, not Wisdom.</text>
+
+    <text class="noteHead" y="315">First aura</text>
+    <text class="note" y="330">Also goes before the one you have on.</text>
+
+    <text class="noteHead" y="364">Never hand out</text>
+    <text class="note" y="379">You can still assign it yourself.</text>
+  </g>
+</svg>

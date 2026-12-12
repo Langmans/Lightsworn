@@ -305,6 +305,44 @@ describe("the automatic assignment", function()
         assert.are.equal("might", rows.Me.WARRIOR)
     end)
 
+    it("gives a class the blessing wished for first, the rest behind it", function()
+        AutoAssign.wishes = { first = { WARRIOR = "might", PRIEST = "salvation" }, never = {} }
+        plan:Paladin("Me").known = all
+        local rows = AutoAssign.Blessings(plan, { "WARRIOR", "PRIEST" }, {}, canEdit)
+        assert.are.same({ WARRIOR = "might", PRIEST = "wisdom" }, rows.Me, "nobody knows Salvation")
+        plan:Paladin("Bo").known = { might = rank(7), kings = rank(1) }
+        rows = AutoAssign.Blessings(plan, { "WARRIOR" }, {}, canEdit)
+        assert.are.same({ "kings", "might" }, { rows.Bo.WARRIOR, rows.Me.WARRIOR })
+    end)
+
+    it("never gives what is not to be given, not even as a first wish", function()
+        AutoAssign.wishes = { first = { WARRIOR = "kings" }, never = { kings = true, might = true } }
+        plan:Paladin("Me").known = all
+        local members = { { name = "Dee", class = "DRUID", melee = true }, { name = "Dot", class = "DRUID" } }
+        local rows = AutoAssign.Blessings(plan, { "WARRIOR", "DRUID" }, members, canEdit)
+        assert.are.same({ DRUID = "wisdom" }, rows.Me)
+        assert.are.same({ Me = {} }, AutoAssign.Overrides(plan, rows, members))
+    end)
+
+    it("gives who hits things Might, whatever mana their class wishes for", function()
+        local members = { { name = "Dee", class = "DRUID", melee = true } }
+        plan:Paladin("Me").known = all
+        AutoAssign.wishes = { first = { DRUID = "wisdom" }, never = {} }
+        assert.are.equal("might", AutoAssign.Blessings(plan, { "DRUID" }, members, canEdit).Me.DRUID)
+        AutoAssign.wishes.first.DRUID = "kings"
+        assert.are.equal("kings", AutoAssign.Blessings(plan, { "DRUID" }, members, canEdit).Me.DRUID)
+    end)
+
+    it("gives the aura wished for first", function()
+        AutoAssign.wishes = { first = {}, never = {}, aura = "concentration" }
+        local auras = { devotion = rank(7), retribution = rank(5), concentration = rank(1) }
+        plan:Paladin("Bo").auras, plan:Paladin("Me").auras = auras, { devotion = rank(7) }
+        local function sameGroup()
+            return 1
+        end
+        assert.are.same({ Bo = "concentration", Me = "devotion" }, AutoAssign.Auras(plan, sameGroup, canEdit))
+    end)
+
     it("spreads the auras over each raid group", function()
         local auras = { devotion = rank(7), retribution = rank(5), concentration = rank(1) }
         local subgroup = { Al = 1, Bo = 1, Me = 2 }

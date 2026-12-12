@@ -114,6 +114,16 @@ function Addon:PrunePlan()
     if not incomplete then self.plan:Prune(IsMember) end
 end
 
+---The members read who are no pets: fewer than the group has while the client still learns of some.
+---@return number
+local function CountPlayers()
+    local count = 0
+    for _, member in ipairs(Addon.members) do
+        if not member.owner then count = count + 1 end
+    end
+    return count
+end
+
 ---Reads the group anew. Joining one starts the talking with the other paladins.
 function Addon:ReadRoster()
     wipe(self.members)
@@ -131,6 +141,7 @@ function Addon:ReadRoster()
             AddUnit("party" .. i, "partypet" .. i, 1)
         end
     end
+    incomplete = incomplete or CountPlayers() < GetNumGroupMembers()
     if incomplete then self:Soon("ReadRoster", RETRY_DELAY) end
     self:PrunePlan()
     self:FillPart()

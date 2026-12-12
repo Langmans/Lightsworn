@@ -80,7 +80,14 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: assigning by itself as the only paladin; free assign; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, their look, an example and their place; the window's scale and the minimap button](media/options.svg)
+![The options window on its General page: free assign; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, their look, an example and their place; the window's scale and the minimap button](media/options.svg)
+
+**Auto-assign** bends what is handed out, by its button and by itself when you are the only paladin: which
+blessing a class gets first, which aura comes first, and which blessings never to hand out, such as
+Salvation on Classic Era. With more paladins a class's other blessings follow in their usual order. A
+player who hits things still gets Might where their class would get Wisdom.
+
+![The options window on its Auto-assign page: assigning by itself as the only paladin; a dropdown per class for its first blessing; the first aura; the blessings never to hand out](media/options-auto.svg)
 
 **Profiles** keeps different settings per character or shares them.
 

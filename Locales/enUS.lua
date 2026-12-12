@@ -138,6 +138,14 @@ L.GENERAL_DESC = "Who gives which blessing to which class, and who still misses 
 L.SOLO_ASSIGN = "Assign by itself as the only paladin"
 L.SOLO_ASSIGN_DESC =
     "In a group without another paladin you give every class what Auto-assign would give it. What you choose yourself there stays."
+-- A box with a dropdown per class; %s is the blessing or aura that comes first if nothing is chosen.
+L.FIRST = "First blessing per class"
+L.FIRST_DESC = "With more paladins the class's other blessings follow in their usual order."
+L.FIRST_AUTO = "Automatic (%s)"
+L.FIRST_AURA = "First aura"
+L.FIRST_AURA_DESC = "Once chosen, it also goes before the aura you have on when you are the only paladin."
+L.NEVER = "Never hand out"
+L.NEVER_DESC = "You can still assign it yourself."
 L.FREE_ASSIGN = "Free assign"
 L.ANSWER = "Answer !bless"
 L.ANSWER_DESC =

@@ -72,6 +72,7 @@ local DEFAULTS = {
     profile = {
         freeAssign = false,
         soloAssign = true,
+        wishes = { first = {}, never = {} },
         answer = true,
         bar = Addon.barModes.group,
         barLocked = false,
@@ -94,7 +95,7 @@ local DEFAULTS = {
         remindBless = true,
         toast = {},
     },
-    char = { assign = {}, overrides = {}, picks = { assign = {}, players = {} } },
+    char = { assign = {}, overrides = {}, picks = { assign = {}, players = {}, lent = {} } },
     global = { setups = {} },
 }
 
@@ -159,8 +160,9 @@ function Addon:OnRosterEvent()
 end
 
 ---The plan changed: saves your part, tells other addons, and has the coverage computed again.
-function Addon:PlanChanged()
-    self:NotePicks()
+---@param byGroup boolean? by somebody else's message
+function Addon:PlanChanged(byGroup)
+    self:NotePicks(byGroup or false)
     self.db.char.aura = self.me and self.me.aura
     self:SendMessage(self.messages.planChanged)
     self:QueueRefresh()

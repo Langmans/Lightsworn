@@ -6,7 +6,7 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local MAX_NAME = 32
+local MAX_NAME = 255 -- what the slash command can carry
 
 -- The popups, by the names the game knows them by.
 local PREFIX = Addon.NAME:upper()
