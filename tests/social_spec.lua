@@ -86,17 +86,61 @@ describe("a blessing for a passer-by", function()
             { dead = true },
             { npc = true },
             { hidden = true, buffs = { [MIGHT] = 0 } },
-            { pvp = true },
         }) do
             client:target(wyn(fields))
             assert.is_false(square.shown, next(fields))
         end
-        client.units.player.pvp = true
-        client:target(wyn({ pvp = true }))
-        assert.is_true(square.shown, "you are flagged already")
         client:group({ wyn() })
         client:target(wyn())
         assert.is_false(square.shown)
+    end)
+
+    it("shows who would flag you for PvP dark, casts nothing on them, and says why", function()
+        start()
+        client:target(wyn({ pvp = true }))
+        assert.is_true(square.shown)
+        local attributes = square.attributes
+        assert.is_nil(attributes.type1 or attributes.spell1 or attributes.unit1 or attributes.macrotext1)
+        assert.are.equal(0.4, Addon.bar.own.social.icon.vertexColor[1])
+        client:run(square, "OnEnter")
+        assert.are.same({
+            { "Kings: Wyn Far" },
+            { "Flagged for PvP: a blessing would flag you too." },
+            { "Right-click: not for 5 minutes." },
+        }, client.tooltipLines)
+        client.units.player.pvp = true
+        client:advance(5)
+        assert.are.equal("Blessing of Kings", attributes.spell1, "you are flagged already")
+        assert.are.equal(1, Addon.bar.own.social.icon.vertexColor[1])
+        client.units.player.pvp = nil
+        client:advance(5)
+        assert.is_nil(attributes.spell1)
+        click("RightButton")
+        assert.is_false(square.shown)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("offers anybody else before who would flag you, and brings up no hidden bar for them", function()
+        start()
+        client:target(wyn({ pvp = true }))
+        client.units.focus = wyn({ name = "Fay", level = 60 })
+        client:advance(5)
+        assert.are.equal("focus", square.attributes.unit1)
+        client.units.focus = nil
+        client.units.nameplate1 = wyn({ name = "Xan", level = 60 })
+        mode("nearby")
+        assert.are.equal("Xan Far", Addon.stranger.name)
+        client.units.nameplate1.pvp = true
+        client:advance(5)
+        assert.are.equal("Wyn Far", Addon.stranger.name)
+        client:target()
+        assert.is_false(square.shown, "not who is only near")
+        gift(wyn({ name = "Pia", pvp = true }))
+        assert.is_false(square.shown)
+        Addon.db.profile.bar = "group"
+        Addon:ApplySettings()
+        client:target(wyn({ pvp = true }))
+        assert.is_false(Addon.bar.frame.shown)
     end)
 
     it("waits in an instance, on a mount, in combat, and when switched off", function()

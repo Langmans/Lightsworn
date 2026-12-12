@@ -38,7 +38,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **Outside your group:** a square at the right of that row offers a blessing to who just buffed you, for
   a minute, and to your target, your focus and who those two target. Left-click casts it, right-click
   passes them over for five minutes. It gives the first blessing of their class they don't have, never
-  Salvation, and nothing to who has one of yours or would flag you for PvP. Out of combat only, not in
+  Salvation, and nothing to who has one of yours. A dark square casts nothing: the one you look at is
+  flagged for PvP, and blessing them would flag you too. Out of combat only, not in
   an instance or on a mount. The options can limit it to who buffed you, switch it off, or widen it to
   everyone near in range, which works only with friendly nameplates on. Hidden outside a group, the bar
   still comes up for who buffed you. On Classic Era the game tells who that was only if you have them

@@ -56,15 +56,16 @@ local function Pick(stranger, has)
     return false
 end
 
----Reads a unit: a living friendly player outside the group, who won't get you flagged for PvP, with
----the blessing for them. Not who has one of yours, which another would replace, or whose buffs the
----game won't tell.
+---Reads a unit: a living friendly player outside the group, with the blessing for them. Not who has one
+---of yours, which another would replace, or whose buffs the game won't tell.
 ---@param unit string
 ---@param stranger AddonStranger filled in
+---@param flags boolean? who would get you flagged for PvP, instead of who would not
 ---@return boolean
-local function ReadStranger(unit, stranger)
+local function ReadStranger(unit, stranger, flags)
     if not Yes(UnitIsPlayer(unit)) or not Yes(UnitCanAssist("player", unit)) then return false end
-    if Yes(UnitIsDeadOrGhost(unit)) or Yes(UnitIsPVP(unit)) and not Yes(UnitIsPVP("player")) then return false end
+    stranger.flags = Yes(UnitIsPVP(unit)) and not Yes(UnitIsPVP("player"))
+    if Yes(UnitIsDeadOrGhost(unit)) or stranger.flags ~= (flags == true) then return false end
     local name, _, class = Addon.FullName(unit), UnitClass(unit)
     if not name or not Addon.Readable(class) or Addon.memberByName[name] then return false end
     stranger.name, stranger.class, stranger.level = name, class, UnitLevel(unit)
@@ -137,10 +138,11 @@ local function FindGiver(giver)
 end
 
 ---The first of UNITS with something to give.
+---@param flags boolean? who would get you flagged for PvP, instead of who would not
 ---@return AddonStranger?
-local function NextUnit()
+local function NextUnit(flags)
     for _, unit in ipairs(UNITS) do
-        if ReadStranger(unit, seen) and IsOpen(seen.name) then
+        if ReadStranger(unit, seen, flags) and IsOpen(seen.name) then
             seen.unit = unit
             return seen
         end
@@ -161,7 +163,8 @@ local function NextNear()
     return nil
 end
 
----Looks for who to bless next outside the group, into Addon.stranger.
+---Looks for who to bless next outside the group, into Addon.stranger. With nobody else, that is who you
+---look at but would get you flagged for PvP, for the bar to say so.
 function Addon:FindStranger()
     self.stranger = nil
     local mode = self.db.profile.social --[[@as string]]
@@ -170,7 +173,11 @@ function Addon:FindStranger()
     while giver and not FindGiver(giver) do
         giver = NextGiver()
     end
-    self.stranger = giver or mode ~= socialModes.gift and NextUnit() or mode == socialModes.nearby and NextNear() or nil
+    if giver or mode == socialModes.gift then
+        self.stranger = giver
+        return
+    end
+    self.stranger = NextUnit() or mode == socialModes.nearby and NextNear() or NextUnit(true)
 end
 
 ---The macro for who is none of UNITS: the game takes no name of a player outside the group to cast

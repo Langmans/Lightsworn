@@ -166,8 +166,9 @@ local function NewOwnRow(bar)
         if not stranger then return end
         local title = L.SOCIAL_TITLE:format(Addon.BlessingName(stranger.key), stranger.name)
         Addon.OpenTooltip(own.social.frame, title)
-        GameTooltip:AddLine(stranger.till and L.SOCIAL_GIFT or L.SOCIAL_STRANGER, 1, 1, 1)
-        Addon.AddHint(L.SOCIAL_HINT)
+        local why = stranger.flags and L.SOCIAL_FLAGS or stranger.till and L.SOCIAL_GIFT or L.SOCIAL_STRANGER
+        GameTooltip:AddLine(why, 1, 1, 1)
+        Addon.AddHint(stranger.flags and L.SOCIAL_FLAGS_HINT or L.SOCIAL_HINT)
         GameTooltip:Show()
     end)
     local social = own.social.frame
@@ -337,7 +338,8 @@ local function LayOutOwn(own, width, height)
     return nil
 end
 
----Gives the square for somebody outside the group its cast, or hides it when there is nobody.
+---Gives the square for somebody outside the group its cast, or hides it when there is nobody. Who would
+---get you flagged for PvP gets a dark one without a cast.
 ---@param square AddonSquare
 ---@param width number
 ---@param height number
@@ -347,13 +349,14 @@ local function LayOutSocial(square, width, height)
     local stranger, frame = Addon.stranger, square.frame
     frame:SetShown(stranger ~= nil)
     if not stranger then return end
-    frame:SetAttribute("type1", stranger.unit and "spell" or "macro")
-    frame:SetAttribute("spell1", stranger.spell)
-    frame:SetAttribute("unit1", stranger.unit)
-    frame:SetAttribute("macrotext1", not stranger.unit and Addon.StrangerMacro(stranger) or nil)
+    local casts = not stranger.flags
+    frame:SetAttribute("type1", casts and (stranger.unit and "spell" or "macro") or nil)
+    frame:SetAttribute("spell1", casts and stranger.spell or nil)
+    frame:SetAttribute("unit1", casts and stranger.unit or nil)
+    frame:SetAttribute("macrotext1", casts and not stranger.unit and Addon.StrangerMacro(stranger) or nil)
     square.icon:SetTexture(Addon.GiftIcon(Addon.blessingDefs[stranger.key]))
-    Paint(square, status.none, true)
-    Skin.Border(frame, true)
+    Paint(square, status.none, casts)
+    Skin.Border(frame, casts)
 end
 
 ---Takes the glow off before its square changes size: it keeps the size it was made at. On a hidden

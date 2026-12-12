@@ -75,6 +75,12 @@ describe("development screenshots", function()
             function()
                 client:combat(false):group(party(), true)
             end,
+            function()
+                client:target({ name = "Pip", surname = "Far", class = "WARRIOR", pvp = true })
+            end,
+            function()
+                client:target({ name = "Pop", surname = "Far", class = "WARRIOR" })
+            end,
         }
         for _, step in ipairs(steps) do
             step()
@@ -94,6 +100,8 @@ describe("development screenshots", function()
             "bar: its handle",
             "bar: your aura missing",
             "bar: Righteous Fury good",
+            "bar: somebody outside the group, flagged for PvP",
+            "bar: somebody outside the group, by target",
             "tooltip of a cell",
             "options window",
         }) do

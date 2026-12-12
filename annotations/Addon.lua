@@ -255,6 +255,7 @@
 ---@field spell string what to cast
 ---@field unit? string the unit to cast on; without it a macro targets them by name
 ---@field till? number who gave you something: until when they are offered one back
+---@field flags? boolean a blessing for them would get you flagged for PvP: shown, but not cast
 
 ---A class and a blessing.
 ---@class AddonCell

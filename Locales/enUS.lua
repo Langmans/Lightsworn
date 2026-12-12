@@ -79,6 +79,9 @@ L.SOCIAL_TITLE = "%s: %s"
 L.SOCIAL_GIFT = "Just gave you something."
 L.SOCIAL_STRANGER = "Not in your group."
 L.SOCIAL_HINT = "Left-click: bless them. Right-click: not for 5 minutes."
+-- For who is flagged while you are not; a left-click does nothing then.
+L.SOCIAL_FLAGS = "Flagged for PvP: a blessing would flag you too."
+L.SOCIAL_FLAGS_HINT = "Right-click: not for 5 minutes."
 -- The rank a paladin has of a spell, and the talent points in its improved version.
 L.RANK = "rank %d"
 L.RANK_TALENT = "rank %d, improved +%d"
