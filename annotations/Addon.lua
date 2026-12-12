@@ -234,6 +234,7 @@
 ---@field Box fun(frame: Frame)
 ---@field Border fun(frame: Frame, gold: boolean)
 ---@field Text fun(frame: Frame, size: number?): FontString
+---@field Crop fun(icon: Texture)
 ---@field Icon fun(frame: Frame, size: number): Texture
 ---@field Button fun(parent: Frame, label: string): Button
 ---@field CloseButton fun(parent: Frame): Button

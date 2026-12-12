@@ -68,18 +68,24 @@ function Skin.Text(frame, size)
     return text
 end
 
----A square icon on a frame, without its own border.
+---Cuts an icon's own border off, or as much as ElvUI's "Crop Icons" says.
+---@param icon Texture
+function Skin.Crop(icon)
+    if E then
+        (icon --[[@as ElvUITexture]]):SetTexCoords()
+    else
+        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    end
+end
+
+---A square icon on a frame, cropped.
 ---@param frame Frame
 ---@param size number
 ---@return Texture
 function Skin.Icon(frame, size)
     local icon = frame:CreateTexture(nil, "ARTWORK")
     icon:SetSize(size, size)
-    if E then
-        (icon --[[@as ElvUITexture]]):SetTexCoords()
-    else
-        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    end
+    Skin.Crop(icon)
     return icon
 end
 

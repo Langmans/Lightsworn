@@ -50,7 +50,7 @@ function Addon.SetClassIcon(texture, class)
     if coords then
         texture:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
     else
-        texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        Addon.Skin.Crop(texture)
     end
 end
 

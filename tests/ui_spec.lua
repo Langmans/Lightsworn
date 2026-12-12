@@ -538,4 +538,14 @@ describe("the look", function()
         assert.is_true(window.chips[1].icon.elvCrop)
         assert.are.same({ 0.1, 0.1, 0.1, 1 }, cell(Addon.bar, "WARRIOR", "might").frame.borderColor)
     end)
+
+    it("crops the icons as ElvUI is set to, the pets' too", function()
+        local client, Addon = start({ elvui = true, era = true })
+        client.units.pet = { name = "Cat", class = "WARRIOR", level = 60 }
+        client:fire("UNIT_PET", "player"):advance(1)
+        assert.is_true(cell(Addon.bar, "WARRIOR", "might").icon.elvCrop)
+        for _, row in ipairs(Addon.bar.rows) do
+            assert.are.equal(row.class == "PET" or nil, row.icon.elvCrop, row.class)
+        end
+    end)
 end)
