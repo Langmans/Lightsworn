@@ -81,9 +81,10 @@ local function Count(cell, plan, member, buffs, now)
     end
 end
 
----@param cell AddonCell
+---How a counted cell is doing.
+---@param cell AddonCount
 ---@return string
-local function StatusOf(cell)
+function Coverage.StatusOf(cell)
     if cell.total == 0 then return cell.extra > 0 and status.extra or status.none end
     if cell.unknown == cell.total then return status.unknown end
     if cell.have + cell.unknown == cell.total then return status.good end
@@ -135,7 +136,7 @@ function Coverage.Build(coverage, plan, members, buffs, now)
             coverage.rows[#coverage.rows + 1] = row
             coverage.byClass[class] = row
             for _, cell in pairs(row.cells) do
-                cell.status = StatusOf(cell)
+                cell.status = Coverage.StatusOf(cell)
             end
             for _, name in ipairs(names) do
                 local cell = row.cells[plan.paladins[name].assign[class] or ""]

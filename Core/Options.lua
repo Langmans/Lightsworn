@@ -84,6 +84,7 @@ function Addon:ApplySettings()
     self:PlaceWindow()
     self:BarMoved()
     self:ApplyMinimapButton()
+    self:UpdateMatrix()
     self:Remind()
 end
 
@@ -459,6 +460,7 @@ local function GeneralOptions()
                 end,
             },
             answer = Setting({ type = "toggle", name = L.ANSWER, desc = L.ANSWER_DESC, order = 3, width = "full" }),
+            others = Setting({ type = "toggle", name = L.OTHERS, desc = L.OTHERS_DESC, order = 3.2, width = "full" }),
             elvui = LookOption(),
             barBox = BarOptions(),
             remindBox = RemindOptions(),

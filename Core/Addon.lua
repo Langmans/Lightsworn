@@ -91,6 +91,7 @@ local DEFAULTS = {
         -- single: on Era the plain blessing is over in five minutes.
         wishes = { first = {}, never = {}, single = not Addon.isEra },
         answer = true,
+        others = false,
         bar = Addon.barModes.group,
         barLocked = false,
         barFade = false,

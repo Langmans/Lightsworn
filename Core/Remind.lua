@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- Toasts (LibCheers) for what is yours to cast and is missing or runs out: your aura, Righteous Fury,
 -- your blessings; for what you need to buy, the Symbols of Kings; and at a ready check for other
--- paladins who tank without Righteous Fury. A toast says it and names the key; casting stays yours.
+-- paladins who tank without Righteous Fury, and for who misses what other classes give. A toast says it and names the key; casting stays yours.
 -- Looked at on every refresh, so it makes no tables until there is something to say.
 
 ---@type Addon
@@ -14,7 +14,6 @@ local AGAIN = 300 -- seconds until a toast for the same thing comes again
 local AGAIN_SOLVED = 60 -- the same once it was solved in between: people come and go
 local AGAIN_TOWN = 1800 -- the same for what you buy in a town: not while you are there anyway
 local LOW = 60 -- seconds left at which a blessing is worth casting again
-local MOST_NAMES = 5
 
 -- The toasts, with the settings kept in the profile.
 local cheers = LibStub("LibCheers-1.0") --[[@as LibCheers]]
@@ -97,8 +96,7 @@ local reminders = {
         ---@param toast LibCheersToast
         Fill = function(toast)
             toast.title = L.REMIND_BLESS
-            toast.text = table.concat(needy, ", ", 1, math.min(#needy, MOST_NAMES))
-            if #needy > MOST_NAMES then toast.text = ("%s, +%d"):format(toast.text, #needy - MOST_NAMES) end
+            toast.text = Addon.SomeNames(needy)
             toast.icon = Addon.GiftIcon(Addon.blessingDefs[needed])
         end,
     },
@@ -131,6 +129,40 @@ local reminders = {
             toast.hint = L.REMIND_TANKS_HINT
             toast.OnClick = function()
                 Addon:WhisperTanks()
+            end
+        end,
+    },
+    {
+        key = PREFIX .. "others",
+        setting = "others",
+        solved = true,
+        Due = function()
+            if not Addon.AtReadyCheck() then return false end
+            for _, gap in ipairs(Addon:Gaps()) do
+                if #gap.missing > 0 then return true end
+            end
+            return false
+        end,
+        ---@param toast LibCheersToast
+        Fill = function(toast)
+            ---@type string[]
+            local lines = {}
+            local whispers = false
+            toast.title, toast.hint = L.REMIND_OTHERS, nil
+            for _, gap in ipairs(Addon:Gaps()) do
+                if #gap.missing > 0 then
+                    lines[#lines + 1] = ("%s: %s"):format(Addon.OtherLabel(gap.key), Addon.SomeNames(gap.missing))
+                    toast.icon = toast.icon or Addon.GiftIcon(Addon.otherDefs[gap.key])
+                    whispers = whispers or Addon:CanWhisperGap(gap)
+                end
+            end
+            toast.text = table.concat(lines, "; ")
+            if not whispers then return end
+            toast.hint = L.REMIND_TANKS_HINT
+            toast.OnClick = function()
+                for _, gap in ipairs(Addon:Gaps()) do
+                    Addon:WhisperGap(gap)
+                end
             end
         end,
     },

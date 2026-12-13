@@ -38,6 +38,11 @@ local SPELLS = {
     [20091] = { "Improved Retribution Aura", { 20091 } },
     [20254] = { "Improved Concentration Aura", { 20254 } },
     [25780] = { "Righteous Fury", { 25780 } },
+    -- What other classes give.
+    [1243] = { "Power Word: Fortitude", { 1243, 1244, 1245, 2791, 10937, 10938 } },
+    [21562] = { "Prayer of Fortitude", { 21562, 21564 } },
+    [1126] = { "Mark of the Wild", { 1126, 5232, 6756, 5234, 8907, 9884, 9885 } },
+    [1459] = { "Arcane Intellect", { 1459, 1460, 1461, 10156, 10157 } },
     [430] = { "Drink", { 430 } },
     [433] = { "Food", { 433 } },
 }

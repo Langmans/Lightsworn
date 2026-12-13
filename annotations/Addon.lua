@@ -171,13 +171,24 @@
 ---@field ClassName fun(class: string): string
 ---@field SetClassIcon fun(texture: Texture, class: string)
 ---@field BlessingName fun(key: string): string
----@field GiftIcon fun(gift: AddonGift): string|number|nil
+---@field GiftIcon fun(gift: AddonGift|AddonOther): string|number|nil
+---@field otherDefs table<string, AddonOther>
+---@field OTHER_ORDER string[]
+---@field NO_MANA table<string, boolean>
+---@field buffBySpell table<number, string>
+---@field Gaps fun(self: Addon): AddonGap[]
+---@field OtherName fun(key: string): string
+---@field OtherLabel fun(key: string): string
+---@field SomeNames fun(names: string[]): string
+---@field CanWhisperGap fun(self: Addon, gap: AddonGap): boolean
+---@field WhisperGap fun(self: Addon, gap: AddonGap)
+---@field AtReadyCheck fun(): boolean
 ---@field WithIcon fun(icon: string|number|nil, text: string): string
 ---@field AuraName fun(key: string): string
 ---@field ShortName fun(name: string): string
 ---@field PaladinColor fun(name: string): number[]
 ---@field TimeLeft fun(expires: number): string
----@field CellText fun(cell: AddonCell): string
+---@field CellText fun(cell: AddonCount): string
 ---@field Giver fun(member: AddonMember, key: string): string?
 ---@field MemberStatus fun(member: AddonMember, key: string, giver: string?): (string, number?)
 ---@field OpenTooltip fun(owner: Frame, title: string)
@@ -327,20 +338,35 @@
 ---@field till? number who gave you something: until when they are offered one back
 ---@field flags? boolean a blessing for them would get you flagged for PvP: shown, but not cast
 
----A class and a blessing.
----@class AddonCell
+---How many have something.
+---@class AddonCount
 ---@field key string
----@field class string
----@field paladins string[] who gives it to the class
----@field giver? string the first paladin who gives it to single players only
----@field mine boolean you give it to someone of the class
 ---@field status string an Addon.status value
 ---@field have number
 ---@field total number who should have it and can be blessed
 ---@field unknown number whose buffs can't be read
----@field exceptions number players who differ from their class here
 ---@field extra number who have it though nobody should give it
 ---@field expires? number when the first runs out
+
+---What another class gives, and who in the group misses it.
+---@class AddonGap: AddonCount
+---@field missing string[] their short names
+---@field giver string a player who can cast it, somebody else than you if there is one
+
+---What another class gives everybody.
+---@class AddonOther
+---@field class string
+---@field ranks number[]
+---@field greater number[] the ones for the group
+---@field mana? boolean only for who has mana
+
+---A class and a blessing.
+---@class AddonCell: AddonCount
+---@field class string
+---@field paladins string[] who gives it to the class
+---@field giver? string the first paladin who gives it to single players only
+---@field mine boolean you give it to someone of the class
+---@field exceptions number players who differ from their class here
 
 ---@class AddonRow
 ---@field class string
@@ -357,6 +383,7 @@
 ---@field New fun(): AddonCoverage
 ---@field Build fun(coverage: AddonCoverage, plan: AddonPlan, members: AddonMember[], buffs: table<string, table<string, number>>, now: number)
 ---@field Has fun(buffs: table<string, number>?, key: string, now: number): boolean?
+---@field StatusOf fun(cell: AddonCount): string
 ---@field AuraConflict fun(plan: AddonPlan, name: string, groupOf: fun(name: string): number?): boolean
 
 ---How the player bends the automatic assignment.
@@ -406,6 +433,19 @@
 ---@field social AddonSquare for somebody outside the group, shown when there is one
 
 ---A cell of the window or a square of the bar.
+---A coloured box with a text at either side (window).
+---@class AddonBox
+---@field frame Button
+---@field fill Texture
+---@field who FontString
+---@field count FontString
+
+---What another class gives (window).
+---@class AddonOtherFrame: AddonBox
+---@field key string
+---@field gap AddonGap
+---@field icon Texture
+
 ---@class AddonCellFrame: AddonSquare
 ---@field class string
 ---@field key string
@@ -451,6 +491,8 @@
 ---@field chips AddonChip[]
 ---@field headers AddonHeader[]
 ---@field rows AddonRowFrame[]
+---@field others AddonOtherFrame[]
+---@field othersLabel FontString
 ---@field buttons table<string, Button>
 ---@field ghost AddonGhost
 
@@ -490,6 +532,7 @@
 ---@field freeMode string an Addon.freeModes value: when anyone may change your assignments
 ---@field soloAssign boolean the only paladin of a group is assigned everything by itself
 ---@field wishes AddonWishes
+---@field others boolean what other classes give shows too
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean

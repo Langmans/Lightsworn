@@ -91,6 +91,11 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   paladins who tank with Righteous Fury off or running out; a click on it whispers them. Who tanks is who
   has the tank role or is a main tank, and on Forever who is in a tank specialization, if their addons
   share that.
+- **Buffs of other classes:** an option, off at first. While there is a priest, druid or mage, a line under the
+  matrix says who has Fortitude, Mark of the Wild or Arcane Intellect, in the same colours; Intellect counts
+  only for who has mana. Its tooltip names who misses it, and a click whispers that to the one who gives it.
+  A ready check names them in a toast too, and then also who has it for less than the minutes you set. The
+  window shows the line to every class; the toast comes only for paladins.
 - **Symbols of Kings:** once you know a greater blessing, your own row on the bar counts them, red when you have
   fewer than 20 (an option). In a town or inn a toast says so too. Switch on "Buy them at a vendor" and it
   fills you up to the number you set whenever you open a vendor who sells them, as far as your gold goes,
@@ -129,7 +134,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; blessings for single players; answering !bless; when the bar shows and which way it grows, the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the bar's glow, showing only your own blessings, fading out, background, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; blessings for single players; answering !bless; the buffs of other classes; when the bar shows and which way it grows, the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the bar's glow, showing only your own blessings, fading out, background, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 
 **Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as

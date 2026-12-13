@@ -1,8 +1,8 @@
 local _, ns = ...
 
 -- The window: a chip per paladin with the aura they hold, then the matrix, a row per class (folding
--- out to its players) and a column per blessing, then the buttons. Nothing in it casts, so it works
--- in combat too.
+-- out to its players) and a column per blessing, then what other classes give and the buttons. Nothing
+-- in it casts, so it works in combat too.
 
 ---@type Addon
 local Addon = ns
@@ -93,20 +93,30 @@ local function OpenCellMenu(cell)
     end)
 end
 
----A cell; what it shows comes with each update.
+---A coloured box with a text at either side.
 ---@param parent Frame
----@return AddonCellFrame
-local function NewCell(parent)
+---@return AddonBox
+local function NewBox(parent)
     local frame = CreateFrame("Button", nil, parent, "BackdropTemplate") --[[@as Button]]
     frame:SetSize(CELL_WIDTH, ROW_HEIGHT)
     Skin.Box(frame)
-    local cell = { frame = frame } --[[@as AddonCellFrame]]
+    local cell = { frame = frame } --[[@as AddonBox]]
     cell.fill = frame:CreateTexture(nil, "BORDER")
     cell.fill:SetPoint("TOPLEFT", 1, -1)
     cell.fill:SetPoint("BOTTOMRIGHT", -1, 1)
     cell.who, cell.count = Skin.Text(frame), Skin.Text(frame)
     cell.who:SetPoint("LEFT", 5, 0)
     cell.count:SetPoint("RIGHT", -5, 0)
+    frame:SetScript("OnLeave", Addon.CloseTooltip)
+    return cell
+end
+
+---A cell; what it shows comes with each update.
+---@param parent Frame
+---@return AddonCellFrame
+local function NewCell(parent)
+    local cell = NewBox(parent) --[[@as AddonCellFrame]]
+    local frame = cell.frame
     -- A player in the row gets something else than their class.
     cell.corner = frame:CreateTexture(nil, "OVERLAY")
     cell.corner:SetSize(5, 5)
@@ -133,7 +143,6 @@ local function NewCell(parent)
         local hint = not CanGive(cell) and L.SINGLE_OFF or cell.member and L.PLAYER_HINT or L.CELL_HINT
         Addon:ShowCellTooltip(frame, cell.class, cell.key, cell.member, hint)
     end)
-    frame:SetScript("OnLeave", Addon.CloseTooltip)
     return cell
 end
 
@@ -447,12 +456,67 @@ local function FillHeaders(window, y)
 end
 
 ---Hides what is left over from a larger group.
----@param list AddonRowFrame[]|AddonChip[]
+---@param list AddonRowFrame[]|AddonChip[]|AddonOtherFrame[]
 ---@param from number
 local function HideFrom(list, from)
     for index = from, #list do
         list[index].frame:Hide()
     end
+end
+
+---Who misses what another class gives.
+---@param box AddonOtherFrame
+local function ShowOtherTooltip(box)
+    local gap = box.gap
+    Addon.OpenTooltip(box.frame, Addon.OtherName(box.key))
+    GameTooltip:AddLine(#gap.missing > 0 and table.concat(gap.missing, ", ") or L.GAP_NONE, 1, 1, 1, true)
+    if Addon:CanWhisperGap(gap) then Addon.AddHint(L.GAP_HINT:format(Addon.ShortName(gap.giver))) end
+    GameTooltip:Show()
+end
+
+---A box for what another class gives.
+---@param window AddonWindow
+---@param index number
+---@return AddonOtherFrame
+local function NewOther(window, index)
+    local box = NewBox(window.frame) --[[@as AddonOtherFrame]]
+    box.icon = Skin.Icon(box.frame, ROW_HEIGHT - 4)
+    box.icon:SetPoint("LEFT", 2, 0)
+    box.who:SetPoint("LEFT", ROW_HEIGHT + 2, 0)
+    box.frame:SetScript("OnClick", function()
+        Addon:WhisperGap(box.gap)
+    end)
+    box.frame:SetScript("OnEnter", function()
+        ShowOtherTooltip(box)
+    end)
+    window.others[index] = box
+    return box
+end
+
+---Puts what other classes give under the rows.
+---@param window AddonWindow
+---@param y number
+---@return number y under it
+local function FillOthers(window, y)
+    local gaps = Addon:Gaps()
+    window.othersLabel:SetShown(#gaps > 0)
+    HideFrom(window.others, #gaps + 1)
+    if #gaps == 0 then return y end
+    y = y - PAD
+    window.othersLabel:SetPoint("TOPLEFT", PAD + 2, y - 5)
+    for index, gap in ipairs(gaps) do
+        local box = window.others[index] or NewOther(window, index)
+        local color = Addon.STATUS_COLORS[gap.status]
+        box.key, box.gap = gap.key, gap
+        box.frame:ClearAllPoints()
+        box.frame:SetPoint("TOPLEFT", PAD + LABEL_WIDTH + (index - 1) * (CELL_WIDTH + GAP), y)
+        box.icon:SetTexture(Addon.GiftIcon(Addon.otherDefs[gap.key]))
+        box.who:SetText(Addon.OtherLabel(gap.key))
+        box.count:SetText(Addon.CellText(gap))
+        box.fill:SetColorTexture(color[1], color[2], color[3], color[4])
+        box.frame:Show()
+    end
+    return y - ROW_HEIGHT - GAP
 end
 
 ---Redraws the window when it is open.
@@ -485,6 +549,7 @@ function Addon:UpdateMatrix()
         end
     end
     HideFrom(window.rows, index + 1)
+    y = FillOthers(window, y)
     window.frame:SetSize(width, -y + 2 * PAD + BUTTON_HEIGHT)
     window.buttons.chat:SetShown(self.Channel() ~= nil and not self.ChatClosed())
     window.buttons.whisper:SetShown(self:HasNews())
@@ -581,7 +646,7 @@ function Addon:SetupMatrix()
     Skin.Panel(frame)
     -- The game closes these with Escape.
     table.insert(UISpecialFrames, name)
-    local window = { frame = frame, chips = {}, headers = {}, rows = {}, buttons = {}, ghost = NewGhost() } --[[@as AddonWindow]]
+    local window = { frame = frame, chips = {}, headers = {}, rows = {}, others = {}, buttons = {}, ghost = NewGhost() } --[[@as AddonWindow]]
     self.window = window
 
     frame:RegisterForDrag("LeftButton")
@@ -611,6 +676,8 @@ function Addon:SetupMatrix()
     window.empty = Skin.Text(frame)
     window.empty:SetPoint("TOPLEFT", PAD, -(TITLE + 8))
     window.empty:SetText(L.NO_PALADINS)
+    window.othersLabel = Skin.Text(frame)
+    window.othersLabel:SetText(L.OTHERS_LABEL)
 
     local auto = AddButton(window, "auto", L.AUTO, L.AUTO_TIP, nil, function()
         self:AutoAssignAll()

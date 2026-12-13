@@ -143,6 +143,36 @@ for key, def in pairs(Addon.blessingDefs) do
     end
 end
 
+-- What other classes give everybody, in the order of the window; the group's version counts as well.
+---@type table<string, AddonOther>
+Addon.otherDefs = {
+    fortitude = {
+        class = "PRIEST",
+        ranks = { 1243, 1244, 1245, 2791, 10937, 10938 },
+        greater = { 21562, 21564, 450086 },
+    },
+    wild = { class = "DRUID", ranks = { 1126, 5232, 6756, 5234, 8907, 9884, 9885 }, greater = { 21849, 21850 } },
+    intellect = { class = "MAGE", ranks = { 1459, 1460, 1461, 10156, 10157 }, greater = { 23028 }, mana = true },
+}
+Addon.OTHER_ORDER = { "fortitude", "wild", "intellect" }
+---@type table<string, boolean>
+Addon.NO_MANA = { WARRIOR = true, ROGUE = true }
+
+---Spell ID -> the blessing it is, or what another class gives.
+---@type table<number, string>
+Addon.buffBySpell = {}
+for id, key in pairs(Addon.blessingBySpell) do
+    Addon.buffBySpell[id] = key
+end
+for key, def in pairs(Addon.otherDefs) do
+    for _, id in ipairs(def.ranks) do
+        Addon.buffBySpell[id] = key
+    end
+    for _, id in ipairs(def.greater) do
+        Addon.buffBySpell[id] = key
+    end
+end
+
 -- Righteous Fury: more threat, for a paladin who tanks.
 Addon.RIGHTEOUS_FURY = 25780
 

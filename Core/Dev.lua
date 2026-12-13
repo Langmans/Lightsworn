@@ -80,6 +80,7 @@ hooksecurefunc(Addon, "UpdateMatrix", function()
         if not Addon.plan.paladins[name].heard then Notice("window: a paladin without an addon") end
     end
     if Addon.window.buttons.whisper:IsShown() then Notice("window: the whisper button") end
+    if Addon.window.othersLabel:IsShown() then Notice("window: what other classes give") end
     NoticeCells("window")
     Flush()
 end)

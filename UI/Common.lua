@@ -43,6 +43,7 @@ Addon.ICONS = {
 local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"
 local PET_ICON = "Interface\\Icons\\Ability_Hunter_BeastCall"
 local GREY = { 0.6, 0.6, 0.6 }
+local MOST_NAMES = 5 -- in one line
 
 ---@param class string
 ---@return string
@@ -70,7 +71,14 @@ function Addon.BlessingName(key)
     return L["BLESSING_" .. key:upper()]
 end
 
----@param gift AddonGift
+---The short name of what another class gives.
+---@param key string
+---@return string
+function Addon.OtherLabel(key)
+    return L["OTHER_" .. key:upper()]
+end
+
+---@param gift AddonGift|AddonOther
 ---@return string|number|nil
 function Addon.GiftIcon(gift)
     return (C_Spell.GetSpellTexture(gift.ranks[1]))
@@ -99,6 +107,14 @@ function Addon.ShortName(name)
     return name:match("^[^ %-]+") or name
 end
 
+---Names in one line, the last of many as a number: "Ana, Bo, +2".
+---@param names string[]
+---@return string
+function Addon.SomeNames(names)
+    local text = table.concat(names, ", ", 1, math.min(#names, MOST_NAMES))
+    return #names > MOST_NAMES and ("%s, +%d"):format(text, #names - MOST_NAMES) or text
+end
+
 ---@param name string
 ---@return number[]
 function Addon.PaladinColor(name)
@@ -120,7 +136,7 @@ end
 
 ---The short text of a cell: who is short, else the time until the first runs out; "+1" for who has it
 ---though nobody should.
----@param cell AddonCell
+---@param cell AddonCount
 ---@return string
 function Addon.CellText(cell)
     if cell.status == status.extra then return ("+%d"):format(cell.extra) end

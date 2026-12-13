@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Which blessings the group's members have and when they run out. Forever hides buffs from addons at
+-- Which blessings, and which buffs of other classes, the group's members have and when they run out. Forever hides buffs from addons at
 -- times (secret values, in combat and in battlegrounds): then the last ones read stand, and they
 -- still run out on time.
 
@@ -9,7 +9,7 @@ local Addon = ns
 
 local READ_DELAY = 0.2 -- seconds to gather a burst of UNIT_AURA into one read
 
----Player -> blessing -> when it runs out, 0 for never. No entry for a player never read.
+---Player -> blessing or other buff -> when it runs out, 0 for never. No entry for a player never read.
 ---@type table<string, table<string, number>>
 Addon.buffs = {}
 
@@ -59,7 +59,7 @@ end
 ---Reads the members whose buffs changed. One out of sight keeps what they had.
 function Addon:ReadBuffs()
     for member in pairs(changed) do
-        if UnitIsVisible(member.unit) and self.ReadAuras(member.unit, "HELPFUL", self.blessingBySpell) then
+        if UnitIsVisible(member.unit) and self.ReadAuras(member.unit, "HELPFUL", self.buffBySpell) then
             self.buffs[member.name] = Keep(self.buffs[member.name])
         end
         -- Another paladin's aura is on you as well; PLAYER leaves only what you cast.

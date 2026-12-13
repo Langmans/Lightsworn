@@ -10,6 +10,7 @@
     <Script file="Roster.lua"/>
     <Script file="Buffs.lua"/>
     <Script file="Own.lua"/>
+    <Script file="Others.lua"/>
     <Script file="Spells.lua"/>
     <Script file="Symbols.lua"/>
     <Script file="Comm.lua"/>

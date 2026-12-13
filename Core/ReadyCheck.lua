@@ -24,6 +24,7 @@ local ends
 local function GoesOn()
     return ends ~= nil and GetTime() < ends
 end
+Addon.AtReadyCheck = GoesOn
 
 ---The seconds something must have left to be good: `usual`, or more during a ready check.
 ---@param usual number
