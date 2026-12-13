@@ -98,6 +98,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   it for less than the minutes you set.
 - **Flasks and food:** in a raid the same line says who has no flask and who has not eaten, and so does the toast
   at a ready check. A click in the window tells the group. The options can show it always or never.
+  Food far below somebody's level doesn't count, and neither does what only helps you fish: at 60 it takes food
+  of level 35 or more. Who had less is named with *(weak)*.
   Elixirs are left out: which ones somebody needs is theirs to say.
 - **For a raid leader of any class:** you need no paladin for this. The window shows every blessing, the other
   buffs, flasks and food in one place, and the toasts at a ready check come to you too. As leader or assistant
@@ -221,6 +223,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Social.lua` | who outside the group to bless next |
 | `Core\Sight.lua` | who was out of sight: the others go first |
 | `Core\ReadyCheck.lua` | a ready check: what must last longer, tanks without Righteous Fury |
+| `Core\Others.lua`, `Food.lua` | who misses other classes' buffs, a flask or food; which food is worth it |
 | `Core\Remind.lua` | the toasts: what is needed, when to say it |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
 | `UI\Skin.lua` | the look, plain or ElvUI's |

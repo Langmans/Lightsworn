@@ -3,6 +3,7 @@
     <Script file="Addon.lua"/>
     <Script file="Debug.lua"/>
     <Script file="Data.lua"/>
+    <Script file="Food.lua"/>
     <Script file="Wire.lua"/>
     <Script file="Plan.lua"/>
     <Script file="Coverage.lua"/>

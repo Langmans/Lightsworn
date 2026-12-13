@@ -183,7 +183,8 @@
 ---@field SomeNames fun(names: string[]): string
 ---@field SUPPLY_MODE_ORDER string[]
 ---@field supplyModes table<string, string>
----@field CanTellGap fun(self: Addon, gap: AddonGap): boolean
+---@field IsWeakFood fun(aura: AuraData, unit: string): boolean
+---@field CanTellGapfun(self: Addon, gap: AddonGap): boolean
 ---@field TellGap fun(self: Addon, gap: AddonGap)
 ---@field AtReadyCheck fun(): boolean
 ---@field WithIcon fun(icon: string|number|nil, text: string): string
@@ -363,6 +364,7 @@
 ---@field ranks number[]
 ---@field greater number[] the ones for the group
 ---@field mana? boolean only for who has mana
+---@field weak? string the key for one that is too little for their level
 ---@field rare? boolean not every one of the class can give it: it shows once somebody has it
 ---@field brief? boolean it lasts too short to ask for more time at a ready check
 

@@ -1,8 +1,8 @@
 local _, ns = ...
 
--- Which blessings, and which buffs of other classes, the group's members have and when they run out. Forever hides buffs from addons at
--- times (secret values, in combat and in battlegrounds): then the last ones read stand, and they
--- still run out on time.
+-- Which blessings and other buffs the group's members have, and when they run out. Forever hides buffs
+-- from addons at times (secret values, in combat and in battlegrounds): then the last ones read stand,
+-- and they still run out on time.
 
 ---@type Addon
 local Addon = ns
@@ -37,6 +37,7 @@ function Addon.ReadAuras(unit, filter, keyBySpell)
         local key = keyBySpell[
             aura.spellId --[[@as number]]
         ]
+        if key == "food" and Addon.IsWeakFood(aura, unit) then key = Addon.otherDefs.food.weak end
         if key then
             found[key] = Addon.Readable(aura.expirationTime) and aura.expirationTime or 0
             if Addon.Readable(aura.sourceUnit) then Addon:SeenFrom(aura.sourceUnit, key, unit) end

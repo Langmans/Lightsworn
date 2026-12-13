@@ -47,7 +47,9 @@ local function Count(gap, member, now)
         local expires = buffs[gap.key]
         if expires > 0 and (not gap.expires or expires < gap.expires) then gap.expires = expires end
     else
-        gap.missing[#gap.missing + 1] = Addon.ShortName(member.name)
+        local name = Addon.ShortName(member.name)
+        if def.weak and Addon.Coverage.Has(buffs, def.weak, now) then name = L.GAP_WEAK:format(name) end
+        gap.missing[#gap.missing + 1] = name
     end
 end
 

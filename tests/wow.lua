@@ -405,6 +405,7 @@ function NewClient(opts)
                 auraInstanceID = id,
                 expirationTime = unit.buffs[id],
                 sourceUnit = unit.sources and unit.sources[id],
+                points = unit.points and unit.points[id],
             }
         end,
     }

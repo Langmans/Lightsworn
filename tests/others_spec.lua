@@ -2,7 +2,8 @@
 -- and in a toast at a ready check.
 
 local FORTITUDE, PRAYER, WILD, INTELLECT = 1243, 21562, 1126, 1459
-local SPIRIT, SHADOW, FLASK, WELL_FED = 14752, 976, 17626, 19705
+local SPIRIT, SHADOW, FLASK = 14752, 976, 17626
+local WELL_FED, WELL_FED_55, STAMINA_FOOD, FISHING_FOOD = 19705, 1225778, 1248406, 1249521
 
 describe("what other classes give", function()
     local client, Addon, engine, window
@@ -99,7 +100,7 @@ describe("what other classes give", function()
             assert.are.equal("Flask", box("flask").who.text)
             assert.are.equal("0/3", box("flask").count.text)
             assert.are.equal("Food", box("food").who.text)
-            client:buff("raid2", FLASK, 7200):buff("raid2", WELL_FED, 900)
+            client:buff("raid2", FLASK, 7200):buff("raid2", WELL_FED_55, 900)
             assert.are.equal("1/3", box("flask").count.text)
             assert.are.equal("1/3", box("food").count.text)
             Addon.db.profile.supplies = "never"
@@ -149,11 +150,47 @@ describe("what other classes give", function()
             assert.are.same({ { "[Lightsworn] Missing Flask: Aldo, Wyn", "RAID" } }, client.said)
         end)
 
+        describe("of food", function()
+            ---Wyn eats, at a level: what the box says of Wyn, "" when it is fine.
+            local function eats(spell, amount, level)
+                start({}, {})
+                client:group({ { name = "Wyn", class = "WARRIOR", level = level } }, true)
+                client:buff("raid1", WELL_FED_55, 900)
+                client.units.raid2.points = { [spell] = amount and { amount } }
+                client:buff("raid2", spell, 900)
+                return table.concat(box("food").gap.missing)
+            end
+
+            it("does not count what is far below their level, and says so", function()
+                assert.are.equal("Wyn (weak)", eats(STAMINA_FOOD, 10), "asks level 25")
+                assert.are.equal("", eats(STAMINA_FOOD, 15), "asks level 35")
+                assert.are.equal("", eats(STAMINA_FOOD, 20))
+                assert.are.equal("", eats(STAMINA_FOOD, 10, 50))
+                assert.are.equal("", eats(STAMINA_FOOD, 1, 20))
+            end)
+
+            it("knows food whose buff is always the same by that", function()
+                assert.are.equal("Wyn (weak)", eats(WELL_FED))
+                assert.are.equal("", eats(WELL_FED, nil, 20))
+                assert.are.equal("", eats(WELL_FED_55))
+            end)
+
+            it("never counts what helps nobody fight", function()
+                assert.are.equal("Wyn (weak)", eats(FISHING_FOOD, 8))
+                assert.are.equal("Wyn (weak)", eats(FISHING_FOOD, 8, 10))
+            end)
+
+            it("counts it when the client doesn't say how strong it is", function()
+                assert.are.equal("", eats(STAMINA_FOOD))
+                assert.are.equal("", eats(STAMINA_FOOD, SECRET))
+            end)
+        end)
+
         it("is in the ready check's toast, however little is left of the food", function()
             start({ { name = "Wyn", class = "WARRIOR" } })
             client:group({ { name = "Wyn", class = "WARRIOR" } }, true)
             finish()
-            client:buff("raid1", FLASK, 7200):buff("raid1", WELL_FED, 60)
+            client:buff("raid1", FLASK, 7200):buff("raid1", WELL_FED_55, 60)
             local toast = check()
             assert.are.equal("Flask: Wyn; Food: Wyn", toast.text)
             assert.is_nil(toast.hint, "nobody to whisper")
