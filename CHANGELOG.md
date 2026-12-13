@@ -37,5 +37,5 @@
 - Classic Era: a Feral druid, Enhancement shaman or Protection or Retribution paladin gets Might first there too, when
   you both have an addon with LibClassicInspector, such as TacoTip.
 - ElvUI's look when ElvUI is loaded, and an option to switch that off.
-- In English and German.
+- In English, German, French, Spanish, Russian and Korean.
 - WoW: Forever and Classic Era.

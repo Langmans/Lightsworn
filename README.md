@@ -298,8 +298,8 @@ kind of moment happens it says so in chat and takes one screenshot.
 
 ### Translations
 
-A file per language in `Locales/`; German so far, English for the rest. `enUS.lua` says above each string where it
-shows and what its placeholders hold. `tests/locales_spec.lua` checks that a translation has every string, with the same
+A file per language in `Locales/`: German, French, Spanish, Russian and Korean, and English for the rest. No native
+speaker went over them yet, so corrections are welcome. `enUS.lua` says above each string where it shows and what its placeholders hold. `tests/locales_spec.lua` checks that a translation has every string, with the same
 placeholders in the same order. For another language: copy `deDE.lua`, change the language in its `NewLocale`, and add it
 to both `.toc` files and to the list in the spec. What other players read in the chat is in the language of who sends it.
 
