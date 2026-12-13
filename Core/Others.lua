@@ -24,12 +24,13 @@ local gaps = {}
 local function Reset(key)
     local gap = pool[key]
     if not gap then
-        gap = { key = key, missing = {}, extra = 0 } --[[@as AddonGap]]
+        gap = { key = key, missing = {}, instead = {}, extra = 0 } --[[@as AddonGap]]
         pool[key] = gap
     end
     wipe(gap.missing)
+    wipe(gap.instead)
     gap.have, gap.total, gap.unknown = 0, 0, 0
-    gap.seen, gap.expires, gap.giver = false, nil, nil
+    gap.seen, gap.expires, gap.giver, gap.yours = false, nil, nil, nil
     return gap
 end
 
@@ -43,12 +44,21 @@ local function Count(gap, member, now)
     if def.mana and Addon.NO_MANA[member.class] then return end
     local Coverage, buffs = Addon.Coverage, Addon.buffs[member.name]
     gap.seen = gap.seen or Coverage.Has(buffs, gap.key, now) == true
-    if Coverage.Tally(gap, buffs, gap.key, now + (def.brief and 0 or Addon:Lasting(0))) ~= false then return end
+    local texts = Addon.supplies[member.name] or NONE
+    if Coverage.Tally(gap, buffs, gap.key, now + (def.brief and 0 or Addon:Lasting(0))) ~= false then
+        if member.name == Addon.player then gap.yours = texts[gap.key] end
+        return
+    end
     local name = Addon.ShortName(member.name)
+    ---@type string?
+    local instead
     for flaw, key in pairs(def.flawed or NONE) do
-        if Coverage.Has(buffs, key, now) then name = L["GAP_" .. flaw:upper()]:format(name) end
+        if Coverage.Has(buffs, key, now) then
+            name, instead = L["GAP_" .. flaw:upper()]:format(name), texts[key]
+        end
     end
     gap.missing[#gap.missing + 1] = name
+    gap.instead[#gap.missing] = instead
 end
 
 ---Whether the settings want it here.

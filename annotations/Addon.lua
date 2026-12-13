@@ -184,6 +184,7 @@
 ---@field SUPPLY_MODE_ORDER string[]
 ---@field supplyModes table<string, string>
 ---@field FlawOf fun(aura: AuraData, unit: string): string?
+---@field SupplyText fun(aura: AuraData): string
 ---@field CanTellGapfun(self: Addon, gap: AddonGap): boolean
 ---@field TellGap fun(self: Addon, gap: AddonGap)
 ---@field AtReadyCheck fun(): boolean
@@ -357,6 +358,8 @@
 ---What isn't a blessing, and who in the group misses it.
 ---@class AddonGap: AddonCount
 ---@field missing string[] their short names
+---@field instead table<number, string> by the place in missing: the flask or food they do have, that doesn't count
+---@field yours? string what your own flask or food is, when it counts
 ---@field seen boolean somebody has it, however short it still lasts
 ---@field giver? string a player who can cast it, somebody else than you if there is one; none for a flask or food
 
@@ -545,6 +548,7 @@
 ---@field wishes AddonWishes
 ---@field others boolean what other classes give shows too
 ---@field supplies string an Addon.supplyModes value: when who has no flask or food shows
+---@field foodBehind number how many levels below somebody's own their food may be
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean

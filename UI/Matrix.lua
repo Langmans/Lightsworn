@@ -464,12 +464,27 @@ local function HideFrom(list, from)
     end
 end
 
----Who misses what another class gives.
+-- Who has nothing at all, while a tooltip is made.
+---@type string[]
+local without = {}
+
+---Who misses what another class gives, or a flask or food; with what they have instead, and what yours is.
 ---@param box AddonOtherFrame
 local function ShowOtherTooltip(box)
     local gap = box.gap
     Addon.OpenTooltip(box.frame, Addon.OtherName(box.key))
-    GameTooltip:AddLine(#gap.missing > 0 and table.concat(gap.missing, ", ") or L.GAP_NONE, 1, 1, 1, true)
+    wipe(without)
+    for index, name in ipairs(gap.missing) do
+        if not gap.instead[index] then without[#without + 1] = name end
+    end
+    if #gap.missing == 0 or #without > 0 then
+        GameTooltip:AddLine(#without > 0 and table.concat(without, ", ") or L.GAP_NONE, 1, 1, 1, true)
+    end
+    for index, name in ipairs(gap.missing) do
+        local instead = gap.instead[index]
+        if instead then GameTooltip:AddDoubleLine(name, instead, 1, 1, 1, 0.8, 0.8, 0.8) end
+    end
+    if gap.yours then GameTooltip:AddDoubleLine(L.GAP_YOURS, gap.yours, 1, 1, 1, 0.8, 0.8, 0.8) end
     if Addon:CanTellGap(gap) then
         Addon.AddHint(gap.giver and L.GAP_HINT:format(Addon.ShortName(gap.giver)) or L.GAP_HINT_GROUP)
     end

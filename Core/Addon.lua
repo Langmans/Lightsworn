@@ -97,6 +97,7 @@ local DEFAULTS = {
         answer = true,
         others = true,
         supplies = Addon.supplyModes.raid,
+        foodBehind = 25,
         bar = Addon.barModes.group,
         barLocked = false,
         barFade = false,

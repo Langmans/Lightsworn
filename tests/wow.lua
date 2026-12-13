@@ -47,6 +47,7 @@ local SPELLS = {
     [976] = { "Shadow Protection", { 976, 10957, 10958 } },
     -- What you bring yourself.
     [17626] = { "Flask of the Titans", { 17626 } },
+    [17628] = { "Supreme Power", { 17628 } },
     [19705] = { "Well Fed", { 19705 } },
     [430] = { "Drink", { 430 } },
     [433] = { "Food", { 433 } },

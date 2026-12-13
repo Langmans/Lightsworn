@@ -26,6 +26,19 @@ local function get(path)
 end
 
 describe("the options", function()
+    it("say what food the levels below your own come down to, unless flasks and food never show", function()
+        local client = NewClient():login()
+        local path = { "general", "foodBehind" }
+        local option = at(path)
+        assert.are.equal(25, get(path))
+        assert.truthy(option.desc():find("at your level, 60, that is food of level 35 and up", 1, true))
+        set(path, 60)
+        assert.truthy(option.desc():find("food of level 1 and up", 1, true))
+        assert.is_false(option.disabled())
+        client.Addon.db.profile.supplies = "never"
+        assert.is_true(option.disabled())
+    end)
+
     it("are pages in the game's settings", function()
         local client = NewClient():login()
         local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Profiles" }

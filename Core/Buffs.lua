@@ -12,12 +12,17 @@ local READ_DELAY = 0.2 -- seconds to gather a burst of UNIT_AURA into one read
 ---Player -> blessing or other buff -> when it runs out, 0 for never. No entry for a player never read.
 ---@type table<string, table<string, number>>
 Addon.buffs = {}
+---Player -> what they have of flasks and food, by the same keys -> what it is, for a tooltip.
+---@type table<string, table<string, string>>
+Addon.supplies = {}
 
 -- The members to read, and what is being read.
 ---@type table<AddonMember, boolean>
 local changed = {}
 ---@type table<string, number>
 local found = {}
+---@type table<string, string>
+local texts = {}
 
 ---Reads a unit's buffs: key -> when it runs out, in a table the next call uses again. nil when the
 ---client won't say.
@@ -27,6 +32,7 @@ local found = {}
 ---@return table<string, number>?
 function Addon.ReadAuras(unit, filter, keyBySpell)
     wipe(found)
+    wipe(texts)
     local index = 1
     while true do
         -- The client may also refuse the call outright.
@@ -39,7 +45,10 @@ function Addon.ReadAuras(unit, filter, keyBySpell)
         ]
         local def = key and Addon.otherDefs[key]
         local flawed = def and def.flawed
-        if flawed then key = flawed[Addon.FlawOf(aura, unit) or ""] or key end
+        if flawed then
+            key = flawed[Addon.FlawOf(aura, unit) or ""] or key
+            texts[key] = Addon.SupplyText(aura)
+        end
         if key then
             found[key] = Addon.Readable(aura.expirationTime) and aura.expirationTime or 0
             if Addon.Readable(aura.sourceUnit) then Addon:SeenFrom(aura.sourceUnit, key, unit) end
@@ -48,26 +57,29 @@ function Addon.ReadAuras(unit, filter, keyBySpell)
     end
 end
 
----The table with `found` in it instead of what it had.
----@param buffs table<string, number>? nil for a new one
----@return table<string, number>
-local function Keep(buffs)
-    buffs = wipe(buffs or {})
-    for key, expires in pairs(found) do
-        buffs[key] = expires
+---A table with what was just read in it instead of what it had.
+---@generic T
+---@param kept table<string, T>? nil for a new one
+---@param read table<string, T> `found` or `texts`
+---@return table<string, T>
+local function Keep(kept, read)
+    kept = wipe(kept or {})
+    for key, value in pairs(read) do
+        kept[key] = value
     end
-    return buffs
+    return kept
 end
 
 ---Reads the members whose buffs changed. One out of sight keeps what they had.
 function Addon:ReadBuffs()
     for member in pairs(changed) do
         if UnitIsVisible(member.unit) and self.ReadAuras(member.unit, "HELPFUL", self.buffBySpell) then
-            self.buffs[member.name] = Keep(self.buffs[member.name])
+            self.buffs[member.name] = Keep(self.buffs[member.name], found)
+            self.supplies[member.name] = Keep(self.supplies[member.name], texts)
         end
         -- Another paladin's aura is on you as well; PLAYER leaves only what you cast.
         if member.name == self.player and self.ReadAuras("player", "HELPFUL|PLAYER", self.ownBySpell) then
-            self.ownBuffs = Keep(self.ownBuffs)
+            self.ownBuffs = Keep(self.ownBuffs, found)
         end
     end
     wipe(changed)

@@ -242,6 +242,79 @@ describe("what other classes give", function()
             end)
         end)
 
+        describe("in the tooltip", function()
+            ---The tooltip's lines under its title, without icons.
+            local function lines(key)
+                client:run(box(key).frame, "OnEnter")
+                local texts = {}
+                for index = 2, #client.tooltipLines do
+                    texts[#texts + 1] = table.concat(client.tooltipLines[index], ": "):gsub("|T.-|t ", "")
+                end
+                return texts
+            end
+            local HINT = "Click: tell the group."
+            before_each(function()
+                start({}, {})
+                client:group({ { name = "Wyn", class = "WARRIOR" }, { name = "Bo", class = "MAGE" } }, true)
+            end)
+
+            it("says what food they have instead, and yours", function()
+                client.units.raid1.points = { [STAMINA_FOOD] = { 20 } }
+                client.units.raid2.points = { [STAMINA_FOOD] = { 5 } }
+                client:buff("raid1", STAMINA_FOOD, 900):buff("raid2", STAMINA_FOOD, 900)
+                assert.are.same(
+                    { "Bo", "Wyn (weak): Stamina, level 15", "Yours: Stamina, level 45", HINT },
+                    lines("food")
+                )
+                client:buff("raid3", FISHING_FOOD, 900)
+                assert.are.same({
+                    "Wyn (weak): Stamina, level 15",
+                    "Bo (wrong kind): Fishing",
+                    "Yours: Stamina, level 45",
+                    HINT,
+                }, lines("food"))
+            end)
+
+            it("says which flask it is", function()
+                client:buff("raid1", FLASK, 7200):buff("raid2", 17628, 7200):buff("raid3", FLASK, 7200)
+                assert.are.same(
+                    { "Wyn (wrong kind): Supreme Power", "Yours: Flask of the Titans", HINT },
+                    lines("flask")
+                )
+                client:buff("raid2", 17628, 0):buff("raid2", FLASK, 7200)
+                assert.are.same({ "Everybody has it.", "Yours: Flask of the Titans" }, lines("flask"))
+            end)
+
+            it("names everything food can give", function()
+                local WellFed = LibStub("LibWellFed-1.0")
+                for spellID, kind in pairs(WellFed:GetBuffs()) do
+                    if kind == "food" then
+                        -- A text that isn't there gives its own key.
+                        local key = "STAT_" .. WellFed:GetStat(spellID):upper()
+                        assert.are_not.equal(key, Addon.L[key])
+                    end
+                end
+            end)
+        end)
+
+        it("allows food as far below their level as the options say", function()
+            start({}, {})
+            client:group({ { name = "Wyn", class = "WARRIOR" } }, true)
+            client.units.raid2.points = { [STAMINA_FOOD] = { 10 } }
+            client:buff("raid1", WELL_FED_55, 900):buff("raid2", STAMINA_FOOD, 900)
+            local function missing()
+                client:advance(0.5)
+                return table.concat(box("food").gap.missing)
+            end
+            assert.are.equal("Wyn (weak)", missing(), "of level 25")
+            Addon.db.profile.foodBehind = 35
+            Addon:ApplySettings()
+            assert.are.equal("", missing())
+            Addon.db.profile.foodBehind = 5
+            Addon:ApplySettings()
+            assert.are.equal("Wyn (weak)", missing())
+        end)
+
         describe("of food", function()
             ---Wyn eats, at a level: what the box says of Wyn, "" when it is fine.
             local function eats(spell, amount, level)

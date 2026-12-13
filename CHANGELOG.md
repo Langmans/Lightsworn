@@ -24,6 +24,8 @@
 - At a ready check whatever has less than ten minutes left is needed, and other tanks without Righteous Fury are named.
 - Who misses Fortitude, Mark of the Wild, Arcane Intellect, Divine Spirit or Shadow Protection, in the window and at a
   ready check, with a whisper to who gives it; and in a raid who has no flask or food that is worth it for their class, specialization and level.
+- The tooltip of Flask and Food says what somebody has when it doesn't count, with the level of the food, and what
+  yours is. An option sets how many levels below somebody's own their food may be.
 - For a raid leader of any class too: the window and the toasts at a ready check need no paladin.
 - Your Symbols of Kings on the bar, a toast in town when there are few, and buying them at a vendor if you want.
 - A tour that points at what to click, offered the first time the window opens, and a guide to read.

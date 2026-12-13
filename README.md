@@ -98,8 +98,9 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   it for less than the minutes you set.
 - **Flasks and food:** in a raid the same line says who has no flask and who has not eaten, and so does the toast
   at a ready check. A click in the window tells the group. The options can show it always or never.
-  Food far below somebody's level doesn't count: at 60 it takes food of level 35 or more. Who had less is named
-  with *(weak)*. A flask or food that does nothing for a class doesn't count either, such as Supreme Power on a
+  Food far below somebody's level doesn't count: at 60 it takes food of level 35 or more, and an option sets how
+  many levels below is fine. Who had less is named with *(weak)*, and the tooltip says what they had, such as
+  *Stamina, level 15*, and what yours is. A flask or food that does nothing for a class doesn't count either, such as Supreme Power on a
   warrior, or what only helps you fish: that is *(wrong kind)*. It goes by somebody's specialization too, when an
   addon of theirs tells it: spell damage is wrong for a healer, healing for a Shadow priest. On Forever that is
   Lightsworn, or another with LibSpecialization. On Classic Era you both need an addon with LibClassicInspector,
@@ -147,7 +148,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; blessings for single players; answering !bless; the buffs of other classes; when flasks and food show; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; blessings for single players; answering !bless; the buffs of other classes; when flasks and food show, and how many levels too low the food may be; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 
 **Bar** says when it shows, what it casts and how it looks:
 

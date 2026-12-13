@@ -106,6 +106,10 @@ function Addon:ApplySettings()
     self:PlaceWindow()
     self:BarMoved()
     self:ApplyMinimapButton()
+    -- Whether food is enough was settled when it was read.
+    for _, member in ipairs(self.members) do
+        self:BuffsChanged(member)
+    end
     self:UpdateMatrix()
     self:Remind()
 end
@@ -464,6 +468,23 @@ local function GeneralOptions()
                 name = L.SUPPLIES,
                 desc = L.SUPPLIES_DESC,
                 order = 3.3,
+            }),
+            foodBehind = Setting({
+                type = "range",
+                name = L.FOOD_BEHIND,
+                ---@return string
+                desc = function()
+                    local level = UnitLevel("player")
+                    return L.FOOD_BEHIND_DESC:format(level, math.max(1, level - Addon.db.profile.foodBehind))
+                end,
+                order = 3.4,
+                min = 5,
+                max = 60,
+                step = 5,
+                ---@return boolean
+                disabled = function()
+                    return Addon.db.profile.supplies == Addon.supplyModes.never
+                end,
             }),
             elvui = LookOption(),
             windowBox = Box(L.WINDOW, 6, {

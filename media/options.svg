@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 544" width="900" height="544" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
-  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, blessings for single players, answering !bless, the buffs of other classes, when flasks and food show, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
+  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, blessings for single players, answering !bless, the buffs of other classes, when flasks and food show, how many levels too low the food may be, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -51,6 +51,9 @@
     <use href="#checked" x="32" y="196"/><text class="white" x="52" y="207">Buffs of other classes</text>
     <text class="gold" x="32" y="230">Flasks and food</text>
     <use href="#dropdown" x="30" y="235"/><text class="white right" x="170" y="250">In a raid</text>
+    <text class="gold mid" x="298" y="230">Levels food may be below</text>
+    <use href="#slider" x="216" y="236"/><use href="#thumb" x="272" y="234"/>
+    <text class="white" x="217" y="262">5</text><text class="white mid" x="298" y="262">25</text><text class="white right" x="379" y="262">60</text>
 
     <text class="gold" x="38" y="280">Window</text>
     <rect class="group" x="28" y="286" width="504" height="60"/>
@@ -88,9 +91,10 @@
     <text class="noteHead" y="300">Flasks and food</text>
     <text class="note" y="315">Who has none, in the window and at a</text>
     <text class="note" y="329">ready check: in a raid, always, or never.</text>
+    <text class="note" y="343">At 25, a level 60 needs food of level 35.</text>
 
-    <text class="noteHead" y="368">Not a paladin?</text>
-    <text class="note" y="383">Then Free assign, !bless and the Bar page</text>
-    <text class="note" y="397">are not there.</text>
+    <text class="noteHead" y="376">Not a paladin?</text>
+    <text class="note" y="391">Then Free assign, !bless and the Bar page</text>
+    <text class="note" y="405">are not there.</text>
   </g>
 </svg>
