@@ -14,11 +14,42 @@ local barModes = Addon.barModes
 
 local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 13, 34, 3
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
+local FADE_DELAY, FADE_TIME = 1, 0.5 -- seconds
 local DARK = 0.4 -- an icon whose square casts nothing, as dark as an unusable one on an action bar
 
 ---Opens the tooltip of the square under the mouse; nil when it is on none.
 ---@type fun()?
 local ShowHovered
+
+---Lets the bar fade out while nothing on it asks for you, and has it back at once when something does.
+---@param over boolean the mouse is on it, or it is held
+local function UpdateFade(over)
+    local bar = Addon.bar
+    local calm = bar.calm and not over and not bar.own.social.frame:IsShown()
+    local faded = Addon.db.profile.barFade and calm and bar.frame:IsVisible() --[[@as boolean]]
+    if faded == bar.faded then return end
+    bar.faded = faded
+    if faded then
+        bar.fade:Play()
+    else
+        bar.fade:Stop()
+        bar.frame:SetAlpha(1)
+    end
+end
+
+---The bar's way out: a moment after the mouse left it or the last cast landed.
+---@param frame Frame
+---@return AnimationGroup
+local function NewFade(frame)
+    local group = frame:CreateAnimationGroup()
+    group:SetToFinalAlpha(true)
+    local alpha = group:CreateAnimation("Alpha")
+    alpha:SetFromAlpha(1)
+    alpha:SetToAlpha(0)
+    alpha:SetStartDelay(FADE_DELAY)
+    alpha:SetDuration(FADE_TIME)
+    return group
+end
 
 ---Lets the handle above the bar be seen while the mouse is on either, out of combat and unless locked.
 ---Unseen it is still there, or it would not notice the mouse, but clicks go through it. It stays while
@@ -32,6 +63,7 @@ local function UpdateHandle()
     bar.handle:SetShown(usable)
     bar.handle:SetAlpha(seen and 1 or 0)
     bar.handle:SetMouseClickEnabled(seen)
+    UpdateFade(over)
 end
 
 ---The mouse left a part of the bar.
@@ -402,6 +434,8 @@ local function LayOut(bar)
     ---@type AddonSquare?, string?, number
     local urgent, unit, most = mine, mine and "player", mine and math.huge or 0
     bar.count = #Addon.coverage.rows
+    -- Nothing of yours is missing, also with who is out of reach now.
+    bar.calm = mine == nil
     for index, data in ipairs(Addon.coverage.rows) do
         local row = bar.rows[index]
         if not row then
@@ -436,7 +470,8 @@ local function LayOut(bar)
             local member = SetCasts(square, cell.mine)
             Skin.Border(square.frame, cell.mine)
             square.frame:Show()
-            local needing = member and Needing(cell) or 0
+            local needing = cell.mine and Needing(cell) or 0
+            if needing > 0 then bar.calm = false end
             if member and needing > most then
                 urgent, unit, most = square, member.unit, needing
             end
@@ -552,6 +587,8 @@ local function UseDragging(bar)
         Addon.stranger = nil
         bar.own.social.frame:Hide()
         bar.frame:SetShown(Wanted())
+        bar.calm = false
+        UpdateFade(false)
     end)
 end
 
@@ -599,6 +636,9 @@ function Addon:SetupBar()
         frame = frame,
         handle = handle,
         grip = Skin.Grip(handle),
+        fade = NewFade(frame),
+        calm = false,
+        faded = false,
         bless = bless,
         own = NewOwnRow(frame),
         rows = {},

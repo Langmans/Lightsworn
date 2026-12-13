@@ -81,6 +81,7 @@ local DEFAULTS = {
         answer = true,
         bar = Addon.barModes.group,
         barLocked = false,
+        barFade = false,
         glow = true,
         elvui = true,
         windowScale = 1,

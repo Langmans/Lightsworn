@@ -451,6 +451,9 @@
 ---@field moving boolean being dragged
 ---@field touring boolean shown for the tour, with its handle
 ---@field glowing? Button
+---@field calm boolean nothing on it needs a cast from you; never in combat
+---@field fade AnimationGroup
+---@field faded boolean it fades out, or has
 
 ---A frame's saved place; every field falls back to a default.
 ---@class AddonPlace
@@ -465,6 +468,7 @@
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
+---@field barFade boolean out of sight while nothing needs a cast
 ---@field glow boolean
 ---@field elvui boolean ElvUI's look, when it is loaded
 ---@field windowScale number

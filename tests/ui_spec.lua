@@ -753,6 +753,73 @@ describe("the bar", function()
     end)
 end)
 
+describe("the bar that fades out", function()
+    local client, Addon, bar
+
+    before_each(function()
+        client = NewClient({ known = { 19740, 465 } }):login()
+        Addon = client.Addon
+        bar = Addon.bar
+        Addon.db.profile.bar, Addon.db.profile.barFade = "always", true
+        Addon:SetBlessing(ME, "PALADIN", "might")
+        Addon:ApplySettings()
+        client:advance(1)
+    end)
+    local function bless()
+        client:buff("player", 19740, 300):advance(1)
+    end
+
+    it("goes when nothing needs a cast, and comes back when something does", function()
+        assert.is_false(bar.faded, "might is missing")
+        bless()
+        assert.is_true(bar.faded)
+        Addon:SetAura(ME, "devotion")
+        client:advance(1)
+        assert.is_false(bar.faded, "your aura is off")
+        assert.are.equal(1, bar.frame.alpha)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("stays when the option is off", function()
+        Addon.db.profile.barFade = false
+        bless()
+        assert.is_false(bar.faded)
+    end)
+
+    it("is there under the mouse, in combat and in the tour", function()
+        bless()
+        client.mouseOver = bar.frame
+        client:run(bar.frame, "OnEnter")
+        assert.is_false(bar.faded)
+        client.mouseOver = nil
+        client:run(bar.frame, "OnLeave")
+        assert.is_true(bar.faded)
+        client:combat(true)
+        assert.is_false(bar.faded)
+        client:combat(false):advance(1)
+        assert.is_true(bar.faded)
+        Addon:TourBar(true)
+        assert.is_false(bar.faded)
+        Addon:TourBar(false)
+        assert.is_true(bar.faded)
+    end)
+
+    it("is there for somebody outside the group", function()
+        bless()
+        client:target({ name = "Ann", surname = "Far", class = "WARRIOR", level = 60 })
+        client:advance(1)
+        assert.is_not_nil(Addon.stranger)
+        assert.is_false(bar.faded)
+    end)
+
+    it("starts over when it was hidden meanwhile", function()
+        bless()
+        Addon.db.profile.bar = "never"
+        Addon:ApplySettings()
+        assert.is_false(bar.faded)
+    end)
+end)
+
 describe("the look", function()
     it("is ElvUI's when it is there", function()
         local client, Addon = start({ elvui = true })
