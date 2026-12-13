@@ -25,6 +25,7 @@ L.OPTIONS = "Options"
 -- The button that is there when a paladin without an addon has something new to hear; its tooltip shows
 -- the texts, then this line.
 L.WHISPER = "Whisper"
+L.WHISPER_IN = "Whisper (%d)"
 L.WHISPER_HINT = "Click: tell the paladins without an addon what they give."
 -- What such a whisper begins with: %s is the addon's name. Then who gets which blessing, "Might to
 -- Warrior, Rogue; Wisdom to Priest": the blessing, then a class or player.
@@ -264,7 +265,10 @@ L.FREE_ASSIGN_DESC =
 L.TELL_CHANGES = "Say changes in the chat"
 L.TELL_CHANGES_DESC = "A line in your own chat when somebody else changed the assignments, with what is new. Nobody else sees it."
 L.TELL_DELAY = "Wait (seconds)"
-L.TELL_DELAY_DESC = "How long nothing has to change before the line comes, so that a round of changes gives one line."
+L.TELL_DELAY_DESC = "How long nothing has to change before this goes out, so that a round of changes makes one message."
+L.AUTO_WHISPER = "Whisper who has no addon"
+L.AUTO_WHISPER_DESC =
+    "After your changes, paladins without an addon are whispered what is new in their part. The Whisper button counts down meanwhile; a click sends it at once."
 L.TELL_MODE_MINE = "To my part"
 L.TELL_MODE_ALL = "To everybody's"
 L.TELL_MODE_NEVER = "Never"

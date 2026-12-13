@@ -585,7 +585,14 @@ function Addon:UpdateMatrix()
     y = FillOthers(window, y, #columns)
     window.frame:SetSize(width, -y + 2 * PAD + BUTTON_HEIGHT)
     window.buttons.chat:SetShown(self.Channel() ~= nil and not self.ChatClosed())
-    window.buttons.whisper:SetShown(self:HasNews())
+    self:UpdateWhisperButton()
+end
+
+---Shows the whisper button while there is something to say, with the seconds until it goes by itself.
+function Addon:UpdateWhisperButton()
+    local button, left = self.window.buttons.whisper, self.WhisperIn()
+    button:SetShown(self:HasNews())
+    button:SetText(left and L.WHISPER_IN:format(left) or L.WHISPER)
 end
 
 ---A button at the bottom, next to the one before.

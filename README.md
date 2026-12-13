@@ -34,6 +34,7 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   under their name and what their level gives them (a talent's blessing once somebody has it). Assign
   them like the others; Auto-assign does. As leader or assistant you then get a **Whisper** button: one
   click tells each of them their part, and it comes back only when there is something new.
+  An option has it go by itself, ten seconds after your last change (to set); the button counts down meanwhile.
 - **!bless:** a paladin of the group who says this, in a whisper to you or in the group's chat, gets
   their part whispered back. In the group's chat one of you answers: of the paladins with an addon the
   leader, else an assistant, else the first by name. The options can switch it off.
@@ -163,7 +164,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; whose changes the chat tells, and after how long; blessings for single players; answering !bless; the buffs of other classes; who has no boss mod in a raid; whose gear needs repairs, and under how many percent; when flasks and food show, and how many levels too low the food may be; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; whose changes the chat tells, and after how long; whispering paladins without an addon by itself; blessings for single players; answering !bless; the buffs of other classes; who has no boss mod in a raid; whose gear needs repairs, and under how many percent; when flasks and food show, and how many levels too low the food may be; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 
 **Bar** says when it shows, what it casts and how it looks:
 

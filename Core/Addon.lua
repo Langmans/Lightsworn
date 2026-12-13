@@ -97,6 +97,8 @@ local DEFAULTS = {
         freeMode = Addon.freeModes.party,
         tellChanges = Addon.tellModes.mine,
         tellDelay = 2,
+        autoWhisper = false,
+        whisperDelay = 10,
         soloAssign = true,
         -- single: on Era the plain blessing is over in five minutes.
         wishes = { first = {}, never = {}, single = not Addon.isEra },
@@ -225,6 +227,7 @@ function Addon:PlanChanged(byGroup)
     self:NotePicks(byGroup or false)
     self.db.char.aura = self.me and self.me.aura
     self:SendMessage(self.messages.planChanged)
+    self:DelayWhisper(byGroup)
     self:QueueRefresh()
 end
 

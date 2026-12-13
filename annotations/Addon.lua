@@ -144,6 +144,10 @@
 ---@field News fun(self: Addon, name: string): string[]?
 ---@field HasNews fun(self: Addon): boolean
 ---@field WhisperNews fun(self: Addon)
+---@field DelayWhisper fun(self: Addon, byGroup: boolean?)
+---@field WhisperIn fun(): number?
+---@field CountDown fun(self: Addon)
+---@field UpdateWhisperButton fun(self: Addon)
 ---@field TellPart fun(self: Addon, name: string, target: string)
 ---@field OnChat fun(self: Addon, event: string, text: string, sender: string)
 ---@field SetupAsk fun(self: Addon)
@@ -570,6 +574,8 @@
 ---@field freeMode string an Addon.freeModes value: when anyone may change your assignments
 ---@field tellChanges string an Addon.tellModes value: whose assignments the chat says somebody else changed
 ---@field tellDelay number seconds without a change before it does
+---@field autoWhisper boolean paladins without an addon are whispered their part by itself
+---@field whisperDelay number seconds without a change before they are
 ---@field soloAssign boolean the only paladin of a group is assigned everything by itself
 ---@field wishes AddonWishes
 ---@field others boolean what other classes give shows too

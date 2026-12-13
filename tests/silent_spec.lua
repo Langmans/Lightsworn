@@ -189,6 +189,73 @@ describe("the whisper to a paladin without an addon", function()
         assert.is_true(button.shown, "came back without remembering")
     end)
 
+    describe("by itself", function()
+        local TEXT = "[Lightsworn] Please give: Might to Warrior"
+        before_each(function()
+            Addon.db.profile.autoWhisper = true
+        end)
+
+        it("goes out ten seconds after your last change, and the button counts", function()
+            Addon:SetBlessing(BO, "WARRIOR", "kings")
+            client:advance(0.5)
+            assert.are.equal("Whisper (10)", button.text)
+            client:advance(4)
+            assert.are.equal("Whisper (6)", button.text)
+            Addon:SetBlessing(BO, "WARRIOR", "might")
+            client:advance(9.5)
+            assert.are.equal("Whisper (1)", button.text)
+            assert.are.same({}, client.said)
+            client:advance(1)
+            assert.are.same({ { TEXT, "WHISPER", BO } }, client.said)
+            assert.is_false(button.shown)
+            client:advance(30)
+            assert.are.equal(1, #client.said, "once")
+        end)
+
+        it("is done when the button is pressed before", function()
+            Addon:SetBlessing(BO, "WARRIOR", "might")
+            client:advance(3)
+            assert.are.equal(1, #press())
+            Addon.db.profile.autoWhisper = false
+            Addon:SetBlessing(BO, "WARRIOR", "kings")
+            client:advance(0.5)
+            assert.are.equal("Whisper", button.text)
+            client:advance(20)
+            assert.are.equal(1, #client.said)
+        end)
+
+        it("waits as long as the options say, and stops when they switch it off", function()
+            Addon.db.profile.whisperDelay = 20
+            Addon:SetBlessing(BO, "WARRIOR", "might")
+            client:advance(15)
+            assert.are.equal("Whisper (5)", button.text)
+            Addon.db.profile.autoWhisper = false
+            client:advance(1)
+            assert.are.equal("Whisper", button.text)
+            client:advance(20)
+            assert.are.same({}, client.said)
+        end)
+
+        it("waits for the chat to open", function()
+            Addon:SetBlessing(BO, "WARRIOR", "might")
+            client.chatLocked = true
+            client:advance(20)
+            assert.are.same({}, client.said)
+            client.chatLocked = false
+            client:advance(2)
+            assert.are.equal(1, #client.said)
+        end)
+
+        it("leaves somebody else's change to them", function()
+            Addon.plan.paladins[BO].assign.WARRIOR = "might"
+            Addon:PlanChanged(true)
+            client:advance(20)
+            assert.is_true(button.shown)
+            assert.are.equal("Whisper", button.text)
+            assert.are.same({}, client.said)
+        end)
+    end)
+
     it("is the leader's to send, to who is online and while the chat is open", function()
         Addon:SetBlessing(BO, "WARRIOR", "might")
         client:advance(0.5)

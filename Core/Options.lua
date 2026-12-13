@@ -481,6 +481,27 @@ local function GeneralOptions()
                     return Addon.db.profile.tellChanges == Addon.tellModes.never
                 end,
             }),
+            -- Wide enough to leave no room for a third beside its wait.
+            autoWhisper = Setting({
+                type = "toggle",
+                name = L.AUTO_WHISPER,
+                desc = L.AUTO_WHISPER_DESC,
+                order = 3.16,
+                width = 1.5,
+            }),
+            whisperDelay = Setting({
+                type = "range",
+                name = L.TELL_DELAY,
+                desc = L.TELL_DELAY_DESC,
+                order = 3.17,
+                min = 5,
+                max = 60,
+                step = 5,
+                ---@return boolean
+                disabled = function()
+                    return not Addon.db.profile.autoWhisper
+                end,
+            }),
             others = Setting({ type = "toggle", name = L.OTHERS, desc = L.OTHERS_DESC, order = 3.2, width = "full" }),
             bossMods = Setting({
                 type = "toggle",

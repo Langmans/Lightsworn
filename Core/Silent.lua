@@ -1,13 +1,14 @@
 local _, ns = ...
 
 -- Paladins without an addon: who stays silent on PallyPower's channel is in the plan with what their
--- level lets them give, and is told their part by whisper, at the press of a button.
+-- level lets them give, and is told their part by whisper, at the press of a button or by itself.
 
 ---@type Addon
 local Addon = ns
 local L = Addon.L
 
 local SILENCE = 8 -- seconds seen online without a word; an addon speaks within three of joining
+local MOMENT = 0.05 -- seconds a timer may come early
 
 -- Since when each silent paladin has been online.
 ---@type table<string, number>
@@ -15,6 +16,9 @@ local since = {}
 -- What each was last whispered.
 ---@type table<string, string>
 local told = {}
+-- When the whisper goes out by itself; nil while it doesn't.
+---@type number?
+local whisperAt
 
 ---Fills in the highest rank a level allows of every spell. One that takes a talent stays out, unless
 ---it is there already: somebody has it from them.
@@ -177,7 +181,34 @@ end
 
 ---Whispers every paladin without an addon what is new in their part.
 function Addon:WhisperNews()
+    whisperAt = nil
     for _, name in ipairs(self.plan:Names()) do
         if self:News(name) then self:TellPart(name, name) end
     end
+end
+
+---Has the whisper go out by itself once nothing changed for a while, where the options say so. Somebody
+---else's change only makes yours wait longer: of several assistants, who hands out tells.
+---@param byGroup boolean? changed by somebody else's message
+function Addon:DelayWhisper(byGroup)
+    if not self.db.profile.autoWhisper or (byGroup and not whisperAt) then return end
+    whisperAt = GetTime() + self.db.profile.whisperDelay
+    self:CountDown()
+end
+
+---The whole seconds until the whisper goes out by itself; nil when it doesn't.
+---@return number?
+function Addon.WhisperIn()
+    return whisperAt and math.max(0, math.ceil(whisperAt - GetTime() - MOMENT))
+end
+
+---Counts down to the whisper, which waits while the chat is closed.
+function Addon:CountDown()
+    if not self.db.profile.autoWhisper then whisperAt = nil end
+    if whisperAt and whisperAt - GetTime() <= MOMENT and not self.ChatClosed() then self:WhisperNews() end
+    self:UpdateWhisperButton()
+    if not whisperAt then return end
+    -- On the whole seconds, whenever it began.
+    local left = whisperAt - GetTime()
+    self:Soon("CountDown", left > MOMENT and (left - MOMENT) % 1 + MOMENT or 1)
 end
