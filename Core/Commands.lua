@@ -76,14 +76,39 @@ local commands = {
             Addon:OpenOptions()
         end,
     },
+    {
+        word = "tutorial",
+        help = L.HELP_TUTORIAL,
+        run = function()
+            Addon:StartTutorial()
+        end,
+    },
+    {
+        word = "guide",
+        help = L.HELP_GUIDE,
+        run = function()
+            Addon:OpenGuide()
+        end,
+    },
 }
 
-function Addon:ShowHelp()
+---A line per command: how to type it and what it does.
+---@return string[]
+function Addon:CommandHelp()
+    ---@type string[]
+    local lines = {}
     local slash = "/" .. self.NAME:lower()
     for _, command in ipairs(commands) do
         local text = command.word == "" and slash or slash .. " " .. command.word
         if command.usage then text = text .. " " .. command.usage end
-        self:Print(("|cffffd200%s|r %s"):format(text, command.help))
+        lines[#lines + 1] = ("|cffffd200%s|r %s"):format(text, command.help)
+    end
+    return lines
+end
+
+function Addon:ShowHelp()
+    for _, line in ipairs(self:CommandHelp()) do
+        self:Print(line)
     end
 end
 

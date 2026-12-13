@@ -156,11 +156,18 @@ local reminders = {
     },
 }
 
+---The key that casts what is needed most, as the game writes it; nil without one.
+---@return string?
+function Addon.BlessKey()
+    local bound = GetBindingKey("CLICK " .. Addon.Global("Bless") .. ":LeftButton")
+    return bound and GetBindingText(bound) or nil
+end
+
 ---Shows a reminder's toast, with the key that casts, or where to click without one.
 ---@param reminder AddonReminder
 local function Show(reminder)
-    local bound = GetBindingKey("CLICK " .. Addon.Global("Bless") .. ":LeftButton")
-    local hint = bound and L.REMIND_KEY:format(GetBindingText(bound)) or L.REMIND_CLICK
+    local key = Addon.BlessKey()
+    local hint = key and L.REMIND_KEY:format(key) or L.REMIND_CLICK
     local toast = { key = reminder.key, source = Addon.NAME, hint = hint } --[[@as LibCheersToast]]
     reminder.Fill(toast)
     toasts:Show(toast)

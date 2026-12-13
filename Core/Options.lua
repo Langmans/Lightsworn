@@ -59,6 +59,23 @@ local function Setting(option)
     return option
 end
 
+---A button that shows how things work. The options' own window makes room for it.
+---@param name string
+---@param order number
+---@param method "StartTutorial"|"OpenGuide"
+---@return table
+local function HelpButton(name, order, method)
+    return {
+        type = "execute",
+        name = name,
+        order = order,
+        func = function()
+            LibStub("AceConfigDialog-3.0"):Close(addonName)
+            Addon[method](Addon)
+        end,
+    }
+end
+
 ---Puts the settings into effect, after a change or another profile.
 function Addon:ApplySettings()
     if self:UpdateFree() then self:SendStatus() end
@@ -325,6 +342,16 @@ local function GeneralOptions()
                             Addon:ApplySettings()
                         end,
                     },
+                },
+            },
+            helpBox = {
+                type = "group",
+                inline = true,
+                name = L.HELP,
+                order = 7,
+                args = {
+                    tour = HelpButton(L.TOUR_YES, 1, "StartTutorial"),
+                    guide = HelpButton(L.TOUR_NO, 2, "OpenGuide"),
                 },
             },
             -- Only in a copy straight from the repository (Core\Dev.lua).

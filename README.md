@@ -81,6 +81,11 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   ([LibGoThere](https://github.com/Langmans/LibGoThere-1.0) knows Shortest Path Forever, Polestar, TomTom
   and others; without one the game's own pin, or on Classic Era the zone and coordinates in the chat). With Forever's Legacy talent Reagent Economy you need none:
   the count and the toast stay away, and the bar casts greater blessings without them.
+- **New here:** the first time the window opens it asks whether you want a tour. An arrow then points at
+  what to click, from the window to the bar and your key, and goes on once you did it. Who would rather
+  read gets the guide: pages on who gets what, the window, the bar, the auras and other paladins. Both are
+  in the options and behind `/lightsworn tutorial` and `/lightsworn guide`; the `?` in the window opens the
+  guide. They come from [LibShowMe](https://github.com/Langmans/LibShowMe-1.0).
 - **ElvUI:** with ElvUI loaded, everything takes ElvUI's look.
 
 You may change your own assignments; the group's leader and assistants everyone's; and anyone those
@@ -137,6 +142,8 @@ PallyBuffs, HolyOrders and Dalorrian's Blessings & Buffs.
 | `save <name>` | saves who gives what as a setup |
 | `bar always\|group\|never` | when the bar shows |
 | `options` | opens the options |
+| `tutorial` | points at what to click, step by step |
+| `guide` | opens the guide |
 
 ## Limits of the game
 
@@ -180,6 +187,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `UI\Skin.lua` | the look, plain or ElvUI's |
 | `UI\Common.lua` | names, colours and tooltips both frames use |
 | `UI\Matrix.lua`, `UI\Bar.lua` | the window; the bar and the key |
+| `UI\Tutorial.lua`, `UI\Guide.lua` | the tour that points at what to click; the pages to read |
 
 `Data`, `Wire`, `Plan`, `Coverage` and `AutoAssign` make no game calls.
 

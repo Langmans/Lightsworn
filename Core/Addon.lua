@@ -149,6 +149,8 @@ function Addon:OnEnable()
     self:SetupReadyCheck()
     self:SetupMatrix()
     self:SetupBar()
+    self:SetupTutorial()
+    self:SetupGuide()
     for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PARTY_LEADER_CHANGED", "UNIT_CONNECTION" }) do
         self:RegisterEvent(event, "OnRosterEvent")
     end

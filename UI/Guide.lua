@@ -1,0 +1,207 @@
+local _, ns = ...
+
+-- The guide: pages that say how everything works, for who wants no tour. LibShowMe draws the window;
+-- the pages are put together when they open, so they fit this client, your key and your settings.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+
+local ICONS = Addon.ICONS
+
+---@param heading string
+---@return LibShowMeLine
+local function Heading(heading)
+    return { heading = heading }
+end
+
+---@param text string
+---@param icon string|number|nil
+---@return LibShowMeLine
+local function Line(text, icon)
+    return { text = text, icon = icon }
+end
+
+---An icon the size of the text.
+---@param icon string|number|nil
+---@return string
+local function Inline(icon)
+    return ("|T%s:14:14:0:0:64:64:5:59:5:59|t"):format(icon or 134400)
+end
+
+---A class's icon and name, in its colour.
+---@param class string
+---@return string
+local function ClassTag(class)
+    local name = Addon.ClassName(class)
+    local coords = CLASS_ICON_TCOORDS[class] --[[@as number[]?]]
+    local color = RAID_CLASS_COLORS[class] --[[@as {r: number, g: number, b: number}?]]
+    if not coords or not color then return name end
+    local left, right, top, bottom = coords[1] * 256, coords[2] * 256, coords[3] * 256, coords[4] * 256
+    return ("|TInterface\\TargetingFrame\\UI-Classes-Circles:18:18:0:0:256:256:%d:%d:%d:%d|t |cff%02x%02x%02x%s|r"):format(
+        left,
+        right,
+        top,
+        bottom,
+        color.r * 255,
+        color.g * 255,
+        color.b * 255,
+        name
+    )
+end
+
+---Blessings with their icons, in order: "Might, Kings".
+---@param order string[]
+---@return string
+local function Blessings(order)
+    ---@type string[]
+    local parts = {}
+    for _, key in ipairs(order) do
+        local def = Addon.blessingDefs[key]
+        if def and not def.optional then
+            parts[#parts + 1] = Inline(Addon.GiftIcon(def)) .. " " .. Addon.BlessingName(key)
+        end
+    end
+    return table.concat(parts, "  ")
+end
+
+---@param key string
+---@return string|number|nil
+local function BlessingIcon(key)
+    return Addon.GiftIcon(Addon.blessingDefs[key])
+end
+
+---Your key and what it does, or where to set one.
+---@return LibShowMeLine
+local function KeyLine()
+    local key = Addon.BlessKey()
+    return Line(key and L.GUIDE_KEY:format(key) or L.GUIDE_NO_KEY:format(Addon.NAME, L.BINDING_BLESS), ICONS.key)
+end
+
+---@return LibShowMeLine[]
+local function StartLines()
+    return {
+        Heading(L.GUIDE_START_GROUP),
+        Line(L.GUIDE_START_JOIN, ICONS.group),
+        Line(L.GUIDE_START_ALONE, BlessingIcon("kings")),
+        Line(L.GUIDE_START_MORE:format(Addon.NAME:lower(), L.AUTO), ICONS.window),
+        Line(L.GUIDE_START_CAST, BlessingIcon("might")),
+        KeyLine(),
+        Heading(L.GUIDE_COLORS),
+        Line(L.GUIDE_GREEN),
+        Line(L.GUIDE_YELLOW),
+        Line(L.GUIDE_RED),
+        Line(L.GUIDE_GREY),
+    }
+end
+
+---@return LibShowMeLine[]
+local function ClassLines()
+    local lines = { Line(L.GUIDE_CLASSES_INTRO:format(L.AUTO)) }
+    for _, class in ipairs(Addon.CLASS_ORDER) do
+        lines[#lines + 1] = Line(ClassTag(class) .. ":  " .. Blessings(Addon.PRIORITIES[class]))
+    end
+    lines[#lines + 1] = Line(Addon.isEra and L.GUIDE_NO_SALVATION or L.GUIDE_MELEE)
+    lines[#lines + 1] = Line(L.GUIDE_CLASSES_CHANGE:format(L.AUTO))
+    return lines
+end
+
+---@return LibShowMeLine[]
+local function WindowLines()
+    local lines = {
+        Heading(L.GUIDE_GIVING),
+        Line(L.GUIDE_CLICK),
+        Line(L.GUIDE_DRAG),
+        Line(L.GUIDE_WHEEL),
+        Line(L.GUIDE_RIGHT),
+        Heading(L.GUIDE_PLAYERS),
+        Line(L.GUIDE_FOLD),
+        Line(L.GUIDE_SINGLE),
+        Heading(L.SETUPS),
+        Line(L.GUIDE_SETUPS:format(L.SETUPS)),
+    }
+    if Addon.isEra then table.insert(lines, 8, Line(L.GUIDE_SINGLE_ERA:format(L.SINGLE))) end
+    return lines
+end
+
+---@return LibShowMeLine[]
+local function BarLines()
+    return {
+        Heading(L.GUIDE_CASTING),
+        Line(L.GUIDE_BAR_LEFT, BlessingIcon("might")),
+        Line(L.GUIDE_BAR_RIGHT, BlessingIcon("wisdom")),
+        Line(L.GUIDE_BAR_GLOW),
+        Line(L.GUIDE_BAR_DARK),
+        KeyLine(),
+        Heading(L.GUIDE_TOP_ROW),
+        Line(L.GUIDE_TOP_AURA, Addon.GiftIcon(Addon.auraDefs.devotion)),
+        Line(L.GUIDE_TOP_FURY, C_Spell.GetSpellTexture(Addon.RIGHTEOUS_FURY)),
+        Line(L.GUIDE_TOP_SYMBOLS, C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS)),
+        Line(L.GUIDE_TOP_STRANGER, BlessingIcon("kings")),
+        Heading(L.GUIDE_PLACE),
+        Line(L.GUIDE_BAR_MOVE),
+        Line(L.GUIDE_BAR_COMBAT),
+    }
+end
+
+---@return LibShowMeLine[]
+local function AuraLines()
+    local lines = { Line(L.GUIDE_AURAS_INTRO) }
+    for _, key in ipairs(Addon.AURA_ORDER) do
+        lines[#lines + 1] = Line(
+            ("|cffffd200%s|r: %s"):format(Addon.AuraName(key), L["GUIDE_AURA_" .. key:upper()]),
+            Addon.GiftIcon(Addon.auraDefs[key])
+        )
+    end
+    lines[#lines + 1] = Line(Addon.isEra and L.GUIDE_AURA_PARTY or L.GUIDE_AURA_RAID)
+    return lines
+end
+
+---@return LibShowMeLine[]
+local function GroupLines()
+    return {
+        Heading(L.GUIDE_WHO),
+        Line(L.GUIDE_WHO_LEADER),
+        Line(L.GUIDE_WHO_FREE:format(L.FREE_ASSIGN)),
+        Line(L.GUIDE_WHO_FINDER),
+        Heading(L.GUIDE_OTHERS),
+        Line(L.GUIDE_OTHER_ADDONS),
+        Line(L.GUIDE_OTHER_NONE:format(L.WHISPER), ICONS.chat),
+        Line(L.GUIDE_OTHER_ASK, ICONS.chat),
+        Line(L.GUIDE_OTHER_CHAT:format(L.TO_CHAT), ICONS.chat),
+    }
+end
+
+---@return LibShowMeLine[]
+local function CommandLines()
+    ---@type LibShowMeLine[]
+    local lines = {}
+    for _, command in ipairs(Addon:CommandHelp()) do
+        lines[#lines + 1] = Line(command)
+    end
+    return lines
+end
+
+function Addon:SetupGuide()
+    self.guide = LibStub("LibShowMe-1.0"):NewGuide({
+        title = self.NAME,
+        pages = {
+            { key = "start", title = L.GUIDE_START, icon = BlessingIcon("kings"), Lines = StartLines },
+            { key = "classes", title = L.GUIDE_CLASSES, icon = BlessingIcon("might"), Lines = ClassLines },
+            { key = "window", title = L.WINDOW, icon = ICONS.window, Lines = WindowLines },
+            { key = "bar", title = L.BAR, icon = BlessingIcon("wisdom"), Lines = BarLines },
+            {
+                key = "auras",
+                title = L.GUIDE_AURAS,
+                icon = self.GiftIcon(self.auraDefs.devotion),
+                Lines = AuraLines,
+            },
+            { key = "group", title = L.GUIDE_GROUP, icon = ICONS.group, Lines = GroupLines },
+            { key = "commands", title = L.GUIDE_COMMANDS, icon = ICONS.chat, Lines = CommandLines },
+        },
+    }) --[[@as LibShowMeGuide]]
+end
+
+function Addon:OpenGuide()
+    self.guide:Open()
+end

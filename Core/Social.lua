@@ -255,8 +255,9 @@ end
 ---@param _cast string
 ---@param spellID number
 function Addon:OnSpellCast(_, unit, _cast, spellID)
-    if unit ~= "player" or not clicked or GetTime() - clickedAt > CAST_TIME then return end
-    if not self.Readable(spellID) or not self.blessingBySpell[spellID] then return end
+    if unit ~= "player" or not self.Readable(spellID) or not self.blessingBySpell[spellID] then return end
+    self.tour:Did(self.tourSteps.cast)
+    if not clicked or GetTime() - clickedAt > CAST_TIME then return end
     givers[clicked] = nil
     passed[clicked] = GetTime() + DONE_TIME
     clicked = nil

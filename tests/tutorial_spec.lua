@@ -1,0 +1,203 @@
+-- The tour that points at what to click and the guide to read (UI/Tutorial.lua, UI/Guide.lua), through
+-- the real LibShowMe.
+
+local MIGHT, WISDOM, KINGS, DEVOTION = 19740, 19742, 20217, 465
+local KEY = "CLICK LightswornBless:LeftButton"
+
+local client, Addon, lib
+
+local function start(opts)
+    opts = opts or {}
+    opts.known = opts.known or { MIGHT, WISDOM, KINGS, DEVOTION }
+    client = NewClient(opts):login()
+    Addon, lib = client.Addon, LibStub("LibShowMe-1.0")
+end
+
+local function click(button)
+    assert.is_true(button:IsVisible())
+    client:run(button, "OnClick", "LeftButton")
+end
+
+describe("the tutorial", function()
+    ---What the arrow points at; nil while there is none.
+    local function at()
+        return lib.tip and lib.tip.frame:IsVisible() and lib.tip.target or nil
+    end
+    local function asks()
+        return lib.tip ~= nil and lib.tip.frame:IsVisible() and lib.tip.target == nil
+    end
+    local function next()
+        click(lib.tip.next)
+    end
+    ---The first square of the bar that casts.
+    local function square()
+        for _, row in ipairs(Addon.bar.rows) do
+            for _, cell in ipairs(row.cells) do
+                if cell.frame:GetAttribute("spell1") then return cell.frame end
+            end
+        end
+    end
+
+    before_each(function()
+        start()
+    end)
+
+    it("is offered the first time the window opens, not again", function()
+        assert.is_false(asks())
+        client:slash("")
+        assert.is_true(asks())
+        next()
+        assert.are.equal(Addon.window.rows[1].frame, at())
+        assert.is_true(lib.tip.icon.shown and lib.tip.subtitle.text ~= "")
+        client:logout()
+        start({ saved = Saved() })
+        client:slash("")
+        assert.is_false(asks())
+        client:slash("tutorial")
+        assert.are.equal(Addon.window.rows[1].frame, at(), "asked for, so without the question")
+    end)
+
+    it("opens the guide for who would rather read", function()
+        client:slash("")
+        click(lib.tip.stop)
+        assert.is_false(asks())
+        assert.is_true(lib.window.frame:IsVisible())
+        assert.are.equal("Lightsworn", lib.window.title.text)
+    end)
+
+    it("goes on when you do what it says", function()
+        client:slash("tutorial")
+        click(Addon.window.rows[1].frame)
+        local cell = Addon.window.rows[1].cells[1]
+        assert.are.equal(cell.frame, at())
+        Addon:SetBlessing("Aldo Dawn", cell.class, cell.key)
+        assert.are.equal(Addon.window.buttons.auto, at())
+        click(Addon.window.buttons.auto)
+        assert.is_false(Addon.window.frame.shown, "it would lie over the bar")
+        assert.is_true(Addon.bar.frame.shown, "also outside a group")
+        assert.are.equal(square(), at())
+        client:fire("UNIT_SPELLCAST_SUCCEEDED", "party1", "cast", KINGS)
+        client:fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", DEVOTION):advance(0.5)
+        assert.are.equal(square(), at())
+        client:fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", KINGS):advance(0.5)
+        assert.are.equal(Addon.bar.handle, at())
+        assert.are.equal(1, Addon.bar.handle.alpha, "to be seen without the mouse on it")
+        client:run(Addon.bar.handle, "OnMouseDown", "LeftButton")
+        client:run(Addon.bar.handle, "OnDragStart")
+        client:run(Addon.bar.handle, "OnDragStop")
+        assert.are.equal(Addon.bar.frame, at())
+        client:fire("UPDATE_BINDINGS")
+        assert.are.equal(Addon.bar.frame, at(), "not this key")
+        client.bindings[KEY] = "F"
+        client:fire("UPDATE_BINDINGS"):advance(0.5)
+        assert.is_nil(at())
+        assert.is_true(client:printedContains("/lightsworn tutorial"))
+        assert.is_false(Addon.bar.frame.shown, "you are in no group")
+        assert.are.same({}, client.errors)
+    end)
+
+    it("leaves the bar's steps out when you never want the bar", function()
+        Addon.db.profile.bar = "never"
+        client:slash("tutorial")
+        next()
+        next()
+        assert.are.equal(Addon.window.buttons.auto, at())
+        next()
+        assert.is_nil(at())
+        assert.is_true(Addon.window.frame.shown)
+    end)
+
+    it("leaves out the strip of a locked bar, and the key you have", function()
+        client.bindings[KEY] = "F"
+        Addon.db.profile.barLocked = true
+        client:slash("tutorial")
+        next()
+        next()
+        click(Addon.window.buttons.auto)
+        assert.are.equal(assert(square()), at())
+        next()
+        assert.is_nil(at())
+    end)
+
+    it("shows who may change nothing only the window", function()
+        start({ class = "MAGE" })
+        client:slash("")
+        next()
+        assert.are.equal(Addon.window.rows[1].frame, at())
+        next()
+        assert.is_nil(at())
+        assert.is_true(Addon.window.frame.shown)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("starts from the options too, whose window makes room", function()
+        Addon:OpenOptions()
+        local dialog = LibStub("AceConfigDialog-3.0")
+        assert.is_table(dialog.OpenFrames.Lightsworn)
+        local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "Test-1.0")
+        local box = options.args.general.args.helpBox.args
+        box.tour.func()
+        -- AceConfigDialog lets the window go on the next frame drawn.
+        client:nextFrame()
+        assert.are.equal(Addon.window.rows[1].frame, at())
+        assert.is_nil(dialog.OpenFrames.Lightsworn)
+        box.guide.func()
+        client:nextFrame()
+        assert.is_true(lib.window.frame:IsVisible())
+        assert.is_nil(dialog.OpenFrames.Lightsworn, "not opened again")
+    end)
+end)
+
+describe("the guide", function()
+    ---The text of every line on every page.
+    local function everything()
+        local text = {}
+        for _, page in ipairs(lib.window.guide.pages) do
+            assert.is_truthy(page.icon, page.key)
+            for _, line in ipairs(page.Lines()) do
+                text[#text + 1] = assert(line.heading or line.text, page.key)
+            end
+        end
+        return table.concat(text, "\n")
+    end
+
+    before_each(function()
+        start()
+    end)
+
+    it("opens by command and from the window's question mark", function()
+        client:slash("guide")
+        assert.is_true(lib.window.frame:IsVisible())
+        lib.window.frame:Hide()
+        client:slash("")
+        click(Addon.window.help)
+        assert.is_true(lib.window.frame:IsVisible())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("says which blessing each class gets, with its icon and colour", function()
+        client:slash("guide")
+        local text = everything()
+        assert.is_truthy(text:find("UI-Classes-Circles", 1, true))
+        assert.is_truthy(text:find("|cff7f7f7fWarrior|r", 1, true))
+        assert.is_truthy(text:find("Shaman", 1, true))
+        assert.is_falsy(text:find("Salvation", 1, true), "not on Forever")
+        start({ era = true })
+        client:slash("guide")
+        text = everything()
+        assert.is_truthy(text:find("Salvation", 1, true))
+        assert.is_truthy(text:find("Pets", 1, true))
+        assert.is_falsy(text:find("Shaman", 1, true))
+    end)
+
+    it("knows your key, and every command", function()
+        client:slash("guide")
+        assert.is_truthy(everything():find("Key Bindings", 1, true))
+        client.bindings[KEY] = "F"
+        local text = everything()
+        assert.is_truthy(text:find("|cffffd200F|r", 1, true))
+        for _, word in ipairs({ "auto", "save", "options", "tutorial", "guide" }) do
+            assert.is_truthy(text:find("/lightsworn " .. word, 1, true), word)
+        end
+    end)
+end)

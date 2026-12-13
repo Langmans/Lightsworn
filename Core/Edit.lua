@@ -63,6 +63,7 @@ function Addon:SetBlessing(name, class, key)
     end
     Assign(name, class, key)
     self:PlanChanged()
+    if key then self.tour:Did(self.tourSteps.give) end
     return true
 end
 
@@ -192,6 +193,7 @@ function Addon:AutoAssignAll()
     end
     self:ForgetPicks()
     self:PlanChanged()
+    self.tour:Did(self.tourSteps.auto)
 end
 
 ---Takes away every assignment of the paladins you may change.

@@ -38,6 +38,18 @@
 ---@field FurySpell fun(self: Addon): string?
 ---@field SOCIAL_MODE_ORDER string[]
 ---@field socialModes table<string, string> who outside the group is offered a blessing
+---@field ICONS table<string, string>
+---@field tour LibShowMeTour
+---@field tourSteps table<string, string> the tour's steps: tourSteps.drag is "drag"
+---@field guide LibShowMeGuide
+---@field SetupTutorial fun(self: Addon)
+---@field OfferTutorial fun(self: Addon)
+---@field StartTutorial fun(self: Addon)
+---@field TourBar fun(self: Addon, on: boolean)
+---@field SetupGuide fun(self: Addon)
+---@field OpenGuide fun(self: Addon)
+---@field CommandHelp fun(self: Addon): string[]
+---@field BlessKey fun(): string?
 ---@field stranger? AddonStranger who outside the group to bless next
 ---@field Yes fun(value: GameValue): boolean
 ---@field WholeName fun(name: string?, second: string?): string?
@@ -414,6 +426,7 @@
 ---@class AddonWindow
 ---@field frame Frame
 ---@field close Button
+---@field help Button
 ---@field empty FontString
 ---@field chips AddonChip[]
 ---@field headers AddonHeader[]
@@ -432,6 +445,7 @@
 ---@field placed boolean
 ---@field held boolean the left mouse button is down on the handle
 ---@field moving boolean being dragged
+---@field touring boolean shown for the tour, with its handle
 ---@field glowing? Button
 
 ---A frame's saved place; every field falls back to a default.
@@ -496,5 +510,6 @@
 
 ---For the whole account. setups: name -> paladin -> their part.
 ---@class AddonGlobal
+---@field toured? boolean the tutorial has been offered
 ---@field dev? AddonDevData
 ---@field setups table<string, table<string, AddonPart>>

@@ -61,7 +61,8 @@ describe("the window", function()
         client:slash("")
         client:run(window.close, "OnClick")
         assert.is_false(window.frame.shown)
-        assert.are.same({ "LightswornWindow" }, UISpecialFrames)
+        -- LibShowMe's guide comes first.
+        assert.are.equal("LightswornWindow", UISpecialFrames[2])
     end)
 
     it("has a row per class in the group and a column per blessing", function()

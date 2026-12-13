@@ -31,6 +31,15 @@ local PALADIN_COLORS = {
     { 0.85, 0.85, 0.85 },
 }
 
+-- The icons, in the tutorial and the guide, of what has no spell of its own.
+Addon.ICONS = {
+    window = "Interface\\Icons\\INV_Misc_Book_09",
+    group = "Interface\\Icons\\INV_Misc_GroupLooking",
+    key = "Interface\\Icons\\INV_Misc_Key_03",
+    chat = "Interface\\Icons\\INV_Misc_Note_01",
+    place = "Interface\\Icons\\INV_Misc_Map_01",
+}
+
 local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"
 local PET_ICON = "Interface\\Icons\\Ability_Hunter_BeastCall"
 local GREY = { 0.6, 0.6, 0.6 }

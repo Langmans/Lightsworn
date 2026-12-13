@@ -22,11 +22,12 @@ local ShowHovered
 
 ---Lets the handle above the bar be seen while the mouse is on either, out of combat and unless locked.
 ---Unseen it is still there, or it would not notice the mouse, but clicks go through it. It stays while
----it is held: the mouse may leave it before the game calls that a drag.
+---it is held: the mouse may leave it before the game calls that a drag. The tour shows it without a mouse.
 local function UpdateHandle()
     local bar = Addon.bar
     local usable = not Addon.db.profile.barLocked and not InCombatLockdown()
-    local over = bar.held or bar.moving or bar.frame:IsMouseOver() or bar.handle:IsMouseOver()
+    local held = bar.touring or bar.held or bar.moving
+    local over = held or bar.frame:IsMouseOver() or bar.handle:IsMouseOver()
     local seen = usable and over
     bar.handle:SetShown(usable)
     bar.handle:SetAlpha(seen and 1 or 0)
@@ -485,9 +486,17 @@ end
 ---Whether the bar should show. Hidden outside a group, it still comes up for who gave you something.
 ---@return boolean
 local function Wanted()
-    if Addon:BarInUse() then return true end
+    if Addon.bar.touring or Addon:BarInUse() then return true end
     if Addon.db.profile.bar == barModes.never or not Addon.me then return false end
     return Addon.stranger ~= nil and Addon.stranger.till ~= nil
+end
+
+---Shows the bar and its handle for the tour, whatever the settings say, or no longer. At once, with what
+---was just handed out.
+---@param on boolean
+function Addon:TourBar(on)
+    self.bar.touring = on
+    self:Refresh()
 end
 
 function Addon:UpdateBar()
@@ -522,6 +531,7 @@ local function UseDragging(bar)
         local point, _, _, x, y = bar.frame:GetPoint(1)
         saved.point, saved.x, saved.y = point, x, y
         Addon:BarMoved()
+        Addon.tour:Did(Addon.tourSteps.drag)
     end
     bar.handle:SetScript("OnDragStop", LetGo)
     ---@param _ Frame
@@ -596,6 +606,7 @@ function Addon:SetupBar()
         placed = false,
         held = false,
         moving = false,
+        touring = false,
     } --[[@as AddonBar]]
     self.bar = bar
     UseDragging(bar)

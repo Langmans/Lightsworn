@@ -19,5 +19,6 @@
 - The way to the nearest vendor of Symbols of Kings: click the toast, or left-click their number on the bar.
 - At a ready check whatever has less than ten minutes left is needed, and other tanks without Righteous Fury are named.
 - Your Symbols of Kings on the bar, a toast in town when there are few, and buying them at a vendor if you want.
+- A tour that points at what to click, offered the first time the window opens, and a guide to read.
 - ElvUI's look when ElvUI is loaded.
 - WoW: Forever and Classic Era.
