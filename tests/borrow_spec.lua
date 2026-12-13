@@ -93,6 +93,17 @@ describe("a borrowed key", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("casts in a town too if you want", function()
+        start("wheel")
+        client.resting = true
+        Addon.db.profile.borrowInTown = true
+        Addon:ApplySettings()
+        assert.are.equal("Blessing of Might", does("MOUSEWHEELUP"))
+        client.mounted = true
+        Addon:Refresh()
+        assert.are.equal("CAMERAZOOMIN", does("MOUSEWHEELUP"), "still not on a mount")
+    end)
+
     it("follows you onto a mount at once", function()
         start("jump")
         client.mounted = true

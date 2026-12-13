@@ -54,7 +54,7 @@ end
 function Addon:BorrowKeys(spell, unit)
     local mode = self.db.profile.borrow --[[@as string]]
     if borrowed ~= mode then self.GiveKeysBack() end
-    if mode == modes.never or not spell or paused or not self:Afield() or AtMeal() then
+    if mode == modes.never or not spell or paused or not self:Afield(self.db.profile.borrowInTown) or AtMeal() then
         self.GiveKeysBack()
         return
     end

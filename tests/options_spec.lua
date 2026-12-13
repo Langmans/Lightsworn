@@ -35,6 +35,14 @@ describe("the options", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("ask about towns only once a key is borrowed", function()
+        NewClient():login()
+        local node = at({ "general", "barBox", "borrowInTown" })
+        assert.is_true(node.disabled())
+        set({ "general", "barBox", "borrow" }, "wheel")
+        assert.is_false(node.disabled())
+    end)
+
     it("set the key that casts what is needed most", function()
         local client = NewClient():login()
         local path, command = { "general", "barBox", "key" }, "CLICK LightswornBless:LeftButton"

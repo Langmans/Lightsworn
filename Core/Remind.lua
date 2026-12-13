@@ -178,10 +178,11 @@ end
 
 ---Whether you are where blessings are for and could cast: the bar is in use, and you are not in combat,
 ---dead, in a town, on a mount or on a flight.
+---@param town boolean? a town is fine too
 ---@return boolean
-function Addon:Afield()
+function Addon:Afield(town)
     if InCombatLockdown() or UnitIsDeadOrGhost("player") or UnitOnTaxi("player") then return false end
-    return not IsResting() and not IsMounted() and self:BarInUse()
+    return (town or not IsResting()) and not IsMounted() and self:BarInUse()
 end
 
 ---Shows what is needed and takes away what no longer is. What you cast is said where the bar is for

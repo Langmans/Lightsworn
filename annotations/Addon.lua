@@ -197,7 +197,7 @@
 ---@field SetupBorrow fun(self: Addon)
 ---@field BorrowKeys fun(self: Addon, spell: string?, unit: string?)
 ---@field GiveKeysBack fun()
----@field Afield fun(self: Addon): boolean
+---@field Afield fun(self: Addon, town: boolean?): boolean
 ---@field UpdateBar fun(self: Addon)
 ---@field BarMoved fun(self: Addon)
 
@@ -483,6 +483,7 @@
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
 ---@field borrow string an Addon.borrowModes value
+---@field borrowInTown boolean
 ---@field barFade boolean out of sight while nothing needs a cast
 ---@field glow boolean
 ---@field elvui boolean ElvUI's look, when it is loaded

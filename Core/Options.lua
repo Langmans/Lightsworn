@@ -183,6 +183,16 @@ local function BarOptions()
             values = borrows,
             sorting = Addon.BORROW_MODE_ORDER,
         }),
+        borrowInTown = Setting({
+            type = "toggle",
+            name = L.BORROW_IN_TOWN,
+            desc = L.BORROW_IN_TOWN_DESC,
+            order = 1.7,
+            width = "double",
+            disabled = function()
+                return Addon.db.profile.borrow == Addon.borrowModes.never
+            end,
+        }),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
         barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
         barKeepRatio = Setting({
