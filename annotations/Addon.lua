@@ -192,6 +192,12 @@
 ---@field ToggleWindow fun(self: Addon)
 ---@field bar AddonBar
 ---@field SetupBar fun(self: Addon)
+---@field BORROW_MODE_ORDER string[]
+---@field borrowModes table<string, string> what else casts what is needed most: borrowModes.wheel is "wheel"
+---@field SetupBorrow fun(self: Addon)
+---@field BorrowKeys fun(self: Addon, spell: string?, unit: string?)
+---@field GiveKeysBack fun()
+---@field Afield fun(self: Addon): boolean
 ---@field UpdateBar fun(self: Addon)
 ---@field BarMoved fun(self: Addon)
 
@@ -439,6 +445,13 @@
 ---@field buttons table<string, Button>
 ---@field ghost AddonGhost
 
+---A command whose keys cast for a while.
+---@class AddonBorrow
+---@field command string the game's
+---@field click string the mouse button its keys click with
+---@field only? string a key needs this in its name
+---@field Also? fun(steps: number) what a press does besides casting
+
 ---@class AddonBar
 ---@field frame Frame
 ---@field handle Button
@@ -469,6 +482,7 @@
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
+---@field borrow string an Addon.borrowModes value
 ---@field barFade boolean out of sight while nothing needs a cast
 ---@field glow boolean
 ---@field elvui boolean ElvUI's look, when it is loaded

@@ -485,7 +485,9 @@ local function LayOut(bar)
     end
     bar.frame:SetSize(2 * PAD + width + #columns * stepX + 4 + LABEL_WIDTH, 2 * PAD - GAP + (1 + bar.count) * stepY)
 
-    SetCast(bar.bless, "", urgent and urgent.frame:GetAttribute("spell1"), unit)
+    local spell = urgent and urgent.frame:GetAttribute("spell1") --[[@as string?]]
+    SetCast(bar.bless, "", spell, unit)
+    Addon:BorrowKeys(spell, unit)
     local glow = LibStub("LibButtonGlow-1.0") --[[@as AddonLibButtonGlow]]
     ---@type Button?
     local glowing = urgent and Addon.db.profile.glow and urgent.frame or nil
@@ -589,6 +591,7 @@ local function UseDragging(bar)
         bar.frame:SetShown(Wanted())
         bar.calm = false
         UpdateFade(false)
+        Addon.GiveKeysBack()
     end)
 end
 

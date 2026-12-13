@@ -38,6 +38,8 @@ local SPELLS = {
     [20091] = { "Improved Retribution Aura", { 20091 } },
     [20254] = { "Improved Concentration Aura", { 20254 } },
     [25780] = { "Righteous Fury", { 25780 } },
+    [430] = { "Drink", { 430 } },
+    [433] = { "Food", { 433 } },
 }
 local SPELL_NAMES, SPELL_RANKS = {}, {}
 for _, spell in pairs(SPELLS) do
@@ -270,6 +272,26 @@ function NewClient(opts)
         if command then client.bindings[command] = key end
         client:fire("UPDATE_BINDINGS")
     end
+    -- client.overrides: key -> the button it clicks instead, { name, click, owner }.
+    client.overrides = {}
+    function SetOverrideBindingClick(owner, _, key, name, click)
+        if client.inCombat then error("blocked in combat: SetOverrideBindingClick", 2) end
+        client.overrides[key] = { name = name, click = click, owner = owner }
+    end
+    function ClearOverrideBindings(owner)
+        if client.inCombat then error("blocked in combat: ClearOverrideBindings", 2) end
+        for key, override in pairs(client.overrides) do
+            if override.owner == owner then client.overrides[key] = nil end
+        end
+    end
+    -- client.zoom: steps the camera came closer.
+    client.zoom = 0
+    function CameraZoomIn(steps)
+        client.zoom = client.zoom + steps
+    end
+    function CameraZoomOut(steps)
+        client.zoom = client.zoom - steps
+    end
     function GetCurrentBindingSet()
         return 2
     end
@@ -349,6 +371,11 @@ function NewClient(opts)
             local casters = unitOf(token).casters
             return casters and casters[id]
         end or nil,
+        GetAuraDataBySpellName = function(token, name)
+            for id in pairs(unitOf(token).buffs or {}) do
+                if SPELL_NAMES[id] == name then return { spellId = id } end
+            end
+        end,
         GetAuraDataByIndex = function(token, index, filter)
             local mine = filter == "HELPFUL|PLAYER"
             assert(mine or filter == "HELPFUL")
@@ -1193,6 +1220,13 @@ function NewClient(opts)
         self.inCombat = on
         if not on then self:fire("PLAYER_REGEN_ENABLED") end
         return self:advance(0.5)
+    end
+
+    ---Presses a key that clicks a button by an override.
+    function client:press(key)
+        local override = assert(self.overrides[key], key .. " clicks nothing")
+        _G[override.name].scripts.PostClick(_G[override.name], override.click, true)
+        return self
     end
 
     ---Runs a frame's script, as the client does on a click, a drag and so on.

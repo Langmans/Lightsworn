@@ -133,6 +133,11 @@ local function BarOptions()
         modes[mode] = L["BAR_MODE_" .. mode:upper()]
     end
     ---@type table<string, string>
+    local borrows = {}
+    for _, mode in ipairs(Addon.BORROW_MODE_ORDER) do
+        borrows[mode] = L["BORROW_MODE_" .. mode:upper()]
+    end
+    ---@type table<string, string>
     local furyModes = {}
     for _, mode in ipairs(Addon.FURY_MODE_ORDER) do
         furyModes[mode] = L["FURY_MODE_" .. mode:upper()]
@@ -169,6 +174,15 @@ local function BarOptions()
         }),
         glow = Setting({ type = "toggle", name = L.GLOW, desc = L.GLOW_DESC, order = 2, width = "double" }),
         key = KeyOption(),
+        borrow = Setting({
+            type = "select",
+            name = L.BORROW_MODE,
+            desc = L.BORROW_MODE_DESC,
+            order = 1.6,
+            width = "double",
+            values = borrows,
+            sorting = Addon.BORROW_MODE_ORDER,
+        }),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
         barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
         barKeepRatio = Setting({

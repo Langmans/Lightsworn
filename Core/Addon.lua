@@ -55,6 +55,10 @@ Addon.freeModes = Addon.SelfKeyed(Addon.FREE_MODE_ORDER)
 Addon.BAR_MODE_ORDER = { "always", "group", "never" }
 Addon.barModes = Addon.SelfKeyed(Addon.BAR_MODE_ORDER)
 
+-- What casts what is needed most besides the key: nothing, the scroll wheel, or the jump key.
+Addon.BORROW_MODE_ORDER = { "never", "wheel", "jump" }
+Addon.borrowModes = Addon.SelfKeyed(Addon.BORROW_MODE_ORDER)
+
 -- When Righteous Fury counts as missing: while you tank, always, or never.
 Addon.FURY_MODE_ORDER = { "tank", "always", "never" }
 Addon.furyModes = Addon.SelfKeyed(Addon.FURY_MODE_ORDER)
@@ -82,6 +86,7 @@ local DEFAULTS = {
         bar = Addon.barModes.group,
         barLocked = false,
         barFade = false,
+        borrow = Addon.borrowModes.never,
         glow = true,
         elvui = true,
         windowScale = 1,
@@ -152,6 +157,7 @@ function Addon:OnEnable()
     self:SetupReadyCheck()
     self:SetupMatrix()
     self:SetupBar()
+    self:SetupBorrow()
     self:SetupTutorial()
     self:SetupGuide()
     for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PARTY_LEADER_CHANGED", "UNIT_CONNECTION" }) do

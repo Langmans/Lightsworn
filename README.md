@@ -68,6 +68,9 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   /click LightswornBless LeftButton 0
   ```
 
+  If you choose so, the scroll wheel or the jump key casts it too, out of combat and only while something is
+  needed. The wheel zooms as well; the jump key casts first and jumps on the next press.
+
 - **Reminders:** a toast when your aura or Righteous Fury is off, or when players miss a blessing of yours
   (or have less than a minute left), with their names and your key. It comes where the bar is shown, out
   of combat, and not in a town, on a mount or on a flight: once for each thing, again after five minutes,
@@ -194,6 +197,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `UI\Skin.lua` | the look, plain or ElvUI's |
 | `UI\Common.lua` | names, colours and tooltips both frames use |
 | `UI\Matrix.lua`, `UI\Bar.lua` | the window; the bar and the key |
+| `UI\Borrow.lua` | the scroll wheel or the jump key that casts |
 | `UI\Tutorial.lua`, `UI\Guide.lua` | the tour that points at what to click; the pages to read |
 
 `Data`, `Wire`, `Plan`, `Coverage` and `AutoAssign` make no game calls.

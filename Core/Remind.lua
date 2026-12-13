@@ -176,13 +176,21 @@ local function Show(reminder)
     toasts:Show(toast)
 end
 
+---Whether you are where blessings are for and could cast: the bar is in use, and you are not in combat,
+---dead, in a town, on a mount or on a flight.
+---@return boolean
+function Addon:Afield()
+    if InCombatLockdown() or UnitIsDeadOrGhost("player") or UnitOnTaxi("player") then return false end
+    return not IsResting() and not IsMounted() and self:BarInUse()
+end
+
 ---Shows what is needed and takes away what no longer is. What you cast is said where the bar is for
 ---and you could cast it, what you buy in a town or inn.
 function Addon:Remind()
     local now = GetTime()
     local busy = InCombatLockdown() or UnitIsDeadOrGhost("player") or UnitOnTaxi("player")
     local inTown = not busy and IsResting()
-    local afield = not busy and not inTown and not IsMounted() and self:BarInUse()
+    local afield = self:Afield()
     for _, reminder in ipairs(reminders) do
         local awake = afield
         if reminder.inTown then awake = inTown end
