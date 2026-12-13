@@ -139,6 +139,11 @@ local function BarOptions()
         modes[mode] = L["BAR_MODE_" .. mode:upper()]
     end
     ---@type table<string, string>
+    local styles = {}
+    for _, style in ipairs(Addon.BAR_STYLE_ORDER) do
+        styles[style] = L["BAR_STYLE_" .. style:upper()]
+    end
+    ---@type table<string, string>
     local grows = {}
     for _, mode in ipairs(Addon.GROW_MODE_ORDER) do
         grows[mode] = L["GROW_MODE_" .. mode:upper()]
@@ -220,6 +225,28 @@ local function BarOptions()
             sorting = Addon.GROW_MODE_ORDER,
         }),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
+        barStyle = Setting({
+            type = "select",
+            name = L.BAR_STYLE,
+            desc = L.BAR_STYLE_DESC,
+            order = 2.6,
+            values = styles,
+            sorting = Addon.BAR_STYLE_ORDER,
+        }),
+        barAlpha = Setting({
+            type = "range",
+            name = L.BAR_ALPHA,
+            desc = L.BAR_ALPHA_DESC,
+            order = 2.7,
+            min = 0.05,
+            max = 1,
+            step = 0.05,
+            isPercent = true,
+            ---@return boolean
+            disabled = function()
+                return Addon.db.profile.barStyle ~= Addon.barStyles.translucent
+            end,
+        }),
         barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
         barKeepRatio = Setting({
             type = "toggle",

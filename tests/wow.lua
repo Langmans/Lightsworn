@@ -767,6 +767,9 @@ function NewClient(opts)
     function Region:IsMouseOver()
         return client.mouseOver == self
     end
+    function Region:SetBackdrop(backdrop)
+        self.backdrop = backdrop
+    end
     function Region:SetBackdropColor(r, g, b, a)
         self.backdropColor = { r, g, b, a }
     end

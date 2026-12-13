@@ -55,6 +55,10 @@ Addon.freeModes = Addon.SelfKeyed(Addon.FREE_MODE_ORDER)
 Addon.BAR_MODE_ORDER = { "always", "group", "never" }
 Addon.barModes = Addon.SelfKeyed(Addon.BAR_MODE_ORDER)
 
+-- The bar's background: as the window's, see-through, or none.
+Addon.BAR_STYLE_ORDER = { "normal", "translucent", "transparent" }
+Addon.barStyles = Addon.SelfKeyed(Addon.BAR_STYLE_ORDER)
+
 -- Where the bar's classes go from your own row: away from the nearest edge, down, or up.
 Addon.GROW_MODE_ORDER = { "auto", "down", "up" }
 Addon.growModes = Addon.SelfKeyed(Addon.GROW_MODE_ORDER)
@@ -91,6 +95,8 @@ local DEFAULTS = {
         barLocked = false,
         barFade = false,
         barMine = false,
+        barStyle = Addon.barStyles.normal,
+        barAlpha = 0.4,
         barGrow = Addon.growModes.auto,
         borrow = Addon.borrowModes.never,
         borrowInTown = false,

@@ -47,14 +47,19 @@ end
 
 ---A window's background.
 ---@param frame Frame
-function Skin.Panel(frame)
+---@param alpha number? how solid it is, instead of the look's own; 0 for no background or border at all
+function Skin.Panel(frame, alpha)
     if E then
-        (frame --[[@as ElvUIFrame]]):SetTemplate("Transparent")
+        local panel = frame --[[@as ElvUIFrame]]
+        -- ElvUI takes this over its template's.
+        panel.customBackdropAlpha = alpha ~= 0 and alpha or nil
+        panel:SetTemplate(alpha == 0 and "NoBackdrop" or "Transparent")
         return
     end
     local panel = frame --[[@as BackdropTemplate]]
-    panel:SetBackdrop(BACKDROP)
-    panel:SetBackdropColor(0.05, 0.05, 0.05, 0.9)
+    panel:SetBackdrop(alpha ~= 0 and BACKDROP or nil)
+    if alpha == 0 then return end
+    panel:SetBackdropColor(0.05, 0.05, 0.05, alpha or 0.9)
     panel:SetBackdropBorderColor(0, 0, 0, 1)
 end
 

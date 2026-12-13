@@ -947,6 +947,42 @@ describe("the look", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("the bar's background is see-through or gone if you want, the squares and the window as they were", function()
+        local client, Addon = start()
+        client:slash("")
+        local frame, square = Addon.bar.frame, cell(Addon.bar, "WARRIOR", "might").frame
+        local function style(name)
+            Addon.db.profile.barStyle = name
+            Addon:ApplySettings()
+        end
+        assert.are.equal(0.9, frame.backdropColor[4])
+        style("translucent")
+        assert.are.equal(0.4, frame.backdropColor[4])
+        Addon.db.profile.barAlpha = 0.2
+        Addon:ApplySettings()
+        assert.are.equal(0.2, frame.backdropColor[4])
+        style("transparent")
+        assert.is_nil(frame.backdrop)
+        assert.is_not_nil(square.backdrop)
+        assert.is_not_nil(Addon.bar.handle.backdrop, "to drag it by")
+        assert.are.equal(0.9, Addon.window.frame.backdropColor[4])
+        style("normal")
+        assert.is_not_nil(frame.backdrop)
+        assert.are.equal(0.9, frame.backdropColor[4])
+    end)
+
+    it("the same with ElvUI's templates", function()
+        local _, Addon = start({ elvui = true })
+        local frame = Addon.bar.frame
+        local seen = {}
+        for _, name in ipairs({ "normal", "translucent", "transparent", "normal" }) do
+            Addon.db.profile.barStyle = name
+            Addon:ApplySettings()
+            seen[#seen + 1] = frame.elvTemplate .. " " .. tostring(frame.customBackdropAlpha)
+        end
+        assert.are.same({ "Transparent nil", "Transparent 0.4", "NoBackdrop nil", "Transparent nil" }, seen)
+    end)
+
     it("a class has a plus to fold it out, then a minus; ElvUI's own when it is there", function()
         for elvui, plus in pairs({ [false] = "Interface\\Buttons\\UI-PlusButton-Up", [true] = "elvui-plus" }) do
             local minus = plus:gsub("Plus", "Minus"):gsub("plus", "minus")

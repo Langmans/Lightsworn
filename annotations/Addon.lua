@@ -192,6 +192,8 @@
 ---@field ToggleWindow fun(self: Addon)
 ---@field bar AddonBar
 ---@field SetupBar fun(self: Addon)
+---@field BAR_STYLE_ORDER string[]
+---@field barStyles table<string, string> the bar's background: barStyles.transparent is "transparent"
 ---@field GROW_MODE_ORDER string[]
 ---@field growModes table<string, string> where the bar grows: growModes.up is "up"
 ---@field BORROW_MODE_ORDER string[]
@@ -375,7 +377,7 @@
 ---@field Setup fun()
 ---@field plain boolean ElvUI's look is not used
 ---@field Grip fun(handle: Frame): Texture[]
----@field Panel fun(frame: Frame)
+---@field Panel fun(frame: Frame, alpha: number?)
 ---@field Box fun(frame: Frame)
 ---@field Border fun(frame: Frame, gold: boolean)
 ---@field Text fun(frame: Frame, size: number?): FontString
@@ -492,6 +494,8 @@
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
 ---@field barMine boolean only your own blessings on the bar
+---@field barStyle string an Addon.barStyles value
+---@field barAlpha number how solid the translucent background is
 ---@field barGrow string an Addon.growModes value
 ---@field borrow string an Addon.borrowModes value
 ---@field borrowInTown boolean

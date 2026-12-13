@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1277" width="900" height="1277" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
-  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, blessings for single players, answering !bless, when the bar shows and which way it grows, the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the bar's glow, showing only your own blessings, fading out, lock, button size and scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, who outside your group is offered a blessing, the reminders with the minutes left at a ready check, their look, an example and their place, when Symbols of Kings are few and how many to buy, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1333" width="900" height="1333" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, blessings for single players, answering !bless, when the bar shows and which way it grows, the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the bar's glow, showing only your own blessings, fading out, background, lock, button size and scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, who outside your group is offered a blessing, the reminders with the minutes left at a ready check, their look, an example and their place, when Symbols of Kings are few and how many to buy, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -26,11 +26,11 @@
     <g id="dropdown"><rect class="field" width="166" height="22"/><path class="arrow" d="M148 8.500l5 5 5-5"/></g>
   </defs>
 
-  <rect width="900" height="1277" rx="10" fill="#1b1d26"/>
+  <rect width="900" height="1333" rx="10" fill="#1b1d26"/>
   <text class="col" x="20" y="36">The options: /lightsworn options</text>
 
   <g transform="translate(20,52)">
-    <rect class="panel" width="560" height="1205"/>
+    <rect class="panel" width="560" height="1261"/>
     <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
 
     <rect class="tabOn" x="26" y="32" width="72" height="24"/><text class="gold mid" x="62" y="48">General</text>
@@ -38,7 +38,7 @@
     <rect class="tab" x="200" y="32" width="72" height="24"/><text class="gold mid" x="236" y="48">Profiles</text>
     <rect class="tab" x="278" y="32" width="64" height="24"/><text class="gold mid" x="310" y="48">About</text>
 
-    <rect class="page" x="18" y="56" width="524" height="1111"/>
+    <rect class="page" x="18" y="56" width="524" height="1167"/>
     <text class="white" x="28" y="75">Who gives which blessing to which class, and who still misses it. Works</text>
     <text class="white" x="28" y="89">together with PallyPower.</text>
     <text class="gold" x="32" y="107">Free assign</text>
@@ -49,7 +49,7 @@
 
     <g transform="translate(0,48)">
     <text class="gold" x="38" y="134">Bar</text>
-    <rect class="group" x="28" y="140" width="504" height="442"/>
+    <rect class="group" x="28" y="140" width="504" height="498"/>
     <text class="gold" x="42" y="157">Show the bar</text>
     <use href="#dropdown" x="40" y="162"/><text class="white right" x="180" y="177">In a group</text>
     <text class="gold" x="216" y="157">Grows</text>
@@ -64,7 +64,14 @@
     <use href="#checked" x="42" y="330"/><text class="white" x="62" y="341">Glow on the most urgent square</text>
     <use href="#check" x="42" y="354"/><text class="white" x="62" y="365">Only your own blessings</text>
     <use href="#check" x="42" y="378"/><text class="white" x="62" y="389">Fade out when nothing is needed</text>
-    <g transform="translate(0,184)">
+    <text class="gold" x="42" y="412">Background</text>
+    <use href="#dropdown" x="40" y="417"/><text class="white right" x="180" y="432">Normal</text>
+    <g opacity="0.5">
+    <text class="gold mid" x="296" y="412">Translucent background</text>
+    <use href="#slider" x="214" y="417"/><use href="#thumb" x="269" y="415"/>
+    <text class="white" x="215" y="443">5%</text><text class="white mid" x="296" y="443">40%</text><text class="white right" x="377" y="443">100%</text>
+    </g>
+    <g transform="translate(0,240)">
     <use href="#check" x="42" y="227"/><text class="white" x="62" y="238">Lock the bar's place</text>
     <use href="#checked" x="216" y="227"/><text class="white" x="236" y="238">Keep size ratio</text>
     <text class="gold mid" x="122" y="265">Button size</text>
@@ -83,7 +90,7 @@
     <text class="white right" x="354" y="379">Who buffed me, my target and focus</text>
     </g>
 
-    <g transform="translate(0,231)">
+    <g transform="translate(0,287)">
     <text class="gold" x="38" y="368">Reminders</text>
     <rect class="group" x="28" y="374" width="504" height="207"/>
     <text class="white" x="38" y="390">A toast when one of these is missing or runs out. It comes out of combat,</text>
@@ -104,7 +111,7 @@
     </g>
     </g>
 
-    <g transform="translate(0,464)">
+    <g transform="translate(0,520)">
     <text class="gold" x="38" y="368">Symbols of Kings</text>
     <rect class="group" x="28" y="374" width="504" height="104"/>
     <use href="#checked" x="42" y="396"/><text class="white" x="62" y="407">Say when I have few</text>
@@ -117,7 +124,7 @@
     <text class="white" x="215" y="471">1</text><text class="white mid" x="296" y="471">40</text><text class="white right" x="377" y="471">200</text>
     </g>
 
-    <g transform="translate(0,586)">
+    <g transform="translate(0,642)">
     <text class="gold" x="38" y="368">Window</text>
     <rect class="group" x="28" y="374" width="504" height="60"/>
     <text class="gold mid" x="122" y="391">Window scale</text>
@@ -179,9 +186,13 @@
     <text class="noteHead" y="426">Fade out</text>
     <text class="note" y="441">The bar goes away while all is well. The</text>
     <text class="note" y="455">mouse brings it back.</text>
+
+    <text class="noteHead" y="482">Background</text>
+    <text class="note" y="497">Normal, see-through, or none: then only</text>
+    <text class="note" y="511">the squares and texts are left.</text>
     </g>
 
-    <g transform="translate(0,294)">
+    <g transform="translate(0,350)">
     <text class="noteHead" y="244">Button size</text>
     <text class="note" y="259">The bar's squares; the texts stay. Without</text>
     <text class="note" y="273">the size ratio, a width and a height.</text>

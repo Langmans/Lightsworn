@@ -11,7 +11,7 @@ local Addon = ns
 local L = Addon.L
 local Skin = Addon.Skin
 local status = Addon.status
-local barModes, growModes = Addon.barModes, Addon.growModes
+local barModes, barStyles, growModes = Addon.barModes, Addon.barStyles, Addon.growModes
 
 local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 13, 34, 3
 local OWN_COLUMNS = 3 -- the bar stays as wide as with so many: your own row has to fit
@@ -568,9 +568,19 @@ function Addon:BarMoved()
     self:UpdateBar()
 end
 
----Puts the bar at its saved place and scale.
+---How solid the settings want the bar's background; nil for as solid as the window's.
+---@return number?
+local function Solidity()
+    local profile = Addon.db.profile
+    local style = profile.barStyle --[[@as string]]
+    if style == barStyles.transparent then return 0 end
+    return style == barStyles.translucent and profile.barAlpha --[[@as number]] or nil
+end
+
+---Puts the bar at its saved place and scale, with the background the settings want.
 ---@param bar AddonBar
 local function Place(bar)
+    Skin.Panel(bar.frame, Solidity())
     local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
     local point = saved.point or DEFAULT_PLACE.point
     bar.frame:SetScale(Addon.db.profile.barScale)
@@ -693,7 +703,6 @@ function Addon:SetupBar()
     frame:SetClampedToScreen(true)
     frame:SetClampRectInsets(0, 0, HANDLE, 0)
     frame:Hide()
-    Skin.Panel(frame)
     -- Only to see the mouse come and go: clicks between the squares go through.
     frame:SetScript("OnEnter", UpdateHandle)
     frame:SetScript("OnLeave", OnLeave)

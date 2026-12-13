@@ -14,7 +14,8 @@
 
 ---ElvUI's Toolkit puts these on every frame, texture and font string.
 ---@class ElvUIFrame: Frame
----@field SetTemplate fun(self: ElvUIFrame, template: "Default"|"Transparent"?)
+---@field SetTemplate fun(self: ElvUIFrame, template: "Default"|"Transparent"|"NoBackdrop"?)
+---@field customBackdropAlpha? number instead of the template's
 
 ---@class ElvUITexture: Texture
 ---@field SetTexCoords fun(self: ElvUITexture) ElvUI's icon crop

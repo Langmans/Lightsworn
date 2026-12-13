@@ -14,7 +14,7 @@
   nothing needs a cast; the key can be set in the options. The scroll wheel or the jump key can do
   the same, out of combat and while something is needed, if you want also in a town and for who is outside your group.
 - The bar grows up in the lower half of the screen and down in the upper, or as you set it; and it can show only your
-  own blessings.
+  own blessings. Its background can be see-through or left out.
 - Works together with PallyPower and Benediction in the same group.
 - Toasts that remind you of your aura, Righteous Fury and your blessings, in a look you choose.
 - With another paladin addon on, a popup asks which of the two to keep.

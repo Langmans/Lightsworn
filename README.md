@@ -47,7 +47,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   options say how many players of a class the greater one is worth: from two on Forever, where both
   last as long, and from one on Era.
 - **Out of the way:** the bar shows always, in a group, or never. With an option it fades out while nothing needs
-  a cast, out of combat; the mouse at its place brings it back.
+  a cast, out of combat; the mouse at its place brings it back. Its background can be
+  see-through, or left out: then only the squares and texts are there.
 - **Only yours:** an option leaves out what others give, as PallyPower's bar does: a row for each class you bless,
   with just your blessing. The window keeps showing everything.
 - **Yourself:** the bar's first row is the aura assigned to you and Righteous Fury with its time left.
@@ -128,7 +129,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; blessings for single players; answering !bless; when the bar shows and which way it grows, the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the bar's glow, showing only your own blessings, fading out, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; blessings for single players; answering !bless; when the bar shows and which way it grows, the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the bar's glow, showing only your own blessings, fading out, background, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 
 **Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as
