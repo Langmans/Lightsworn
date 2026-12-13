@@ -139,6 +139,11 @@ local function BarOptions()
         modes[mode] = L["BAR_MODE_" .. mode:upper()]
     end
     ---@type table<string, string>
+    local grows = {}
+    for _, mode in ipairs(Addon.GROW_MODE_ORDER) do
+        grows[mode] = L["GROW_MODE_" .. mode:upper()]
+    end
+    ---@type table<string, string>
     local borrows = {}
     for _, mode in ipairs(Addon.BORROW_MODE_ORDER) do
         borrows[mode] = L["BORROW_MODE_" .. mode:upper()]
@@ -204,6 +209,15 @@ local function BarOptions()
             order = 1.8,
             width = "double",
             disabled = BorrowsNothing,
+        }),
+        barMine = Setting({ type = "toggle", name = L.BAR_MINE, desc = L.BAR_MINE_DESC, order = 2.4, width = "double" }),
+        barGrow = Setting({
+            type = "select",
+            name = L.BAR_GROW,
+            desc = L.BAR_GROW_DESC,
+            order = 1.1,
+            values = grows,
+            sorting = Addon.GROW_MODE_ORDER,
         }),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
         barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),

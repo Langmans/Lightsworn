@@ -48,7 +48,9 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   last as long, and from one on Era.
 - **Out of the way:** the bar shows always, in a group, or never. With an option it fades out while nothing needs
   a cast, out of combat; the mouse at its place brings it back.
-- **Yourself:** the bar's top row is the aura assigned to you and Righteous Fury with its time left.
+- **Only yours:** an option leaves out what others give, as PallyPower's bar does: a row for each class you bless,
+  with just your blessing. The window keeps showing everything.
+- **Yourself:** the bar's first row is the aura assigned to you and Righteous Fury with its time left.
   Red is off: click to cast. Right-click takes Righteous Fury off; it is yellow when it is on while
   you don't tank. It counts as missing only while you tank, always, or never, as the options say. You
   tank in a tank specialization on Forever, and with most of your talent points in Protection on Era.
@@ -88,7 +90,7 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   paladins who tank with Righteous Fury off or running out; a click on it whispers them. Who tanks is who
   has the tank role or is a main tank, and on Forever who is in a tank specialization, if their addons
   share that.
-- **Symbols of Kings:** once you know a greater blessing, the bar's top row counts them, red when you have
+- **Symbols of Kings:** once you know a greater blessing, your own row on the bar counts them, red when you have
   fewer than 20 (an option). In a town or inn a toast says so too. Switch on "Buy them at a vendor" and it
   fills you up to the number you set whenever you open a vendor who sells them, as far as your gold goes,
   with a line in the chat; it is off at first. A click on the toast, or a left-click on the count, shows
@@ -109,7 +111,8 @@ off in a raid; the options can set it always or never. In a battleground or find
 your own.
 
 To move the bar, put the mouse on it or just above it, out of combat, and drag it by the strip with the
-three lines that comes up there. A
+three lines that comes up there. In the lower half of the screen it grows up, with your own row at the bottom,
+else down; an option settles which. A
 click on the strip opens the window, a right-click the options, which lock the bar, scale it and size
 its buttons: square, or without *Keep size ratio* a width and a height. A right-click beside your aura
 and Righteous Fury opens the window too.
@@ -125,7 +128,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; blessings for single players; answering !bless; when the bar shows, the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the bar's glow, fading out, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; blessings for single players; answering !bless; when the bar shows and which way it grows, the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the bar's glow, showing only your own blessings, fading out, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 
 **Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as

@@ -700,7 +700,21 @@ function NewClient(opts)
         return #(self.text or "") * 6
     end
     Region.GetTextWidth = Region.GetStringWidth
-    for _, getter in ipairs({ "GetTop", "GetBottom", "GetLeft", "GetRight", "GetStringHeight", "GetFrameLevel" }) do
+    -- frame.rect: where the test says it is, { left, bottom, width, height }; else at the top left.
+    local NOWHERE = { 0, 1080, 0, 0 }
+    function Region:GetLeft()
+        return (self.rect or NOWHERE)[1]
+    end
+    function Region:GetBottom()
+        return (self.rect or NOWHERE)[2]
+    end
+    function Region:GetRight()
+        return self:GetLeft() + (self.rect or NOWHERE)[3]
+    end
+    function Region:GetTop()
+        return self:GetBottom() + (self.rect or NOWHERE)[4]
+    end
+    for _, getter in ipairs({ "GetStringHeight", "GetFrameLevel" }) do
         Region[getter] = function()
             return 0
         end
@@ -860,7 +874,7 @@ function NewClient(opts)
         end
         return frame
     end
-    UIParent = newRegion({ name = "UIParent" })
+    UIParent = newRegion({ name = "UIParent", width = 1920, height = 1080 })
     WorldFrame = newRegion()
     function GetCursorPosition()
         return client.cursor[1], client.cursor[2]

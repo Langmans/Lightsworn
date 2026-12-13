@@ -192,6 +192,8 @@
 ---@field ToggleWindow fun(self: Addon)
 ---@field bar AddonBar
 ---@field SetupBar fun(self: Addon)
+---@field GROW_MODE_ORDER string[]
+---@field growModes table<string, string> where the bar grows: growModes.up is "up"
 ---@field BORROW_MODE_ORDER string[]
 ---@field borrowModes table<string, string> what else casts what is needed most: borrowModes.wheel is "wheel"
 ---@field SetupBorrow fun(self: Addon)
@@ -414,6 +416,7 @@
 ---@field frame Frame
 ---@field width? number on the bar, as laid out
 ---@field height? number on the bar, as laid out
+---@field side? string on the bar, as laid out: its "TOP" or "BOTTOM"
 ---@field toggle Texture a class's plus or minus (window)
 ---@field icon Texture
 ---@field label FontString
@@ -464,6 +467,7 @@
 ---@field own AddonOwnRow
 ---@field rows AddonRowFrame[]
 ---@field count number rows laid out
+---@field side? string "TOP" or "BOTTOM": where your own row is, as laid out
 ---@field placed boolean
 ---@field held boolean the left mouse button is down on the handle
 ---@field moving boolean being dragged
@@ -475,6 +479,7 @@
 
 ---A frame's saved place; every field falls back to a default.
 ---@class AddonPlace
+---@field grow? string the Addon.growModes value the bar's was saved for
 ---@field point? string
 ---@field x? number
 ---@field y? number
@@ -486,6 +491,8 @@
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
+---@field barMine boolean only your own blessings on the bar
+---@field barGrow string an Addon.growModes value
 ---@field borrow string an Addon.borrowModes value
 ---@field borrowInTown boolean
 ---@field borrowSocial boolean also for who is offered a blessing outside the group

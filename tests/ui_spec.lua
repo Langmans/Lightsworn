@@ -726,11 +726,11 @@ describe("the bar", function()
     end)
 
     it("dragging the handle moves it, unless locked or in combat", function()
-        client.dropPoint = { "TOP", nil, "TOP", 5, -6 }
+        bar.frame.rect = { 100, 900, 120, 80 }
         drag()
         letGo()
-        assert.are.same({ "TOP", UIParent, "TOP", 5, -6 }, bar.frame.points[1])
-        client.dropPoint = { "LEFT", nil, "LEFT", 0, 0 }
+        assert.are.same({ "TOPLEFT", UIParent, "TOPLEFT", 100, -100 }, bar.frame.points[1])
+        bar.frame.rect = { 1700, 100, 120, 80 }
         Addon.db.profile.barLocked = true
         drag()
         letGo()
@@ -738,18 +738,112 @@ describe("the bar", function()
         client:combat(true)
         drag()
         letGo()
-        assert.are.equal("TOP", bar.frame.points[1][1])
+        assert.are.equal("TOPLEFT", bar.frame.points[1][1])
         client:combat(false)
         drag()
         client:combat(true)
-        assert.are.equal("LEFT", bar.frame.points[1][1], "combat lets go of it")
         letGo()
         client:combat(false):advance(0.5)
+        assert.are.same({ "BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -100, 100 }, bar.frame.points[1], "combat lets go")
         assert.is_false(handleSeen())
         assert.are.same({}, client.errors)
         client:logout()
         client = NewClient({ saved = Saved() }):login()
-        assert.are.equal("LEFT", client.Addon.bar.frame.points[1][1])
+        assert.are.same({ "BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -100, 100 }, client.Addon.bar.frame.points[1])
+    end)
+
+    ---Drops the bar with its left and bottom there.
+    local function drop(left, bottom)
+        bar.frame.rect = { left, bottom, 120, 80 }
+        drag()
+        letGo()
+    end
+    ---How the rows are stacked: the corner your own aura is in, and how far the first two classes are off.
+    local function stacked()
+        local aura, first, second =
+            bar.own.aura.frame.points[1], bar.rows[1].frame.points[1], bar.rows[2].frame.points[1]
+        return { aura[1], first[1], first[3], second[3] }
+    end
+    local DOWN, UP = { "TOPLEFT", "TOPLEFT", -23, -43 }, { "BOTTOMLEFT", "BOTTOMLEFT", 23, 43 }
+
+    it("grows away from the nearest edge of the screen: up in its lower half", function()
+        drop(100, 800)
+        assert.are.same(DOWN, stacked())
+        drop(100, 100)
+        assert.are.same(UP, stacked())
+        assert.are.same({ "BOTTOMLEFT", UIParent, "BOTTOMLEFT", 100, 100 }, bar.frame.points[1])
+        assert.are.equal("BOTTOMRIGHT", bar.own.social.frame.points[1][1])
+        assert.are.equal(1, #bar.rows[1].frame.points)
+    end)
+
+    it("grows up or down when you say so, from where it is", function()
+        drop(100, 800)
+        Addon.db.profile.barGrow = "up"
+        Addon:ApplySettings()
+        assert.are.same(UP, stacked())
+        assert.are.same({ "BOTTOMLEFT", UIParent, "BOTTOMLEFT", 100, 800 }, bar.frame.points[1])
+        Addon.db.profile.barGrow = "down"
+        Addon:ApplySettings()
+        assert.are.same({ "TOPLEFT", UIParent, "TOPLEFT", 100, -200 }, bar.frame.points[1])
+        drop(100, 100)
+        assert.are.same(DOWN, stacked())
+    end)
+
+    it("turns the rows that are hidden then too", function()
+        drop(100, 800)
+        local last = bar.rows[2].frame
+        client:group({ war("Wyn") })
+        assert.is_true(last.shown)
+        client:group({})
+        client:slash("bar always")
+        assert.is_false(last.shown)
+        drop(100, 100)
+        client:group({ war("Wyn") })
+        assert.is_true(last.shown)
+        assert.are.equal("BOTTOMLEFT", last.points[1][1])
+    end)
+
+    it("keeps its direction while it grows, also past the middle", function()
+        drop(100, 100)
+        bar.frame.rect = { 100, 100, 120, 1000 }
+        client:advance(6)
+        assert.are.same(UP, stacked())
+    end)
+
+    it("is measured in its own scale", function()
+        Addon.db.profile.barScale = 2
+        Addon:ApplySettings()
+        drop(100, 400)
+        assert.are.same(
+            { "TOPLEFT", UIParent, "TOPLEFT", 100, -60 },
+            bar.frame.points[1],
+            "the screen is 540 high in it"
+        )
+    end)
+
+    it("shows only your own blessings if you want, a row for each class that gets one", function()
+        Addon:SetBlessing(BO, "WARRIOR", "might")
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        client:advance(0.5)
+        assert.is_not_nil(cell(bar, "WARRIOR", "might"))
+        local wide = bar.frame.width
+        Addon.db.profile.barMine = true
+        Addon:ApplySettings()
+        assert.is_nil(cell(bar, "WARRIOR", "might"))
+        assert.is_nil(row(bar, "PALADIN"))
+        local square = cell(bar, "WARRIOR", "kings")
+        assert.are.equal(row(bar, "WARRIOR").cells[1], square, "beside the class")
+        assert.are.equal("party2", square.frame.attributes.unit1)
+        assert.are.equal("0/2", row(bar, "WARRIOR").label.text)
+        assert.is_true(bar.frame.width <= wide)
+        Addon:SetOverride(ME, Addon.memberByName.Wyn, "might")
+        client:advance(0.5)
+        assert.is_not_nil(cell(bar, "WARRIOR", "might"), "one player's own")
+        assert.is_not_nil(cell(bar, "WARRIOR", "kings"))
+        Addon.db.profile.barMine = false
+        Addon:ApplySettings()
+        assert.is_not_nil(row(bar, "PALADIN"))
+        assert.are.same({}, client.errors)
     end)
 end)
 

@@ -1,6 +1,7 @@
 local _, ns = ...
 
--- The bar: your own aura and Righteous Fury, and under them the matrix as small squares that cast.
+-- The bar: your own aura and Righteous Fury, and next to them the matrix as small squares that cast,
+-- whole or only what you give. It grows up or down from your own row, away from the edge it is near.
 -- Left-click on a square of yours gives the class its blessing, right-click the one player who needs
 -- it most; a key does the most urgent thing. The game allows no change to a casting button in combat,
 -- so then only colours and texts follow.
@@ -10,9 +11,10 @@ local Addon = ns
 local L = Addon.L
 local Skin = Addon.Skin
 local status = Addon.status
-local barModes = Addon.barModes
+local barModes, growModes = Addon.barModes, Addon.growModes
 
 local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 13, 34, 3
+local OWN_COLUMNS = 3 -- the bar stays as wide as with so many: your own row has to fit
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local FADE_DELAY, FADE_TIME = 1, 0.5 -- seconds
 local HIDDEN = 1000 -- how much less it counts that somebody out of sight needs a blessing
@@ -157,7 +159,7 @@ local function AddOwnState(state, expires)
     GameTooltip:AddLine(text, 1, 1, 1)
 end
 
----The squares above the classes: your own aura and Righteous Fury, with its time left beside it, and the
+---The squares before the classes: your own aura and Righteous Fury, with its time left beside it, and the
 ---number of your symbols. The rest of that row opens the window.
 ---@param bar Frame
 ---@return AddonOwnRow
@@ -172,7 +174,6 @@ local function NewOwnRow(bar)
         end
         GameTooltip:Show()
     end)
-    own.aura.frame:SetPoint("TOPLEFT", PAD, -PAD)
     own.fury = NewSquare(bar, function()
         local state, expires = Addon:OwnStatus("fury", Addon:WantsFury())
         Addon.OpenTooltip(own.fury.frame, C_Spell.GetSpellName(Addon.RIGHTEOUS_FURY) or "")
@@ -186,8 +187,6 @@ local function NewOwnRow(bar)
     own.label = Skin.Text(bar)
     own.label:SetPoint("LEFT", own.fury.frame, "RIGHT", 4, 0)
     local rest = CreateFrame("Button", nil, bar) --[[@as Button]]
-    rest:SetPoint("TOPLEFT", own.fury.frame, "TOPRIGHT", GAP, 0)
-    rest:SetPoint("TOPRIGHT", -PAD, -PAD)
     rest:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     ---@param _ Frame
     ---@param button string
@@ -223,7 +222,6 @@ local function NewOwnRow(bar)
         GameTooltip:Show()
     end)
     local social = own.social.frame
-    social:SetPoint("TOPRIGHT", -PAD, -PAD)
     social:SetFrameLevel(rest:GetFrameLevel() + 1)
     ---@param _ Frame
     ---@param button string
@@ -243,6 +241,56 @@ local function SymbolText()
     if not symbols then return "" end
     local text = Addon:SymbolsLow() and "|T%s:10|t|cffff4d4d%d|r" or "|T%s:10|t%d"
     return text:format(C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS), symbols)
+end
+
+---Puts your own row at the side of the bar it grows from.
+---@param own AddonOwnRow
+---@param side string "TOP" or "BOTTOM"
+---@param inward number 1 when that is upwards, else -1
+local function PlaceOwn(own, side, inward)
+    local left, right = side .. "LEFT", side .. "RIGHT"
+    for _, frame in ipairs({ own.aura.frame, own.rest, own.social.frame }) do
+        frame:ClearAllPoints()
+    end
+    own.aura.frame:SetPoint(left, PAD, inward * PAD)
+    own.rest:SetPoint(left, own.fury.frame, right, GAP, 0)
+    own.rest:SetPoint(right, -PAD, inward * PAD)
+    own.social.frame:SetPoint(right, -PAD, inward * PAD)
+end
+
+-- What the bar shows, made anew on each lay-out: of a class, and the classes.
+---@type string[]
+local keys = {}
+---@type AddonRow[]
+local rows = {}
+
+---The blessings to show for a class: all, or only yours.
+---@param data AddonRow
+---@param mineOnly boolean
+---@return string[]
+local function KeysOf(data, mineOnly)
+    if not mineOnly then return Addon.coverage.columns end
+    wipe(keys)
+    for _, key in ipairs(Addon.coverage.columns) do
+        if data.cells[key].mine then keys[#keys + 1] = key end
+    end
+    return keys
+end
+
+---The classes to show: all, or only those you bless.
+---@param mineOnly boolean
+---@return AddonRow[]
+---@return number widest the most blessings one of them shows
+local function RowsToShow(mineOnly)
+    if not mineOnly then return Addon.coverage.rows, #Addon.coverage.columns end
+    wipe(rows)
+    local widest = 0
+    for _, data in ipairs(Addon.coverage.rows) do
+        local count = #KeysOf(data, true)
+        if count > 0 then rows[#rows + 1] = data end
+        widest = math.max(widest, count)
+    end
+    return rows, widest
 end
 
 ---@param bar AddonBar
@@ -429,7 +477,6 @@ end
 ---Lays out the rows and gives the squares their casts. Only out of combat.
 ---@param bar AddonBar
 local function LayOut(bar)
-    local columns = Addon.coverage.columns
     local profile = Addon.db.profile
     local width = profile.barSize --[[@as number]]
     local height = profile.barKeepRatio and width or profile.barHeight --[[@as number]]
@@ -439,18 +486,27 @@ local function LayOut(bar)
     local mine = LayOutOwn(bar.own, width, height)
     ---@type AddonSquare?, string?, number
     local urgent, unit, most = mine, mine and "player", mine and math.huge or 0
-    bar.count = #Addon.coverage.rows
+    local side = (profile.barPlace.point or ""):find("^BOTTOM") and "BOTTOM" or "TOP"
+    local inward = side == "BOTTOM" and 1 or -1
+    if bar.side ~= side then
+        bar.side = side
+        PlaceOwn(bar.own, side, inward)
+    end
+    local mineOnly = profile.barMine --[[@as boolean]]
+    local shown, widest = RowsToShow(mineOnly)
+    bar.count = #shown
     -- Nothing of yours is missing, also with who is out of reach now.
     bar.calm = mine == nil
-    for index, data in ipairs(Addon.coverage.rows) do
+    for index, data in ipairs(shown) do
         local row = bar.rows[index]
         if not row then
             row = NewRow(bar)
             bar.rows[index] = row
         end
-        if Resize(row, width, height) then
+        if Resize(row, width, height) or row.side ~= side then
+            row.side = side
             row.frame:ClearAllPoints()
-            row.frame:SetPoint("TOPLEFT", PAD, -(PAD + index * stepY))
+            row.frame:SetPoint(side .. "LEFT", PAD, inward * (PAD + index * stepY))
             -- A class's icon is round: whole, in the middle.
             local round = math.min(width, height)
             row.icon:SetSize(round, round)
@@ -458,9 +514,10 @@ local function LayOut(bar)
         row.class = data.class
         Addon.SetClassIcon(row.icon, data.class)
         row.label:ClearAllPoints()
-        row.label:SetPoint("LEFT", row.frame, "RIGHT", #columns * stepX + 4, 0)
+        row.label:SetPoint("LEFT", row.frame, "RIGHT", widest * stepX + 4, 0)
         row.frame:Show()
-        for column, key in ipairs(columns) do
+        local given = KeysOf(data, mineOnly)
+        for column, key in ipairs(given) do
             local square = row.cells[column]
             if not square then
                 square = NewCell(row)
@@ -484,14 +541,15 @@ local function LayOut(bar)
                 urgent, unit, most = square, member.unit, needing
             end
         end
-        for column = #columns + 1, #row.cells do
+        for column = #given + 1, #row.cells do
             row.cells[column].frame:Hide()
         end
     end
     for index = bar.count + 1, #bar.rows do
         bar.rows[index].frame:Hide()
     end
-    bar.frame:SetSize(2 * PAD + width + #columns * stepX + 4 + LABEL_WIDTH, 2 * PAD - GAP + (1 + bar.count) * stepY)
+    widest = math.max(widest, OWN_COLUMNS)
+    bar.frame:SetSize(2 * PAD + width + widest * stepX + 4 + LABEL_WIDTH, 2 * PAD - GAP + (1 + bar.count) * stepY)
 
     local spell = urgent and urgent.frame:GetAttribute("spell1") --[[@as string?]]
     SetCast(bar.bless, "", spell, unit)
@@ -519,6 +577,28 @@ local function Place(bar)
     bar.frame:ClearAllPoints()
     bar.frame:SetPoint(point, UIParent, point, saved.x or DEFAULT_PLACE.x, saved.y or DEFAULT_PLACE.y)
     bar.placed = true
+end
+
+---Saves the bar's place anew where it is now, by the corner it must grow from: the side your own row is
+---on, up in the lower half of the screen unless the settings say, and the edge it is nearest to.
+---@param bar AddonBar
+local function Pin(bar)
+    local profile, frame = Addon.db.profile, bar.frame
+    local left, right, top, bottom = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom()
+    if not left or not right or not top or not bottom then return end
+    local scale = profile.barScale --[[@as number]]
+    -- As large as the screen is in the bar's own scale.
+    local wide, high = UIParent:GetWidth() / scale, UIParent:GetHeight() / scale
+    local mode = profile.barGrow --[[@as string]]
+    local up = mode == growModes.up or mode == growModes.auto and top + bottom < high
+    local onRight = left + right > wide
+    local saved = profile.barPlace --[[@as AddonPlace]]
+    saved.grow = mode
+    saved.point = (up and "BOTTOM" or "TOP") .. (onRight and "RIGHT" or "LEFT")
+    saved.x = onRight and right - wide or left
+    saved.y = up and bottom or top - high
+    Place(bar)
+    LayOut(bar)
 end
 
 ---Whether the settings want the bar here.
@@ -550,6 +630,9 @@ function Addon:UpdateBar()
         if not bar.placed then Place(bar) end
         LayOut(bar)
         bar.frame:SetShown(self:BarWanted())
+        -- Hidden it may be without its rows yet.
+        local profile = self.db.profile
+        if bar.frame:IsShown() and profile.barPlace.grow ~= profile.barGrow then Pin(bar) end
     end
     Colour(bar)
     if ShowHovered then ShowHovered() end
@@ -574,7 +657,7 @@ local function UseDragging(bar)
         bar.frame:StopMovingOrSizing()
         local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
         local point, _, _, x, y = bar.frame:GetPoint(1)
-        saved.point, saved.x, saved.y = point, x, y
+        saved.point, saved.x, saved.y, saved.grow = point, x, y, nil
         Addon:BarMoved()
         Addon.tour:Did(Addon.tourSteps.drag)
     end
