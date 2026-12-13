@@ -4,6 +4,7 @@
 local FORTITUDE, PRAYER, WILD, INTELLECT = 1243, 21562, 1126, 1459
 local SPIRIT, SHADOW, FLASK = 14752, 976, 17626
 local WELL_FED, WELL_FED_55, STAMINA_FOOD, FISHING_FOOD, HYJAL_FOOD = 19705, 1225782, 1248406, 1249521, 1294007
+local BLESSED_SUNFRUIT = 18125
 
 describe("what other classes give", function()
     local client, Addon, engine, window
@@ -211,6 +212,36 @@ describe("what other classes give", function()
             assert.are.same({}, client.errors)
         end)
 
+        describe("on Era, with LibClassicInspector", function()
+            local SUPREME_POWER, FERAL_TREE, BALANCE_TREE = 17628, 2, 1
+            local DRUIDS = { { name = "Wyn", class = "DRUID" }, { name = "Bo", class = "DRUID" } }
+            local function missing()
+                return table.concat(box("flask").gap.missing, ", ")
+            end
+            before_each(function()
+                start({}, { era = true, inspector = true })
+            end)
+
+            it("goes by the talent tree it tells", function()
+                client:group(DRUIDS, true):buff("raid1", FLASK, 7200)
+                client:buff("raid2", SUPREME_POWER, 900):buff("raid3", SUPREME_POWER, 900)
+                assert.are.equal("", missing())
+                client:tree("Wyn", FERAL_TREE):tree("Bo", BALANCE_TREE)
+                assert.are.equal("Wyn (wrong kind)", missing())
+                assert.is_true(Addon.memberByName.Wyn.melee, "wants Might")
+                assert.is_false(Addon.memberByName.Bo.melee)
+                client:tree("Stranger", FERAL_TREE)
+                assert.are.same({}, client.errors)
+            end)
+
+            it("knows who it heard of before they joined", function()
+                client:tree("Wyn", FERAL_TREE)
+                client:group(DRUIDS, true):buff("raid1", FLASK, 7200)
+                client:buff("raid2", SUPREME_POWER, 900):buff("raid3", SUPREME_POWER, 900)
+                assert.are.equal("Wyn (wrong kind)", missing())
+            end)
+        end)
+
         describe("of food", function()
             ---Wyn eats, at a level: what the box says of Wyn, "" when it is fine.
             local function eats(spell, amount, level)
@@ -237,9 +268,13 @@ describe("what other classes give", function()
             end)
 
             it("never counts what helps nobody fight", function()
-                assert.are.equal("Wyn (weak)", eats(FISHING_FOOD, 8))
-                assert.are.equal("Wyn (weak)", eats(FISHING_FOOD, 8, 10))
-                assert.are.equal("Wyn (weak)", eats(HYJAL_FOOD, 5), "only faster in Hyjal")
+                assert.are.equal("Wyn (wrong kind)", eats(FISHING_FOOD, 8))
+                assert.are.equal("Wyn (wrong kind)", eats(FISHING_FOOD, 8, 10))
+                assert.are.equal("Wyn (wrong kind)", eats(HYJAL_FOOD, 5), "only faster in Hyjal")
+            end)
+
+            it("counts Blessed Sunfruit, whose buff has that name", function()
+                assert.are.equal("", eats(BLESSED_SUNFRUIT))
             end)
 
             it("counts it when the client doesn't say how strong it is", function()

@@ -6,6 +6,7 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 local Yes = Addon.Yes
+local WellFed = LibStub("LibWellFed-1.0") --[[@as LibWellFed]]
 
 local JOIN_DELAY = 2 -- seconds after joining before talking, as PallyPower waits
 local RETRY_DELAY = 1 -- seconds until a newcomer the client doesn't know yet is looked at again
@@ -27,6 +28,9 @@ local specs = {}
 -- Who said theirs tanks.
 ---@type table<string, boolean>
 local tanks = {}
+-- Era: the talent trees of who has LibClassicInspector too. nil while no addon brought it.
+---@type AddonLibClassicInspector?
+local inspector
 local inGroup, incomplete = false, false
 
 ---The two parts the game gives a name in as one: "First Last" on Forever, where the second is the
@@ -49,10 +53,12 @@ function Addon.FullName(unit)
     return Addon.WholeName(name, second)
 end
 
----Puts in a member what their addon said of their specialization, if it did.
+---Puts in a member what is known of their specialization: what their addon said, or on Era the one of the talent
+---tree with most points.
 ---@param member AddonMember
 local function ReadSpec(member)
     local spec = specs[member.name]
+    if inspector then spec = WellFed:GetSpecOfTree(member.class, (inspector:GetSpecialization(member.unit))) end
     member.spec, member.melee = spec, Addon.MELEE_SPECS[spec or 0] or false
     member.tank = tanks[member.name] or false
 end
@@ -218,20 +224,37 @@ function Addon.SenderName(sender)
     return found
 end
 
+---A member's specialization is known, or is another one now.
+---@param member AddonMember
+local function SpecChanged(member)
+    -- Their flask and food may be of the wrong kind now.
+    Addon:BuffsChanged(member)
+    Addon:FillPart()
+end
+
 ---Listens to the specializations the group's players say they have: LibSpecialization, which only
----Forever's .toc loads.
+---Forever's .toc loads. On Era it is LibClassicInspector, when another addon brings that.
 function Addon:SetupSpecs()
     local library = LibStub("LibSpecialization", true) --[[@as AddonLibSpecialization?]]
-    if not library then return end
-    self:FollowRole(library)
-    library.RegisterGroup(self, function(specID, role, _, player)
-        local name = self.SenderName(player)
-        if not name then return end
-        local member = self.memberByName[name]
-        specs[name], tanks[name] = specID, role == "TANK"
-        ReadSpec(member)
-        -- Their flask and food may be of the wrong kind now.
-        self:BuffsChanged(member)
-        self:FillPart()
+    if library then
+        self:FollowRole(library)
+        library.RegisterGroup(self, function(specID, role, _, player)
+            local name = self.SenderName(player)
+            if not name then return end
+            local member = self.memberByName[name]
+            specs[name], tanks[name] = specID, role == "TANK"
+            ReadSpec(member)
+            SpecChanged(member)
+        end)
+        return
+    end
+    inspector = LibStub("LibClassicInspector", true) --[[@as AddonLibClassicInspector?]]
+    if not inspector then return end
+    inspector.RegisterCallback(self, "TALENTS_READY", function()
+        for _, member in ipairs(self.members) do
+            local was = member.spec
+            ReadSpec(member)
+            if member.spec ~= was then SpecChanged(member) end
+        end
     end)
 end

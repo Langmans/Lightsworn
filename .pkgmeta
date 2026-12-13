@@ -80,6 +80,10 @@ externals:
   Libs/LibShowMe-1.0:
     url: https://github.com/Langmans/LibShowMe-1.0.git
     tag: 2
+  # What flasks and food are worth; our own library; the tag is its MINOR.
+  Libs/LibWellFed-1.0:
+    url: https://github.com/Langmans/LibWellFed-1.0.git
+    tag: 1
   # Forever only: the group's specializations.
   Libs/LibSpecialization:
     url: https://github.com/BigWigsMods/LibSpecialization.git

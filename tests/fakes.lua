@@ -1,6 +1,28 @@
 -- Stand-ins for the libraries that drive Blizzard frames the test client does not have: the same
--- calls, noting what was asked. By the library's folder in Libs/.
+-- calls, noting what was asked.
 
+---LibClassicInspector, which comes with another addon on Era (opts.inspector).
+---client:tree(name, tree): a player has most points in that talent tree, and the library heard of it.
+function FakeInspector(client, lib)
+    local trees, callbacks = {}, {}
+    function lib.RegisterCallback(_, event, callback)
+        assert(event == "TALENTS_READY")
+        callbacks[#callbacks + 1] = callback
+    end
+    function lib:GetSpecialization(unit)
+        return trees[UnitGUID(unit)], 0
+    end
+    function client:tree(name, tree)
+        local guid = "Player-1-" .. name
+        trees[guid] = tree
+        for _, callback in ipairs(callbacks) do
+            callback("TALENTS_READY", guid, false, nil)
+        end
+        return self:advance(0.5)
+    end
+end
+
+-- The others, by the library's folder in Libs/.
 FAKE_LIBS = {
     -- client:spec(name, specID, role?): a group member's LibSpecialization says what they are.
     -- client:respec(role): the player changes to a specialization with that role.

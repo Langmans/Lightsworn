@@ -17,5 +17,6 @@
     <Include file="Libs\LibCheers-1.0\lib.xml"/>
     <Include file="Libs\LibGoThere-1.0\lib.xml"/>
     <Include file="Libs\LibShowMe-1.0\lib.xml"/>
+    <Include file="Libs\LibWellFed-1.0\lib.xml"/>
     <!-- LibSpecialization is for Forever only: its .toc names it. -->
 </Ui>

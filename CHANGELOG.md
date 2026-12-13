@@ -27,5 +27,7 @@
 - For a raid leader of any class too: the window and the toasts at a ready check need no paladin.
 - Your Symbols of Kings on the bar, a toast in town when there are few, and buying them at a vendor if you want.
 - A tour that points at what to click, offered the first time the window opens, and a guide to read.
+- Classic Era: a Feral druid, Enhancement shaman or Protection or Retribution paladin gets Might first there too, when
+  you both have an addon with LibClassicInspector, such as TacoTip.
 - ElvUI's look when ElvUI is loaded, and an option to switch that off.
 - WoW: Forever and Classic Era.

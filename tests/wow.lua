@@ -120,6 +120,7 @@ end
 ---@field dev boolean? a copy straight from the repository: `--@debug@` blocks run
 ---@field era boolean? Classic Era instead of WoW: Forever
 ---@field class string? the player's class, PALADIN by default
+---@field inspector boolean? another addon brought LibClassicInspector (Era)
 ---@field elvui boolean? ElvUI is loaded
 ---@field known number[]? the spell IDs the player knows
 
@@ -1125,6 +1126,7 @@ function NewClient(opts)
             fake.make(client, LibStub:NewLibrary(fake.name, 1))
         end
     end
+    if opts.inspector then FakeInspector(client, LibStub:NewLibrary("LibClassicInspector", 1)) end
     -- client.Addon: the addon object, which is also the namespace the client hands its files.
     client.Addon = ns
 

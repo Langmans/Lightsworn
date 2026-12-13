@@ -219,28 +219,12 @@ Addon.PRIORITIES = {
 Addon.MELEE_PRIORITY = { "might", "kings", "wisdom", "light" }
 Addon.AURA_PRIORITY = { "devotion", "retribution", "concentration", "sanctity", "fire", "shadow", "frost" }
 
--- The specializations that want something else than the rest of their class, by LibSpecialization's
--- Forever IDs.
-Addon.SPECS = {
-    balance = 11328,
-    feral = 11347,
-    restorationDruid = 11340,
-    holyPaladin = 11486,
-    protectionPaladin = 11541,
-    retribution = 11559,
-    discipline = 11608,
-    holyPriest = 11615,
-    shadow = 11622,
-    elemental = 11326,
-    enhancement = 11363,
-    restorationShaman = 11362,
-}
-local SPECS = Addon.SPECS
--- Those of mana classes that hit things: they want Might where the rest of their class wants Wisdom.
+-- The specializations of mana classes that hit things, by LibSpecialization's Forever IDs: they want Might
+-- where the rest of their class wants Wisdom.
 ---@type table<number, boolean>
 Addon.MELEE_SPECS = {
-    [SPECS.feral] = true,
-    [SPECS.enhancement] = true,
-    [SPECS.protectionPaladin] = true,
-    [SPECS.retribution] = true,
+    [11347] = true, -- Feral
+    [11363] = true, -- Enhancement
+    [11541] = true, -- Protection, the paladin's
+    [11559] = true, -- Retribution
 }
