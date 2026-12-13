@@ -179,6 +179,12 @@ local function CommandLines()
     for _, command in ipairs(Addon:CommandHelp()) do
         lines[#lines + 1] = Line(command)
     end
+    -- One line casts when the game does so on press, the other on release.
+    local click = ("|cffffd200/click %s LeftButton %%d|r"):format(Addon.Global("Bless"))
+    lines[#lines + 1] = Heading(L.GUIDE_MACRO)
+    lines[#lines + 1] = Line(L.GUIDE_MACRO_WHAT)
+    lines[#lines + 1] = Line(click:format(1) .. "\n" .. click:format(0))
+    lines[#lines + 1] = Line(L.GUIDE_MACRO_LINES)
     return lines
 end
 

@@ -61,6 +61,13 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   targeted or see their nameplate.
 - **A key** for what is needed most, your own aura and Righteous Fury (missing, or under five minutes)
   before the blessings: set it in the options, or in the game's own Key Bindings.
+  A macro does the same. Only one of its lines casts: the first when the game casts on key press, the second on release.
+
+  ```
+  /click LightswornBless LeftButton 1
+  /click LightswornBless LeftButton 0
+  ```
+
 - **Reminders:** a toast when your aura or Righteous Fury is off, or when players miss a blessing of yours
   (or have less than a minute left), with their names and your key. It comes where the bar is shown, out
   of combat, and not in a town, on a mount or on a flight: once for each thing, again after five minutes,

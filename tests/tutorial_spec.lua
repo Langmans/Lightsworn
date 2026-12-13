@@ -202,6 +202,14 @@ describe("the guide", function()
         end
     end)
 
+    it("has the macro that does what the key does, whether the game casts on press or release", function()
+        client:slash("guide")
+        local text = everything()
+        for _, down in ipairs({ 1, 0 }) do
+            assert.is_truthy(text:find("/click " .. Addon.bar.bless.name .. " LeftButton " .. down, 1, true))
+        end
+    end)
+
     it("knows your key, and every command", function()
         client:slash("guide")
         assert.is_truthy(everything():find("Set it in the options", 1, true))

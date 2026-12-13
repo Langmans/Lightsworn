@@ -234,6 +234,9 @@ L.GUIDE_OTHER_NONE = "A paladin without an addon has \"no addon\" under their na
 L.GUIDE_OTHER_ASK = "Any paladin in your group can say |cffffd200!bless|r to hear what they should give."
 L.GUIDE_OTHER_CHAT = "|cffffd200%s|r puts who gives what in the group's chat."
 L.GUIDE_COMMANDS = "Commands"
+L.GUIDE_MACRO = "In a macro"
+L.GUIDE_MACRO_WHAT = "This casts what is needed most, as the key does:"
+L.GUIDE_MACRO_LINES = "Use both lines: the game casts when you press a key or when you let go, and each line is for one of the two. Only one of them casts."
 
 -- The options.
 L.GENERAL = "General"
