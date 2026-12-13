@@ -112,8 +112,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 
 - **Boss mods:** in a raid, *Boss mod* on that line counts who has BigWigs or DBM on. The tooltip names who has
   neither and says how many have which; a ready check's toast names them too, and a click in the window tells the
-  group. You need neither yourself: Lightsworn asks, and who hasn't answered after some ten seconds counts as having
-  none. Grey means it isn't known yet. Not in a battleground, and an option switches it off.
+  group. You need neither yourself: Lightsworn asks, unless somebody's boss mod just did, and who hasn't answered
+  after some ten seconds counts as having none. Grey means it isn't known yet. Not in a battleground, and an option switches it off.
 - **For a raid leader of any class:** you need no paladin for this. The window shows every blessing, the other
   buffs, flasks, food and boss mods in one place, and the toasts at a ready check come to you too. As leader or assistant
   you also hand out the blessings. The bar and the options only a paladin has any use for stay away.
