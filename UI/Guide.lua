@@ -31,7 +31,7 @@ local function ClassTag(class)
     local color = RAID_CLASS_COLORS[class] --[[@as {r: number, g: number, b: number}?]]
     if not coords or not color then return name end
     local left, right, top, bottom = coords[1] * 256, coords[2] * 256, coords[3] * 256, coords[4] * 256
-    return ("|TInterface\\TargetingFrame\\UI-Classes-Circles:18:18:0:0:256:256:%d:%d:%d:%d|t |cff%02x%02x%02x%s|r"):format(
+    return ("|TInterface\\TargetingFrame\\UI-Classes-Circles:18:18:0:-2:256:256:%d:%d:%d:%d|t |cff%02x%02x%02x%s|r"):format(
         left,
         right,
         top,
@@ -43,19 +43,23 @@ local function ClassTag(class)
     )
 end
 
----Blessings with their icons, in order: "Might, Kings".
----@param order string[]
----@return string
-local function Blessings(order)
-    ---@type string[]
-    local parts = {}
-    for _, key in ipairs(order) do
+---A class's row in the table: what the first and the second paladin give it, and all the others.
+---@param class string
+---@return LibShowMeLine
+local function ClassRow(class)
+    local cells = { ClassTag(class) }
+    for _, key in ipairs(Addon.PRIORITIES[class]) do
         local def = Addon.blessingDefs[key]
         if def and not def.optional then
-            parts[#parts + 1] = Addon.WithIcon(Addon.GiftIcon(def), Addon.BlessingName(key))
+            local text = Addon.WithIcon(Addon.GiftIcon(def), Addon.BlessingName(key))
+            if #cells < 4 then
+                cells[#cells + 1] = text
+            else
+                cells[4] = cells[4] .. "  " .. text
+            end
         end
     end
-    return table.concat(parts, "  ")
+    return { cells = cells }
 end
 
 ---@param key string
@@ -90,9 +94,12 @@ end
 
 ---@return LibShowMeLine[]
 local function ClassLines()
-    local lines = { Line(L.GUIDE_CLASSES_INTRO:format(L.AUTO)) }
+    local lines = {
+        Line(L.GUIDE_CLASSES_INTRO:format(L.AUTO)),
+        { cells = { "", L.GUIDE_FIRST, L.GUIDE_SECOND, L.GUIDE_OTHER } },
+    }
     for _, class in ipairs(Addon.CLASS_ORDER) do
-        lines[#lines + 1] = Line(ClassTag(class) .. ":  " .. Blessings(Addon.PRIORITIES[class]))
+        lines[#lines + 1] = ClassRow(class)
     end
     lines[#lines + 1] = Line(Addon.isEra and L.GUIDE_NO_SALVATION or L.GUIDE_MELEE)
     lines[#lines + 1] = Line(L.GUIDE_CLASSES_CHANGE:format(L.AUTO))
@@ -178,6 +185,7 @@ end
 function Addon:SetupGuide()
     self.guide = LibStub("LibShowMe-1.0"):NewGuide({
         title = self.NAME,
+        plain = self.Skin.plain,
         pages = {
             { key = "start", title = L.GUIDE_START, icon = BlessingIcon("kings"), Lines = StartLines },
             { key = "classes", title = L.GUIDE_CLASSES, icon = BlessingIcon("might"), Lines = ClassLines },

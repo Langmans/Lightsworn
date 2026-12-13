@@ -86,7 +86,7 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   read gets the guide: pages on who gets what, the window, the bar, the auras and other paladins. Both are
   in the options and behind `/lightsworn tutorial` and `/lightsworn guide`; the `?` in the window opens the
   guide. They come from [LibShowMe](https://github.com/Langmans/LibShowMe-1.0).
-- **ElvUI:** with ElvUI loaded, everything takes ElvUI's look.
+- **ElvUI:** with ElvUI loaded, everything takes ElvUI's look; an option switches that off.
 
 You may change your own assignments; the group's leader and assistants everyone's; and anyone those
 of a paladin with *free assign* on. Yours is on in a party, whose leader often has no paladin addon, and

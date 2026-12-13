@@ -1,6 +1,7 @@
 local _, ns = ...
 
--- The look of every frame of the addon: plain dark panels, or ElvUI's own when it is loaded (its
+-- The look of every frame of the addon: plain dark panels, or ElvUI's own when it is loaded and the options
+-- want it (its
 -- Toolkit puts SetTemplate, FontTemplate and SetTexCoords on every frame, its Skins module draws
 -- buttons). ElvUI is in the .toc's OptionalDeps, so it has loaded before this file. The status and
 -- paladin colours are the addon's own in both.
@@ -15,8 +16,17 @@ local FONT_SIZE = 11
 local BACKDROP = { bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 }
 local GOLD, BLACK = { 1, 0.82, 0 }, { 0, 0, 0 }
 
+-- ElvUI's engine while its look is used.
 ---@type ElvUIEngine?
-local E = type(ElvUI) == "table" and (ElvUI --[[@as ElvUIEngine[] ]])[1] or nil
+local E
+
+---Settles the look, before the first frame is made. It stays until the interface reloads: a frame keeps
+---what it was made with.
+function Skin.Setup()
+    local wanted = Addon.db.profile.elvui and type(ElvUI) == "table"
+    E = wanted and (ElvUI --[[@as ElvUIEngine[] ]])[1] or nil
+    Skin.plain = E == nil
+end
 
 ---Three lines in the middle of a handle, in ElvUI's value colour or gold: here it can be dragged.
 ---@param handle Frame

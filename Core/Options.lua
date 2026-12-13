@@ -271,6 +271,38 @@ local function Wishes()
     return Addon.db.profile.wishes --[[@as AddonWishes]]
 end
 
+---Which look the frames get. They keep the one they were made with, so a change reloads the interface.
+---@return table
+local function LookOption()
+    local option = Setting({
+        type = "toggle",
+        name = L.ELVUI,
+        desc = L.ELVUI_DESC,
+        order = 3.5,
+        width = "full",
+        confirm = true,
+        confirmText = L.ELVUI_RELOAD,
+        ---@return boolean
+        hidden = function()
+            return type(ElvUI) ~= "table"
+        end,
+    })
+    ---@param _ table AceConfig's info
+    ---@param value boolean
+    option.set = function(_, value)
+        Addon.db.profile.elvui = value
+        -- The toasts have a choice of their own, which is ElvUI's while nobody made one.
+        local toast = Addon.toasts.Settings()
+        if value then
+            if toast.skin == "card" then toast.skin = nil end
+        elseif (toast.skin or "elvui"):find("^elvui") then
+            toast.skin = "card"
+        end
+        ReloadUI()
+    end
+    return option
+end
+
 ---@return table
 local function GeneralOptions()
     ---@type table<string, string>
@@ -310,6 +342,7 @@ local function GeneralOptions()
                 end,
             },
             answer = Setting({ type = "toggle", name = L.ANSWER, desc = L.ANSWER_DESC, order = 3, width = "full" }),
+            elvui = LookOption(),
             barBox = BarOptions(),
             remindBox = RemindOptions(),
             symbolsBox = SymbolOptions(),

@@ -359,6 +359,8 @@
 ---@field Auras fun(plan: AddonPlan, groupOf: (fun(name: string): number?), canEdit: fun(name: string): boolean): table<string, string>
 
 ---@class AddonSkin
+---@field Setup fun()
+---@field plain boolean ElvUI's look is not used
 ---@field Grip fun(handle: Frame): Texture[]
 ---@field Panel fun(frame: Frame)
 ---@field Box fun(frame: Frame)
@@ -464,6 +466,7 @@
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
 ---@field glow boolean
+---@field elvui boolean ElvUI's look, when it is loaded
 ---@field windowScale number
 ---@field window AddonPlace
 ---@field barScale number

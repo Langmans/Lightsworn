@@ -82,6 +82,7 @@ local DEFAULTS = {
         bar = Addon.barModes.group,
         barLocked = false,
         glow = true,
+        elvui = true,
         windowScale = 1,
         window = {},
         barScale = 1,
@@ -132,6 +133,7 @@ end
 
 function Addon:OnInitialize()
     self.db = LibStub("AceDB-3.0"):New(Addon.Global("DB"), DEFAULTS, true) --[[@as AddonDB]]
+    self.Skin.Setup()
     self.coverage = self.Coverage.New()
     self:SetupCommands()
     self:SetupOptions()

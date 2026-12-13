@@ -55,6 +55,7 @@ function Addon:SetupTutorial()
     local blessing = self.blessingDefs.kings
     self.tour = LibStub("LibShowMe-1.0"):NewTour({
         title = self.NAME,
+        plain = self.Skin.plain,
         OnStop = OnStop,
         steps = {
             {

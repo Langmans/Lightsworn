@@ -155,7 +155,7 @@ describe("the guide", function()
         for _, page in ipairs(lib.window.guide.pages) do
             assert.is_truthy(page.icon, page.key)
             for _, line in ipairs(page.Lines()) do
-                text[#text + 1] = assert(line.heading or line.text, page.key)
+                text[#text + 1] = assert(line.heading or line.text or table.concat(line.cells, " "), page.key)
             end
         end
         return table.concat(text, "\n")
@@ -188,6 +188,18 @@ describe("the guide", function()
         assert.is_truthy(text:find("Salvation", 1, true))
         assert.is_truthy(text:find("Pets", 1, true))
         assert.is_falsy(text:find("Shaman", 1, true))
+    end)
+
+    it("has a table of who gets what: a class, then what each paladin gives it", function()
+        client:slash("guide")
+        for _, page in ipairs(lib.window.guide.pages) do
+            if page.key == "classes" then
+                local cells = page.Lines()[3].cells
+                assert.is_truthy(cells[1]:find("Warrior", 1, true))
+                assert.is_truthy(cells[2]:find("Kings", 1, true))
+                assert.is_truthy(cells[3]:find("Might", 1, true))
+            end
+        end
     end)
 
     it("knows your key, and every command", function()

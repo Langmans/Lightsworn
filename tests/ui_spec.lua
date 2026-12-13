@@ -769,6 +769,23 @@ describe("the look", function()
         assert.are.same({ 0.2, 0.6, 0.9, 1 }, Addon.bar.grip[1].color, "its value colour")
     end)
 
+    it("is its own beside ElvUI when the options say so", function()
+        local client, Addon = start({ elvui = true })
+        Addon.db.profile.elvui = false
+        client:logout()
+        client = NewClient({ elvui = true, saved = Saved() }):login()
+        Addon = client.Addon
+        client:slash("")
+        local window = Addon.window
+        assert.is_nil(window.frame.elvTemplate)
+        assert.is_nil(client.elvHandled.close[window.close])
+        assert.is_nil(client.elvHandled.button[window.buttons.auto])
+        assert.are.same({ 1, 0.82, 0, 1 }, Addon.bar.grip[1].color)
+        assert.is_true(Addon.tour.plain)
+        assert.is_true(Addon.guide.plain)
+        assert.are.same({}, client.errors)
+    end)
+
     it("a class has a plus to fold it out, then a minus; ElvUI's own when it is there", function()
         for elvui, plus in pairs({ [false] = "Interface\\Buttons\\UI-PlusButton-Up", [true] = "elvui-plus" }) do
             local minus = plus:gsub("Plus", "Minus"):gsub("plus", "minus")

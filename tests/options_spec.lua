@@ -35,6 +35,30 @@ describe("the options", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("switch ElvUI's look off, the toasts' too, and ask before the reload that takes", function()
+        local client = NewClient():login()
+        assert.is_true(at({ "general", "elvui" }).hidden())
+        client = NewClient({ elvui = true }):login()
+        local path, toast = { "general", "elvui" }, client.Addon.db.profile.toast
+        assert.is_false(at(path).hidden())
+        assert.is_true(at(path).confirm)
+        assert.is_true(get(path))
+        set(path, false)
+        assert.is_false(get(path))
+        assert.are.equal("card", toast.skin)
+        assert.are.equal(1, client.reloads)
+        set(path, true)
+        assert.is_nil(toast.skin)
+        toast.skin = "elvuisplash"
+        set(path, false)
+        assert.are.equal("card", toast.skin)
+        toast.skin = "raidwarning"
+        set(path, true)
+        set(path, false)
+        assert.are.equal("raidwarning", toast.skin, "your choice, and not ElvUI's look")
+        assert.are.same({}, client.errors)
+    end)
+
     it("bend what Auto-assign gives, at once for the only paladin", function()
         local client = NewClient({ known = { 19740, 19742, 20217, 465, 7294 } }):login()
         local me = client.Addon.me
