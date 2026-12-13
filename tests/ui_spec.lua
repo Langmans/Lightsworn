@@ -157,6 +157,33 @@ describe("the window", function()
         assert.is_nil(row(window, "Wyn"))
     end)
 
+    it("blessings for single players are off at first on Era", function()
+        assert.is_true(Addon.AutoAssign.wishes.single)
+        assert.is_false(NewClient({ era = true }):login().Addon.AutoAssign.wishes.single)
+    end)
+
+    it("without blessings for single players a player's cell only shows, and lets you take one away", function()
+        Addon.db.profile.wishes.single = false
+        client:run(row(window, "WARRIOR").frame, "OnClick")
+        local might = cell(window, "Wyn", "might")
+        client.menu = nil
+        client:run(might.frame, "OnClick", "LeftButton")
+        assert.is_nil(client.menu)
+        client:run(window.chips[1].frame, "OnDragStart")
+        client.mouseOver = might.frame
+        client:run(window.chips[1].frame, "OnDragStop")
+        assert.are.same({}, Addon.me.overrides)
+        client:run(might.frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "Blessings for single players are off in the options."))
+        -- One from before, or from somebody else's addon.
+        Addon:SetOverride(ME, Addon.memberByName.Wyn, "might")
+        client:advance(0.5)
+        assert.are.equal("Aldo", might.who.text)
+        client:run(might.frame, "OnClick", "RightButton")
+        assert.are.same({}, Addon.me.overrides)
+        client:run(row(window, "WARRIOR").frame, "OnClick")
+    end)
+
     it("a player's cell shows whether they have it", function()
         Addon:SetBlessing(ME, "WARRIOR", "kings")
         client:run(row(window, "WARRIOR").frame, "OnClick")

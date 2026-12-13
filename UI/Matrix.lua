@@ -41,10 +41,18 @@ local function ClearOverrides(member, key)
     end
 end
 
+---Whether a paladin can be picked for a cell: a single player's only with that option.
+---@param cell AddonCellFrame
+---@return boolean
+local function CanGive(cell)
+    return not cell.member or Addon.AutoAssign.wishes.single == true
+end
+
 ---Gives a cell to a paladin.
 ---@param cell AddonCellFrame
 ---@param name string
 local function Give(cell, name)
+    if not CanGive(cell) then return end
     if cell.member then
         Addon:SetOverride(name, cell.member, cell.key)
     else
@@ -64,6 +72,7 @@ end
 ---The paladins who can fill a cell, and nobody.
 ---@param cell AddonCellFrame
 local function OpenCellMenu(cell)
+    if not CanGive(cell) then return end
     local class, key, member = cell.class, cell.key, cell.member
     MenuUtil.CreateContextMenu(cell.frame, function(_, root)
         root:CreateTitle(CellTitle(class, key, member))
@@ -121,7 +130,7 @@ local function NewCell(parent)
         if not cell.member then Addon:CycleBlessing(cell.class, cell.key, -delta) end
     end)
     frame:SetScript("OnEnter", function()
-        local hint = cell.member and L.PLAYER_HINT or L.CELL_HINT
+        local hint = not CanGive(cell) and L.SINGLE_OFF or cell.member and L.PLAYER_HINT or L.CELL_HINT
         Addon:ShowCellTooltip(frame, cell.class, cell.key, cell.member, hint)
     end)
     frame:SetScript("OnLeave", Addon.CloseTooltip)
@@ -189,7 +198,7 @@ local function FillCell(cell, class, key, member)
     cell.count:SetText(count)
     cell.corner:SetShown(corner)
     -- While dragging a paladin: where they can go.
-    Skin.Border(cell.frame, dragged ~= nil and Addon.plan.paladins[dragged].known[key] ~= nil)
+    Skin.Border(cell.frame, dragged ~= nil and CanGive(cell) and Addon.plan.paladins[dragged].known[key] ~= nil)
 end
 
 ---Fills the next row, made when there is none yet.

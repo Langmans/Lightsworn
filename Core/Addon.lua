@@ -72,7 +72,8 @@ local DEFAULTS = {
     profile = {
         freeAssign = false,
         soloAssign = true,
-        wishes = { first = {}, never = {} },
+        -- single: on Era the plain blessing is over in five minutes.
+        wishes = { first = {}, never = {}, single = not Addon.isEra },
         answer = true,
         bar = Addon.barModes.group,
         barLocked = false,

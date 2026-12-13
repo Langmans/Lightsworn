@@ -19,7 +19,10 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   part again, players apart and aura included; the part of one who is not here goes to whoever does it
   best. It changes only the paladins you may change, and chat says what nobody can give.
 - **One player something else:** click a class (the plus) to see its players, then a player's cell. A blue corner
-  on the class's cell says somebody differs.
+  on the class's cell says somebody differs. It is always the plain blessing, which lasts only five minutes
+  on Classic Era, so there this is off until you switch on "Blessings for single players" in the options.
+  Off, the players still fold out to see who misses what, and what others set still shows; a right-click
+  takes it away.
 - **Auras:** each paladin above the matrix shows the aura they hold; click or wheel for another. Two
   paladins in reach with the same aura turn red.
 - **Paladins without an addon:** who stays silent for some ten seconds gets a place too, with "no addon"
@@ -85,7 +88,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: free assign; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button](media/options.svg)
+![The options window on its General page: free assign; blessings for single players; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button](media/options.svg)
 
 **Auto-assign** bends what is handed out, by its button and by itself when you are the only paladin: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as

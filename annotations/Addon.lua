@@ -313,6 +313,7 @@
 ---@class AddonWishes
 ---@field first table<string, string> class -> the blessing it gets first
 ---@field never table<string, boolean> blessings not to hand out
+---@field single? boolean single players may get a blessing of their own
 ---@field aura? string the aura to hand out first
 
 ---@class AddonAutoAssign

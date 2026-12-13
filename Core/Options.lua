@@ -240,6 +240,12 @@ local function SymbolOptions()
     return { type = "group", inline = true, name = L.SYMBOLS_BOX, order = 5.5, args = args }
 end
 
+---The profile's wishes; asked each time, for the profile can change.
+---@return AddonWishes
+local function Wishes()
+    return Addon.db.profile.wishes --[[@as AddonWishes]]
+end
+
 ---@return table
 local function GeneralOptions()
     return {
@@ -255,6 +261,23 @@ local function GeneralOptions()
                 order = 2,
                 width = "full",
             }),
+            single = {
+                type = "toggle",
+                name = L.SINGLE,
+                desc = L.SINGLE_DESC,
+                order = 2.5,
+                width = "full",
+                ---@return boolean
+                get = function()
+                    return Wishes().single == true
+                end,
+                ---@param _ table AceConfig's info
+                ---@param value boolean
+                set = function(_, value)
+                    Wishes().single = value
+                    Addon:ApplySettings()
+                end,
+            },
             answer = Setting({ type = "toggle", name = L.ANSWER, desc = L.ANSWER_DESC, order = 3, width = "full" }),
             barBox = BarOptions(),
             remindBox = RemindOptions(),
@@ -294,12 +317,6 @@ local function GeneralOptions()
             dev = Addon.DevOptions and Addon:DevOptions() or nil,
         },
     }
-end
-
----The profile's wishes; asked each time, for the profile can change.
----@return AddonWishes
-local function Wishes()
-    return Addon.db.profile.wishes --[[@as AddonWishes]]
 end
 
 ---A dropdown of which of `keys` comes first, AUTO for none in particular.

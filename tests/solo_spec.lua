@@ -162,6 +162,18 @@ describe("the only paladin", function()
         assert.are.equal("retribution", Addon.me.aura)
     end)
 
+    it("gives nobody a blessing of their own without that option, and takes back what it gave", function()
+        client:group({ player("Dee", "DRUID"), player("Dan", "DRUID") })
+        client:spec("Dee Far", FERAL)
+        Addon:SetOverride(ME, Addon.memberByName["Dan Far"], "kings")
+        Addon.db.profile.wishes.single = false
+        Addon:ApplySettings()
+        assert.are.same({ ["Dan Far"] = "kings" }, Addon.me.overrides, "yours stay")
+        Addon.db.profile.wishes.single = true
+        Addon:ApplySettings()
+        assert.are.same({ ["Dan Far"] = "kings", ["Dee Far"] = "might" }, Addon.me.overrides)
+    end)
+
     it("gives who hits things Might, until you say otherwise", function()
         client:group({ player("Dee", "DRUID"), player("Dot", "DRUID"), player("Dan", "DRUID") })
         client:spec("Dee Far", FERAL)

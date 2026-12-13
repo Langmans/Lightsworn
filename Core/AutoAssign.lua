@@ -204,7 +204,7 @@ function AutoAssign.Overrides(plan, rows, members)
     for name in pairs(rows) do
         overrides[name] = {}
     end
-    if AutoAssign.wishes.never.might then return overrides end
+    if not AutoAssign.wishes.single or AutoAssign.wishes.never.might then return overrides end
     for _, member in ipairs(members) do
         if member.melee then
             ---@type string?
