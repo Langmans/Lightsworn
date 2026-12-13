@@ -11,7 +11,7 @@
 - A blessing of their own for single players, an option that is off at first on Classic Era; an aura per paladin.
 - Named setups: save who gives what and put it back with one click, for all your characters.
 - A bar with the same matrix as squares that cast, and a key for the most urgent blessing. It can fade out while
-  nothing needs a cast.
+  nothing needs a cast; the key can be set in the options.
 - Works together with PallyPower and Benediction in the same group.
 - Toasts that remind you of your aura, Righteous Fury and your blessings, in a look you choose.
 - With another paladin addon on, a popup asks which of the two to keep.

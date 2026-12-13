@@ -109,6 +109,8 @@ L.BAR_HANDLE = "Click: open the window. Right-click: options. Drag: move the bar
 L.BROKER_HINT = "Click: open the window. Right-click: options."
 -- The key in the game's Key Bindings.
 L.BINDING_BLESS = "Cast what is needed most"
+L.KEY_DESC = "Click, then press a key; Escape takes it off. The same as in the game's Key Bindings."
+L.KEY_TAKEN = "%s is used for \"%s\". Use it for this instead?"
 
 -- Chat lines.
 L.NOTHING_TO_ASSIGN = "There is no paladin here you may change."
@@ -152,7 +154,7 @@ L.TOUR_CAST = "This is the bar. Squares with a gold border are yours: click this
 L.TOUR_DRAG = "Drag the bar by this strip to where you want it. The strip shows when your mouse is on the bar."
 -- %s is the addon's name, then what the key is called there.
 L.TOUR_KEY_TITLE = "Your key"
-L.TOUR_KEY = "One key can cast whatever is needed most. Set it in Options > Key Bindings > AddOns > %s: \"%s\"."
+L.TOUR_KEY = "One key can cast whatever is needed most. Set it in the options, under %s: \"%s\"."
 -- In the chat when the tour is over; %s is the slash command, twice.
 L.TOUR_AGAIN = "Tour: /%s tutorial. Guide: /%s guide."
 
@@ -167,7 +169,7 @@ L.GUIDE_START_MORE = "There are more paladins: type |cffffd200/%s|r and click |c
 L.GUIDE_START_CAST = "Left-click a square with a |cffffd200gold border|r on the bar to bless that class."
 -- %s is your key; or the addon's name and what the key is called in the game's settings.
 L.GUIDE_KEY = "Press |cffffd200%s|r to cast what is needed most. Keep pressing until nothing glows."
-L.GUIDE_NO_KEY = "One key can do all the casting. Set it in Options > Key Bindings > AddOns > %s: \"%s\"."
+L.GUIDE_NO_KEY = "One key can do all the casting. Set it in the options, under %s: \"%s\"."
 L.GUIDE_COLORS = "Colours"
 L.GUIDE_GREEN = "|cff40c040Green|r: everybody has the blessing. The number is the time until the first one runs out."
 L.GUIDE_YELLOW = "|cffe0b020Yellow|r: some miss it. 4/5 means four of five have it."

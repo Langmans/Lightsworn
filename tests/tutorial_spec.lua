@@ -204,7 +204,7 @@ describe("the guide", function()
 
     it("knows your key, and every command", function()
         client:slash("guide")
-        assert.is_truthy(everything():find("Key Bindings", 1, true))
+        assert.is_truthy(everything():find("Set it in the options", 1, true))
         client.bindings[KEY] = "F"
         local text = everything()
         assert.is_truthy(text:find("|cffffd200F|r", 1, true))

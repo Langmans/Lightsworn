@@ -60,7 +60,7 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   still comes up for who buffed you. On Classic Era the game tells who that was only if you have them
   targeted or see their nameplate.
 - **A key** for what is needed most, your own aura and Righteous Fury (missing, or under five minutes)
-  before the blessings: Options > Key Bindings > AddOns > Lightsworn.
+  before the blessings: set it in the options, or in the game's own Key Bindings.
 - **Reminders:** a toast when your aura or Righteous Fury is off, or when players miss a blessing of yours
   (or have less than a minute left), with their names and your key. It comes where the bar is shown, out
   of combat, and not in a town, on a mount or on a flight: once for each thing, again after five minutes,

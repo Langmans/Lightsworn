@@ -156,10 +156,13 @@ local reminders = {
     },
 }
 
+-- What the game calls the click on the key's button.
+Addon.BLESS_COMMAND = "CLICK " .. Addon.Global("Bless") .. ":LeftButton"
+
 ---The key that casts what is needed most, as the game writes it; nil without one.
 ---@return string?
 function Addon.BlessKey()
-    local bound = GetBindingKey("CLICK " .. Addon.Global("Bless") .. ":LeftButton")
+    local bound = GetBindingKey(Addon.BLESS_COMMAND)
     return bound and GetBindingText(bound) or nil
 end
 

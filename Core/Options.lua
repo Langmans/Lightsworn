@@ -87,6 +87,44 @@ function Addon:ApplySettings()
     self:Remind()
 end
 
+---The key that casts what is needed most: the same one as in the game's Key Bindings.
+---@return table
+local function KeyOption()
+    local command = Addon.BLESS_COMMAND
+    return {
+        type = "keybinding",
+        name = L.BINDING_BLESS,
+        desc = L.KEY_DESC,
+        order = 1.5,
+        width = "double",
+        disabled = InCombatLockdown,
+        ---@return string?
+        get = function()
+            return (GetBindingKey(command))
+        end,
+        ---Asks first when the key does something else.
+        ---@param _ table AceConfig's info
+        ---@param key string
+        ---@return string|false
+        confirm = function(_, key)
+            local taken = key ~= "" and GetBindingAction(key) or ""
+            if taken == "" or taken == command then return false end
+            return L.KEY_TAKEN:format(GetBindingText(key), GetBindingName(taken))
+        end,
+        ---@param _ table AceConfig's info
+        ---@param key string "" to have none
+        set = function(_, key)
+            -- It may have begun while the question was up.
+            if InCombatLockdown() then return end
+            for _, old in ipairs({ GetBindingKey(command) }) do
+                SetBinding(old)
+            end
+            if key ~= "" then SetBinding(key, command) end
+            SaveBindings(GetCurrentBindingSet())
+        end,
+    }
+end
+
 ---@return table
 local function BarOptions()
     ---@type table<string, string>
@@ -130,6 +168,7 @@ local function BarOptions()
             sorting = Addon.BAR_MODE_ORDER,
         }),
         glow = Setting({ type = "toggle", name = L.GLOW, desc = L.GLOW_DESC, order = 2, width = "double" }),
+        key = KeyOption(),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
         barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
         barKeepRatio = Setting({

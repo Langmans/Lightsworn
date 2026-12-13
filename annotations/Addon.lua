@@ -113,6 +113,7 @@
 ---@field FillNow fun(self: Addon)
 ---@field NotePicks fun(self: Addon, byGroup: boolean)
 ---@field ForgetPicks fun(self: Addon)
+---@field BLESS_COMMAND string
 ---@field AuraOn fun(self: Addon): string?
 ---@field PrunePlan fun(self: Addon)
 ---@field GroupOf fun(name: string): number?

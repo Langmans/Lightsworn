@@ -72,7 +72,7 @@ end
 ---@return LibShowMeLine
 local function KeyLine()
     local key = Addon.BlessKey()
-    return Line(key and L.GUIDE_KEY:format(key) or L.GUIDE_NO_KEY:format(Addon.NAME, L.BINDING_BLESS), ICONS.key)
+    return Line(key and L.GUIDE_KEY:format(key) or L.GUIDE_NO_KEY:format(L.BAR, L.BINDING_BLESS), ICONS.key)
 end
 
 ---@return LibShowMeLine[]

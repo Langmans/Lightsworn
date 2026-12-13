@@ -117,7 +117,7 @@ function Addon:SetupTutorial()
                 key = steps.key,
                 title = L.TOUR_KEY_TITLE,
                 icon = self.ICONS.key,
-                text = L.TOUR_KEY:format(self.NAME, L.BINDING_BLESS),
+                text = L.TOUR_KEY:format(L.BAR, L.BINDING_BLESS),
                 Target = function()
                     return self.bar.touring and not self.BlessKey() and self.bar.frame or nil
                 end,

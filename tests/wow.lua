@@ -256,6 +256,27 @@ function NewClient(opts)
     function GetBindingText(key)
         return key
     end
+    function GetBindingName(command)
+        return command .. " (name)"
+    end
+    function GetBindingAction(key)
+        for command, bound in pairs(client.bindings) do
+            if bound == key then return command end
+        end
+        return ""
+    end
+    function SetBinding(key, command)
+        client.bindings[GetBindingAction(key)] = nil
+        if command then client.bindings[command] = key end
+        client:fire("UPDATE_BINDINGS")
+    end
+    function GetCurrentBindingSet()
+        return 2
+    end
+    -- client.savedBindings: the set the bindings were last saved to.
+    function SaveBindings(set)
+        client.savedBindings = set
+    end
     function UnitIsDeadOrGhost(token)
         return unitOf(token) ~= nil and unitOf(token).dead == true
     end
