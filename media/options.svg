@@ -51,8 +51,8 @@
     <text class="gold" x="32" y="206">Say changes in the chat</text>
     <use href="#dropdown" x="30" y="211"/><text class="white right" x="170" y="226">To my part</text>
     <text class="gold mid" x="298" y="206">Wait (seconds)</text>
-    <use href="#slider" x="216" y="212"/><use href="#thumb" x="239" y="210"/>
-    <text class="white" x="217" y="238">1</text><text class="white mid" x="298" y="238">5</text><text class="white right" x="379" y="238">30</text>
+    <use href="#slider" x="216" y="212"/><use href="#thumb" x="221" y="210"/>
+    <text class="white" x="217" y="238">1</text><text class="white mid" x="298" y="238">2</text><text class="white right" x="379" y="238">30</text>
     <g transform="translate(0,50)">
     <use href="#checked" x="32" y="196"/><text class="white" x="52" y="207">Buffs of other classes</text>
     <use href="#checked" x="32" y="220"/><text class="white" x="52" y="231">Boss mods in a raid</text>

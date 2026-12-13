@@ -141,7 +141,7 @@ of a paladin with *free assign* on. Yours is on in a party, whose leader often h
 off in a raid; the options can set it always or never. In a battleground or finder group you change only
 your own.
 
-When somebody else changes your part, a line in your own chat says who and what is new, after five seconds
+When somebody else changes your part, a line in your own chat says who and what is new, after two seconds
 without a change: *Bo changed your part: Kings to Rogue; Devotion Aura*. Options set how long it waits, and tell
 the changes to everybody's part too, or none.
 
