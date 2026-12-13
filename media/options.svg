@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1027" width="900" height="1027" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
-  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, blessings for single players, answering !bless, when the bar shows, its glow, lock, button size and scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, who outside your group is offered a blessing, the reminders with the minutes left at a ready check, their look, an example and their place, when Symbols of Kings are few and how many to buy, the window's scale and the minimap button, each with what it does</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1229" width="900" height="1229" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, blessings for single players, answering !bless, when the bar shows, the key that casts what is needed most, what else casts it and whether in a town too, the bar's glow, fading out, lock, button size and scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, who outside your group is offered a blessing, the reminders with the minutes left at a ready check, their look, an example and their place, when Symbols of Kings are few and how many to buy, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -26,11 +26,11 @@
     <g id="dropdown"><rect class="field" width="166" height="22"/><path class="arrow" d="M148 8.500l5 5 5-5"/></g>
   </defs>
 
-  <rect width="900" height="1027" rx="10" fill="#1b1d26"/>
+  <rect width="900" height="1229" rx="10" fill="#1b1d26"/>
   <text class="col" x="20" y="36">The options: /lightsworn options</text>
 
   <g transform="translate(20,52)">
-    <rect class="panel" width="560" height="955"/>
+    <rect class="panel" width="560" height="1157"/>
     <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
 
     <rect class="tabOn" x="26" y="32" width="72" height="24"/><text class="gold mid" x="62" y="48">General</text>
@@ -38,7 +38,7 @@
     <rect class="tab" x="200" y="32" width="72" height="24"/><text class="gold mid" x="236" y="48">Profiles</text>
     <rect class="tab" x="278" y="32" width="64" height="24"/><text class="gold mid" x="310" y="48">About</text>
 
-    <rect class="page" x="18" y="56" width="524" height="861"/>
+    <rect class="page" x="18" y="56" width="524" height="1063"/>
     <text class="white" x="28" y="75">Who gives which blessing to which class, and who still misses it. Works</text>
     <text class="white" x="28" y="89">together with PallyPower.</text>
     <text class="gold" x="32" y="107">Free assign</text>
@@ -49,10 +49,18 @@
 
     <g transform="translate(0,48)">
     <text class="gold" x="38" y="134">Bar</text>
-    <rect class="group" x="28" y="140" width="504" height="258"/>
+    <rect class="group" x="28" y="140" width="504" height="394"/>
     <text class="gold" x="42" y="157">Show the bar</text>
     <use href="#dropdown" x="40" y="162"/><text class="white right" x="180" y="177">In a group</text>
-    <use href="#checked" x="42" y="194"/><text class="white" x="62" y="205">Glow on the most urgent square</text>
+    <text class="gold" x="42" y="201">Cast what is needed most</text>
+    <rect class="button" x="40" y="206" width="340" height="22" rx="3"/><text class="gold mid" x="210" y="221">Not Bound</text>
+    <text class="gold" x="42" y="245">Also cast it with</text>
+    <rect class="field" x="40" y="250" width="340" height="22"/><path class="arrow" d="M362 258.500l5 5 5-5"/>
+    <text class="white right" x="354" y="265">Nothing else</text>
+    <g opacity="0.5"><use href="#check" x="42" y="282"/><text class="white" x="62" y="293">Also in a town or inn</text></g>
+    <use href="#checked" x="42" y="306"/><text class="white" x="62" y="317">Glow on the most urgent square</text>
+    <use href="#check" x="42" y="330"/><text class="white" x="62" y="341">Fade out when nothing is needed</text>
+    <g transform="translate(0,136)">
     <use href="#check" x="42" y="227"/><text class="white" x="62" y="238">Lock the bar's place</text>
     <use href="#checked" x="216" y="227"/><text class="white" x="236" y="238">Keep size ratio</text>
     <text class="gold mid" x="122" y="265">Button size</text>
@@ -69,8 +77,9 @@
     <text class="gold" x="42" y="359">Bless outside your group</text>
     <rect class="field" x="40" y="364" width="340" height="22"/><path class="arrow" d="M362 372.500l5 5 5-5"/>
     <text class="white right" x="354" y="379">Who buffed me, my target and focus</text>
+    </g>
 
-    <g transform="translate(0,47)">
+    <g transform="translate(0,183)">
     <text class="gold" x="38" y="368">Reminders</text>
     <rect class="group" x="28" y="374" width="504" height="207"/>
     <text class="white" x="38" y="390">A toast when one of these is missing or runs out. It comes out of combat,</text>
@@ -91,7 +100,7 @@
     </g>
     </g>
 
-    <g transform="translate(0,280)">
+    <g transform="translate(0,416)">
     <text class="gold" x="38" y="368">Symbols of Kings</text>
     <rect class="group" x="28" y="374" width="504" height="104"/>
     <use href="#checked" x="42" y="396"/><text class="white" x="62" y="407">Say when I have few</text>
@@ -104,7 +113,7 @@
     <text class="white" x="215" y="471">1</text><text class="white mid" x="296" y="471">40</text><text class="white right" x="377" y="471">200</text>
     </g>
 
-    <g transform="translate(0,402)">
+    <g transform="translate(0,538)">
     <text class="gold" x="38" y="368">Window</text>
     <rect class="group" x="28" y="374" width="504" height="60"/>
     <text class="gold mid" x="122" y="391">Window scale</text>
@@ -112,7 +121,12 @@
     <text class="white" x="41" y="423">0.5</text><text class="white mid" x="122" y="423">1</text><text class="white right" x="203" y="423">2</text>
     <use href="#checked" x="216" y="396"/><text class="white" x="236" y="407">Minimap button</text>
 
-    <rect class="button" x="442" y="450" width="100" height="22" rx="3"/><text class="gold mid" x="492" y="465">Close</text>
+    <text class="gold" x="38" y="450">Help</text>
+    <rect class="group" x="28" y="456" width="504" height="44"/>
+    <rect class="button" x="40" y="467" width="166" height="22" rx="3"/><text class="gold mid" x="123" y="482">Start the tour</text>
+    <rect class="button" x="214" y="467" width="166" height="22" rx="3"/><text class="gold mid" x="297" y="482">Read the guide</text>
+
+    <rect class="button" x="442" y="516" width="100" height="22" rx="3"/><text class="gold mid" x="492" y="531">Close</text>
     </g>
     </g>
     </g>
@@ -137,9 +151,23 @@
     <text class="noteHead" y="160">Show the bar</text>
     <text class="note" y="175">Always, in a group, or never.</text>
 
-    <text class="noteHead" y="202">Glow</text>
-    <text class="note" y="217">Lights up what the key casts next.</text>
+    <text class="noteHead" y="202">Cast what is needed most</text>
+    <text class="note" y="217">The same key as in the game's Key</text>
+    <text class="note" y="231">Bindings. Asks first when it is taken.</text>
 
+    <text class="noteHead" y="258">Also cast it with</text>
+    <text class="note" y="273">The scroll wheel, which zooms as well, or</text>
+    <text class="note" y="287">the jump key: one press casts, the next</text>
+    <text class="note" y="301">jumps. Out of combat only.</text>
+
+    <text class="noteHead" y="328">Glow</text>
+    <text class="note" y="343">Lights up what the key casts next.</text>
+
+    <text class="noteHead" y="370">Fade out</text>
+    <text class="note" y="385">The bar goes away while all is well. The</text>
+    <text class="note" y="399">mouse brings it back.</text>
+
+    <g transform="translate(0,182)">
     <text class="noteHead" y="244">Button size</text>
     <text class="note" y="259">The bar's squares; the texts stay. Without</text>
     <text class="note" y="273">the size ratio, a width and a height.</text>
@@ -178,6 +206,7 @@
     <text class="note" y="735">Yours with less left counts as needed. Other</text>
     <text class="note" y="749">paladins who tank are named when Righteous</text>
     <text class="note" y="763">Fury is off or running out.</text>
+    </g>
     </g>
     </g>
   </g>
