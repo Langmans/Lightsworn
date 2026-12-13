@@ -129,6 +129,7 @@
 ---@field FREE_MODE_ORDER string[]
 ---@field freeModes table<string, string>
 ---@field UpdateFree fun(self: Addon): boolean
+---@field AskRival fun(self: Addon)
 ---@field SendStatus fun(self: Addon)
 ---@field AnnounceChanges fun(self: Addon)
 ---@field CanEdit fun(self: Addon, name: string): boolean
@@ -479,6 +480,7 @@
 ---@field overrides table<string, string>
 ---@field aura? string
 ---@field picks AddonPicks
+---@field beside table<string, boolean> other paladin addons you keep next to this one
 
 ---@class AddonDevData
 ---@field on boolean

@@ -12,6 +12,7 @@
 - A bar with the same matrix as squares that cast, and a key for the most urgent blessing.
 - Works together with PallyPower and Benediction in the same group.
 - Toasts that remind you of your aura, Righteous Fury and your blessings, in a look you choose.
+- With another paladin addon on, a popup asks which of the two to keep.
 - Free assign is on by itself in a party; the options can also set it always or never.
 - The bar's drag handle has a grip on it, and also comes up when the mouse goes straight to its place.
 - The way to the nearest vendor of Symbols of Kings: click the toast, or left-click their number on the bar.

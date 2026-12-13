@@ -113,8 +113,11 @@ player who hits things still gets Might where their class would get Wisdom.
 
 ## With other paladin addons
 
-Run one paladin addon at a time in a group: with PallyPower or PP Forever next to Lightsworn both tell
-the group your assignments, and they may differ.
+Run one paladin addon at a time: with PallyPower or PP Forever next to Lightsworn both tell the group your
+assignments, and they may differ. When another one is on, a popup at login asks a paladin which to keep;
+the other is switched off for that character, until you put it on again in the game's AddOns list. *Both*
+keeps them both and does not ask again. It knows PallyPower, PP Forever, Benediction, Forever Blessings,
+PallyBuffs, HolyOrders and Dalorrian's Blessings & Buffs.
 
 ## Commands
 
@@ -164,6 +167,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Setups.lua`, `UI\SetupMenu.lua` | named setups: saving, loading, their menu |
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
 | `Core\Ask.lua` | the answer to `!bless` |
+| `Core\Rivals.lua` | another paladin addon that is on: which one to keep |
 | `Core\Social.lua` | who outside the group to bless next |
 | `Core\ReadyCheck.lua` | a ready check: what must last longer, tanks without Righteous Fury |
 | `Core\Remind.lua` | the toasts: what is needed, when to say it |

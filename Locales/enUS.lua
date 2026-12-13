@@ -238,6 +238,10 @@ L.SYMBOLS_TO = "Until I have"
 L.SYMBOLS_WHERE = "A reagent vendor sells them."
 L.SYMBOLS_HINT = "Click: the way to the nearest one."
 L.SYMBOLS_BUYING = "Buying %d Symbols of Kings for %s"
+-- The popup about another paladin addon: this one and that one. Its other buttons are their names.
+L.RIVAL_TEXT =
+    "%s and %s both hand out paladin blessings.\n\nWhich one do you keep? The other is switched off for this character, and the interface reloads."
+L.RIVAL_BOTH = "Both"
 L.WINDOW = "Window"
 L.WINDOW_SCALE = "Window scale"
 L.MINIMAP = "Minimap button"

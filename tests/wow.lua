@@ -207,6 +207,9 @@ function NewClient(opts)
         if unit then return unit.name, unit.surname end
     end
     UnitNameUnmodified = UnitName
+    function UnitGUID(token)
+        return unitOf(token) and "Player-1-" .. unitOf(token).name
+    end
     function UnitClass(token)
         local unit = unitOf(token)
         if unit then return unit.class, unit.class end
@@ -888,6 +891,14 @@ function NewClient(opts)
         end
         return self:advance(0.5)
     end
+    ---Clicks one of the buttons of a popup with selectCallbackByIndex.
+    function client:choose(index)
+        local dialog = self.popup
+        assert(dialog.info.selectCallbackByIndex, "its third button would do nothing")
+        dialog.info["OnButton" .. index](dialog, dialog.data, "clicked")
+        dialog:Hide()
+        return self:advance(0.5)
+    end
     function CopyTable(source)
         local copy = {}
         for key, value in pairs(source) do
@@ -978,11 +989,22 @@ function NewClient(opts)
     C_AddOns = {
         GetAddOnMetadata = function(name, key)
             if name == addonName then return toc.metadata[key] end
+            return key == "Title" and opts.addons and opts.addons[name] or nil
         end,
-        IsAddOnLoaded = function()
-            return false, false
+        IsAddOnLoaded = function(name)
+            local loaded = opts.addons ~= nil and opts.addons[name] ~= nil
+            return loaded, loaded
+        end,
+        DisableAddOn = function(name, character)
+            client.disabled[#client.disabled + 1] = { name, character }
         end,
     }
+    -- opts.addons: the other addons that are on, name -> title. client.disabled: what was switched off,
+    -- { name, character }. client.reloads: how often the interface was reloaded.
+    client.disabled, client.reloads = {}, 0
+    function ReloadUI()
+        client.reloads = client.reloads + 1
+    end
 
     SlashCmdList = {}
     hash_SlashCmdList = {}
