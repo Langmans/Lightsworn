@@ -15,6 +15,7 @@ local barModes = Addon.barModes
 local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 13, 34, 3
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local FADE_DELAY, FADE_TIME = 1, 0.5 -- seconds
+local HIDDEN = 1000 -- how much less it counts that somebody out of sight needs a blessing
 local DARK = 0.4 -- an icon whose square casts nothing, as dark as an unusable one on an action bar
 
 ---Opens the tooltip of the square under the mouse; nil when it is on none.
@@ -81,6 +82,7 @@ end
 local function NewCaster(name, parent, template)
     local button = CreateFrame("Button", name, parent, template) --[[@as Button]]
     button:RegisterForClicks("AnyUp", "AnyDown")
+    button:SetScript("PreClick", Addon.NoteAim)
     return button
 end
 
@@ -265,7 +267,8 @@ local function InReach(member, spell)
     return not Addon.Readable(inRange) or inRange == true
 end
 
----The player of a class who needs your blessing most: one without it, else the first to run out.
+---The player of a class who needs your blessing most: one without it, else the first to run out. Who was
+---out of sight comes after all others who need it.
 ---@param class string
 ---@param key string
 ---@return AddonMember?
@@ -283,6 +286,9 @@ local function Neediest(class, key)
                 local expires = has and buffs[key] or 0
                 -- Never runs out: last of all.
                 if has and expires == 0 then expires = math.huge end
+                if Addon.OutOfSight(member.unit) then
+                    expires = math.max(expires, GetTime() + Addon:BlessingLasting(member, key, 0))
+                end
                 if not best or expires < bestExpires then
                     best, bestSpell, bestExpires = member, spell, expires
                 end
@@ -472,6 +478,8 @@ local function LayOut(bar)
             square.frame:Show()
             local needing = cell.mine and Needing(cell) or 0
             if needing > 0 then bar.calm = false end
+            -- Behind every class with somebody in sight.
+            if member and Addon.OutOfSight(member.unit) then needing = needing / HIDDEN end
             if member and needing > most then
                 urgent, unit, most = square, member.unit, needing
             end

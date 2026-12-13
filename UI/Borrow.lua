@@ -71,7 +71,7 @@ end
 ---@param spell string? what is needed most
 ---@param unit string?
 function Addon:BorrowKeys(spell, unit)
-    if not self:BarInUse() then spell = nil end
+    if not self:BarInUse() or unit and self.OutOfSight(unit) then spell = nil end
     offered = not spell and Reachable() or nil
     ---@type string?
     local macro
@@ -105,6 +105,7 @@ function Addon:SetupBorrow()
     -- A turn of the wheel has no release worth waiting for.
     button:SetAttribute("useOnKeyDown", true)
     button:RegisterForClicks("AnyDown")
+    button:SetScript("PreClick", self.NoteAim)
     ---@param _ Button
     ---@param click string
     button:SetScript("PostClick", function(_, click)

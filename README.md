@@ -63,6 +63,7 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   targeted or see their nameplate.
 - **A key** for what is needed most, your own aura and Righteous Fury (missing, or under five minutes)
   before the blessings: set it in the options, or in the game's own Key Bindings.
+  Who turns out to be behind a wall waits ten seconds, while the others go first.
   A macro does the same. Only one of its lines casts: the first when the game casts on key press, the second on release.
 
   ```
@@ -195,6 +196,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Ask.lua` | the answer to `!bless` |
 | `Core\Rivals.lua` | another paladin addon that is on: which one to keep |
 | `Core\Social.lua` | who outside the group to bless next |
+| `Core\Sight.lua` | who was out of sight: the others go first |
 | `Core\ReadyCheck.lua` | a ready check: what must last longer, tanks without Righteous Fury |
 | `Core\Remind.lua` | the toasts: what is needed, when to say it |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |

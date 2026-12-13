@@ -284,6 +284,7 @@ function NewClient(opts)
             if override.owner == owner then client.overrides[key] = nil end
         end
     end
+    SPELL_FAILED_LINE_OF_SIGHT = "Target not in line of sight"
     -- client.zoom: steps the camera came closer.
     client.zoom = 0
     function CameraZoomIn(steps)
@@ -1225,7 +1226,9 @@ function NewClient(opts)
     ---Presses a key that clicks a button by an override.
     function client:press(key)
         local override = assert(self.overrides[key], key .. " clicks nothing")
-        _G[override.name].scripts.PostClick(_G[override.name], override.click, true)
+        local button = _G[override.name]
+        if button.scripts.PreClick then button.scripts.PreClick(button, override.click, true) end
+        button.scripts.PostClick(button, override.click, true)
         return self
     end
 

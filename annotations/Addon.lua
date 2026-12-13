@@ -199,6 +199,9 @@
 ---@field GiveKeysBack fun()
 ---@field Afield fun(self: Addon, town: boolean?): boolean
 ---@field BarWanted fun(self: Addon): boolean
+---@field SetupSight fun(self: Addon)
+---@field OutOfSight fun(unit: string): boolean
+---@field NoteAim fun(button: Button)
 ---@field UpdateBar fun(self: Addon)
 ---@field BarMoved fun(self: Addon)
 
