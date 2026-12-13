@@ -143,7 +143,8 @@ for key, def in pairs(Addon.blessingDefs) do
     end
 end
 
--- What other classes give everybody, in the order of the window; the group's version counts as well.
+-- What other classes give everybody, and without a class what everybody brings, in the order of the window;
+-- the group's version counts as well. Food goes by what it leaves on you: "Well Fed", or a stat.
 ---@type table<string, AddonOther>
 Addon.otherDefs = {
     fortitude = {
@@ -153,12 +154,38 @@ Addon.otherDefs = {
     },
     wild = { class = "DRUID", ranks = { 1126, 5232, 6756, 5234, 8907, 9884, 9885 }, greater = { 21849, 21850 } },
     intellect = { class = "MAGE", ranks = { 1459, 1460, 1461, 10156, 10157 }, greater = { 23028 }, mana = true },
+    spirit = {
+        class = "PRIEST",
+        ranks = { 14752, 14818, 14819, 27841 },
+        greater = { 27681 },
+        mana = true,
+        rare = true,
+    },
+    shadow = { class = "PRIEST", ranks = { 976, 10957, 10958 }, greater = { 27683 }, rare = true, brief = true },
+    flask = {
+        -- stylua: ignore
+        ranks = {
+            17626, 17627, 17628, 17629, 1213886, 1213892, 1213897, 1213901, 1293740, 1293741, 1293742, 1293743,
+        },
+        greater = {},
+    },
+    food = {
+        -- stylua: ignore
+        ranks = {
+            19705, 19706, 19708, 19709, 19710, 19711, 24799, 24870, 25694, 25941, 1225778, 1225779, 1225780, 1225782,
+            1248406, 1248420, 1248421, 1248422, 1248688, 1249519, 1249520, 1249521, 1249523, 1249907, 1249926,
+            1249927, 1283082, 1294007, 1302064, 1319310,
+            18191, 18192, 18193, 18194, 18222, 22730, 25661, 470361, 470367,
+        },
+        greater = {},
+        brief = true,
+    },
 }
-Addon.OTHER_ORDER = { "fortitude", "wild", "intellect" }
+Addon.OTHER_ORDER = { "fortitude", "wild", "intellect", "spirit", "shadow", "flask", "food" }
 ---@type table<string, boolean>
 Addon.NO_MANA = { WARRIOR = true, ROGUE = true }
 
----Spell ID -> the blessing it is, or what another class gives.
+---Spell ID -> the blessing it is, or the key in otherDefs.
 ---@type table<number, string>
 Addon.buffBySpell = {}
 for id, key in pairs(Addon.blessingBySpell) do

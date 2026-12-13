@@ -1,8 +1,9 @@
 local _, ns = ...
 
--- What other classes give everybody: who misses Fortitude, Mark of the Wild or Arcane Intellect while
--- somebody here can cast it. The window shows it under the matrix, and a ready check in a toast. You can't
--- cast it, so a click whispers who can. Looked at on every refresh, so its tables are used again.
+-- What isn't a blessing: what another class gives everybody, while somebody here can cast it, and the flask
+-- and food everybody brings. The window shows who misses it under the matrix, and a ready check in a toast.
+-- A click whispers who can cast it, or tells the group. Looked at on every refresh, so its tables are used
+-- again.
 
 ---@type Addon
 local Addon = ns
@@ -38,7 +39,7 @@ local function Count(gap, member, now)
     if def.mana and Addon.NO_MANA[member.class] then return end
     gap.total = gap.total + 1
     local buffs = Addon.buffs[member.name]
-    local has = Addon.Coverage.Has(buffs, gap.key, now + Addon:Lasting(0))
+    local has = Addon.Coverage.Has(buffs, gap.key, now + (def.brief and 0 or Addon:Lasting(0)))
     if has == nil then
         gap.unknown = gap.unknown + 1
     elseif has then
@@ -50,44 +51,60 @@ local function Count(gap, member, now)
     end
 end
 
----How the group does with each buff that somebody here gives; none with the option off. The next call uses
----the tables again.
+---Whether the settings want it here.
+---@param def AddonOther
+---@return boolean
+local function Wanted(def)
+    local profile, modes = Addon.db.profile, Addon.supplyModes
+    if def.class then
+        return profile.others --[[@as boolean]]
+    end
+    return profile.supplies == modes.always or profile.supplies == modes.raid and IsInRaid()
+end
+
+---How the group does with each of them that the settings want and that can be had here. The next call uses the
+---tables again.
 ---@return AddonGap[]
 function Addon:Gaps()
     wipe(gaps)
-    if not self.db.profile.others then return gaps end
     local now = GetTime()
     for _, key in ipairs(self.OTHER_ORDER) do
-        local gap = Reset(key)
-        for _, member in ipairs(self.members) do
-            if member.online and not member.dead and not member.owner then Count(gap, member, now) end
-        end
-        if gap.giver then
-            gap.status = self.Coverage.StatusOf(gap)
-            gaps[#gaps + 1] = gap
+        local def = self.otherDefs[key]
+        if Wanted(def) then
+            local gap = Reset(key)
+            for _, member in ipairs(self.members) do
+                if member.online and not member.dead and not member.owner then Count(gap, member, now) end
+            end
+            if (gap.giver or not def.class) and (gap.have > 0 or not def.rare) then
+                gap.status = self.Coverage.StatusOf(gap)
+                gaps[#gaps + 1] = gap
+            end
         end
     end
     return gaps
 end
 
----A buff's own name.
+---The full name: the spell's, or what flasks and food are called here.
 ---@param key string
 ---@return string
 function Addon.OtherName(key)
-    return C_Spell.GetSpellName(Addon.otherDefs[key].ranks[1]) or key
+    local def = Addon.otherDefs[key]
+    return def.class and C_Spell.GetSpellName(def.ranks[1]) or Addon.OtherLabel(key)
 end
 
----Whether a click can whisper who gives it.
+---Whether a click can tell who misses it: to who gives it, or to the group.
 ---@param gap AddonGap
 ---@return boolean
-function Addon:CanWhisperGap(gap)
-    return #gap.missing > 0 and gap.giver ~= self.player and not self.ChatClosed()
+function Addon:CanTellGap(gap)
+    if #gap.missing == 0 or self.ChatClosed() then return false end
+    if gap.giver then return gap.giver ~= self.player end
+    return self.Channel() ~= nil
 end
 
----Whispers who gives a buff who misses it.
+---Tells who misses it: whispers who gives it, or says it to the group.
 ---@param gap AddonGap
-function Addon:WhisperGap(gap)
-    if not self:CanWhisperGap(gap) then return end
+function Addon:TellGap(gap)
+    if not self:CanTellGap(gap) then return end
     local line = L.GAP_WHISPER:format(self.NAME, self.OtherName(gap.key), self.SomeNames(gap.missing))
-    self:Say(line, "WHISPER", gap.giver)
+    self:Say(line, gap.giver and "WHISPER" or self.Channel() --[[@as string]], gap.giver)
 end

@@ -32,9 +32,11 @@
     <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
 
     <rect class="tab" x="26" y="32" width="72" height="24"/><text class="gold mid" x="62" y="48">General</text>
-    <rect class="tabOn" x="104" y="32" width="90" height="24"/><text class="gold mid" x="149" y="48">Auto-assign</text>
-    <rect class="tab" x="200" y="32" width="72" height="24"/><text class="gold mid" x="236" y="48">Profiles</text>
-    <rect class="tab" x="278" y="32" width="64" height="24"/><text class="gold mid" x="310" y="48">About</text>
+    <rect class="tab" x="104" y="32" width="46" height="24"/><text class="gold mid" x="127" y="48">Bar</text>
+    <rect class="tab" x="156" y="32" width="86" height="24"/><text class="gold mid" x="199" y="48">Reminders</text>
+    <rect class="tabOn" x="248" y="32" width="90" height="24"/><text class="gold mid" x="293" y="48">Auto-assign</text>
+    <rect class="tab" x="344" y="32" width="72" height="24"/><text class="gold mid" x="380" y="48">Profiles</text>
+    <rect class="tab" x="422" y="32" width="64" height="24"/><text class="gold mid" x="454" y="48">About</text>
 
     <rect class="page" x="18" y="56" width="524" height="362"/>
     <use href="#checked" x="32" y="70"/><text class="white" x="52" y="81">Fill in my own row by itself</text>

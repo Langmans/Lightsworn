@@ -91,11 +91,17 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   paladins who tank with Righteous Fury off or running out; a click on it whispers them. Who tanks is who
   has the tank role or is a main tank, and on Forever who is in a tank specialization, if their addons
   share that.
-- **Buffs of other classes:** an option, off at first. While there is a priest, druid or mage, a line under the
-  matrix says who has Fortitude, Mark of the Wild or Arcane Intellect, in the same colours; Intellect counts
-  only for who has mana. Its tooltip names who misses it, and a click whispers that to the one who gives it.
-  A ready check names them in a toast too, and then also who has it for less than the minutes you set. The
-  window shows the line to every class; the toast comes only for paladins.
+- **Buffs of other classes:** while there is a priest, druid or mage, a line under the matrix says who has
+  Fortitude, Mark of the Wild or Arcane Intellect, in the same colours, and Divine Spirit and Shadow Protection
+  once somebody has them. Intellect and Spirit count only for who has mana. A tooltip names who misses it, and
+  a click whispers that to the one who gives it. A ready check names them in a toast too, and then also who has
+  it for less than the minutes you set.
+- **Flasks and food:** in a raid the same line says who has no flask and who has not eaten, and so does the toast
+  at a ready check. A click in the window tells the group. The options can show it always or never.
+  Elixirs are left out: which ones somebody needs is theirs to say.
+- **For a raid leader of any class:** you need no paladin for this. The window shows every blessing, the other
+  buffs, flasks and food in one place, and the toasts at a ready check come to you too. As leader or assistant
+  you also hand out the blessings. The bar and the options only a paladin has any use for stay away.
 - **Symbols of Kings:** once you know a greater blessing, your own row on the bar counts them, red when you have
   fewer than 20 (an option). In a town or inn a toast says so too. Switch on "Buy them at a vendor" and it
   fills you up to the number you set whenever you open a vendor who sells them, as far as your gold goes,
@@ -134,7 +140,15 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; blessings for single players; answering !bless; the buffs of other classes; when the bar shows and which way it grows, the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the bar's glow, showing only your own blessings, fading out, background, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; blessings for single players; answering !bless; the buffs of other classes; when flasks and food show; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+
+**Bar** says when it shows, what it casts and how it looks:
+
+![The options window on its Bar page: when the bar shows and which way it grows, showing only your own blessings, fading out and the lock; the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the glow, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the background, button size and scale](media/options-bar.svg)
+
+**Reminders** has a switch for each toast, their look, and the Symbols of Kings:
+
+![The options window on its Reminders page: a switch for your aura, Righteous Fury, your blessings and other tanks' Righteous Fury; the minutes left at a ready check; the look, an example and the place of the toasts; when Symbols of Kings are few and how many to buy](media/options-remind.svg)
 
 **Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as

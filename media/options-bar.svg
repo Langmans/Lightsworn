@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 812" width="900" height="812" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+  <title>Lightsworn's options on their Bar page, as they are set at first on Forever: when the bar shows and which way it grows, showing only your own blessings, fading out and the lock; the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the glow, from how many players the greater blessing is cast, when Righteous Fury counts as missing, who outside your group is offered a blessing; the background, button size and scale, each with what it does</title>
+  <defs>
+    <style>
+      .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
+      .panel { fill: #0d0d0d; stroke: #000000; }
+      .page { fill: #161616; stroke: #3a3a3a; }
+      .group { fill: #1b1b1b; stroke: #3a3a3a; }
+      .field { fill: #0d0d0d; stroke: #4a4a4a; }
+      .tab { fill: #1b1b1b; stroke: #3a3a3a; }
+      .tabOn { fill: #5a1410; stroke: #8c6a2a; }
+      .button { fill: #5a1410; stroke: #8c6a2a; }
+      .white { fill: #ffffff; }
+      .gold { fill: #ffd100; }
+      .mid { text-anchor: middle; }
+      .right { text-anchor: end; }
+      .note { fill: #8a8fa3; }
+      .noteHead { fill: #d8d8e0; }
+      .tick { fill: none; stroke: #ffd100; stroke-width: 2.200; }
+      .arrow { fill: none; stroke: #ffd100; stroke-width: 2; }
+    </style>
+    <!-- A slider of 164 wide, its thumb apart -->
+    <g id="slider"><rect class="field" width="164" height="10"/><rect class="field" x="47" y="14" width="70" height="15"/></g>
+    <rect id="thumb" width="9" height="14" rx="1" fill="#ffd100"/>
+    <rect id="check" class="field" width="13" height="13"/>
+    <g id="checked"><use href="#check"/><path class="tick" d="M3 6.500l3 3.500 5-7.500"/></g>
+    <g id="dropdown"><rect class="field" width="166" height="22"/><path class="arrow" d="M148 8.500l5 5 5-5"/></g>
+    <g id="wideDropdown"><rect class="field" width="340" height="22"/><path class="arrow" d="M322 8.500l5 5 5-5"/></g>
+  </defs>
+
+  <rect width="900" height="812" rx="10" fill="#1b1d26"/>
+  <text class="col" x="20" y="36">The options: the bar</text>
+
+  <g transform="translate(20,52)">
+    <rect class="panel" width="560" height="740"/>
+    <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
+
+    <rect class="tab" x="26" y="32" width="72" height="24"/><text class="gold mid" x="62" y="48">General</text>
+    <rect class="tabOn" x="104" y="32" width="46" height="24"/><text class="gold mid" x="127" y="48">Bar</text>
+    <rect class="tab" x="156" y="32" width="86" height="24"/><text class="gold mid" x="199" y="48">Reminders</text>
+    <rect class="tab" x="248" y="32" width="90" height="24"/><text class="gold mid" x="293" y="48">Auto-assign</text>
+    <rect class="tab" x="344" y="32" width="72" height="24"/><text class="gold mid" x="380" y="48">Profiles</text>
+    <rect class="tab" x="422" y="32" width="64" height="24"/><text class="gold mid" x="454" y="48">About</text>
+
+    <rect class="page" x="18" y="56" width="524" height="644"/>
+
+    <text class="gold" x="38" y="78">Show</text>
+    <rect class="group" x="28" y="84" width="504" height="126"/>
+    <text class="gold" x="42" y="101">Show the bar</text>
+    <use href="#dropdown" x="40" y="106"/><text class="white right" x="180" y="121">In a group</text>
+    <text class="gold" x="216" y="101">Grows</text>
+    <use href="#dropdown" x="214" y="106"/><text class="white right" x="354" y="121">Automatic</text>
+    <use href="#check" x="42" y="138"/><text class="white" x="62" y="149">Only your own blessings</text>
+    <use href="#check" x="42" y="162"/><text class="white" x="62" y="173">Fade out when nothing is needed</text>
+    <use href="#check" x="42" y="186"/><text class="white" x="62" y="197">Lock the bar's place</text>
+
+    <text class="gold" x="38" y="230">Cast</text>
+    <rect class="group" x="28" y="236" width="504" height="268"/>
+    <text class="gold" x="42" y="253">Cast what is needed most</text>
+    <rect class="button" x="40" y="258" width="340" height="22" rx="3"/><text class="gold mid" x="210" y="273">Not Bound</text>
+    <text class="gold" x="42" y="297">Also cast it with</text>
+    <use href="#wideDropdown" x="40" y="302"/><text class="white right" x="354" y="317">Nothing else</text>
+    <g opacity="0.5"><use href="#check" x="42" y="334"/><text class="white" x="62" y="345">Also in a town or inn</text>
+    <use href="#check" x="42" y="358"/><text class="white" x="62" y="369">Also for who is outside your group</text></g>
+    <use href="#checked" x="42" y="382"/><text class="white" x="62" y="393">Glow on the most urgent square</text>
+    <text class="gold mid" x="122" y="416">Greater blessing from</text>
+    <use href="#slider" x="40" y="421"/><use href="#thumb" x="54" y="419"/>
+    <text class="white" x="41" y="447">1</text><text class="white mid" x="122" y="447">2</text><text class="white right" x="203" y="447">10</text>
+    <text class="gold" x="216" y="416">Righteous Fury</text>
+    <use href="#dropdown" x="214" y="421"/><text class="white right" x="354" y="436">When I tank</text>
+    <text class="gold" x="42" y="466">Bless outside your group</text>
+    <use href="#wideDropdown" x="40" y="471"/><text class="white right" x="354" y="486">Who buffed me, my target and focus</text>
+
+    <text class="gold" x="38" y="524">Look</text>
+    <rect class="group" x="28" y="530" width="504" height="158"/>
+    <text class="gold" x="42" y="547">Background</text>
+    <use href="#dropdown" x="40" y="552"/><text class="white right" x="180" y="567">Normal</text>
+    <g opacity="0.5">
+    <text class="gold mid" x="296" y="547">Translucent background</text>
+    <use href="#slider" x="214" y="552"/><use href="#thumb" x="269" y="550"/>
+    <text class="white" x="215" y="578">5%</text><text class="white mid" x="296" y="578">40%</text><text class="white right" x="377" y="578">100%</text>
+    </g>
+    <use href="#checked" x="42" y="600"/><text class="white" x="62" y="611">Keep size ratio</text>
+    <text class="gold mid" x="296" y="595">Button size</text>
+    <use href="#slider" x="214" y="600"/><use href="#thumb" x="233" y="598"/>
+    <text class="white" x="215" y="626">12</text><text class="white mid" x="296" y="626">18</text><text class="white right" x="377" y="626">60</text>
+    <text class="gold mid" x="122" y="643">Bar scale</text>
+    <use href="#slider" x="40" y="648"/><use href="#thumb" x="90" y="646"/>
+    <text class="white" x="41" y="674">0.5</text><text class="white mid" x="122" y="674">1</text><text class="white right" x="203" y="674">2</text>
+
+    <rect class="button" x="442" y="708" width="100" height="22" rx="3"/><text class="gold mid" x="492" y="723">Close</text>
+  </g>
+
+  <!-- What they do, each beside its row -->
+  <g transform="translate(604,52)">
+    <text class="noteHead" y="78">Grows</text>
+    <text class="note" y="93">The classes go up or down from your own</text>
+    <text class="note" y="107">row. By itself: away from the nearest edge.</text>
+
+    <text class="noteHead" y="130">Only your own blessings</text>
+    <text class="note" y="145">As on PallyPower's bar: a row for each</text>
+    <text class="note" y="159">class you bless, with what you give it.</text>
+
+    <text class="noteHead" y="182">Fade out</text>
+    <text class="note" y="197">The bar goes away while all is well. The</text>
+    <text class="note" y="211">mouse brings it back.</text>
+
+    <text class="noteHead" y="248">Cast what is needed most</text>
+    <text class="note" y="263">The same key as in the game's Key</text>
+    <text class="note" y="277">Bindings. Asks first when it is taken.</text>
+
+    <text class="noteHead" y="300">Also cast it with</text>
+    <text class="note" y="315">The scroll wheel, which zooms as well, or</text>
+    <text class="note" y="329">the jump key: one press casts, the next</text>
+    <text class="note" y="343">jumps. Out of combat only.</text>
+
+    <text class="noteHead" y="366">Greater blessing from</text>
+    <text class="note" y="381">Players of a class it takes to cast the</text>
+    <text class="note" y="395">greater one. At first 2 on Forever, 1 on Era.</text>
+
+    <text class="noteHead" y="418">Righteous Fury</text>
+    <text class="note" y="433">When it counts as missing: when you</text>
+    <text class="note" y="447">tank, always, or never.</text>
+
+    <text class="noteHead" y="470">Bless outside your group</text>
+    <text class="note" y="485">Whom the square at the right of your own</text>
+    <text class="note" y="499">row offers: nobody, who buffed you,</text>
+    <text class="note" y="513">your target and focus, or everyone near.</text>
+
+    <text class="noteHead" y="547">Background</text>
+    <text class="note" y="562">Normal, see-through, or none: then only</text>
+    <text class="note" y="576">the squares and texts are left.</text>
+
+    <text class="noteHead" y="606">Button size</text>
+    <text class="note" y="621">The bar's squares; the texts stay. Without</text>
+    <text class="note" y="635">the size ratio, a width and a height.</text>
+  </g>
+</svg>

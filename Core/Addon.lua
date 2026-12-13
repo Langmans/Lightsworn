@@ -76,6 +76,10 @@ Addon.furyModes = Addon.SelfKeyed(Addon.FURY_MODE_ORDER)
 Addon.SOCIAL_MODE_ORDER = { "never", "gift", "target", "nearby" }
 Addon.socialModes = Addon.SelfKeyed(Addon.SOCIAL_MODE_ORDER)
 
+-- When who has no flask or food shows: in a raid, always, or never.
+Addon.SUPPLY_MODE_ORDER = { "raid", "always", "never" }
+Addon.supplyModes = Addon.SelfKeyed(Addon.SUPPLY_MODE_ORDER)
+
 -- Public messages (AceEvent SendMessage). planChanged: an assignment, override or aura changed, by
 -- you or by a message from the group. coverageChanged: the coverage was computed again.
 Addon.messages = {
@@ -91,7 +95,8 @@ local DEFAULTS = {
         -- single: on Era the plain blessing is over in five minutes.
         wishes = { first = {}, never = {}, single = not Addon.isEra },
         answer = true,
-        others = false,
+        others = true,
+        supplies = Addon.supplyModes.raid,
         bar = Addon.barModes.group,
         barLocked = false,
         barFade = false,

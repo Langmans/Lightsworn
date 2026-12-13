@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+  <title>Lightsworn's options on their Reminders page, as they are set at first: a switch for your aura, Righteous Fury, your blessings and other tanks' Righteous Fury, the minutes left at a ready check, the toasts' look, an example and their place, when Symbols of Kings are few and how many to buy, each with what it does</title>
+  <defs>
+    <style>
+      .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
+      .panel { fill: #0d0d0d; stroke: #000000; }
+      .page { fill: #161616; stroke: #3a3a3a; }
+      .group { fill: #1b1b1b; stroke: #3a3a3a; }
+      .field { fill: #0d0d0d; stroke: #4a4a4a; }
+      .tab { fill: #1b1b1b; stroke: #3a3a3a; }
+      .tabOn { fill: #5a1410; stroke: #8c6a2a; }
+      .button { fill: #5a1410; stroke: #8c6a2a; }
+      .white { fill: #ffffff; }
+      .gold { fill: #ffd100; }
+      .mid { text-anchor: middle; }
+      .right { text-anchor: end; }
+      .note { fill: #8a8fa3; }
+      .noteHead { fill: #d8d8e0; }
+      .tick { fill: none; stroke: #ffd100; stroke-width: 2.200; }
+      .arrow { fill: none; stroke: #ffd100; stroke-width: 2; }
+    </style>
+    <!-- A slider of 164 wide, its thumb apart -->
+    <g id="slider"><rect class="field" width="164" height="10"/><rect class="field" x="47" y="14" width="70" height="15"/></g>
+    <rect id="thumb" width="9" height="14" rx="1" fill="#ffd100"/>
+    <rect id="check" class="field" width="13" height="13"/>
+    <g id="checked"><use href="#check"/><path class="tick" d="M3 6.500l3 3.500 5-7.500"/></g>
+  </defs>
+
+  <rect width="900" height="520" rx="10" fill="#1b1d26"/>
+  <text class="col" x="20" y="36">The options: the reminders</text>
+
+  <g transform="translate(20,52)">
+    <rect class="panel" width="560" height="448"/>
+    <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
+
+    <rect class="tab" x="26" y="32" width="72" height="24"/><text class="gold mid" x="62" y="48">General</text>
+    <rect class="tab" x="104" y="32" width="46" height="24"/><text class="gold mid" x="127" y="48">Bar</text>
+    <rect class="tabOn" x="156" y="32" width="86" height="24"/><text class="gold mid" x="199" y="48">Reminders</text>
+    <rect class="tab" x="248" y="32" width="90" height="24"/><text class="gold mid" x="293" y="48">Auto-assign</text>
+    <rect class="tab" x="344" y="32" width="72" height="24"/><text class="gold mid" x="380" y="48">Profiles</text>
+    <rect class="tab" x="422" y="32" width="64" height="24"/><text class="gold mid" x="454" y="48">About</text>
+
+    <rect class="page" x="18" y="56" width="524" height="352"/>
+    <text class="white" x="28" y="75">A toast when one of these is missing or runs out. It comes out of combat,</text>
+    <text class="white" x="28" y="89">where the bar is shown, and not in a town, on a mount or on a flight.</text>
+    <use href="#checked" x="32" y="99"/><text class="white" x="52" y="110">Your aura</text>
+    <use href="#checked" x="206" y="99"/><text class="white" x="226" y="110">Righteous Fury</text>
+    <use href="#checked" x="32" y="123"/><text class="white" x="52" y="134">Your blessings</text>
+    <use href="#checked" x="206" y="123"/><text class="white" x="226" y="134">Tanks' Righteous Fury</text>
+    <text class="gold mid" x="200" y="157">Minutes left at a ready check</text>
+    <rect class="field" x="30" y="162" width="340" height="10"/><rect class="field" x="165" y="176" width="70" height="15"/><use href="#thumb" x="267" y="160"/>
+    <text class="white" x="31" y="188">0</text><text class="white mid" x="200" y="188">10</text><text class="white right" x="369" y="188">14</text>
+    <text class="gold" x="32" y="208">Look</text>
+    <rect class="field" x="30" y="213" width="340" height="22"/><path class="arrow" d="M352 221.500l5 5 5-5"/>
+    <text class="white right" x="344" y="228">Automatic (Card: small, near the top)</text>
+    <rect class="button" x="30" y="243" width="166" height="22" rx="3"/><text class="gold mid" x="113" y="258">Show an example</text>
+    <rect class="button" x="204" y="243" width="166" height="22" rx="3"/><text class="gold mid" x="287" y="258">Reset its place</text>
+
+    <text class="gold" x="38" y="286">Symbols of Kings</text>
+    <rect class="group" x="28" y="292" width="504" height="104"/>
+    <use href="#checked" x="42" y="314"/><text class="white" x="62" y="325">Say when I have few</text>
+    <text class="gold mid" x="296" y="309">Few is fewer than</text>
+    <use href="#slider" x="214" y="315"/><use href="#thumb" x="243" y="313"/>
+    <text class="white" x="215" y="341">1</text><text class="white mid" x="296" y="341">20</text><text class="white right" x="377" y="341">100</text>
+    <use href="#check" x="42" y="362"/><text class="white" x="62" y="373">Buy them at a vendor</text>
+    <text class="gold mid" x="296" y="357">Until I have</text>
+    <use href="#slider" x="214" y="363"/><use href="#thumb" x="244" y="361"/>
+    <text class="white" x="215" y="389">1</text><text class="white mid" x="296" y="389">40</text><text class="white right" x="377" y="389">200</text>
+
+    <rect class="button" x="442" y="416" width="100" height="22" rx="3"/><text class="gold mid" x="492" y="431">Close</text>
+  </g>
+
+  <!-- What they do, each beside its row -->
+  <g transform="translate(604,52)">
+    <text class="noteHead" y="76">Reminders</text>
+    <text class="note" y="91">Once for each thing, again after five</text>
+    <text class="note" y="105">minutes, at a ready check and when you</text>
+    <text class="note" y="119">are alive again.</text>
+
+    <text class="noteHead" y="146">At a ready check</text>
+    <text class="note" y="161">What has less left counts as needed. Other</text>
+    <text class="note" y="175">paladins who tank are named when Righteous</text>
+    <text class="note" y="189">Fury is off or running out.</text>
+
+    <text class="noteHead" y="216">Look</text>
+    <text class="note" y="231">Automatic takes ElvUI's or EllesmereUI's</text>
+    <text class="note" y="245">card when you have one. Also a splash, big</text>
+    <text class="note" y="259">text, LS: Toasts, and LibSink for floating</text>
+    <text class="note" y="273">text, chat and more.</text>
+
+    <text class="noteHead" y="300">Symbols of Kings</text>
+    <text class="note" y="315">A toast in a town or inn when there are</text>
+    <text class="note" y="329">few; on the bar the number turns red.</text>
+    <text class="note" y="343">Buying spends your gold by itself when you</text>
+    <text class="note" y="357">open a vendor who sells them.</text>
+  </g>
+</svg>

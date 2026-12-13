@@ -1,9 +1,10 @@
 local _, ns = ...
 
 -- Toasts (LibCheers) for what is yours to cast and is missing or runs out: your aura, Righteous Fury,
--- your blessings; for what you need to buy, the Symbols of Kings; and at a ready check for other
--- paladins who tank without Righteous Fury, and for who misses what other classes give. A toast says it and names the key; casting stays yours.
--- Looked at on every refresh, so it makes no tables until there is something to say.
+-- your blessings; for what you need to buy, the Symbols of Kings; and at a ready check, whatever your
+-- class, for other paladins who tank without Righteous Fury and for who misses what isn't a blessing. A
+-- toast says it and names the key; casting stays yours. Looked at on every refresh, so it makes no tables
+-- until there is something to say.
 
 ---@type Addon
 local Addon = ns
@@ -104,6 +105,7 @@ local reminders = {
         key = PREFIX .. "tanks",
         setting = "remindTanks",
         solved = true,
+        forGroup = true,
         Due = function()
             for _, member in ipairs(Addon.members) do
                 if Addon:TankWithoutFury(member) then return true end
@@ -134,8 +136,8 @@ local reminders = {
     },
     {
         key = PREFIX .. "others",
-        setting = "others",
         solved = true,
+        forGroup = true,
         Due = function()
             if not Addon.AtReadyCheck() then return false end
             for _, gap in ipairs(Addon:Gaps()) do
@@ -153,7 +155,7 @@ local reminders = {
                 if #gap.missing > 0 then
                     lines[#lines + 1] = ("%s: %s"):format(Addon.OtherLabel(gap.key), Addon.SomeNames(gap.missing))
                     toast.icon = toast.icon or Addon.GiftIcon(Addon.otherDefs[gap.key])
-                    whispers = whispers or Addon:CanWhisperGap(gap)
+                    whispers = whispers or gap.giver ~= nil and Addon:CanTellGap(gap)
                 end
             end
             toast.text = table.concat(lines, "; ")
@@ -161,7 +163,7 @@ local reminders = {
             toast.hint = L.REMIND_TANKS_HINT
             toast.OnClick = function()
                 for _, gap in ipairs(Addon:Gaps()) do
-                    Addon:WhisperGap(gap)
+                    if gap.giver then Addon:TellGap(gap) end
                 end
             end
         end,
@@ -217,7 +219,7 @@ function Addon:Afield(town)
 end
 
 ---Shows what is needed and takes away what no longer is. What you cast is said where the bar is for
----and you could cast it, what you buy in a town or inn.
+---and you could cast it, what you buy in a town or inn, and what the group needs anywhere.
 function Addon:Remind()
     local now = GetTime()
     local busy = InCombatLockdown() or UnitIsDeadOrGhost("player") or UnitOnTaxi("player")
@@ -225,8 +227,12 @@ function Addon:Remind()
     local afield = self:Afield() and self:BarInUse()
     for _, reminder in ipairs(reminders) do
         local awake = afield
-        if reminder.inTown then awake = inTown end
-        if not awake or not self.db.profile[reminder.setting] then
+        if reminder.forGroup then
+            awake = not busy
+        elseif reminder.inTown then
+            awake = inTown
+        end
+        if not awake or reminder.setting and not self.db.profile[reminder.setting] then
             toasts:Drop(reminder.key)
         elseif not reminder.Due() then
             reminder.solved = true

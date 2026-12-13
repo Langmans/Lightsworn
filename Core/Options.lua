@@ -358,7 +358,7 @@ local function RemindOptions()
         lookOptions.inline, lookOptions.order = true, 20
     end
     local args = {
-        desc = { type = "description", name = L.REMIND_DESC, order = 1 },
+        desc = { type = "description", name = L.REMIND_DESC, order = 1, hidden = NoPaladin },
         remindAura = Setting({ type = "toggle", name = L.REMIND_AURA, order = 2, hidden = NoPaladin }),
         remindFury = Setting({ type = "toggle", name = L.FURY_MODE, order = 3, hidden = NoPaladin }),
         remindBless = Setting({ type = "toggle", name = L.REMIND_BLESSINGS, order = 4, hidden = NoPaladin }),
@@ -463,6 +463,11 @@ local function GeneralOptions()
     for _, mode in ipairs(Addon.FREE_MODE_ORDER) do
         freeModes[mode] = L["FREE_MODE_" .. mode:upper()]
     end
+    ---@type table<string, string>
+    local supplyModes = {}
+    for _, mode in ipairs(Addon.SUPPLY_MODE_ORDER) do
+        supplyModes[mode] = L["SUPPLY_MODE_" .. mode:upper()]
+    end
     return {
         type = "group",
         name = L.GENERAL,
@@ -504,6 +509,14 @@ local function GeneralOptions()
                 hidden = NoPaladin,
             }),
             others = Setting({ type = "toggle", name = L.OTHERS, desc = L.OTHERS_DESC, order = 3.2, width = "full" }),
+            supplies = Setting({
+                type = "select",
+                name = L.SUPPLIES,
+                desc = L.SUPPLIES_DESC,
+                order = 3.3,
+                values = supplyModes,
+                sorting = Addon.SUPPLY_MODE_ORDER,
+            }),
             elvui = LookOption(),
             windowBox = Box(L.WINDOW, 6, {
                 windowScale = Setting({

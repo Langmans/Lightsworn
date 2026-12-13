@@ -470,7 +470,9 @@ local function ShowOtherTooltip(box)
     local gap = box.gap
     Addon.OpenTooltip(box.frame, Addon.OtherName(box.key))
     GameTooltip:AddLine(#gap.missing > 0 and table.concat(gap.missing, ", ") or L.GAP_NONE, 1, 1, 1, true)
-    if Addon:CanWhisperGap(gap) then Addon.AddHint(L.GAP_HINT:format(Addon.ShortName(gap.giver))) end
+    if Addon:CanTellGap(gap) then
+        Addon.AddHint(gap.giver and L.GAP_HINT:format(Addon.ShortName(gap.giver)) or L.GAP_HINT_GROUP)
+    end
     GameTooltip:Show()
 end
 
@@ -484,7 +486,7 @@ local function NewOther(window, index)
     box.icon:SetPoint("LEFT", 2, 0)
     box.who:SetPoint("LEFT", ROW_HEIGHT + 2, 0)
     box.frame:SetScript("OnClick", function()
-        Addon:WhisperGap(box.gap)
+        Addon:TellGap(box.gap)
     end)
     box.frame:SetScript("OnEnter", function()
         ShowOtherTooltip(box)
@@ -493,11 +495,12 @@ local function NewOther(window, index)
     return box
 end
 
----Puts what other classes give under the rows.
+---Puts what isn't a blessing under the rows, as many on a line as there are columns.
 ---@param window AddonWindow
 ---@param y number
+---@param perLine number
 ---@return number y under it
-local function FillOthers(window, y)
+local function FillOthers(window, y, perLine)
     local gaps = Addon:Gaps()
     window.othersLabel:SetShown(#gaps > 0)
     HideFrom(window.others, #gaps + 1)
@@ -509,7 +512,9 @@ local function FillOthers(window, y)
         local color = Addon.STATUS_COLORS[gap.status]
         box.key, box.gap = gap.key, gap
         box.frame:ClearAllPoints()
-        box.frame:SetPoint("TOPLEFT", PAD + LABEL_WIDTH + (index - 1) * (CELL_WIDTH + GAP), y)
+        local column = (index - 1) % perLine
+        if column == 0 and index > 1 then y = y - ROW_HEIGHT - GAP end
+        box.frame:SetPoint("TOPLEFT", PAD + LABEL_WIDTH + column * (CELL_WIDTH + GAP), y)
         box.icon:SetTexture(Addon.GiftIcon(Addon.otherDefs[gap.key]))
         box.who:SetText(Addon.OtherLabel(gap.key))
         box.count:SetText(Addon.CellText(gap))
@@ -549,7 +554,7 @@ function Addon:UpdateMatrix()
         end
     end
     HideFrom(window.rows, index + 1)
-    y = FillOthers(window, y)
+    y = FillOthers(window, y, #columns)
     window.frame:SetSize(width, -y + 2 * PAD + BUTTON_HEIGHT)
     window.buttons.chat:SetShown(self.Channel() ~= nil and not self.ChatClosed())
     window.buttons.whisper:SetShown(self:HasNews())

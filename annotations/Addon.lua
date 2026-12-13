@@ -181,8 +181,10 @@
 ---@field OtherName fun(key: string): string
 ---@field OtherLabel fun(key: string): string
 ---@field SomeNames fun(names: string[]): string
----@field CanWhisperGap fun(self: Addon, gap: AddonGap): boolean
----@field WhisperGap fun(self: Addon, gap: AddonGap)
+---@field SUPPLY_MODE_ORDER string[]
+---@field supplyModes table<string, string>
+---@field CanTellGap fun(self: Addon, gap: AddonGap): boolean
+---@field TellGap fun(self: Addon, gap: AddonGap)
 ---@field AtReadyCheck fun(): boolean
 ---@field WithIcon fun(icon: string|number|nil, text: string): string
 ---@field AuraName fun(key: string): string
@@ -320,10 +322,11 @@
 ---Something of yours a toast reminds of.
 ---@class AddonReminder
 ---@field key string its toast's
----@field setting string its switch in the profile
+---@field setting? string its switch in the profile
 ---@field Due fun(): boolean
 ---@field Fill fun(toast: LibCheersToast) gives the toast its title, text and icon
 ---@field inTown? boolean it comes in a town or inn, the others outside
+---@field forGroup? boolean it comes anywhere and whatever your class: it is about what others need
 ---@field again? number seconds until its toast comes again, when not as for the others
 ---@field at? number when its toast last came
 ---@field solved boolean it was not due at some time since
@@ -349,17 +352,19 @@
 ---@field extra number who have it though nobody should give it
 ---@field expires? number when the first runs out
 
----What another class gives, and who in the group misses it.
+---What isn't a blessing, and who in the group misses it.
 ---@class AddonGap: AddonCount
 ---@field missing string[] their short names
----@field giver string a player who can cast it, somebody else than you if there is one
+---@field giver? string a player who can cast it, somebody else than you if there is one; none for a flask or food
 
----What another class gives everybody.
+---What another class gives everybody, or everybody brings.
 ---@class AddonOther
----@field class string
+---@field class? string who gives it; none for a flask or food
 ---@field ranks number[]
 ---@field greater number[] the ones for the group
 ---@field mana? boolean only for who has mana
+---@field rare? boolean not every one of the class can give it: it shows once somebody has it
+---@field brief? boolean it lasts too short to ask for more time at a ready check
 
 ---A class and a blessing.
 ---@class AddonCell: AddonCount
@@ -534,6 +539,7 @@
 ---@field soloAssign boolean the only paladin of a group is assigned everything by itself
 ---@field wishes AddonWishes
 ---@field others boolean what other classes give shows too
+---@field supplies string an Addon.supplyModes value: when who has no flask or food shows
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean

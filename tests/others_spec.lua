@@ -1,7 +1,8 @@
--- What other classes give (Core/Others.lua): who misses Fortitude, Mark of the Wild or Arcane Intellect,
--- under the matrix, and in a toast at a ready check.
+-- What other classes give and what everybody brings (Core/Others.lua): who misses it, under the matrix,
+-- and in a toast at a ready check.
 
 local FORTITUDE, PRAYER, WILD, INTELLECT = 1243, 21562, 1126, 1459
+local SPIRIT, SHADOW, FLASK, WELL_FED = 14752, 976, 17626, 19705
 
 describe("what other classes give", function()
     local client, Addon, engine, window
@@ -72,7 +73,110 @@ describe("what other classes give", function()
         assert.is_false(window.othersLabel.shown)
         start(pair({ offline = true }))
         assert.is_nil(box("fortitude"))
-        assert.is_false(NewClient():login().Addon.db.profile.others)
+        assert.is_true(NewClient():login().Addon.db.profile.others)
+    end)
+
+    it("shows Divine Spirit and Shadow Protection once somebody has them", function()
+        start(pair())
+        assert.is_nil(box("spirit"), "a talent: the priest may not have it")
+        assert.is_nil(box("shadow"))
+        client:buff("party1", SPIRIT, 1800):buff("party1", SHADOW, 600)
+        assert.are.equal("1/2", box("spirit").count.text, "not for who has no mana")
+        assert.are.equal("1/3", box("shadow").count.text)
+        -- Ten minutes is all it ever lasts: what is left of it doesn't matter at a ready check.
+        buffAll(SHADOW, 500)
+        buffAll(SPIRIT, 1800)
+        buffAll(FORTITUDE, 1800)
+        finish()
+        assert.is_nil(check())
+    end)
+
+    describe("and what everybody brings", function()
+        it("shows in a raid, or as the option says", function()
+            start(pair())
+            assert.is_nil(box("flask"))
+            client:group(pair(), true)
+            assert.are.equal("Flask", box("flask").who.text)
+            assert.are.equal("0/3", box("flask").count.text)
+            assert.are.equal("Food", box("food").who.text)
+            client:buff("raid2", FLASK, 7200):buff("raid2", WELL_FED, 900)
+            assert.are.equal("1/3", box("flask").count.text)
+            assert.are.equal("1/3", box("food").count.text)
+            Addon.db.profile.supplies = "never"
+            Addon:ApplySettings()
+            assert.is_nil(box("flask"))
+            Addon.db.profile.supplies = "always"
+            Addon.db.profile.others = false
+            Addon:ApplySettings()
+            client:group(pair())
+            assert.is_table(box("food"))
+            assert.is_nil(box("fortitude"))
+            assert.are.same({}, client.errors)
+        end)
+
+        it("goes to a next line where the window ends", function()
+            start(pair(), { known = {} })
+            client:group({
+                { name = "Ana", class = "PRIEST" },
+                { name = "Bea", class = "DRUID" },
+                { name = "Cas", class = "MAGE" },
+            }, true)
+            local perLine = #Addon.coverage.columns
+            assert.are.equal(5, #Addon:Gaps())
+            assert.is_true(perLine < 5)
+            local _, left, top = window.others[1].frame:GetPoint(1)
+            local _, nextLeft, nextTop = window.others[perLine + 1].frame:GetPoint(1)
+            assert.are.equal(left, nextLeft)
+            assert.is_true(nextTop < top)
+        end)
+
+        it("is told to the group at a click", function()
+            start({}, {})
+            Addon.db.profile.supplies = "always"
+            Addon:ApplySettings()
+            client:run(box("flask").frame, "OnEnter")
+            assert.are.equal("Flask", client.tooltipLines[1][1])
+            assert.are.equal(2, #client.tooltipLines, "nobody to tell")
+            client:group(pair(), true)
+            client:buff("raid2", FLASK, 7200)
+            client:run(box("flask").frame, "OnEnter")
+            assert.are.equal("Aldo, Wyn", client.tooltipLines[2][1])
+            assert.are.equal("Click: tell the group.", client.tooltipLines[3][1])
+            client:advance(5)
+            client.said = {}
+            client:run(box("flask").frame, "OnClick")
+            client:advance(1)
+            assert.are.same({ { "[Lightsworn] Missing Flask: Aldo, Wyn", "RAID" } }, client.said)
+        end)
+
+        it("is in the ready check's toast, however little is left of the food", function()
+            start({ { name = "Wyn", class = "WARRIOR" } })
+            client:group({ { name = "Wyn", class = "WARRIOR" } }, true)
+            finish()
+            client:buff("raid1", FLASK, 7200):buff("raid1", WELL_FED, 60)
+            local toast = check()
+            assert.are.equal("Flask: Wyn; Food: Wyn", toast.text)
+            assert.is_nil(toast.hint, "nobody to whisper")
+        end)
+    end)
+
+    it("tells a raid leader of any class all of it, the bar or not", function()
+        start(pair(), { class = "MAGE" })
+        client:group(pair(), true)
+        finish()
+        client.units.raid3 = { name = "Bo", surname = "Lee", class = "PALADIN", role = "TANK", level = 60 }
+        client:fire("GROUP_ROSTER_UPDATE"):advance(1)
+        assert.is_nil(engine.current)
+        local titles = {}
+        client:fire("READY_CHECK"):advance(0.5)
+        while engine.current do
+            titles[engine.current.info.title] = true
+            engine.driver.scripts.OnUpdate(engine.driver, 1)
+        end
+        assert.is_true(titles["Buffs missing"])
+        assert.is_true(titles["Righteous Fury needed"])
+        assert.are.equal("0/3", box("fortitude").count.text)
+        assert.are.same({}, client.errors)
     end)
 
     it("counts Arcane Intellect only for who has mana", function()

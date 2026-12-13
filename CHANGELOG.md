@@ -22,8 +22,9 @@
 - The bar's drag handle has a grip on it, and also comes up when the mouse goes straight to its place.
 - The way to the nearest vendor of Symbols of Kings: click the toast, or left-click their number on the bar.
 - At a ready check whatever has less than ten minutes left is needed, and other tanks without Righteous Fury are named.
-- Who misses Fortitude, Mark of the Wild or Arcane Intellect, in the window and at a ready check, with a whisper to who
-  gives it; an option that is off at first.
+- Who misses Fortitude, Mark of the Wild, Arcane Intellect, Divine Spirit or Shadow Protection, in the window and at a
+  ready check, with a whisper to who gives it; and in a raid who has no flask or has not eaten.
+- For a raid leader of any class too: the window and the toasts at a ready check need no paladin.
 - Your Symbols of Kings on the bar, a toast in town when there are few, and buying them at a vendor if you want.
 - A tour that points at what to click, offered the first time the window opens, and a guide to read.
 - ElvUI's look when ElvUI is loaded, and an option to switch that off.

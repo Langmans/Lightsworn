@@ -43,6 +43,11 @@ local SPELLS = {
     [21562] = { "Prayer of Fortitude", { 21562, 21564 } },
     [1126] = { "Mark of the Wild", { 1126, 5232, 6756, 5234, 8907, 9884, 9885 } },
     [1459] = { "Arcane Intellect", { 1459, 1460, 1461, 10156, 10157 } },
+    [14752] = { "Divine Spirit", { 14752, 14818, 14819, 27841 } },
+    [976] = { "Shadow Protection", { 976, 10957, 10958 } },
+    -- What you bring yourself.
+    [17626] = { "Flask of the Titans", { 17626 } },
+    [19705] = { "Well Fed", { 19705 } },
     [430] = { "Drink", { 430 } },
     [433] = { "Food", { 433 } },
 }
