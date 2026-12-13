@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 530" width="900" height="530" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
-  <title>Lightsworn's options on their Auto-assign page, on Forever: assigning by itself as the only paladin, a dropdown per class for its first blessing with Warrior set to Might, the first aura, and the blessings never to hand out, each with what it does</title>
+  <title>Lightsworn's options on their Auto-assign page, on Forever: filling in your own row by itself, a dropdown per class for its first blessing with Warrior set to Might, the first aura, and the blessings never to hand out, each with what it does</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -37,7 +37,7 @@
     <rect class="tab" x="278" y="32" width="64" height="24"/><text class="gold mid" x="310" y="48">About</text>
 
     <rect class="page" x="18" y="56" width="524" height="362"/>
-    <use href="#checked" x="32" y="70"/><text class="white" x="52" y="81">Assign by itself as the only paladin</text>
+    <use href="#checked" x="32" y="70"/><text class="white" x="52" y="81">Fill in my own row by itself</text>
 
     <text class="gold" x="38" y="107">First blessing per class</text>
     <rect class="group" x="28" y="113" width="504" height="182"/>

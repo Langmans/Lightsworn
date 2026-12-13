@@ -225,9 +225,10 @@ end
 ---@param key string
 ---@param group number
 ---@return string
-local function Place(key, group)
+function AutoAssign.Place(key, group)
     return Addon.auraDefs[key].raidWide and key or key .. group
 end
+local Place = AutoAssign.Place
 
 ---An aura for every paladin you may change: no two the same where both reach.
 ---@param plan AddonPlan

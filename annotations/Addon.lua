@@ -97,6 +97,8 @@
 ---@field GoToSymbols fun(self: Addon)
 ---@field IsOnlyPaladin fun(self: Addon): boolean
 ---@field FillPart fun(self: Addon)
+---@field FillShared fun(self: Addon)
+---@field FillNow fun(self: Addon)
 ---@field NotePicks fun(self: Addon, byGroup: boolean)
 ---@field ForgetPicks fun(self: Addon)
 ---@field PrunePlan fun(self: Addon)
@@ -114,7 +116,7 @@
 ---@field SendOverrides fun(self: Addon, name: string, overrides: table<string, string|false>)
 ---@field ChatClosed fun(): boolean
 ---@field FindSilent fun(self: Addon)
----@field SeenFrom fun(self: Addon, unit: string, key: string)
+---@field SeenFrom fun(self: Addon, unit: string, key: string, receiver: string)
 ---@field Channel fun(): string?
 ---@field lastSetup? string the setup saved, loaded or renamed last
 ---@field PartLines fun(self: Addon, part: AddonPart, start: string): string[]
@@ -337,6 +339,7 @@
 
 ---@class AddonAutoAssign
 ---@field wishes AddonWishes
+---@field Place fun(key: string, group: number): string
 ---@field Blessings fun(plan: AddonPlan, classes: string[], members: AddonMember[], canEdit: fun(name: string): boolean): table<string, table<string, string>>
 ---@field Overrides fun(plan: AddonPlan, rows: table<string, table<string, string>>, members: AddonMember[]): table<string, table<string, string>>
 ---@field Auras fun(plan: AddonPlan, groupOf: (fun(name: string): number?), canEdit: fun(name: string): boolean): table<string, string>

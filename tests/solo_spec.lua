@@ -199,6 +199,112 @@ describe("the only paladin", function()
         assert.are.equal("kings", given("WARRIOR"))
     end)
 
+    describe("in a group the game made, with other paladins", function()
+        local BO = "Bo Lee"
+        local WAIT = 8 -- longer than your turn takes to come
+
+        local function wyn()
+            return player("Wyn", "WARRIOR")
+        end
+        before_each(function()
+            client.instanceGroup = true
+            client:group({ bo(), wyn(), player("Pia", "PRIEST") }, true)
+        end)
+
+        it("gives each class the best nobody else gives, once the others have spoken", function()
+            client:receive(BO, "SELF 707070nnnnnn@3nnnnnnnn")
+            assert.are.equal("-", given("WARRIOR"), "not yet")
+            client:advance(WAIT)
+            assert.are.equal("might wisdom", given("WARRIOR", "PRIEST"))
+            assert.are.equal("kings", Addon.plan.paladins[BO].assign.WARRIOR, "theirs is theirs")
+            client:takeSent()
+            client:advance(WAIT)
+            assert.are.same({}, client:takeSent(), "nothing new to tell")
+            assert.are.same({}, client.errors)
+        end)
+
+        it("moves along when somebody else takes it, stops, or leaves", function()
+            client:advance(WAIT)
+            assert.are.equal("kings", given("WARRIOR"))
+            client:receive(BO, "SELF 707070nnnnnn@3nnnnnnnn"):advance(WAIT)
+            assert.are.equal("might", given("WARRIOR"))
+            client:receive(BO, "SELF 707070nnnnnn@2nnnnnnnn"):advance(WAIT)
+            assert.are.equal("kings", given("WARRIOR"))
+            client:receive(BO, "SELF 707070nnnnnn@3nnnnnnnn"):advance(WAIT)
+            client:group({ wyn() }, true)
+            assert.are.equal("kings", given("WARRIOR"), "at once as the only one")
+        end)
+
+        it("keeps what you choose here, also before your turn, but not for the next group", function()
+            Addon:SetBlessing(ME, "WARRIOR", "might")
+            client:receive(BO, "SELF 707070nnnnnn@2nnnnnnnn"):advance(WAIT)
+            assert.are.equal("might", given("WARRIOR"))
+            Addon:SetBlessing(ME, "PRIEST", nil)
+            client:group({ bo(), wyn(), player("Pia", "PRIEST"), player("Moe", "MAGE") }, true):advance(WAIT)
+            assert.are.equal("might -", given("WARRIOR", "PRIEST"))
+            client.instanceGroup = false
+            client:group({ wyn() })
+            assert.are.equal("kings wisdom", given("WARRIOR", "PRIEST"))
+        end)
+
+        it("gives what you chose as the only paladin, unless somebody else does", function()
+            client.instanceGroup = false
+            client:group({ wyn() })
+            Addon:SetBlessing(ME, "WARRIOR", "might")
+            client.instanceGroup = true
+            client:group({ bo(), wyn() }, true):advance(WAIT)
+            assert.are.equal("might", given("WARRIOR"))
+            client:receive(BO, "SELF 707070nnnnnn@2nnnnnnnn"):advance(WAIT)
+            assert.are.equal("kings", given("WARRIOR"))
+        end)
+
+        it("takes another aura than who is in your raid group", function()
+            client:receive(BO, "ASELF 1010nnnnnnnnnn@1"):advance(WAIT)
+            assert.are.equal("retribution", Addon.me.aura)
+            Addon:SetAura(ME, "devotion")
+            client:advance(WAIT)
+            assert.are.equal("devotion", Addon.me.aura, "your choice")
+        end)
+
+        it("goes by the buffs seen from a paladin without an addon", function()
+            client:advance(WAIT)
+            client.units.raid3.sources = { [KINGS] = "raid2", [MIGHT] = "raid2" }
+            client:buff("raid3", KINGS, 600):advance(WAIT)
+            assert.are.equal("might", given("WARRIOR"))
+            local wes = player("Wes", "WARRIOR")
+            wes.sources = { [MIGHT] = "raid2" }
+            client:group({ bo(), client.units.raid3, wes }, true)
+            client:buff("raid4", MIGHT, 600):advance(WAIT)
+            assert.are.equal("kings", Addon.plan.paladins[BO].assign.WARRIOR, "one of them got something else")
+            client:buff("raid3", KINGS, nil):buff("raid3", MIGHT, 600):advance(WAIT)
+            assert.are.equal("might", Addon.plan.paladins[BO].assign.WARRIOR, "all of them now")
+            assert.are.equal("kings", given("WARRIOR"))
+            client:receive(BO, "SELF 707070nnnnnn@2nnnnnnnn"):advance(WAIT)
+            assert.are.equal("kings", given("WARRIOR"), "their addon knows better")
+        end)
+
+        it("doesn't tell the others what a paladin without an addon was seen to give", function()
+            client.units.raid3.sources = { [KINGS] = "raid2" }
+            client:buff("raid3", KINGS, 600):takeSent()
+            assert.are.equal("kings", Addon.plan.paladins[BO].assign.WARRIOR)
+            client:receive(BO, "REQ")
+            for _, text in ipairs(client:takeSent()) do
+                assert.is_nil(text:find(BO, 1, true), text)
+            end
+        end)
+
+        it("leaves it to you with the option off, and in a raid of your own", function()
+            Addon.db.profile.soloAssign = false
+            Addon:ApplySettings()
+            client:advance(WAIT)
+            assert.are.equal("-", given("WARRIOR"))
+            Addon.db.profile.soloAssign = true
+            client.instanceGroup = false
+            client:group({ bo(), wyn() }, true):advance(WAIT)
+            assert.are.equal("-", given("WARRIOR"))
+        end)
+    end)
+
     it("is a switch in the options", function()
         local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1")
         assert.are.equal("toggle", options.args.auto.args.soloAssign.type)

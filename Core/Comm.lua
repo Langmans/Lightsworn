@@ -91,9 +91,9 @@ function Addon:SendStatus()
 end
 
 ---As leader or assistant, tells the group what the paladins without an addon were given: nobody else
----will.
+---will. Not in a group the game made, where nobody gives them anything.
 function Addon:SendSilent()
-    if not self.IsLead(self.player) then return end
+    if not self.IsLead(self.player) or IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then return end
     for name, paladin in pairs(self.plan.paladins) do
         if not paladin.heard then
             if next(paladin.assign) then self:Send(Wire.Row(name, paladin.assign)) end
@@ -155,6 +155,7 @@ function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
         -- A leader's message can name someone who has just left.
         self:PrunePlan()
         self:PlanChanged(true)
+        self:FillShared()
     else
         self.Log("in", line, "not allowed")
         return

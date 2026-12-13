@@ -87,16 +87,46 @@ function Addon:FindSilent()
     end
 end
 
+---Whether somebody of a class has a blessing.
+---@param class string
+---@param key string
+---@return boolean
+local function ClassHas(class, key)
+    for _, member in ipairs(Addon.members) do
+        local buffs = Addon.buffs[member.name]
+        if member.class == class and buffs and Addon.Coverage.Has(buffs, key, GetTime()) then return true end
+    end
+    return false
+end
+
 ---Somebody has a buff from this unit: when it is a blessing a silent paladin can give it then, talent or
----not.
+---not. Where nobody assigns them, it is also what they give that class, until nobody there has it.
 ---@param unit string
 ---@param key string
-function Addon:SeenFrom(unit, key)
+---@param receiver string the unit that has it
+function Addon:SeenFrom(unit, key, receiver)
     if not self.blessingDefs[key] then return end
-    local paladin = self.plan.paladins[self.FullName(unit) or ""]
-    if not paladin or paladin.heard or paladin.known[key] then return end
-    paladin.known[key] = { rank = 1, talent = 0 }
+    local giver = self.memberByName[self.FullName(unit) or ""]
+    if not giver or not IsSilent(giver) then return end
+    local byGame = IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
+    if not byGame and not self.plan.paladins[giver.name] then return end
+    local paladin, changed = self.plan:Paladin(giver.name), false
+    if not paladin.known[key] then
+        paladin.known[key] = { rank = 1, talent = 0 }
+        changed = true
+    end
+    local member = byGame and self.memberByUnit[receiver]
+    if member then
+        local class = member.class
+        local before = paladin.assign[class]
+        if before ~= key and not (before and ClassHas(class, before)) then
+            paladin.assign[class] = key
+            changed = true
+        end
+    end
+    if not changed then return end
     self:PlanChanged()
+    self:FillShared()
 end
 
 ---A paladin's part as whispers.

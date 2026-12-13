@@ -137,9 +137,9 @@ L.HELP_OPTIONS = "opens the options"
 -- The options.
 L.GENERAL = "General"
 L.GENERAL_DESC = "Who gives which blessing to which class, and who still misses it. Works together with PallyPower."
-L.SOLO_ASSIGN = "Assign by itself as the only paladin"
+L.SOLO_ASSIGN = "Fill in my own row by itself"
 L.SOLO_ASSIGN_DESC =
-    "In a group without another paladin you give every class what Auto-assign would give it. What you choose yourself there stays."
+    "As the only paladin you give every class what Auto-assign would give it. In a battleground or finder group you give what no other paladin gives. What you choose yourself there stays."
 -- A box with a dropdown per class; %s is the blessing or aura that comes first if nothing is chosen.
 L.FIRST = "First blessing per class"
 L.FIRST_DESC = "With more paladins the class's other blessings follow in their usual order."

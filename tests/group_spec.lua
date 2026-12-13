@@ -42,6 +42,7 @@ describe("talking to the group", function()
     end)
 
     it("has free assign on in a party, not in a raid or a group the game made, and says so", function()
+        Addon.db.profile.soloAssign = false
         client:group({ bo() }):takeSent()
         client:receive("Bo Lee", "ASSIGN Aldo Dawn 1 2")
         assert.are.equal("might", Addon.me.assign.WARRIOR, "Bo is no leader")

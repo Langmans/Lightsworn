@@ -14,6 +14,11 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **The only paladin of a group** needs no click at all: every class gets its best by itself, and your
   aura is the one that is on. What you choose yourself there stays, in the next group too; what you empty
   stays empty until you leave. Auto-assign starts over. The options can switch it off.
+- **In a battleground or finder group** nobody assigns anybody, so your own row fills itself in there too:
+  each class gets the best no other paladin gives, and it moves along when one comes, goes or changes. It
+  takes some seconds, so two paladins don't keep taking the same one. What you choose yourself stays until
+  you leave. A paladin without an addon counts by the blessings seen from them, as far as the game shows
+  buffs there.
 - **Setups:** save who gives what under a name, such as one for the raid and one per boss that needs a
   resistance aura, and put it back with one click, for all your characters. Each paladin gets their own
   part again, players apart and aura included; the part of one who is not here goes to whoever does it
@@ -102,12 +107,12 @@ paladin outside the group for instance.
 
 ![The options window on its General page: when free assign is on; blessings for single players; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button](media/options.svg)
 
-**Auto-assign** bends what is handed out, by its button and by itself when you are the only paladin: which
+**Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as
 Salvation on Classic Era. With more paladins a class's other blessings follow in their usual order. A
 player who hits things still gets Might where their class would get Wisdom.
 
-![The options window on its Auto-assign page: assigning by itself as the only paladin; a dropdown per class for its first blessing; the first aura; the blessings never to hand out](media/options-auto.svg)
+![The options window on its Auto-assign page: filling in your own row by itself; a dropdown per class for its first blessing; the first aura; the blessings never to hand out](media/options-auto.svg)
 
 **Profiles** keeps different settings per character or shares them.
 
@@ -163,7 +168,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Comm.lua` | talking to the group |
 | `Core\Edit.lua` | changes made here: checked, made, sent |
 | `Core\Report.lua` | the plan in words, for the chat |
-| `Core\Solo.lua` | the only paladin of a group: assigned by itself, but for your own choices |
+| `Core\Solo.lua` | your own row filled in by itself, but for your own choices: as the only paladin, and in a group the game made |
 | `Core\Setups.lua`, `UI\SetupMenu.lua` | named setups: saving, loading, their menu |
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
 | `Core\Ask.lua` | the answer to `!bless` |
