@@ -2,6 +2,7 @@ local _, ns = ...
 
 -- The bar: your own aura and Righteous Fury, and next to them the matrix as small squares that cast,
 -- whole or only what you give. It grows up or down from your own row, away from the edge it is near.
+-- After the classes, if you want, how the group does for flasks and food.
 -- Left-click on a square of yours gives the class its blessing, right-click the one player who needs
 -- it most; a key does the most urgent thing. The game allows no change to a casting button in combat,
 -- so then only colours and texts follow.
@@ -14,7 +15,7 @@ local status = Addon.status
 local barModes, barStyles, growModes = Addon.barModes, Addon.barStyles, Addon.growModes
 
 local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 13, 34, 3
-local OWN_COLUMNS = 3 -- the bar stays as wide as with so many: your own row has to fit
+local SUPPLIES = { "flask", "food" }
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local FADE_DELAY, FADE_TIME = 1, 0.5 -- seconds
 local HIDDEN = 1000 -- how much less it counts that somebody out of sight needs a blessing
@@ -114,9 +115,11 @@ end
 ---A square without a size yet.
 ---@param parent Frame
 ---@param ShowTooltip fun()
+---@param plain boolean? it casts nothing
 ---@return AddonSquare
-local function NewSquare(parent, ShowTooltip)
-    local frame = NewCaster(nil, parent, "SecureActionButtonTemplate,BackdropTemplate")
+local function NewSquare(parent, ShowTooltip, plain)
+    local frame = plain and CreateFrame("Button", nil, parent, "BackdropTemplate") --[[@as Button]]
+        or NewCaster(nil, parent, "SecureActionButtonTemplate,BackdropTemplate")
     Skin.Box(frame)
     local square = { frame = frame } --[[@as AddonSquare]]
     square.icon = frame:CreateTexture(nil, "ARTWORK")
@@ -232,6 +235,30 @@ local function NewOwnRow(bar)
     social:Hide()
     own.symbols:SetPoint("RIGHT", social, "LEFT", -2, 0)
     return own
+end
+
+---The squares for who has a flask and has eaten. They cast nothing: a click tells the group.
+---@param bar Frame
+---@return table<string, AddonSquare>
+local function NewSupplies(bar)
+    ---@type table<string, AddonSquare>
+    local squares = {}
+    for _, key in ipairs(SUPPLIES) do
+        local square ---@type AddonSquare
+        square = NewSquare(bar, function()
+            local gap = Addon:GapOf(key)
+            if gap then Addon:ShowGapTooltip(square.frame, gap) end
+        end, true)
+        square.icon:SetTexture(Addon.GiftIcon(Addon.otherDefs[key]))
+        Skin.Border(square.frame, false)
+        square.frame:SetScript("OnClick", function()
+            local gap = Addon:GapOf(key)
+            if gap then Addon:TellGap(gap) end
+        end)
+        square.frame:Hide()
+        squares[key] = square
+    end
+    return squares
 end
 
 ---The symbols you carry beside their icon, the number red when it is few; nothing when you use none.
@@ -396,6 +423,12 @@ local function Colour(bar)
     Paint(own.fury, fury, true)
     own.label:SetText(expires and own.fury.frame:IsShown() and Addon.TimeLeft(expires) or "")
     own.symbols:SetText(SymbolText())
+    for key, square in pairs(bar.supplies) do
+        if square.frame:IsShown() then
+            local gap = Addon:GapOf(key)
+            Paint(square, gap and gap.status or status.none, true)
+        end
+    end
     for index = 1, bar.count do
         local row = bar.rows[index]
         -- Gone when the class left during combat.
@@ -459,6 +492,41 @@ local function LayOutSocial(square, width, height)
     square.icon:SetTexture(Addon.GiftIcon(Addon.blessingDefs[stranger.key]))
     Paint(square, status.none, casts)
     Skin.Border(frame, casts)
+end
+
+---Puts the squares for flasks and food after the classes, where the settings want them.
+---@param bar AddonBar
+---@param width number
+---@param height number
+---@param inward number
+---@return number rows they take
+local function LayOutSupplies(bar, width, height, inward)
+    ---@type boolean
+    local shown = Addon.db.profile.barSupplies and Addon:GapOf(SUPPLIES[1]) ~= nil
+    for index, key in ipairs(SUPPLIES) do
+        local square = bar.supplies[key]
+        ResizeSquare(square, width, height)
+        square.frame:ClearAllPoints()
+        local x, y = PAD + (index - 1) * (width + GAP), PAD + (1 + bar.count) * (height + GAP)
+        square.frame:SetPoint(bar.side .. "LEFT", x, inward * y)
+        square.frame:SetShown(shown)
+    end
+    return shown and 1 or 0
+end
+
+---How wide the bar has to be. What comes and goes in your own row has its room all the time, or the squares
+---would move under the mouse.
+---@param bar AddonBar
+---@param widest number the most blessings a class shows
+---@param width number of a square
+---@return number
+local function WidthFor(bar, widest, width)
+    local step, text = width + GAP, 4 + LABEL_WIDTH
+    local own = width
+    if bar.own.fury.frame:IsShown() then own = own + step + text end
+    if Addon:Symbols() then own = own + LABEL_WIDTH end
+    if Addon.db.profile.social ~= Addon.socialModes.never then own = own + step end
+    return 2 * PAD + math.max(own, width + widest * step + text)
 end
 
 ---Takes the glow off before its square changes size: it keeps the size it was made at. On a hidden
@@ -548,8 +616,10 @@ local function LayOut(bar)
     for index = bar.count + 1, #bar.rows do
         bar.rows[index].frame:Hide()
     end
-    widest = math.max(widest, OWN_COLUMNS)
-    bar.frame:SetSize(2 * PAD + width + widest * stepX + 4 + LABEL_WIDTH, 2 * PAD - GAP + (1 + bar.count) * stepY)
+    local supplies = LayOutSupplies(bar, width, height, inward)
+    -- The two squares for flasks and food are as wide as a class with one blessing.
+    widest = math.max(widest, supplies)
+    bar.frame:SetSize(WidthFor(bar, widest, width), 2 * PAD - GAP + (1 + bar.count + supplies) * stepY)
 
     local spell = urgent and urgent.frame:GetAttribute("spell1") --[[@as string?]]
     SetCast(bar.bless, "", spell, unit)
@@ -744,6 +814,7 @@ function Addon:SetupBar()
         faded = false,
         bless = bless,
         own = NewOwnRow(frame),
+        supplies = NewSupplies(frame),
         rows = {},
         count = 0,
         placed = false,

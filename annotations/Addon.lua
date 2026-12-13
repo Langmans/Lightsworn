@@ -186,6 +186,8 @@
 ---@field IsPaladin fun(): boolean
 ---@field NO_MANA table<string, boolean>
 ---@field buffBySpell table<number, string>
+---@field GapOf fun(self: Addon, key: string): AddonGap?
+---@field ShowGapTooltip fun(self: Addon, frame: Frame, gap: AddonGap)
 ---@field Gaps fun(self: Addon): AddonGap[]
 ---@field OtherName fun(key: string): string
 ---@field OtherLabel fun(key: string): string
@@ -551,6 +553,7 @@
 ---@field grip Texture[] the handle's lines
 ---@field bless Button the key's
 ---@field own AddonOwnRow
+---@field supplies table<string, AddonSquare> flask and food, after the classes
 ---@field rows AddonRowFrame[]
 ---@field count number rows laid out
 ---@field side? string "TOP" or "BOTTOM": where your own row is, as laid out
@@ -588,6 +591,7 @@
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
 ---@field barMine boolean only your own blessings on the bar
+---@field barSupplies boolean a row on the bar for who has a flask and has eaten
 ---@field barStyle string an Addon.barStyles value
 ---@field barAlpha number how solid the translucent background is
 ---@field barGrow string an Addon.growModes value

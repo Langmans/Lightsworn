@@ -120,6 +120,45 @@ describe("what other classes give", function()
             assert.are.same({}, client.errors)
         end)
 
+        it("has a row on the bar too, if you want", function()
+            start(pair())
+            client:group(pair(), true)
+            local bar = Addon.bar
+            local flask, food = bar.supplies.flask, bar.supplies.food
+            local height = bar.frame.height
+            assert.is_false(flask.frame.shown)
+            Addon.db.profile.barSupplies = true
+            Addon:ApplySettings()
+            assert.is_true(flask.frame.shown and food.frame.shown)
+            assert.are.equal(height + 20, bar.frame.height)
+            assert.are.same(Addon.STATUS_COLORS.missing, flask.fill.color)
+            client:buff("raid2", FLASK, 7200)
+            assert.are.same(Addon.STATUS_COLORS.some, flask.fill.color)
+            client:run(flask.frame, "OnEnter")
+            assert.are.same({ { "Flask" }, { "Aldo, Wyn" } }, { unpack(client.tooltipLines, 1, 2) })
+            wipe(client.said)
+            client:run(flask.frame, "OnClick")
+            assert.are.same({ { "[Lightsworn] Missing Flask: Aldo, Wyn", "RAID" } }, client.said)
+            client:group(pair())
+            assert.is_false(flask.frame.shown, "a party")
+            assert.are.equal(height, bar.frame.height)
+            assert.are.same({}, client.errors)
+        end)
+
+        it("leaves the bar's row to the colours in combat", function()
+            start(pair())
+            Addon.db.profile.barSupplies = true
+            client:group(pair(), true):combat(true)
+            client:buff("raid2", FLASK, 7200)
+            assert.are.same(Addon.STATUS_COLORS.some, Addon.bar.supplies.flask.fill.color)
+            Addon.db.profile.supplies = "never"
+            Addon:ApplySettings()
+            assert.is_true(Addon.bar.supplies.flask.frame.shown)
+            client:combat(false):advance(1)
+            assert.is_false(Addon.bar.supplies.flask.frame.shown)
+            assert.are.same({}, client.errors)
+        end)
+
         it("goes to a next line where the window ends", function()
             start(pair(), { known = {} })
             client:group({

@@ -34,9 +34,10 @@ describe("the options", function()
         assert.truthy(option.desc():find("at your level, 60, that is food of level 35 and up", 1, true))
         set(path, 60)
         assert.truthy(option.desc():find("food of level 1 and up", 1, true))
-        assert.is_false(option.disabled())
+        local onBar = at({ "bar", "showBox", "barSupplies" })
+        assert.is_false(option.disabled() or onBar.disabled())
         client.Addon.db.profile.supplies = "never"
-        assert.is_true(option.disabled())
+        assert.is_true(option.disabled() and onBar.disabled())
     end)
 
     it("are pages in the game's settings", function()

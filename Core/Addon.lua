@@ -113,6 +113,7 @@ local DEFAULTS = {
         barLocked = false,
         barFade = false,
         barMine = false,
+        barSupplies = false,
         barStyle = Addon.barStyles.normal,
         barAlpha = 0.4,
         barGrow = Addon.growModes.auto,

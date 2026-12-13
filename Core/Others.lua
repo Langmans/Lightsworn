@@ -85,28 +85,30 @@ local function Wanted(key, def)
     return profile.supplies == modes.always or profile.supplies == modes.raid and IsInRaid()
 end
 
----How the group does with each of them that the settings want and that can be had here. The next call uses the
----tables again.
+---How the group does with one of them; nil when the settings don't want it or it can't be had here. The next
+---call for it uses the table again.
+---@param key string
+---@return AddonGap?
+function Addon:GapOf(key)
+    local def = self.otherDefs[key]
+    if not Wanted(key, def) then return nil end
+    local gap, now = Reset(key), GetTime()
+    for _, member in ipairs(self.members) do
+        if member.online and not member.dead and not member.owner then Count(gap, member, now) end
+    end
+    if def.class and not gap.giver or def.rare and not gap.seen then return nil end
+    gap.status = self.Coverage.StatusOf(gap)
+    -- Who hasn't answered yet may well have none.
+    if key == "bossMod" and gap.unknown > 0 and gap.status == self.status.good then gap.status = self.status.unknown end
+    return gap
+end
+
+---How the group does with each of them that shows. The next call uses the table again.
 ---@return AddonGap[]
 function Addon:Gaps()
     wipe(gaps)
-    local now = GetTime()
     for _, key in ipairs(self.OTHER_ORDER) do
-        local def = self.otherDefs[key]
-        if Wanted(key, def) then
-            local gap = Reset(key)
-            for _, member in ipairs(self.members) do
-                if member.online and not member.dead and not member.owner then Count(gap, member, now) end
-            end
-            if (gap.giver or not def.class) and (gap.seen or not def.rare) then
-                gap.status = self.Coverage.StatusOf(gap)
-                -- Who hasn't answered yet may well have none.
-                if key == "bossMod" and gap.unknown > 0 and gap.status == self.status.good then
-                    gap.status = self.status.unknown
-                end
-                gaps[#gaps + 1] = gap
-            end
-        end
+        gaps[#gaps + 1] = self:GapOf(key)
     end
     return gaps
 end

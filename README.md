@@ -51,7 +51,9 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   a cast, out of combat; the mouse at its place brings it back. Its background can be
   see-through, or left out: then only the squares and texts are there.
 - **Only yours:** an option leaves out what others give, as PallyPower's bar does: a row for each class you bless,
-  with just your blessing. The window keeps showing everything.
+  with just your blessing, and the bar no wider than that needs. The window keeps showing everything.
+- **Flask and food on it:** an option adds two squares after the classes, in the colour of how the group does. The
+  mouse on one says who hasn't any, a click tells the group. They show in a raid, or always, as *Flasks and food* says.
 - **Yourself:** the bar's first row is the aura assigned to you and Righteous Fury with its time left.
   Red is off: click to cast. Right-click takes Righteous Fury off; it is yellow when it is on while
   you don't tank. It counts as missing only while you tank, always, or never, as the options say. You
@@ -168,7 +170,7 @@ paladin outside the group for instance.
 
 **Bar** says when it shows, what it casts and how it looks:
 
-![The options window on its Bar page: when the bar shows and which way it grows, showing only your own blessings, fading out and the lock; the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the glow, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the background, button size and scale](media/options-bar.svg)
+![The options window on its Bar page: when the bar shows and which way it grows, showing only your own blessings, flask and food too, fading out and the lock; the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the glow, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the background, button size and scale](media/options-bar.svg)
 
 **Reminders** has a switch for each toast, their look, and the Symbols of Kings:
 

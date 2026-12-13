@@ -479,17 +479,17 @@ local function AddTold(gap)
 end
 
 ---Who misses what another class gives, or a flask or food; with what they have instead, and what yours is.
----@param box AddonOtherFrame
-local function ShowOtherTooltip(box)
-    local gap = box.gap
-    Addon.OpenTooltip(box.frame, Addon.OtherName(box.key))
+---@param frame Frame
+---@param gap AddonGap
+function Addon:ShowGapTooltip(frame, gap)
+    self.OpenTooltip(frame, self.OtherName(gap.key))
     wipe(without)
     for index, name in ipairs(gap.missing) do
         if not gap.instead[index] then without[#without + 1] = name end
     end
     if #without > 0 then
         GameTooltip:AddLine(table.concat(without, ", "), 1, 1, 1, true)
-    elseif gap.status == Addon.status.good and gap.unknown == 0 then
+    elseif gap.status == self.status.good and gap.unknown == 0 then
         GameTooltip:AddLine(L.GAP_NONE, 1, 1, 1, true)
     end
     for index, name in ipairs(gap.missing) do
@@ -498,8 +498,8 @@ local function ShowOtherTooltip(box)
     end
     if gap.yours then GameTooltip:AddDoubleLine(L.GAP_YOURS, gap.yours, 1, 1, 1, 0.8, 0.8, 0.8) end
     AddTold(gap)
-    if Addon:CanTellGap(gap) then
-        Addon.AddHint(gap.giver and L.GAP_HINT:format(Addon.ShortName(gap.giver)) or L.GAP_HINT_GROUP)
+    if self:CanTellGap(gap) then
+        self.AddHint(gap.giver and L.GAP_HINT:format(self.ShortName(gap.giver)) or L.GAP_HINT_GROUP)
     end
     GameTooltip:Show()
 end
@@ -517,7 +517,7 @@ local function NewOther(window, index)
         Addon:TellGap(box.gap)
     end)
     box.frame:SetScript("OnEnter", function()
-        ShowOtherTooltip(box)
+        Addon:ShowGapTooltip(box.frame, box.gap)
     end)
     window.others[index] = box
     return box

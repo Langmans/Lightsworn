@@ -821,6 +821,28 @@ describe("the bar", function()
         )
     end)
 
+    it("is as wide as your own blessings need, with room for what comes and goes", function()
+        local profile = Addon.db.profile
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        local function width()
+            Addon:ApplySettings()
+            client:advance(0.5)
+            return bar.frame.width
+        end
+        profile.social = "never"
+        local whole = width()
+        profile.barMine = true
+        local one = width()
+        assert.are.equal(whole - (#Addon.coverage.columns - 1) * 20, one, "one square beside the class")
+        client.known[25780] = true
+        client:fire("SPELLS_CHANGED")
+        assert.are.equal(one, width(), "Righteous Fury and its time fit")
+        profile.social = "target"
+        assert.are.equal(one + 20, width(), "room for somebody outside the group")
+        Addon:SetOverride(ME, Addon.memberByName.Wyn, "might")
+        assert.are.equal(one + 20, width(), "two squares have that room too")
+    end)
+
     it("shows only your own blessings if you want, a row for each class that gets one", function()
         Addon:SetBlessing(BO, "WARRIOR", "might")
         Addon:SetBlessing(ME, "WARRIOR", "kings")
