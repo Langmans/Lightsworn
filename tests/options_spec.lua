@@ -28,32 +28,56 @@ end
 describe("the options", function()
     it("are pages in the game's settings", function()
         local client = NewClient():login()
-        assert.are.equal("Lightsworn", client.pageNames[1])
-        assert.are.equal("Auto-assign", client.pageNames[2])
-        assert.are.equal("Profiles", client.pageNames[3])
-        assert.are.equal(4, #client.pageNames)
+        local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Profiles" }
+        for index, name in ipairs(names) do
+            assert.are.equal(name, client.pageNames[index])
+        end
+        assert.are.equal(#names + 1, #client.pageNames)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("leave out what only a paladin needs for who is none", function()
+        local ours = {
+            { "bar" },
+            { "general", "freeMode" },
+            { "general", "answer" },
+            { "remind", "remindAura" },
+            { "remind", "remindFury" },
+            { "remind", "remindBless" },
+            { "remind", "symbolsBox" },
+        }
+        NewClient():login()
+        for _, path in ipairs(ours) do
+            assert.is_false(at(path).hidden(), path[#path])
+        end
+        local client = NewClient({ class = "MAGE" }):login()
+        assert.are.equal("Reminders", client.pageNames[2])
+        for _, path in ipairs(ours) do
+            assert.is_true(at(path).hidden(), path[#path])
+        end
+        assert.is_nil(at({ "remind", "remindTanks" }).hidden)
         assert.are.same({}, client.errors)
     end)
 
     it("ask how solid the bar is only when it is translucent", function()
         NewClient():login()
-        local node = at({ "general", "barBox", "barAlpha" })
+        local node = at({ "bar", "lookBox", "barAlpha" })
         assert.is_true(node.disabled())
-        set({ "general", "barBox", "barStyle" }, "translucent")
+        set({ "bar", "lookBox", "barStyle" }, "translucent")
         assert.is_false(node.disabled())
     end)
 
     it("ask where and for whom only once a key is borrowed", function()
         NewClient():login()
-        local town, social = at({ "general", "barBox", "borrowInTown" }), at({ "general", "barBox", "borrowSocial" })
+        local town, social = at({ "bar", "castBox", "borrowInTown" }), at({ "bar", "castBox", "borrowSocial" })
         assert.is_true(town.disabled() and social.disabled())
-        set({ "general", "barBox", "borrow" }, "wheel")
+        set({ "bar", "castBox", "borrow" }, "wheel")
         assert.is_false(town.disabled() or social.disabled())
     end)
 
     it("set the key that casts what is needed most", function()
         local client = NewClient():login()
-        local path, command = { "general", "barBox", "key" }, "CLICK LightswornBless:LeftButton"
+        local path, command = { "bar", "castBox", "key" }, "CLICK LightswornBless:LeftButton"
         local node, info = at(path)
         assert.is_nil(get(path))
         assert.is_false(node.confirm(info, "F"), "free")
@@ -153,27 +177,27 @@ describe("the options", function()
 
     it("the bar follows its settings", function()
         local client = NewClient():login()
-        assert.are.equal("group", get({ "general", "barBox", "bar" }))
-        set({ "general", "barBox", "bar" }, "always")
+        assert.are.equal("group", get({ "bar", "showBox", "bar" }))
+        set({ "bar", "showBox", "bar" }, "always")
         assert.is_true(client.Addon.bar.frame.shown)
-        assert.are.equal(1, get({ "general", "barBox", "barScale" }))
-        set({ "general", "barBox", "barScale" }, 1.5)
+        assert.are.equal(1, get({ "bar", "lookBox", "barScale" }))
+        set({ "bar", "lookBox", "barScale" }, 1.5)
         assert.are.equal(1.5, client.Addon.bar.frame.scale)
-        assert.are.equal(1.5, get({ "general", "barBox", "barScale" }))
-        assert.are.equal(2, get({ "general", "barBox", "greaterFrom" }))
-        assert.are.equal("tank", get({ "general", "barBox", "furyMode" }))
-        set({ "general", "barBox", "barLocked" }, true)
+        assert.are.equal(1.5, get({ "bar", "lookBox", "barScale" }))
+        assert.are.equal(2, get({ "bar", "castBox", "greaterFrom" }))
+        assert.are.equal("tank", get({ "bar", "castBox", "furyMode" }))
+        set({ "bar", "showBox", "barLocked" }, true)
         assert.is_true(client.Addon.db.profile.barLocked)
     end)
 
     it("the buttons' height is asked only without the size ratio", function()
         NewClient():login()
         local args = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args
-        local bar = args.general.args.barBox.args
-        assert.is_true(get({ "general", "barBox", "barKeepRatio" }))
+        local bar = args.bar.args.lookBox.args
+        assert.is_true(get({ "bar", "lookBox", "barKeepRatio" }))
         assert.are.equal("Button size", bar.barSize.name())
         assert.is_true(bar.barHeight.hidden())
-        set({ "general", "barBox", "barKeepRatio" }, false)
+        set({ "bar", "lookBox", "barKeepRatio" }, false)
         assert.are.equal("Button width", bar.barSize.name())
         assert.is_false(bar.barHeight.hidden())
     end)

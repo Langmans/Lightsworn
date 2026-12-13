@@ -1,7 +1,8 @@
 local addonName, ns = ...
 
 -- The options, in the game's own AddOns settings and in a window of their own (`options` of the
--- slash command): the general page, what Auto-assign hands out, then Profiles and About.
+-- slash command): the general page, the bar, the reminders, what Auto-assign hands out, then Profiles and
+-- About. Who is no paladin doesn't see what is only for one.
 
 ---@type Addon
 local Addon = ns
@@ -39,6 +40,12 @@ local hookedFrames = {}
 ---@param frame Frame
 local function ResetBounds(frame)
     frame:SetResizeBounds(ACEGUI_MIN_WIDTH, ACEGUI_MIN_HEIGHT)
+end
+
+---Whether you are no paladin: hides what is only for one.
+---@return boolean
+local function NoPaladin()
+    return not Addon.IsPaladin()
 end
 
 ---A setting bound to the profile field of its own key.
@@ -132,6 +139,16 @@ local function BorrowsNothing()
     return Addon.db.profile.borrow == Addon.borrowModes.never
 end
 
+---A box of options with a title.
+---@param name string
+---@param order number
+---@param args table<string, table>
+---@return table
+local function Box(name, order, args)
+    return { type = "group", inline = true, name = name, order = order, args = args }
+end
+
+---The bar's page: when and where it shows, what it casts, and its look.
 ---@return table
 local function BarOptions()
     ---@type table<string, string>
@@ -164,7 +181,7 @@ local function BarOptions()
     for _, mode in ipairs(Addon.SOCIAL_MODE_ORDER) do
         social[mode] = L["SOCIAL_MODE_" .. mode:upper()]
     end
-    local args = {
+    local cast = {
         social = Setting({
             type = "select",
             name = L.SOCIAL_MODE,
@@ -181,13 +198,6 @@ local function BarOptions()
             order = 9,
             values = furyModes,
             sorting = Addon.FURY_MODE_ORDER,
-        }),
-        bar = Setting({
-            type = "select",
-            name = L.BAR_MODE,
-            order = 1,
-            values = modes,
-            sorting = Addon.BAR_MODE_ORDER,
         }),
         glow = Setting({ type = "toggle", name = L.GLOW, desc = L.GLOW_DESC, order = 2, width = "double" }),
         key = KeyOption(),
@@ -216,6 +226,24 @@ local function BarOptions()
             width = "double",
             disabled = BorrowsNothing,
         }),
+        greaterFrom = Setting({
+            type = "range",
+            name = L.GREATER_FROM,
+            desc = L.GREATER_FROM_DESC,
+            order = 8,
+            min = 1,
+            max = 10,
+            step = 1,
+        }),
+    }
+    local show = {
+        bar = Setting({
+            type = "select",
+            name = L.BAR_MODE,
+            order = 1,
+            values = modes,
+            sorting = Addon.BAR_MODE_ORDER,
+        }),
         barMine = Setting({ type = "toggle", name = L.BAR_MINE, desc = L.BAR_MINE_DESC, order = 2.4, width = "double" }),
         barGrow = Setting({
             type = "select",
@@ -226,6 +254,9 @@ local function BarOptions()
             sorting = Addon.GROW_MODE_ORDER,
         }),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
+        barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
+    }
+    local look = {
         barStyle = Setting({
             type = "select",
             name = L.BAR_STYLE,
@@ -248,7 +279,6 @@ local function BarOptions()
                 return Addon.db.profile.barStyle ~= Addon.barStyles.translucent
             end,
         }),
-        barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
         barKeepRatio = Setting({
             type = "toggle",
             name = L.BAR_KEEP_RATIO,
@@ -280,19 +310,44 @@ local function BarOptions()
             end,
         }),
         barScale = Setting({ type = "range", name = L.BAR_SCALE, order = 7, min = 0.5, max = 2, step = 0.05 }),
-        greaterFrom = Setting({
-            type = "range",
-            name = L.GREATER_FROM,
-            desc = L.GREATER_FROM_DESC,
-            order = 8,
-            min = 1,
-            max = 10,
-            step = 1,
-        }),
     }
-    return { type = "group", inline = true, name = L.BAR, order = 4, args = args }
+    return {
+        type = "group",
+        name = L.BAR,
+        order = 2,
+        hidden = NoPaladin,
+        args = {
+            showBox = Box(L.BAR_SHOW_BOX, 1, show),
+            castBox = Box(L.BAR_CAST_BOX, 2, cast),
+            lookBox = Box(L.LOOK, 3, look),
+        },
+    }
 end
 
+---@return table
+local function SymbolOptions()
+    local args = {
+        remindSymbols = Setting({
+            type = "toggle",
+            name = L.REMIND_SYMBOLS,
+            desc = L.REMIND_SYMBOLS_DESC,
+            order = 1,
+        }),
+        symbolsLow = Setting({ type = "range", name = L.SYMBOLS_LOW, order = 2, min = 1, max = 100, step = 1 }),
+        buySymbols = Setting({
+            type = "toggle",
+            name = L.BUY_SYMBOLS,
+            desc = L.BUY_SYMBOLS_DESC,
+            order = 3,
+        }),
+        symbolsTo = Setting({ type = "range", name = L.SYMBOLS_TO, order = 4, min = 1, max = 200, step = 1 }),
+    }
+    local box = Box(L.SYMBOLS_BOX, 30, args)
+    box.hidden = NoPaladin
+    return box
+end
+
+---The page of the toasts, with that of the Symbols of Kings.
 ---@return table
 local function RemindOptions()
     local toasts = Addon.toasts
@@ -304,9 +359,9 @@ local function RemindOptions()
     end
     local args = {
         desc = { type = "description", name = L.REMIND_DESC, order = 1 },
-        remindAura = Setting({ type = "toggle", name = L.REMIND_AURA, order = 2 }),
-        remindFury = Setting({ type = "toggle", name = L.FURY_MODE, order = 3 }),
-        remindBless = Setting({ type = "toggle", name = L.REMIND_BLESSINGS, order = 4 }),
+        remindAura = Setting({ type = "toggle", name = L.REMIND_AURA, order = 2, hidden = NoPaladin }),
+        remindFury = Setting({ type = "toggle", name = L.FURY_MODE, order = 3, hidden = NoPaladin }),
+        remindBless = Setting({ type = "toggle", name = L.REMIND_BLESSINGS, order = 4, hidden = NoPaladin }),
         remindTanks = Setting({ type = "toggle", name = L.TANKS_FURY, desc = L.TANKS_FURY_DESC, order = 4.1 }),
         pullMinutes = Setting({
             type = "range",
@@ -358,29 +413,9 @@ local function RemindOptions()
             end,
         },
         lookOptions = lookOptions,
+        symbolsBox = SymbolOptions(),
     }
-    return { type = "group", inline = true, name = L.REMINDERS, order = 5, args = args }
-end
-
----@return table
-local function SymbolOptions()
-    local args = {
-        remindSymbols = Setting({
-            type = "toggle",
-            name = L.REMIND_SYMBOLS,
-            desc = L.REMIND_SYMBOLS_DESC,
-            order = 1,
-        }),
-        symbolsLow = Setting({ type = "range", name = L.SYMBOLS_LOW, order = 2, min = 1, max = 100, step = 1 }),
-        buySymbols = Setting({
-            type = "toggle",
-            name = L.BUY_SYMBOLS,
-            desc = L.BUY_SYMBOLS_DESC,
-            order = 3,
-        }),
-        symbolsTo = Setting({ type = "range", name = L.SYMBOLS_TO, order = 4, min = 1, max = 200, step = 1 }),
-    }
-    return { type = "group", inline = true, name = L.SYMBOLS_BOX, order = 5.5, args = args }
+    return { type = "group", name = L.REMINDERS, order = 3, args = args }
 end
 
 ---The profile's wishes; asked each time, for the profile can change.
@@ -439,6 +474,7 @@ local function GeneralOptions()
                 name = L.FREE_ASSIGN,
                 desc = L.FREE_ASSIGN_DESC,
                 order = 2,
+                hidden = NoPaladin,
                 values = freeModes,
                 sorting = Addon.FREE_MODE_ORDER,
             }),
@@ -459,53 +495,45 @@ local function GeneralOptions()
                     Addon:ApplySettings()
                 end,
             },
-            answer = Setting({ type = "toggle", name = L.ANSWER, desc = L.ANSWER_DESC, order = 3, width = "full" }),
+            answer = Setting({
+                type = "toggle",
+                name = L.ANSWER,
+                desc = L.ANSWER_DESC,
+                order = 3,
+                width = "full",
+                hidden = NoPaladin,
+            }),
             others = Setting({ type = "toggle", name = L.OTHERS, desc = L.OTHERS_DESC, order = 3.2, width = "full" }),
             elvui = LookOption(),
-            barBox = BarOptions(),
-            remindBox = RemindOptions(),
-            symbolsBox = SymbolOptions(),
-            windowBox = {
-                type = "group",
-                inline = true,
-                name = L.WINDOW,
-                order = 6,
-                args = {
-                    windowScale = Setting({
-                        type = "range",
-                        name = L.WINDOW_SCALE,
-                        order = 1,
-                        min = 0.5,
-                        max = 2,
-                        step = 0.05,
-                    }),
-                    minimap = {
-                        type = "toggle",
-                        name = L.MINIMAP,
-                        order = 2,
-                        ---@return boolean
-                        get = function()
-                            return not Addon.db.profile.minimap.hide
-                        end,
-                        ---@param _ table AceConfig's info
-                        ---@param value boolean
-                        set = function(_, value)
-                            Addon.db.profile.minimap.hide = not value
-                            Addon:ApplySettings()
-                        end,
-                    },
+            windowBox = Box(L.WINDOW, 6, {
+                windowScale = Setting({
+                    type = "range",
+                    name = L.WINDOW_SCALE,
+                    order = 1,
+                    min = 0.5,
+                    max = 2,
+                    step = 0.05,
+                }),
+                minimap = {
+                    type = "toggle",
+                    name = L.MINIMAP,
+                    order = 2,
+                    ---@return boolean
+                    get = function()
+                        return not Addon.db.profile.minimap.hide
+                    end,
+                    ---@param _ table AceConfig's info
+                    ---@param value boolean
+                    set = function(_, value)
+                        Addon.db.profile.minimap.hide = not value
+                        Addon:ApplySettings()
+                    end,
                 },
-            },
-            helpBox = {
-                type = "group",
-                inline = true,
-                name = L.HELP,
-                order = 7,
-                args = {
-                    tour = HelpButton(L.TOUR_YES, 1, "StartTutorial"),
-                    guide = HelpButton(L.TOUR_NO, 2, "OpenGuide"),
-                },
-            },
+            }),
+            helpBox = Box(L.HELP, 7, {
+                tour = HelpButton(L.TOUR_YES, 1, "StartTutorial"),
+                guide = HelpButton(L.TOUR_NO, 2, "OpenGuide"),
+            }),
             -- Only in a copy straight from the repository (Core\Dev.lua).
             dev = Addon.DevOptions and Addon:DevOptions() or nil,
         },
@@ -595,7 +623,7 @@ local function AutoOptions()
     return {
         type = "group",
         name = L.AUTO,
-        order = 2,
+        order = 4,
         args = {
             soloAssign = Setting({
                 type = "toggle",
@@ -604,7 +632,7 @@ local function AutoOptions()
                 order = 1,
                 width = "full",
             }),
-            firstBox = { type = "group", inline = true, name = L.FIRST, order = 2, args = classes },
+            firstBox = Box(L.FIRST, 2, classes),
             aura = aura,
             never = {
                 type = "multiselect",
@@ -652,7 +680,14 @@ function Addon.GetOptionsTable()
         type = "group",
         name = addonName,
         childGroups = "tab",
-        args = { general = GeneralOptions(), auto = AutoOptions(), profiles = ProfileOptions(), about = about },
+        args = {
+            general = GeneralOptions(),
+            bar = BarOptions(),
+            remind = RemindOptions(),
+            auto = AutoOptions(),
+            profiles = ProfileOptions(),
+            about = about,
+        },
     }
 end
 
@@ -663,9 +698,11 @@ function Addon:SetupOptions()
     dialog:SetDefaultSize(addonName, WINDOW_WIDTH, WINDOW_HEIGHT)
     dialog:AddToBlizOptions(addonName, addonName, nil, "general")
     local pages = self.GetOptionsTable().args --[[@as table<string, { name: string }>]]
-    dialog:AddToBlizOptions(addonName, pages.auto.name, addonName, "auto")
-    dialog:AddToBlizOptions(addonName, pages.profiles.name, addonName, "profiles")
-    dialog:AddToBlizOptions(addonName, pages.about.name, addonName, "about")
+    for _, page in ipairs({ "bar", "remind", "auto", "profiles", "about" }) do
+        if page ~= "bar" or self.IsPaladin() then
+            dialog:AddToBlizOptions(addonName, pages[page].name, addonName, page)
+        end
+    end
     for _, change in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
         self.db.RegisterCallback(self, change, "ApplySettings")
     end

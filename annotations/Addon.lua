@@ -174,6 +174,7 @@
 ---@field GiftIcon fun(gift: AddonGift|AddonOther): string|number|nil
 ---@field otherDefs table<string, AddonOther>
 ---@field OTHER_ORDER string[]
+---@field IsPaladin fun(): boolean
 ---@field NO_MANA table<string, boolean>
 ---@field buffBySpell table<number, string>
 ---@field Gaps fun(self: Addon): AddonGap[]

@@ -181,7 +181,7 @@ describe("a reminder", function()
     describe("has options:", function()
         ---An option of the reminders' box, and AceConfig's info for it.
         local function option(key)
-            local args = Addon.GetOptionsTable().args.general.args.remindBox.args
+            local args = Addon.GetOptionsTable().args.remind.args
             return args[key], { key }
         end
 

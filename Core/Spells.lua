@@ -69,12 +69,17 @@ function Addon:OnSpellsChanged()
     self:QueueRefresh()
 end
 
+---@return boolean
+function Addon.IsPaladin()
+    local _, class = UnitClass("player")
+    return class == "PALADIN"
+end
+
 ---The plan, with you in it when you are a paladin. Your assignments are the saved tables themselves.
 function Addon:SetupPlan()
     self.player = self.FullName("player") or UNKNOWNOBJECT
     self.plan = self.Plan.New(self.player)
-    local _, class = UnitClass("player")
-    if class ~= "PALADIN" then return end
+    if not self.IsPaladin() then return end
     local saved = self.db.char
     local me = self.plan:Paladin(self.player)
     me.assign, me.overrides, me.aura = saved.assign, saved.overrides, saved.aura
