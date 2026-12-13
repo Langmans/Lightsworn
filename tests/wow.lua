@@ -265,6 +265,14 @@ function NewClient(opts)
     function UnitIsGroupAssistant(token)
         return unitOf(token) ~= nil and unitOf(token).assistant == true
     end
+    -- unit.role: "TANK" and so on. unit.mainTank: the raid's leader made them one.
+    function UnitGroupRolesAssigned(token)
+        return unitOf(token) and unitOf(token).role or "NONE"
+    end
+    function GetPartyAssignment(assignment, token)
+        assert(assignment == "MAINTANK")
+        return unitOf(token) ~= nil and unitOf(token).mainTank == true
+    end
     function GetNumGroupMembers()
         local n = 0
         for token in pairs(client.units) do

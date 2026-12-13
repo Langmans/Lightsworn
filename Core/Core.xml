@@ -14,6 +14,7 @@
     <Script file="Symbols.lua"/>
     <Script file="Comm.lua"/>
     <Script file="Social.lua"/>
+    <Script file="ReadyCheck.lua"/>
     <Script file="Remind.lua"/>
     <Script file="Edit.lua"/>
     <Script file="Solo.lua"/>

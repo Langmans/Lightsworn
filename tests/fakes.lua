@@ -2,7 +2,7 @@
 -- calls, noting what was asked. By the library's folder in Libs/.
 
 FAKE_LIBS = {
-    -- client:spec(name, specID): a group member's LibSpecialization says what they are.
+    -- client:spec(name, specID, role?): a group member's LibSpecialization says what they are.
     -- client:respec(role): the player changes to a specialization with that role.
     ["LibSpecialization"] = {
         name = "LibSpecialization",
@@ -22,9 +22,9 @@ FAKE_LIBS = {
             function lib.RegisterGroup(_, callback)
                 callbacks[#callbacks + 1] = callback
             end
-            function client:spec(name, specID)
+            function client:spec(name, specID, theirRole)
                 for _, callback in ipairs(callbacks) do
-                    callback(specID, "DAMAGER", "MELEE", name)
+                    callback(specID, theirRole or "DAMAGER", "MELEE", name)
                 end
                 return self:advance(0.5)
             end

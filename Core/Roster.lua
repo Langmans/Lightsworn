@@ -24,6 +24,9 @@ local pool = {}
 -- Who said they are of a specialization that hits things (LibSpecialization), by name.
 ---@type table<string, boolean>
 local melee = {}
+-- The same for one that tanks.
+---@type table<string, boolean>
+local tanks = {}
 local inGroup, incomplete = false, false
 
 ---The two parts the game gives a name in as one: "First Last" on Forever, where the second is the
@@ -70,7 +73,7 @@ local function Add(unit, name, class, subgroup, owner)
         pool[name] = member
     end
     member.unit, member.class, member.subgroup, member.owner = unit, class, subgroup, owner
-    member.melee = melee[name] or false
+    member.melee, member.tank = melee[name] or false, tanks[name] or false
     member.visible = false
     table.insert(Addon.members, member)
     Addon.memberByName[name] = member
@@ -208,11 +211,12 @@ function Addon:SetupSpecs()
     local specs = LibStub("LibSpecialization", true) --[[@as AddonLibSpecialization?]]
     if not specs then return end
     self:FollowRole(specs)
-    specs.RegisterGroup(self, function(specID, _, _, player)
+    specs.RegisterGroup(self, function(specID, role, _, player)
         local name = self.SenderName(player)
         if not name then return end
-        melee[name] = self.MELEE_SPECS[specID] or false
-        self.memberByName[name].melee = melee[name]
+        local member = self.memberByName[name]
+        melee[name], tanks[name] = self.MELEE_SPECS[specID] or false, role == "TANK"
+        member.melee, member.tank = melee[name], tanks[name]
         self:FillPart()
     end)
 end

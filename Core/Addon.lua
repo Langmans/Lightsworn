@@ -94,6 +94,8 @@ local DEFAULTS = {
         remindAura = true,
         remindFury = true,
         remindBless = true,
+        remindTanks = true,
+        pullMinutes = 10,
         remindSymbols = true,
         symbolsLow = 20,
         buySymbols = false,
@@ -140,6 +142,7 @@ function Addon:OnEnable()
     self:SetupSpecs()
     self:SetupSocial()
     self:SetupRemind()
+    self:SetupReadyCheck()
     self:SetupMatrix()
     self:SetupBar()
     for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PARTY_LEADER_CHANGED", "UNIT_CONNECTION" }) do

@@ -176,6 +176,18 @@ local function RemindOptions()
         remindAura = Setting({ type = "toggle", name = L.REMIND_AURA, order = 2 }),
         remindFury = Setting({ type = "toggle", name = L.FURY_MODE, order = 3 }),
         remindBless = Setting({ type = "toggle", name = L.REMIND_BLESSINGS, order = 4 }),
+        remindTanks = Setting({ type = "toggle", name = L.TANKS_FURY, desc = L.TANKS_FURY_DESC, order = 4.1 }),
+        pullMinutes = Setting({
+            type = "range",
+            name = L.PULL_MINUTES,
+            desc = L.PULL_MINUTES_DESC,
+            order = 4.2,
+            width = "double",
+            min = 0,
+            -- Under the fifteen of Era's greater blessings: what was just cast must do.
+            max = 14,
+            step = 1,
+        }),
         look = {
             type = "select",
             name = L.LOOK,

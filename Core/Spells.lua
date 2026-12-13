@@ -94,6 +94,18 @@ function Addon.CastName(id)
     return castNames[id]
 end
 
+---Whether a class should get a blessing of yours as the greater one, which goes to all of it: not
+---what only one player gets, not on a pet, as every warrior would get it too, and not for a class
+---smaller than the settings say is worth the symbol.
+---@param class string
+---@param key string
+---@return boolean
+function Addon:WantsGreater(class, key)
+    local me, row = self.me, self.coverage.byClass[class]
+    if not me or not row or class == self.PET or me.assign[class] ~= key then return false end
+    return row.count >= self.db.profile.greaterFrom
+end
+
 ---What to cast to give a player a blessing: the highest rank their level allows, or with `greater`
 ---the greater blessing, when you can pay for it. nil when you can't.
 ---@param key string

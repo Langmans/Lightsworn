@@ -1,9 +1,9 @@
 local _, ns = ...
 
 -- Toasts (LibCheers) for what is yours to cast and is missing or runs out: your aura, Righteous Fury,
--- your blessings; and for what you need to buy, the Symbols of Kings. A toast says it and names the
--- key; casting stays yours. Looked at on every refresh, so it makes no tables until there is something
--- to say.
+-- your blessings; for what you need to buy, the Symbols of Kings; and at a ready check for other
+-- paladins who tank without Righteous Fury. A toast says it and names the key; casting stays yours.
+-- Looked at on every refresh, so it makes no tables until there is something to say.
 
 ---@type Addon
 local Addon = ns
@@ -40,7 +40,7 @@ local function Needs(member)
     local key = Addon.plan.BlessingFor(Addon.me --[[@as AddonPaladin]], member)
     local buffs = Addon.buffs[member.name]
     if not key or not buffs then return nil end
-    if Addon.Coverage.Has(buffs, key, GetTime() + LOW) then return nil end
+    if Addon.Coverage.Has(buffs, key, GetTime() + Addon:BlessingLasting(member, key, LOW)) then return nil end
     return Addon:CastFor(key, member) and key
 end
 
@@ -100,6 +100,38 @@ local reminders = {
             toast.text = table.concat(needy, ", ", 1, math.min(#needy, MOST_NAMES))
             if #needy > MOST_NAMES then toast.text = ("%s, +%d"):format(toast.text, #needy - MOST_NAMES) end
             toast.icon = Addon.GiftIcon(Addon.blessingDefs[needed])
+        end,
+    },
+    {
+        key = PREFIX .. "tanks",
+        setting = "remindTanks",
+        solved = true,
+        Due = function()
+            for _, member in ipairs(Addon.members) do
+                if Addon:TankWithoutFury(member) then return true end
+            end
+            return false
+        end,
+        ---@param toast LibCheersToast
+        Fill = function(toast)
+            ---@type string[]
+            local lines = {}
+            for _, member in ipairs(Addon.members) do
+                local expires = Addon:TankWithoutFury(member)
+                if expires then
+                    local state = expires > 0 and Addon.TimeLeft(expires) or L.REMIND_TANK_OFF
+                    lines[#lines + 1] = ("%s: %s"):format(Addon.ShortName(member.name), state)
+                end
+            end
+            toast.title = L.REMIND_TANKS:format(C_Spell.GetSpellName(Addon.RIGHTEOUS_FURY) or "")
+            toast.text = table.concat(lines, ", ")
+            toast.icon = C_Spell.GetSpellTexture(Addon.RIGHTEOUS_FURY)
+            toast.hint = nil
+            if Addon.ChatClosed() then return end
+            toast.hint = L.REMIND_TANKS_HINT
+            toast.OnClick = function()
+                Addon:WhisperTanks()
+            end
         end,
     },
     {
@@ -177,7 +209,7 @@ function Addon.ShowExampleToast()
 end
 
 function Addon:SetupRemind()
-    for _, event in ipairs({ "READY_CHECK", "PLAYER_ALIVE", "PLAYER_UNGHOST" }) do
+    for _, event in ipairs({ "PLAYER_ALIVE", "PLAYER_UNGHOST" }) do
         self:RegisterEvent(event, "RemindAgain")
     end
 end

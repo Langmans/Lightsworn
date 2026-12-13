@@ -22,6 +22,14 @@
 ---@field FURY_MODE_ORDER string[]
 ---@field furyModes table<string, string> when Righteous Fury counts as missing: furyModes.tank is "tank"
 ---@field RIGHTEOUS_FURY number
+---@field FURY_LOW number
+---@field Lasting fun(self: Addon, usual: number): number
+---@field BlessingLasting fun(self: Addon, member: AddonMember, key: string, usual: number): number
+---@field CountShort fun(self: Addon, class: string, key: string): number
+---@field TankWithoutFury fun(self: Addon, member: AddonMember): number?
+---@field WhisperTanks fun(self: Addon)
+---@field EndReadyCheck fun()
+---@field WantsGreater fun(self: Addon, class: string, key: string): boolean
 ---@field ownBySpell table<number, string>
 ---@field ownBuffs? table<string, number> your own aura and "fury" -> when it runs out, 0 for never; nil until read
 ---@field tanking boolean
@@ -254,6 +262,7 @@
 ---@field dead boolean
 ---@field visible boolean near enough to read
 ---@field melee boolean a mana class's player who hits things
+---@field tank boolean their specialization tanks, as their addon says
 
 ---Something of yours a toast reminds of.
 ---@class AddonReminder
@@ -438,6 +447,8 @@
 ---@field remindAura boolean
 ---@field remindFury boolean
 ---@field remindBless boolean
+---@field remindTanks boolean
+---@field pullMinutes number what a buff must have left at a ready check; 0 for no more than usual
 ---@field remindSymbols boolean
 ---@field symbolsLow number fewer Symbols of Kings than this is few
 ---@field buySymbols boolean

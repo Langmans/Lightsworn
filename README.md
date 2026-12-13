@@ -62,6 +62,12 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   at a ready check and when you are alive again. Each has a switch. Drag a toast to move it, right-click to close it; the
   options change its look, such as ElvUI's, big text, or through LibSink floating text or chat. The toasts come from
   [LibCheers](https://github.com/Langmans/LibCheers-1.0).
+- **Ready check:** what would not last the pull is needed too, for two minutes or until the fight starts:
+  Righteous Fury and your blessings with less than ten minutes left (an option; on Classic Era of the
+  blessings only the greater ones). The toasts say it, and the key casts it. A toast also names the other
+  paladins who tank with Righteous Fury off or running out; a click on it whispers them. Who tanks is who
+  has the tank role or is a main tank, and on Forever who is in a tank specialization, if their addons
+  share that.
 - **Symbols of Kings:** once you know a greater blessing, the bar's top row counts them, red when you have
   fewer than 20 (an option). In a town or inn a toast says so too. Switch on "Buy them at a vendor" and it
   fills you up to the number you set whenever you open a vendor who sells them, as far as your gold goes,
@@ -88,7 +94,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: free assign; blessings for single players; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button](media/options.svg)
+![The options window on its General page: free assign; blessings for single players; answering !bless; the bar's when, glow, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button](media/options.svg)
 
 **Auto-assign** bends what is handed out, by its button and by itself when you are the only paladin: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as
@@ -152,6 +158,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
 | `Core\Ask.lua` | the answer to `!bless` |
 | `Core\Social.lua` | who outside the group to bless next |
+| `Core\ReadyCheck.lua` | a ready check: what must last longer, tanks without Righteous Fury |
 | `Core\Remind.lua` | the toasts: what is needed, when to say it |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
 | `UI\Skin.lua` | the look, plain or ElvUI's |

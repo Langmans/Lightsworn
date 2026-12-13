@@ -87,10 +87,12 @@ function Addon:FindSilent()
     end
 end
 
----Somebody has a blessing from this unit: a silent paladin can give it then, talent or not.
+---Somebody has a buff from this unit: when it is a blessing a silent paladin can give it then, talent or
+---not.
 ---@param unit string
 ---@param key string
 function Addon:SeenFrom(unit, key)
+    if not self.blessingDefs[key] then return end
     local paladin = self.plan.paladins[self.FullName(unit) or ""]
     if not paladin or paladin.heard or paladin.known[key] then return end
     paladin.known[key] = { rank = 1, talent = 0 }

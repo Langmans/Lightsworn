@@ -8,9 +8,9 @@ local Addon = ns
 local status = Addon.status
 local furyModes = Addon.furyModes
 
-local FURY_LOW = 300 -- seconds left at which Righteous Fury is worth casting again
 local PROTECTION = 2 -- its tab on Era
 
+Addon.FURY_LOW = 300 -- seconds left at which Righteous Fury is worth casting again
 Addon.tanking = false
 
 ---The aura to cast; nil when none is assigned to you or you don't know it.
@@ -60,7 +60,7 @@ end
 function Addon:OwnDue(key, wanted)
     local state, expires = self:OwnStatus(key, wanted)
     if state == status.missing then return true end
-    return state == status.good and expires ~= nil and expires - GetTime() < FURY_LOW
+    return state == status.good and expires ~= nil and expires - GetTime() < self:Lasting(self.FURY_LOW)
 end
 
 ---Notes whether you tank.

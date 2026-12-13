@@ -259,18 +259,6 @@ local function SetCast(frame, suffix, spell, unit)
     frame:SetAttribute("unit" .. suffix, unit)
 end
 
----Whether a class should get a blessing of yours as the greater one, which goes to all of it: not
----what only one player gets, not on a pet, as every warrior would get it too, and not for a class
----smaller than the settings say is worth the symbol.
----@param class string
----@param key string
----@return boolean
-local function WantsGreater(class, key)
-    local me = Addon.me --[[@as AddonPaladin]]
-    if class == Addon.PET or me.assign[class] ~= key then return false end
-    return Addon.coverage.byClass[class].count >= Addon.db.profile.greaterFrom
-end
-
 ---Gives a square its casts. Returns who it would bless.
 ---@param square AddonCellFrame
 ---@param mine boolean
@@ -281,7 +269,7 @@ local function SetCasts(square, mine)
     if mine then
         member, plain = Neediest(square.class, square.key)
     end
-    local greater = member and WantsGreater(square.class, square.key) and Addon:CastFor(square.key, member, true)
+    local greater = member and Addon:WantsGreater(square.class, square.key) and Addon:CastFor(square.key, member, true)
     local unit = member and member.unit
     SetCast(square.frame, "1", greater or plain, unit)
     SetCast(square.frame, "2", plain, unit)
@@ -321,11 +309,11 @@ local function Colour(bar)
     end
 end
 
----How many players miss a blessing.
+---How many players need a blessing of yours: they miss it, or at a ready check it runs out too soon.
 ---@param data AddonCell
 ---@return number
-local function Missing(data)
-    return data.total - data.have - data.unknown
+local function Needing(data)
+    return data.total - data.have - data.unknown + Addon:CountShort(data.class, data.key)
 end
 
 ---Gives your own squares their size and casts. Returns the one that needs a click now.
@@ -434,8 +422,9 @@ local function LayOut(bar)
             local member = SetCasts(square, cell.mine)
             Skin.Border(square.frame, cell.mine)
             square.frame:Show()
-            if member and Missing(cell) > most then
-                urgent, unit, most = square, member.unit, Missing(cell)
+            local needing = member and Needing(cell) or 0
+            if member and needing > most then
+                urgent, unit, most = square, member.unit, needing
             end
         end
         for column = #columns + 1, #row.cells do
@@ -535,6 +524,7 @@ local function UseDragging(bar)
     Addon:RegisterEvent("PLAYER_REGEN_DISABLED", function()
         LetGo()
         bar.handle:Hide()
+        Addon.EndReadyCheck()
         -- Until after the fight: it could not follow another target.
         Addon.stranger = nil
         bar.own.social.frame:Hide()

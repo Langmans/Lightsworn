@@ -209,6 +209,18 @@ L.REMIND_KEY = "Press %s."
 L.REMIND_CLICK = "Click its square on the bar."
 L.REMIND_EXAMPLE = "An example: drag it to its place."
 L.REMIND_EXAMPLE_HINT = "Right-click closes it."
+-- At a ready check. The switch and the minutes on the options page; the toast about other tanks (%s is
+-- Righteous Fury); and what they are whispered: this addon's name, then the time left.
+L.TANKS_FURY = "Tanks' Righteous Fury"
+L.TANKS_FURY_DESC = "At a ready check: other paladins who tank and have it off or running out. A click on the toast whispers them."
+L.PULL_MINUTES = "Minutes left at a ready check"
+L.PULL_MINUTES_DESC =
+    "What has less left counts as needed, for two minutes or until the fight starts: Righteous Fury and your blessings, on Classic Era only the greater ones. 0: nothing more than usual."
+L.REMIND_TANKS = "%s needed"
+L.REMIND_TANK_OFF = "off"
+L.REMIND_TANKS_HINT = "Click: whisper them."
+L.TANK_OFF = "[%s] Your Righteous Fury is off."
+L.TANK_LOW = "[%s] Your Righteous Fury runs out: %s"
 -- The box about the Symbols of Kings, the toast's second line, and the chat line when a vendor opens: a
 -- number, then what they cost.
 L.SYMBOLS_BOX = "Symbols of Kings"
