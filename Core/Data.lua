@@ -164,10 +164,11 @@ Addon.otherDefs = {
     shadow = { class = "PRIEST", ranks = { 976, 10957, 10958 }, greater = { 27683 }, rare = true, brief = true },
     flask = { ranks = { 17626 }, greater = {}, flawed = { wrong = "flaskWrong" } },
     food = { ranks = { 19705 }, greater = {}, brief = true, flawed = { wrong = "foodWrong", weak = "foodWeak" } },
-    -- No buff: Core\BossMods.lua knows who has one.
+    -- No buffs: Core\BossMods.lua and Repairs.lua know who has them.
     bossMod = { ranks = {}, greater = {}, brief = true, icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01" },
+    repairs = { ranks = {}, greater = {}, brief = true, icon = "Interface\\Icons\\Trade_BlackSmithing" },
 }
-Addon.OTHER_ORDER = { "fortitude", "wild", "intellect", "spirit", "shadow", "flask", "food", "bossMod" }
+Addon.OTHER_ORDER = { "fortitude", "wild", "intellect", "spirit", "shadow", "flask", "food", "bossMod", "repairs" }
 ---@type table<string, boolean>
 Addon.NO_MANA = { WARRIOR = true, ROGUE = true }
 

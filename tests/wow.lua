@@ -167,6 +167,11 @@ function NewClient(opts)
     function GetTime()
         return client.time
     end
+    -- What the player wears that can wear out: slot -> { durability, most }.
+    client.gear = { [1] = { 100, 100 } }
+    function GetInventoryItemDurability(slot)
+        if client.gear[slot] then return unpack(client.gear[slot]) end
+    end
     client.screenshots = 0
     function Screenshot()
         client.screenshots = client.screenshots + 1

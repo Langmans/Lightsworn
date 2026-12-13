@@ -128,7 +128,7 @@ describe("what other classes give", function()
                 { name = "Cas", class = "MAGE" },
             }, true)
             local perLine = #Addon.coverage.columns
-            assert.are.equal(6, #Addon:Gaps())
+            assert.are.equal(7, #Addon:Gaps())
             assert.is_true(perLine < 5)
             local _, left, top = window.others[1].frame:GetPoint(1)
             local _, nextLeft, nextTop = window.others[perLine + 1].frame:GetPoint(1)

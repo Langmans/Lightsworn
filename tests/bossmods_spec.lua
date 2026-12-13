@@ -9,7 +9,7 @@ describe("boss mods", function()
     local function start(opts)
         client = NewClient(opts):login()
         Addon = client.Addon
-        Addon.db.profile.others, Addon.db.profile.supplies = false, "never"
+        Addon.db.profile.others, Addon.db.profile.supplies, Addon.db.profile.repairs = false, "never", false
         Addon.db.profile.remindBless, Addon.db.profile.remindAura = false, false
         client:slash("")
         window = Addon.window
@@ -103,7 +103,7 @@ describe("boss mods", function()
         assert.are.same({ 1, 1 }, { asked() })
         assert.are.equal("Boss mod", box().who.text)
         assert.are.same(Addon.STATUS_COLORS.unknown, box().fill.color)
-        assert.are.same({ "Boss mod", "Not known yet: 3" }, tooltip())
+        assert.are.same({ "Boss mod", "Not known: 3" }, tooltip())
         hearBigWigs("Aldo")
         assert.are.same(Addon.STATUS_COLORS.unknown, box().fill.color, "two may still answer")
         client:advance(16)

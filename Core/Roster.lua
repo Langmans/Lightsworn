@@ -173,6 +173,7 @@ function Addon:ReadRoster()
         self:SendStatus()
     elseif was and not inGroup then
         self.ForgetBossMods()
+        self.ForgetRepairs()
     end
 end
 

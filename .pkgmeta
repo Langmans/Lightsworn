@@ -84,6 +84,11 @@ externals:
   Libs/LibWellFed-1.0:
     url: https://github.com/Langmans/LibWellFed-1.0.git
     tag: 2
+  # How whole the group's gear is; BigWigs and DBM bring it too. Only in CurseForge's svn, pinned to a tag.
+  Libs/LibDurability:
+    url: https://repos.wowace.com/wow/libdurability/trunk/LibDurability
+    tag: v12.1.1
+    type: svn
   # Forever only: the group's specializations.
   Libs/LibSpecialization:
     url: https://github.com/BigWigsMods/LibSpecialization.git

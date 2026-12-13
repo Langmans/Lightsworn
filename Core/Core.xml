@@ -12,6 +12,7 @@
     <Script file="Buffs.lua"/>
     <Script file="Own.lua"/>
     <Script file="BossMods.lua"/>
+    <Script file="Repairs.lua"/>
     <Script file="Others.lua"/>
     <Script file="Spells.lua"/>
     <Script file="Symbols.lua"/>

@@ -27,6 +27,7 @@
 - The tooltip of Flask and Food says what somebody has when it doesn't count, with the level of the food, and what
   yours is. An option sets how many levels below somebody's own their food may be.
 - Who in a raid has neither BigWigs nor DBM on, in the window and at a ready check; an option switches it off.
+- Whose gear in a raid needs repairs, in the same places, with the percentage; options set the limit or switch it off.
 - For a raid leader of any class too: the window and the toasts at a ready check need no paladin.
 - Your Symbols of Kings on the bar, a toast in town when there are few, and buying them at a vendor if you want.
 - A tour that points at what to click, offered the first time the window opens, and a guide to read.

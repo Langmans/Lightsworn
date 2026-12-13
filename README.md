@@ -108,14 +108,18 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   [LibWellFed](https://github.com/Langmans/LibWellFed-1.0).
   Elixirs are left out: which ones somebody needs is theirs to say.
 
-  ![The line of other buffs under the matrix in a raid of five: Fortitude and Mark of the Wild in green, Arcane Intellect in red, Flask 4/5, Food 2/5 and Boss mod 4/5 in yellow; and the tooltip of Food: Bo has not eaten, Wyn's is weak with Stamina of level 15, Ana's is the wrong kind with Fishing, yours is Stamina of level 45](media/supplies.svg)
+  ![The line of other buffs under the matrix in a raid of five: Fortitude and Mark of the Wild in green, Arcane Intellect in red, Flask 4/5, Food 2/5, Boss mod 4/5 and Repairs 3/5 in yellow; and the tooltip of Food: Bo has not eaten, Wyn's is weak with Stamina of level 15, Ana's is the wrong kind with Fishing, yours is Stamina of level 45](media/supplies.svg)
 
 - **Boss mods:** in a raid, *Boss mod* on that line counts who has BigWigs or DBM on. The tooltip names who has
   neither and says how many have which; a ready check's toast names them too, and a click in the window tells the
   group. You need neither yourself: Lightsworn asks, unless somebody's boss mod just did, and who hasn't answered
   after some ten seconds counts as having none. Grey means it isn't known yet. Not in a battleground, and an option switches it off.
+- **Repairs:** in a raid, *Repairs* counts whose gear is in good shape. The tooltip and a ready check's toast name
+  who is under 30% or has something broken, as in *Wyn (12%, 1 broken)*; the tooltip gives yours too. An option sets
+  the limit or switches it off. It goes by LibDurability, which comes with Lightsworn, BigWigs and DBM. Of who has
+  none of those it isn't known, and that isn't counted as bad.
 - **For a raid leader of any class:** you need no paladin for this. The window shows every blessing, the other
-  buffs, flasks, food and boss mods in one place, and the toasts at a ready check come to you too. As leader or assistant
+  buffs, flasks, food, boss mods and repairs in one place, and the toasts at a ready check come to you too. As leader or assistant
   you also hand out the blessings. The bar and the options only a paladin has any use for stay away.
 - **Symbols of Kings:** once you know a greater blessing, your own row on the bar counts them, red when you have
   fewer than 20 (an option). In a town or inn a toast says so too. Switch on "Buy them at a vendor" and it
@@ -155,7 +159,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; blessings for single players; answering !bless; the buffs of other classes; who has no boss mod in a raid; when flasks and food show, and how many levels too low the food may be; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; blessings for single players; answering !bless; the buffs of other classes; who has no boss mod in a raid; whose gear needs repairs, and under how many percent; when flasks and food show, and how many levels too low the food may be; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 
 **Bar** says when it shows, what it casts and how it looks:
 
@@ -238,6 +242,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\ReadyCheck.lua` | a ready check: what must last longer, tanks without Righteous Fury |
 | `Core\Others.lua`, `Supplies.lua` | who misses other classes' buffs, a flask or food; which flask and food is worth it |
 | `Core\BossMods.lua` | who in a raid has BigWigs or DBM: asking them, hearing their versions |
+| `Core\Repairs.lua` | whose gear in a raid is worn down or broken |
 | `Core\Remind.lua` | the toasts: what is needed, when to say it |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
 | `UI\Skin.lua` | the look, plain or ElvUI's |

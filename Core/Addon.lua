@@ -99,6 +99,8 @@ local DEFAULTS = {
         supplies = Addon.supplyModes.raid,
         foodBehind = 25,
         bossMods = true,
+        repairs = true,
+        repairBelow = 30,
         bar = Addon.barModes.group,
         barLocked = false,
         barFade = false,
@@ -173,6 +175,7 @@ function Addon:OnEnable()
     self:SetupSymbols()
     self:SetupComm()
     self.SetupBossMods()
+    self:SetupRepairs()
     self:SetupAsk()
     self:SetupSpecs()
     self:SetupSocial()
@@ -201,6 +204,7 @@ function Addon:OnEnable()
         self:ReadStates()
         self:FindSilent()
         self:AskBossMods()
+        self:AskRepairs()
         self:Refresh()
     end)
 end

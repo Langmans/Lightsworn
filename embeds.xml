@@ -18,5 +18,6 @@
     <Include file="Libs\LibGoThere-1.0\lib.xml"/>
     <Include file="Libs\LibShowMe-1.0\lib.xml"/>
     <Include file="Libs\LibWellFed-1.0\lib.xml"/>
+    <Script file="Libs\LibDurability\LibDurability.lua"/>
     <!-- LibSpecialization is for Forever only: its .toc names it. -->
 </Ui>

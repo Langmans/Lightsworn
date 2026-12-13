@@ -468,16 +468,14 @@ end
 ---@type string[]
 local without = {}
 
----How many have which boss mod, how many may still answer, and what missing one means.
+---How many have which boss mod, of how many it isn't known, and what missing a boss mod means.
 ---@param gap AddonGap
-local function AddBossMods(gap)
+local function AddTold(gap)
     for _, mod in ipairs(Addon.BOSS_MOD_ORDER) do
         if gap.mods[mod] then GameTooltip:AddDoubleLine(mod, tostring(gap.mods[mod]), 1, 1, 1, 0.8, 0.8, 0.8) end
     end
-    if gap.unknown > 0 then
-        GameTooltip:AddDoubleLine(L.BOSS_MOD_WAITING, tostring(gap.unknown), 1, 1, 1, 0.8, 0.8, 0.8)
-    end
-    if #gap.missing > 0 then Addon.AddHint(L.BOSS_MOD_NONE) end
+    if gap.unknown > 0 then GameTooltip:AddDoubleLine(L.GAP_UNKNOWN, tostring(gap.unknown), 1, 1, 1, 0.8, 0.8, 0.8) end
+    if gap.key == "bossMod" and #gap.missing > 0 then Addon.AddHint(L.BOSS_MOD_NONE) end
 end
 
 ---Who misses what another class gives, or a flask or food; with what they have instead, and what yours is.
@@ -491,7 +489,7 @@ local function ShowOtherTooltip(box)
     end
     if #without > 0 then
         GameTooltip:AddLine(table.concat(without, ", "), 1, 1, 1, true)
-    elseif gap.status == Addon.status.good then
+    elseif gap.status == Addon.status.good and gap.unknown == 0 then
         GameTooltip:AddLine(L.GAP_NONE, 1, 1, 1, true)
     end
     for index, name in ipairs(gap.missing) do
@@ -499,7 +497,7 @@ local function ShowOtherTooltip(box)
         if instead then GameTooltip:AddDoubleLine(name, instead, 1, 1, 1, 0.8, 0.8, 0.8) end
     end
     if gap.yours then GameTooltip:AddDoubleLine(L.GAP_YOURS, gap.yours, 1, 1, 1, 0.8, 0.8, 0.8) end
-    if box.key == "bossMod" then AddBossMods(gap) end
+    AddTold(gap)
     if Addon:CanTellGap(gap) then
         Addon.AddHint(gap.giver and L.GAP_HINT:format(Addon.ShortName(gap.giver)) or L.GAP_HINT_GROUP)
     end

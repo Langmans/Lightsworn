@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- What isn't a blessing: what another class gives everybody, while somebody here can cast it, and the flask,
--- food and boss mod everybody brings. The window shows who misses it under the matrix, and a ready check in a
+-- food, boss mod and whole gear everybody brings. The window shows who misses it under the matrix, and a ready check in a
 -- toast. A click whispers who can cast it, or tells the group. Looked at on every refresh, so its tables are
 -- used again.
 
@@ -44,19 +44,22 @@ local function Count(gap, member, now)
     if member.class == def.class and (not gap.giver or gap.giver == Addon.player) then gap.giver = member.name end
     if def.mana and Addon.NO_MANA[member.class] then return end
     local Coverage, buffs = Addon.Coverage, Addon.buffs[member.name]
+    ---@type string?, string?
+    local mod, whole
     if gap.key == "bossMod" then
-        ---@type string?
-        local mod
         mod, buffs = Addon.BossModOf(member.name)
         if mod then gap.mods[mod] = (gap.mods[mod] or 0) + 1 end
+    elseif gap.key == "repairs" then
+        whole, buffs = Addon.RepairsOf(member.name)
     end
     gap.seen = gap.seen or Coverage.Has(buffs, gap.key, now) == true
     local texts = Addon.supplies[member.name] or NONE
     if Coverage.Tally(gap, buffs, gap.key, now + (def.brief and 0 or Addon:Lasting(0))) ~= false then
-        if member.name == Addon.player then gap.yours = texts[gap.key] end
+        if member.name == Addon.player then gap.yours = whole or texts[gap.key] end
         return
     end
     local name = Addon.ShortName(member.name)
+    if whole then name = ("%s (%s)"):format(name, whole) end
     ---@type string?
     local instead
     for flaw, key in pairs(def.flawed or NONE) do
@@ -75,6 +78,7 @@ end
 local function Wanted(key, def)
     local profile, modes = Addon.db.profile, Addon.supplyModes
     if key == "bossMod" then return Addon:WantsBossMods() end
+    if key == "repairs" then return Addon:WantsRepairs() end
     if def.class then
         return profile.others --[[@as boolean]]
     end

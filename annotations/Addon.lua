@@ -192,6 +192,12 @@
 ---@field HearBossMod fun(self: Addon, prefix: string, text: string, sender: string)
 ---@field ForgetBossMods fun()
 ---@field SetupBossMods fun()
+---@field InOwnRaid fun(): boolean
+---@field WantsRepairs fun(self: Addon): boolean
+---@field RepairsOf fun(name: string): (string?, table<string, number>?)
+---@field AskRepairs fun(self: Addon)
+---@field ForgetRepairs fun()
+---@field SetupRepairs fun(self: Addon)
 ---@field CanTellGapfun(self: Addon, gap: AddonGap): boolean
 ---@field TellGap fun(self: Addon, gap: AddonGap)
 ---@field AtReadyCheck fun(): boolean
@@ -559,6 +565,8 @@
 ---@field supplies string an Addon.supplyModes value: when who has no flask or food shows
 ---@field foodBehind number how many levels below somebody's own their food may be
 ---@field bossMods boolean who has no boss mod in a raid shows too
+---@field repairs boolean whose gear needs repairs in a raid shows too
+---@field repairBelow number under how many percent of durability
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean

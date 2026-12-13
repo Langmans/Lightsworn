@@ -471,6 +471,27 @@ local function GeneralOptions()
                 order = 3.25,
                 width = "full",
             }),
+            -- Wide enough to leave no room for a third beside its limit.
+            repairs = Setting({
+                type = "toggle",
+                name = L.REPAIRS,
+                desc = L.REPAIRS_DESC,
+                order = 3.26,
+                width = 1.5,
+            }),
+            repairBelow = Setting({
+                type = "range",
+                name = L.REPAIR_BELOW,
+                desc = L.REPAIR_BELOW_DESC,
+                order = 3.27,
+                min = 5,
+                max = 95,
+                step = 5,
+                ---@return boolean
+                disabled = function()
+                    return not Addon.db.profile.repairs
+                end,
+            }),
             supplies = Choice(Addon.SUPPLY_MODE_ORDER, "SUPPLY_MODE", {
                 name = L.SUPPLIES,
                 desc = L.SUPPLIES_DESC,

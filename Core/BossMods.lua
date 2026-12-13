@@ -37,11 +37,10 @@ local modOf, askedAt = {}, {}
 ---@type number?
 local wantedSince
 
----Whether the settings want it here: in a raid, but not in a battleground.
+---Whether the settings want it here.
 ---@return boolean
 function Addon:WantsBossMods()
-    local _, place = IsInInstance()
-    return self.db.profile.bossMods --[[@as boolean]] and IsInRaid() and place ~= "pvp"
+    return self.db.profile.bossMods --[[@as boolean]] and self.InOwnRaid()
 end
 
 ---A player's boss mod, and the same for the counting: nil while they may still answer.

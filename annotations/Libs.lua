@@ -1,12 +1,17 @@
 ---@meta
 -- The libraries and addons that ship no types, as far as this addon uses them: LibSpecialization,
--- LibClassicInspector, LibButtonGlow, LibAboutPanel, ElvUI, WoWUnit and _DebugLog.
+-- LibDurability, LibClassicInspector, LibButtonGlow, LibAboutPanel, ElvUI, WoWUnit and _DebugLog.
 
 ---LibSpecialization; nil on Era, which does not load it.
 ---@class AddonLibSpecialization
 ---@field RegisterGroup fun(owner: table, callback: fun(specID: number, role: string, position: string, player: string, talents: string?))
 ---@field RegisterPlayerSpecChange fun(owner: table, callback: fun())
 ---@field MySpecialization fun(): (specID: number?, role: string?, position: string?, talents: string?)
+
+---@class AddonLibDurability
+---@field Register fun(self: AddonLibDurability, owner: table, callback: fun(percent: number, broken: number, sender: string, channel: string?))
+---@field RequestDurability fun(self: AddonLibDurability, channel: string?)
+---@field GetDurability fun(): (percent: number, broken: number) your own
 
 ---LibClassicInspector, which another addon on Era may bring (TacoTip).
 ---@class AddonLibClassicInspector

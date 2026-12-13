@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 568" width="900" height="568" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
-  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, blessings for single players, answering !bless, the buffs of other classes, who has no boss mod in a raid, when flasks and food show, how many levels too low the food may be, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 616" width="900" height="616" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, blessings for single players, answering !bless, the buffs of other classes, who has no boss mod and whose gear needs repairs in a raid,when flasks and food show, how many levels too low the food may be, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -27,11 +27,11 @@
     <g id="dropdown"><rect class="field" width="166" height="22"/><path class="arrow" d="M148 8.500l5 5 5-5"/></g>
   </defs>
 
-  <rect width="900" height="568" rx="10" fill="#1b1d26"/>
+  <rect width="900" height="616" rx="10" fill="#1b1d26"/>
   <text class="col" x="20" y="36">The options: /lightsworn options</text>
 
   <g transform="translate(20,52)">
-    <rect class="panel" width="560" height="496"/>
+    <rect class="panel" width="560" height="544"/>
     <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
 
     <rect class="tabOn" x="26" y="32" width="72" height="24"/><text class="gold mid" x="62" y="48">General</text>
@@ -41,7 +41,7 @@
     <rect class="tab" x="344" y="32" width="72" height="24"/><text class="gold mid" x="380" y="48">Profiles</text>
     <rect class="tab" x="422" y="32" width="64" height="24"/><text class="gold mid" x="454" y="48">About</text>
 
-    <rect class="page" x="18" y="56" width="524" height="400"/>
+    <rect class="page" x="18" y="56" width="524" height="448"/>
     <text class="white" x="28" y="75">Who gives which blessing to which class, and who still misses it. Works</text>
     <text class="white" x="28" y="89">together with PallyPower.</text>
     <text class="gold" x="32" y="107">Free assign</text>
@@ -50,7 +50,11 @@
     <use href="#checked" x="32" y="172"/><text class="white" x="52" y="183">Answer !bless</text>
     <use href="#checked" x="32" y="196"/><text class="white" x="52" y="207">Buffs of other classes</text>
     <use href="#checked" x="32" y="220"/><text class="white" x="52" y="231">Boss mods in a raid</text>
-    <g transform="translate(0,24)">
+    <use href="#checked" x="32" y="252"/><text class="white" x="52" y="263">Repairs in a raid</text>
+    <text class="gold mid" x="370" y="254">Durability under (%)</text>
+    <use href="#slider" x="288" y="260"/><use href="#thumb" x="326" y="258"/>
+    <text class="white" x="289" y="286">5</text><text class="white mid" x="370" y="286">30</text><text class="white right" x="451" y="286">95</text>
+    <g transform="translate(0,72)">
     <text class="gold" x="32" y="230">Flasks and food</text>
     <use href="#dropdown" x="30" y="235"/><text class="white right" x="170" y="250">In a raid</text>
     <text class="gold mid" x="298" y="230">Levels food may be below</text>
@@ -94,13 +98,17 @@
     <text class="noteHead" y="300">Boss mods in a raid</text>
     <text class="note" y="315">Who has neither BigWigs nor DBM on.</text>
 
-    <text class="noteHead" y="342">Flasks and food</text>
-    <text class="note" y="357">Who has none, in the window and at a</text>
-    <text class="note" y="371">ready check: in a raid, always, or never.</text>
-    <text class="note" y="385">At 25, a level 60 needs food of level 35.</text>
+    <text class="noteHead" y="342">Repairs in a raid</text>
+    <text class="note" y="357">Whose gear is under the limit beside it,</text>
+    <text class="note" y="371">or has something broken.</text>
 
-    <text class="noteHead" y="418">Not a paladin?</text>
-    <text class="note" y="433">Then Free assign, !bless and the Bar page</text>
-    <text class="note" y="447">are not there.</text>
+    <text class="noteHead" y="398">Flasks and food</text>
+    <text class="note" y="413">Who has none, in the window and at a</text>
+    <text class="note" y="427">ready check: in a raid, always, or never.</text>
+    <text class="note" y="441">At 25, a level 60 needs food of level 35.</text>
+
+    <text class="noteHead" y="468">Not a paladin?</text>
+    <text class="note" y="483">Then Free assign, !bless and the Bar page</text>
+    <text class="note" y="497">are not there.</text>
   </g>
 </svg>

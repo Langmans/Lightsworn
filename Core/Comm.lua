@@ -24,6 +24,13 @@ function Addon.Channel()
     return IsInGroup() and "PARTY" or nil
 end
 
+---Whether you are in a raid, and not in a battleground's.
+---@return boolean
+function Addon.InOwnRaid()
+    local _, place = IsInInstance()
+    return IsInRaid() and place ~= "pvp"
+end
+
 ---Whether the game keeps addons out of the chat now.
 ---@return boolean
 function Addon.ChatClosed()
