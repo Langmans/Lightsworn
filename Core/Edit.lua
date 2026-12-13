@@ -179,7 +179,8 @@ function Addon:SetPart(name, assign, overrides, aura)
     end
 end
 
----Hands out the blessings and auras over the paladins you may change.
+---Hands out the blessings and auras over the paladins you may change. The only paladin keeps the aura that
+---is on, unless the options name one.
 function Addon:AutoAssignAll()
     local rows = self.AutoAssign.Blessings(self.plan, self.CLASS_ORDER, self.members, CanEdit)
     if not next(rows) then
@@ -188,6 +189,9 @@ function Addon:AutoAssignAll()
     end
     local overrides = self.AutoAssign.Overrides(self.plan, rows, self.members)
     local auras = self.AutoAssign.Auras(self.plan, self.GroupOf, CanEdit)
+    if not self.AutoAssign.wishes.aura and self:IsOnlyPaladin() then
+        auras[self.player] = self:AuraOn() or auras[self.player]
+    end
     for name, assign in pairs(rows) do
         self:SetPart(name, assign, overrides[name], auras[name])
     end

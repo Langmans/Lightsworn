@@ -123,9 +123,9 @@ end
 
 ---The aura that is on you and yours; nil when none is, or when that is not known.
 ---@return string?
-local function AuraOn()
-    for _, key in ipairs(Addon.AURA_ORDER) do
-        if Addon:OwnStatus(key, true) == Addon.status.good then return key end
+function Addon:AuraOn()
+    for _, key in ipairs(self.AURA_ORDER) do
+        if self:OwnStatus(key, true) == self.status.good then return key end
     end
     return nil
 end
@@ -151,7 +151,7 @@ local function Aura(picks)
     local me = Addon.me --[[@as AddonPaladin]]
     if picks.aura and me.auras[picks.aura] then return picks.aura end
     local wish = Addon.AutoAssign.wishes.aura
-    for _, key in ipairs({ wish or "", AuraOn() or "", me.aura or "" }) do
+    for _, key in ipairs({ wish or "", Addon:AuraOn() or "", me.aura or "" }) do
         if me.auras[key] and not IsAuraGiven(key) then
             return key --[[@as string]]
         end
