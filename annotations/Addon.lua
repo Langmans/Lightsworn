@@ -569,6 +569,7 @@
 ---@class AddonProfile
 ---@field freeMode string an Addon.freeModes value: when anyone may change your assignments
 ---@field tellChanges string an Addon.tellModes value: whose assignments the chat says somebody else changed
+---@field tellDelay number seconds without a change before it does
 ---@field soloAssign boolean the only paladin of a group is assigned everything by itself
 ---@field wishes AddonWishes
 ---@field others boolean what other classes give shows too

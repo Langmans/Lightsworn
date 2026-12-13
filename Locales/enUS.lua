@@ -263,6 +263,8 @@ L.FREE_ASSIGN_DESC =
     "When anyone in the group may change your assignments, not only its leader and assistants. In a party: not in a raid, nor in a group the game made."
 L.TELL_CHANGES = "Say changes in the chat"
 L.TELL_CHANGES_DESC = "A line in your own chat when somebody else changed the assignments, with what is new. Nobody else sees it."
+L.TELL_DELAY = "Wait (seconds)"
+L.TELL_DELAY_DESC = "How long nothing has to change before the line comes, so that a round of changes gives one line."
 L.TELL_MODE_MINE = "To my part"
 L.TELL_MODE_ALL = "To everybody's"
 L.TELL_MODE_NEVER = "Never"

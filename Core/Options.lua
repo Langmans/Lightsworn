@@ -438,11 +438,6 @@ local function GeneralOptions()
                 order = 2,
                 hidden = NoPaladin,
             }),
-            tellChanges = Choice(Addon.TELL_MODE_ORDER, "TELL_MODE", {
-                name = L.TELL_CHANGES,
-                desc = L.TELL_CHANGES_DESC,
-                order = 2.4,
-            }),
             single = {
                 type = "toggle",
                 name = L.SINGLE,
@@ -467,6 +462,24 @@ local function GeneralOptions()
                 order = 3,
                 width = "full",
                 hidden = NoPaladin,
+            }),
+            tellChanges = Choice(Addon.TELL_MODE_ORDER, "TELL_MODE", {
+                name = L.TELL_CHANGES,
+                desc = L.TELL_CHANGES_DESC,
+                order = 3.1,
+            }),
+            tellDelay = Setting({
+                type = "range",
+                name = L.TELL_DELAY,
+                desc = L.TELL_DELAY_DESC,
+                order = 3.15,
+                min = 1,
+                max = 30,
+                step = 1,
+                ---@return boolean
+                disabled = function()
+                    return Addon.db.profile.tellChanges == Addon.tellModes.never
+                end,
             }),
             others = Setting({ type = "toggle", name = L.OTHERS, desc = L.OTHERS_DESC, order = 3.2, width = "full" }),
             bossMods = Setting({

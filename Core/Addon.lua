@@ -96,6 +96,7 @@ local DEFAULTS = {
     profile = {
         freeMode = Addon.freeModes.party,
         tellChanges = Addon.tellModes.mine,
+        tellDelay = 5,
         soloAssign = true,
         -- single: on Era the plain blessing is over in five minutes.
         wishes = { first = {}, never = {}, single = not Addon.isEra },

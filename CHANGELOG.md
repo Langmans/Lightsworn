@@ -28,7 +28,7 @@
   yours is. An option sets how many levels below somebody's own their food may be.
 - Who in a raid has neither BigWigs nor DBM on, in the window and at a ready check; an option switches it off.
 - Whose gear in a raid needs repairs, in the same places, with the percentage; options set the limit or switch it off.
-- A line in your own chat when somebody else changed your part, with what is new; an option tells everybody's changes or none.
+- A line in your own chat when somebody else changed your part, with what is new; options set how long it waits and tell everybody's changes or none.
 - For a raid leader of any class too: the window and the toasts at a ready check need no paladin.
 - Your Symbols of Kings on the bar, a toast in town when there are few, and buying them at a vendor if you want.
 - A tour that points at what to click, offered the first time the window opens, and a guide to read.

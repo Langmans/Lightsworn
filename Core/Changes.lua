@@ -7,7 +7,6 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local QUIET = 5 -- seconds without a change
 local JOINING = 10 -- seconds in which a new group tells you what it already had
 
 -- Paladin -> their part as it was before the changes, and who changes it.
@@ -56,7 +55,7 @@ function Addon:WatchChange(sender, message)
                 change.aura, kept[name] = paladin.aura, change
             end
             change.by, changedAt = sender, GetTime()
-            self:Soon("TellChanges", QUIET)
+            self:Soon("TellChanges", self.db.profile.tellDelay)
         end
     end
 end
@@ -93,7 +92,7 @@ end
 
 ---Tells what changed, once it is quiet.
 function Addon:TellChanges()
-    local left = QUIET - (GetTime() - changedAt)
+    local left = self.db.profile.tellDelay - (GetTime() - changedAt)
     if left > 0.05 then
         self:Soon("TellChanges", left)
         return

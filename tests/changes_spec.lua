@@ -57,6 +57,20 @@ describe("somebody else's changes", function()
         assert.are.same({ "Bo changed your part: Might to Warrior, Rogue" }, told())
     end)
 
+    it("wait as long as the options say", function()
+        start()
+        Addon.db.profile.tellDelay = 1
+        from("Bo Lee", "ASSIGN Aldo Dawn 1 2")
+        client:advance(1.2)
+        assert.are.equal(1, #client.printed)
+        Addon.db.profile.tellDelay = 20
+        from("Bo Lee", "ASSIGN Aldo Dawn 1 3")
+        client:advance(19)
+        assert.are.equal(1, #client.printed)
+        client:advance(1.2)
+        assert.are.equal(2, #client.printed)
+    end)
+
     it("for single players are told too", function()
         start()
         from("Bo Lee", "NASSIGN Aldo_Dawn 1 Wyn_Dee 3")
