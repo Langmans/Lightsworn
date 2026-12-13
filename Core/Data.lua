@@ -144,7 +144,7 @@ for key, def in pairs(Addon.blessingDefs) do
 end
 
 -- What other classes give everybody, and without a class what everybody brings, in the order of the window;
--- the group's version counts as well. Core\Food.lua knows the rest of the food.
+-- the group's version counts as well. Core\Supplies.lua knows the rest of the flasks and food.
 ---@type table<string, AddonOther>
 Addon.otherDefs = {
     fortitude = {
@@ -162,14 +162,8 @@ Addon.otherDefs = {
         rare = true,
     },
     shadow = { class = "PRIEST", ranks = { 976, 10957, 10958 }, greater = { 27683 }, rare = true, brief = true },
-    flask = {
-        -- stylua: ignore
-        ranks = {
-            17626, 17627, 17628, 17629, 1213886, 1213892, 1213897, 1213901, 1293740, 1293741, 1293742, 1293743,
-        },
-        greater = {},
-    },
-    food = { ranks = { 19705 }, greater = {}, brief = true, weak = "snack" },
+    flask = { ranks = { 17626 }, greater = {}, flawed = { wrong = "flaskWrong" } },
+    food = { ranks = { 19705 }, greater = {}, brief = true, flawed = { wrong = "foodWrong", weak = "foodWeak" } },
 }
 Addon.OTHER_ORDER = { "fortitude", "wild", "intellect", "spirit", "shadow", "flask", "food" }
 ---@type table<string, boolean>

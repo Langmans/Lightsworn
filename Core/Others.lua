@@ -9,6 +9,9 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
+---@type table<string, string>
+local NONE = {}
+
 ---@type table<string, AddonGap>
 local pool = {}
 -- The last answer of Gaps.
@@ -42,7 +45,9 @@ local function Count(gap, member, now)
     gap.seen = gap.seen or Coverage.Has(buffs, gap.key, now) == true
     if Coverage.Tally(gap, buffs, gap.key, now + (def.brief and 0 or Addon:Lasting(0))) ~= false then return end
     local name = Addon.ShortName(member.name)
-    if def.weak and Coverage.Has(buffs, def.weak, now) then name = L.GAP_WEAK:format(name) end
+    for flaw, key in pairs(def.flawed or NONE) do
+        if Coverage.Has(buffs, key, now) then name = L["GAP_" .. flaw:upper()]:format(name) end
+    end
     gap.missing[#gap.missing + 1] = name
 end
 

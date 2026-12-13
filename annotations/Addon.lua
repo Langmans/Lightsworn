@@ -183,7 +183,8 @@
 ---@field SomeNames fun(names: string[]): string
 ---@field SUPPLY_MODE_ORDER string[]
 ---@field supplyModes table<string, string>
----@field IsWeakFood fun(aura: AuraData, unit: string): boolean
+---@field flaws table<string, string>
+---@field FlawOf fun(aura: AuraData, unit: string): string?
 ---@field CanTellGapfun(self: Addon, gap: AddonGap): boolean
 ---@field TellGap fun(self: Addon, gap: AddonGap)
 ---@field AtReadyCheck fun(): boolean
@@ -365,9 +366,14 @@
 ---@field ranks number[]
 ---@field greater number[] the ones for the group
 ---@field mana? boolean only for who has mana
----@field weak? string the key for one that is too little for their level
+---@field flawed? table<string, string> what is wrong with one (Addon.flaws) -> the key it is kept under
 ---@field rare? boolean not every one of the class can give it: it shows once somebody has it
 ---@field brief? boolean it lasts too short to ask for more time at a ready check
+
+---What food is worth.
+---@class AddonFood
+---@field [1] number|number[] the level it asks for, or what its buff gives at each level food comes in
+---@field [2]? table<string, boolean> the classes it does nothing for
 
 ---A class and a blessing.
 ---@class AddonCell: AddonCount

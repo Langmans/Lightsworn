@@ -3,7 +3,7 @@
 
 local FORTITUDE, PRAYER, WILD, INTELLECT = 1243, 21562, 1126, 1459
 local SPIRIT, SHADOW, FLASK = 14752, 976, 17626
-local WELL_FED, WELL_FED_55, STAMINA_FOOD, FISHING_FOOD, HYJAL_FOOD = 19705, 1225778, 1248406, 1249521, 1294007
+local WELL_FED, WELL_FED_55, STAMINA_FOOD, FISHING_FOOD, HYJAL_FOOD = 19705, 1225782, 1248406, 1249521, 1294007
 
 describe("what other classes give", function()
     local client, Addon, engine, window
@@ -152,6 +152,39 @@ describe("what other classes give", function()
             client:run(box("flask").frame, "OnClick")
             client:advance(1)
             assert.are.same({ { "[Lightsworn] Missing Flask: Aldo, Wyn", "RAID" } }, client.said)
+        end)
+
+        it("does not count a flask or food that does nothing for their class, and says so", function()
+            ---Wyn is of a class and has a buff, at 60: what a box says of Wyn, "" when it is fine.
+            local function brings(key, class, spell, amount)
+                start({}, {})
+                client:group({ { name = "Wyn", class = class } }, true)
+                client:buff("raid1", FLASK, 7200):buff("raid1", WELL_FED_55, 900)
+                client.units.raid2.points = { [spell] = amount and { amount } }
+                client:buff("raid2", spell, 900)
+                return table.concat(box(key).gap.missing)
+            end
+            local WISDOM, SUPREME_POWER, RESISTANCE, MADNESS = 17627, 17628, 17629, 1213897
+            assert.are.equal("Wyn (wrong kind)", brings("flask", "WARRIOR", WISDOM))
+            assert.are.equal("Wyn (wrong kind)", brings("flask", "ROGUE", SUPREME_POWER))
+            assert.are.equal("Wyn (wrong kind)", brings("flask", "HUNTER", SUPREME_POWER))
+            assert.are.equal("Wyn (wrong kind)", brings("flask", "MAGE", MADNESS))
+            assert.are.equal("", brings("flask", "MAGE", SUPREME_POWER))
+            assert.are.equal("", brings("flask", "HUNTER", WISDOM))
+            assert.are.equal("", brings("flask", "WARRIOR", MADNESS))
+            for _, spell in ipairs({ WISDOM, SUPREME_POWER, MADNESS }) do
+                assert.are.equal("", brings("flask", "DRUID", spell), "it goes by how they play")
+            end
+            for _, spell in ipairs({ FLASK, RESISTANCE }) do
+                assert.are.equal("", brings("flask", "MAGE", spell), "health and resistance are for all")
+                assert.are.equal("", brings("flask", "WARRIOR", spell))
+            end
+            local AGILITY_FOOD, NIGHTFIN = 1248420, 18194
+            assert.are.equal("Wyn (wrong kind)", brings("food", "PRIEST", AGILITY_FOOD, 20))
+            assert.are.equal("Wyn (wrong kind)", brings("food", "WARRIOR", NIGHTFIN))
+            assert.are.equal("", brings("food", "PRIEST", NIGHTFIN))
+            assert.are.equal("", brings("food", "ROGUE", AGILITY_FOOD, 20))
+            assert.are.equal("Wyn (weak)", brings("food", "ROGUE", AGILITY_FOOD, 5))
         end)
 
         describe("of food", function()

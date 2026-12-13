@@ -37,7 +37,9 @@ function Addon.ReadAuras(unit, filter, keyBySpell)
         local key = keyBySpell[
             aura.spellId --[[@as number]]
         ]
-        if key == "food" and Addon.IsWeakFood(aura, unit) then key = Addon.otherDefs.food.weak end
+        local def = key and Addon.otherDefs[key]
+        local flawed = def and def.flawed
+        if flawed then key = flawed[Addon.FlawOf(aura, unit) or ""] or key end
         if key then
             found[key] = Addon.Readable(aura.expirationTime) and aura.expirationTime or 0
             if Addon.Readable(aura.sourceUnit) then Addon:SeenFrom(aura.sourceUnit, key, unit) end
