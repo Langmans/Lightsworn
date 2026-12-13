@@ -87,7 +87,7 @@ end)
 hooksecurefunc(Addon, "UpdateBar", function()
     local bar = Addon.bar
     if not bar.frame:IsShown() then return end
-    if bar.handle:IsShown() then Notice("bar: its handle") end
+    if bar.handle:IsShown() and bar.handle:GetAlpha() > 0 then Notice("bar: its handle") end
     local stranger = Addon.stranger
     if stranger then
         local how = stranger.flags and "flagged for PvP" or "by " .. (stranger.unit or "name")

@@ -666,6 +666,12 @@ function NewClient(opts)
     function Region:SetAlpha(alpha)
         self.alpha = alpha
     end
+    function Region:GetAlpha()
+        return self.alpha or 1
+    end
+    function Region:SetMouseClickEnabled(on)
+        self.takesClicks = on
+    end
     function Region:SetPoint(point, relativeTo, relativePoint, x, y)
         guard(self, "SetPoint")
         self.points[#self.points + 1] = { point, relativeTo, relativePoint, x, y }
@@ -997,7 +1003,7 @@ function NewClient(opts)
         }
         ElvUI = {
             {
-                media = { bordercolor = { 0.1, 0.1, 0.1 } },
+                media = { bordercolor = { 0.1, 0.1, 0.1 }, rgbvaluecolor = { 0.2, 0.6, 0.9 } },
                 Media = { Textures = { PlusButton = "elvui-plus", MinusButton = "elvui-minus" } },
                 GetModule = function(_, name)
                     assert(name == "Skins")

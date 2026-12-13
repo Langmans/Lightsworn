@@ -81,7 +81,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 You may change your own assignments; the group's leader and assistants everyone's; and anyone those
 of a paladin with *free assign* on. In a battleground or finder group only your own.
 
-To move the bar, put the mouse on it out of combat and drag it by the strip that comes up above it. A
+To move the bar, put the mouse on it or just above it, out of combat, and drag it by the strip with the
+three lines that comes up there. A
 click on the strip opens the window, a right-click the options, which lock the bar, scale it and size
 its buttons: square, or without *Keep size ratio* a width and a height. A right-click beside your aura
 and Righteous Fury opens the window too.

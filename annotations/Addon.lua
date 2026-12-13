@@ -338,6 +338,7 @@
 ---@field Auras fun(plan: AddonPlan, groupOf: (fun(name: string): number?), canEdit: fun(name: string): boolean): table<string, string>
 
 ---@class AddonSkin
+---@field Grip fun(handle: Frame): Texture[]
 ---@field Panel fun(frame: Frame)
 ---@field Box fun(frame: Frame)
 ---@field Border fun(frame: Frame, gold: boolean)
@@ -416,6 +417,7 @@
 ---@class AddonBar
 ---@field frame Frame
 ---@field handle Button
+---@field grip Texture[] the handle's lines
 ---@field bless Button the key's
 ---@field own AddonOwnRow
 ---@field rows AddonRowFrame[]

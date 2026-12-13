@@ -24,7 +24,7 @@
 
 ---ElvUI's engine (E), ElvUI[1].
 ---@class ElvUIEngine
----@field media { bordercolor: number[] }
+---@field media { bordercolor: number[], rgbvaluecolor: number[] }
 ---@field Media { Textures: { PlusButton: string, MinusButton: string } }
 ---@field GetModule fun(self: ElvUIEngine, name: string): ElvUISkins
 

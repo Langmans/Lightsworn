@@ -12,7 +12,7 @@ local Skin = Addon.Skin
 local status = Addon.status
 local barModes = Addon.barModes
 
-local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 10, 34, 3
+local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 13, 34, 3
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local DARK = 0.4 -- an icon whose square casts nothing, as dark as an unusable one on an action bar
 
@@ -20,13 +20,17 @@ local DARK = 0.4 -- an icon whose square casts nothing, as dark as an unusable o
 ---@type fun()?
 local ShowHovered
 
----Shows the handle above the bar while the mouse is on either, out of combat and unless locked. It
----stays while it is held: the mouse may leave it before the game calls that a drag, and a hidden
----frame gets no drag.
+---Lets the handle above the bar be seen while the mouse is on either, out of combat and unless locked.
+---Unseen it is still there, or it would not notice the mouse, but clicks go through it. It stays while
+---it is held: the mouse may leave it before the game calls that a drag.
 local function UpdateHandle()
     local bar = Addon.bar
+    local usable = not Addon.db.profile.barLocked and not InCombatLockdown()
     local over = bar.held or bar.moving or bar.frame:IsMouseOver() or bar.handle:IsMouseOver()
-    bar.handle:SetShown(over and not Addon.db.profile.barLocked and not InCombatLockdown())
+    local seen = usable and over
+    bar.handle:SetShown(usable)
+    bar.handle:SetAlpha(seen and 1 or 0)
+    bar.handle:SetMouseClickEnabled(seen)
 end
 
 ---The mouse left a part of the bar.
@@ -571,6 +575,7 @@ function Addon:SetupBar()
         self.OpenTooltip(handle, self.NAME)
         self.AddHint(L.BAR_HANDLE)
         GameTooltip:Show()
+        UpdateHandle()
     end)
     handle:SetScript("OnLeave", OnLeave)
 
@@ -583,6 +588,7 @@ function Addon:SetupBar()
     local bar = {
         frame = frame,
         handle = handle,
+        grip = Skin.Grip(handle),
         bless = bless,
         own = NewOwnRow(frame),
         rows = {},

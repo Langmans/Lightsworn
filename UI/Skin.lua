@@ -18,6 +18,23 @@ local GOLD, BLACK = { 1, 0.82, 0 }, { 0, 0, 0 }
 ---@type ElvUIEngine?
 local E = type(ElvUI) == "table" and (ElvUI --[[@as ElvUIEngine[] ]])[1] or nil
 
+---Three lines in the middle of a handle, in ElvUI's value colour or gold: here it can be dragged.
+---@param handle Frame
+---@return Texture[]
+function Skin.Grip(handle)
+    local color = E and E.media.rgbvaluecolor or GOLD
+    ---@type Texture[]
+    local lines = {}
+    for i = 1, 3 do
+        local line = handle:CreateTexture(nil, "OVERLAY")
+        line:SetColorTexture(color[1], color[2], color[3], 1)
+        line:SetSize(24, 1)
+        line:SetPoint("CENTER", 0, (2 - i) * 3)
+        lines[i] = line
+    end
+    return lines
+end
+
 ---A window's background.
 ---@param frame Frame
 function Skin.Panel(frame)
