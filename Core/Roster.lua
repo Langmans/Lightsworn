@@ -168,6 +168,7 @@ function Addon:ReadRoster()
     inGroup = IsInGroup()
     local freed = self:UpdateFree()
     if inGroup and not was then
+        self.NoteJoined()
         self:Soon("Greet", JOIN_DELAY)
     elseif inGroup and freed then
         self:SendStatus()

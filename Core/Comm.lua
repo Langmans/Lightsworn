@@ -160,6 +160,7 @@ function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
         self.Log("in", line, "not understood")
         return
     end
+    self:WatchChange(name, message)
     if message.kind == Wire.kinds.req then
         self:Soon("Announce", ANSWER_DELAY)
     elseif self.plan:Apply(name, message, self.IsLead) then

@@ -1,0 +1,108 @@
+-- Who changed the assignments, as a line in your own chat (Core/Changes.lua).
+
+describe("somebody else's changes", function()
+    local client, Addon
+
+    ---A raid led by Bo, with Cy the paladin and Wyn and Rox; what came with joining is over.
+    local function start(mode)
+        client = NewClient():login()
+        Addon = client.Addon
+        if mode then Addon.db.profile.tellChanges = mode end
+        client:group({
+            { name = "Bo", surname = "Lee", class = "PALADIN", leader = true },
+            { name = "Cy", surname = "Ray", class = "PALADIN" },
+            { name = "Wyn", surname = "Dee", class = "WARRIOR" },
+            { name = "Rox", surname = "Kay", class = "ROGUE" },
+        }, true)
+        client.units.player.leader = false
+        client:receive("Cy Ray", "SELF 101010nnnnnn@nnnnnnnnn", "RAID")
+        client:advance(15)
+        wipe(client.printed)
+    end
+    ---The lines in the chat once it is quiet, without the addon's name.
+    local function told()
+        client:advance(5)
+        local lines = {}
+        for _, line in ipairs(client.printed) do
+            lines[#lines + 1] = line:gsub("^.-|r: ", "")
+        end
+        wipe(client.printed)
+        return lines
+    end
+    local function from(sender, ...)
+        for _, text in ipairs({ ... }) do
+            client:receive(sender, text, "RAID")
+        end
+    end
+
+    it("to your part are told once they are done, with only what is new", function()
+        start()
+        from("Bo Lee", "ASSIGN Aldo Dawn 1 1", "ASSIGN Aldo Dawn 1 2", "ASSIGN Aldo Dawn 2 2", "AASSIGN Aldo Dawn 1")
+        assert.are.same({}, client.printed, "Bo may still be busy")
+        assert.are.same({ "Bo changed your part: Might to Warrior, Rogue; Devotion Aura" }, told())
+        from("Bo Lee", "ASSIGN Aldo Dawn 2 3")
+        assert.are.same({ "Bo changed your part: Kings to Rogue" }, told())
+        from("Bo Lee", "CLEAR")
+        assert.are.same({ "Bo changed your part: nothing to Warrior, Rogue; no aura" }, told())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("for single players are told too", function()
+        start()
+        from("Bo Lee", "NASSIGN Aldo_Dawn 1 Wyn_Dee 3")
+        assert.are.same({ "Bo changed your part: Kings to Wyn" }, told())
+        from("Bo Lee", "NASSIGN Aldo_Dawn 1 Wyn_Dee 0")
+        assert.are.same({ "Bo changed your part: Wyn as their class" }, told())
+    end)
+
+    it("are not told when nothing is different, for a class not here, or from who may not", function()
+        start()
+        from("Bo Lee", "ASSIGN Aldo Dawn 1 2", "ASSIGN Aldo Dawn 1 0", "ASSIGN Aldo Dawn 4 1", "REQ")
+        from("Cy Ray", "ASSIGN Aldo Dawn 1 3")
+        assert.are.same({}, told())
+        Addon:SetBlessing(Addon.player, "WARRIOR", "might")
+        assert.are.same({}, told(), "your own")
+    end)
+
+    it("to others are told only when the options say so", function()
+        start()
+        from("Bo Lee", "ASSIGN Cy Ray 1 2")
+        from("Cy Ray", "ASSIGN Cy Ray 2 3")
+        assert.are.same({}, told())
+        start("all")
+        from("Bo Lee", "ASSIGN Cy Ray 1 2", "ASSIGN Aldo Dawn 1 3")
+        assert.are.same({ "Bo changed your part: Kings to Warrior", "Bo changed Cy's part: Might to Warrior" }, told())
+        from("Cy Ray", "ASSIGN Cy Ray 2 3")
+        assert.are.same({ "Cy changed their own part: Kings to Rogue" }, told())
+        start("never")
+        from("Bo Lee", "ASSIGN Aldo Dawn 1 2")
+        assert.are.same({}, told())
+    end)
+
+    it("to others are not told just after joining, nor in a group the game made", function()
+        start("all")
+        client:group({})
+        client:group({
+            { name = "Bo", surname = "Lee", class = "PALADIN", leader = true },
+            { name = "Wyn", class = "WARRIOR" },
+        })
+        wipe(client.printed)
+        from("Bo Lee", "PASSIGN Bo Lee@2nnnnnnnn")
+        assert.are.same({}, told())
+        client:advance(10)
+        client.instanceGroup = true
+        from("Bo Lee", "PASSIGN Bo Lee@3nnnnnnnn")
+        assert.are.same({}, told())
+        client.instanceGroup = false
+        from("Bo Lee", "PASSIGN Bo Lee@1nnnnnnnn")
+        assert.are.same({ "Bo changed their own part: Wisdom to Warrior" }, told())
+    end)
+
+    it("are dropped when their paladin leaves meanwhile", function()
+        start("all")
+        from("Bo Lee", "ASSIGN Cy Ray 1 2")
+        client:group({ { name = "Bo", surname = "Lee", class = "PALADIN", leader = true } }, true)
+        assert.are.same({}, told())
+        assert.are.same({}, client.errors)
+    end)
+end)

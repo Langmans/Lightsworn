@@ -438,6 +438,11 @@ local function GeneralOptions()
                 order = 2,
                 hidden = NoPaladin,
             }),
+            tellChanges = Choice(Addon.TELL_MODE_ORDER, "TELL_MODE", {
+                name = L.TELL_CHANGES,
+                desc = L.TELL_CHANGES_DESC,
+                order = 2.4,
+            }),
             single = {
                 type = "toggle",
                 name = L.SINGLE,

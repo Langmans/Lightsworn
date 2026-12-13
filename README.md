@@ -141,6 +141,10 @@ of a paladin with *free assign* on. Yours is on in a party, whose leader often h
 off in a raid; the options can set it always or never. In a battleground or finder group you change only
 your own.
 
+When somebody else changes your part, a line in your own chat says who and what is new, once they are done:
+*Bo changed your part: Kings to Rogue; Devotion Aura*. An option tells the changes to everybody's part too, or
+none.
+
 To move the bar, put the mouse on it or just above it, out of combat, and drag it by the strip with the
 three lines that comes up there. In the lower half of the screen it grows up, with your own row at the bottom,
 else down; an option settles which. A
@@ -159,7 +163,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; blessings for single players; answering !bless; the buffs of other classes; who has no boss mod in a raid; whose gear needs repairs, and under how many percent; when flasks and food show, and how many levels too low the food may be; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; whose changes the chat tells; blessings for single players; answering !bless; the buffs of other classes; who has no boss mod in a raid; whose gear needs repairs, and under how many percent; when flasks and food show, and how many levels too low the food may be; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 
 **Bar** says when it shows, what it casts and how it looks:
 
@@ -235,6 +239,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Solo.lua` | your own row filled in by itself, but for your own choices: as the only paladin, and in a group the game made |
 | `Core\Setups.lua`, `UI\SetupMenu.lua` | named setups: saving, loading, their menu |
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
+| `Core\Changes.lua` | the line in your chat when somebody else changed the assignments |
 | `Core\Ask.lua` | the answer to `!bless` |
 | `Core\Rivals.lua` | another paladin addon that is on: which one to keep |
 | `Core\Social.lua` | who outside the group to bless next |

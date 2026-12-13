@@ -76,6 +76,10 @@ Addon.furyModes = Addon.SelfKeyed(Addon.FURY_MODE_ORDER)
 Addon.SOCIAL_MODE_ORDER = { "never", "gift", "target", "nearby" }
 Addon.socialModes = Addon.SelfKeyed(Addon.SOCIAL_MODE_ORDER)
 
+-- Whose assignments your chat says somebody else changed: yours, everybody's, or nobody's.
+Addon.TELL_MODE_ORDER = { "mine", "all", "never" }
+Addon.tellModes = Addon.SelfKeyed(Addon.TELL_MODE_ORDER)
+
 -- When who has no flask or food shows: in a raid, always, or never.
 Addon.SUPPLY_MODE_ORDER = { "raid", "always", "never" }
 Addon.supplyModes = Addon.SelfKeyed(Addon.SUPPLY_MODE_ORDER)
@@ -91,6 +95,7 @@ Addon.messages = {
 local DEFAULTS = {
     profile = {
         freeMode = Addon.freeModes.party,
+        tellChanges = Addon.tellModes.mine,
         soloAssign = true,
         -- single: on Era the plain blessing is over in five minutes.
         wishes = { first = {}, never = {}, single = not Addon.isEra },

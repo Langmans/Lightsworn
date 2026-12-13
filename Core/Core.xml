@@ -24,6 +24,7 @@
     <Script file="Edit.lua"/>
     <Script file="Solo.lua"/>
     <Script file="Report.lua"/>
+    <Script file="Changes.lua"/>
     <Script file="Setups.lua"/>
     <Script file="Silent.lua"/>
     <Script file="Ask.lua"/>

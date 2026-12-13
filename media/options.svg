@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 616" width="900" height="616" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
-  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, blessings for single players, answering !bless, the buffs of other classes, who has no boss mod and whose gear needs repairs in a raid,when flasks and food show, how many levels too low the food may be, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
+  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, whose changes the chat tells, blessings for single players, answering !bless, the buffs of other classes, who has no boss mod and whose gear needs repairs in a raid,when flasks and food show, how many levels too low the food may be, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -46,6 +46,8 @@
     <text class="white" x="28" y="89">together with PallyPower.</text>
     <text class="gold" x="32" y="107">Free assign</text>
     <use href="#dropdown" x="30" y="112"/><text class="white right" x="170" y="127">In a party</text>
+    <text class="gold" x="206" y="107">Say changes in the chat</text>
+    <use href="#dropdown" x="204" y="112"/><text class="white right" x="344" y="127">To my part</text>
     <use href="#checked" x="32" y="148"/><text class="white" x="52" y="159">Blessings for single players</text>
     <use href="#checked" x="32" y="172"/><text class="white" x="52" y="183">Answer !bless</text>
     <use href="#checked" x="32" y="196"/><text class="white" x="52" y="207">Buffs of other classes</text>
@@ -79,9 +81,12 @@
 
   <!-- What they do, each beside its row -->
   <g transform="translate(604,52)">
-    <text class="noteHead" y="76">Free assign</text>
-    <text class="note" y="91">When anyone in the group may change your</text>
-    <text class="note" y="105">assignments: in a party, always, or never.</text>
+    <text class="noteHead" y="34">Free assign</text>
+    <text class="note" y="49">When anyone in the group may change your</text>
+    <text class="note" y="63">assignments: in a party, always, or never.</text>
+
+    <text class="noteHead" y="90">Say changes in the chat</text>
+    <text class="note" y="105">When somebody else changed your part.</text>
 
     <text class="noteHead" y="132">Blessings for single players</text>
     <text class="note" y="147">One player can get something else than</text>

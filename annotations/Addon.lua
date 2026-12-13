@@ -133,6 +133,11 @@
 ---@field SeenFrom fun(self: Addon, unit: string, key: string, receiver: string)
 ---@field Channel fun(): string?
 ---@field lastSetup? string the setup saved, loaded or renamed last
+---@field TELL_MODE_ORDER string[]
+---@field tellModes table<string, string>
+---@field NoteJoined fun()
+---@field WatchChange fun(self: Addon, sender: string, message: AddonMessage)
+---@field TellChanges fun(self: Addon)
 ---@field PartLines fun(self: Addon, part: AddonPart, start: string): string[]
 ---@field Say fun(self: Addon, line: string, channel: string, target: string?)
 ---@field Report fun(self: Addon, channel: string, silentOnly: boolean)
@@ -296,6 +301,10 @@
 ---@field assign table<string, string> class -> blessing
 ---@field overrides table<string, string> player -> blessing
 ---@field aura? string the one held
+
+---A paladin's part as it was before somebody changed it.
+---@class AddonChange: AddonPart
+---@field by string who did
 
 ---A popup of the game.
 ---@class AddonDialog: Frame
@@ -559,6 +568,7 @@
 
 ---@class AddonProfile
 ---@field freeMode string an Addon.freeModes value: when anyone may change your assignments
+---@field tellChanges string an Addon.tellModes value: whose assignments the chat says somebody else changed
 ---@field soloAssign boolean the only paladin of a group is assigned everything by itself
 ---@field wishes AddonWishes
 ---@field others boolean what other classes give shows too
