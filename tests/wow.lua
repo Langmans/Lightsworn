@@ -251,7 +251,7 @@ function NewClient(opts)
         return unitOf(token) ~= nil and unitOf(token).pvp == true
     end
     function IsInInstance()
-        return client.inInstance == true
+        return client.inInstance == true or client.instance ~= nil, client.instance or "none"
     end
     function IsMounted()
         return client.mounted == true
@@ -523,7 +523,7 @@ function NewClient(opts)
 
     -- Addon messages. client.sent: every one sent, { prefix, text, channel, target }. client.said: what
     -- players read in the chat, { text, channel, target }.
-    client.sent, client.said = {}, {}
+    client.sent, client.said, client.prefixes = {}, {}, {}
     Enum = {
         SendAddonMessageResult = { Success = 0, AddonMessageThrottle = 3, ChannelThrottle = 8 },
         RegisterAddonMessagePrefixResult = { Success = 0 },
@@ -533,7 +533,7 @@ function NewClient(opts)
     end
     C_ChatInfo = {
         RegisterAddonMessagePrefix = function(prefix)
-            client.prefix = prefix
+            client.prefixes[prefix] = true
             return 0
         end,
         SendAddonMessage = function(prefix, text, channel, target)
@@ -1234,13 +1234,13 @@ function NewClient(opts)
         return self:advance(0.5)
     end
 
-    ---The texts of the messages sent since the last call, in order.
+    ---The texts of PallyPower's messages sent since the last call, in order.
     ---@return string[]
     function client:takeSent()
         self:advance(4)
         local out = {}
         for _, sent in ipairs(self.sent) do
-            out[#out + 1] = sent[2]
+            if sent[1] == "PLPWR" then out[#out + 1] = sent[2] end
         end
         wipe(self.sent)
         return out

@@ -98,6 +98,7 @@ local DEFAULTS = {
         others = true,
         supplies = Addon.supplyModes.raid,
         foodBehind = 25,
+        bossMods = true,
         bar = Addon.barModes.group,
         barLocked = false,
         barFade = false,
@@ -171,6 +172,7 @@ function Addon:OnEnable()
     self:SetupPlan()
     self:SetupSymbols()
     self:SetupComm()
+    self.SetupBossMods()
     self:SetupAsk()
     self:SetupSpecs()
     self:SetupSocial()
@@ -198,6 +200,7 @@ function Addon:OnEnable()
     C_Timer.NewTicker(TICK, function()
         self:ReadStates()
         self:FindSilent()
+        self:AskBossMods()
         self:Refresh()
     end)
 end

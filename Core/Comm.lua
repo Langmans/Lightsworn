@@ -136,7 +136,11 @@ end
 ---@param _channel string
 ---@param sender string
 function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
-    if prefix ~= Wire.PREFIX or not self.Readable(text) or not self.Readable(sender) then return end
+    if not self.Readable(text) or not self.Readable(sender) then return end
+    if prefix ~= Wire.PREFIX then
+        self:HearBossMod(prefix, text, sender)
+        return
+    end
     local name = self.SenderName(sender)
     if name == self.player then return end
     local line = sender .. ": " .. text

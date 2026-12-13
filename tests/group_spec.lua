@@ -28,8 +28,8 @@ describe("talking to the group", function()
         Addon = client.Addon
     end)
 
-    it("registers the prefix and says nothing while alone", function()
-        assert.are.equal("PLPWR", client.prefix)
+    it("registers the prefixes and says nothing while alone", function()
+        assert.is_true(client.prefixes.PLPWR and client.prefixes.BigWigs and client.prefixes.D5)
         assert.are.same({}, client:takeSent())
     end)
 

@@ -185,6 +185,13 @@
 ---@field supplyModes table<string, string>
 ---@field FlawOf fun(aura: AuraData, unit: string): string?
 ---@field SupplyText fun(aura: AuraData): string
+---@field BOSS_MOD_ORDER string[]
+---@field WantsBossMods fun(self: Addon): boolean
+---@field BossModOf fun(name: string): (string?, table<string, number>?)
+---@field AskBossMods fun(self: Addon, again: boolean?)
+---@field HearBossMod fun(self: Addon, prefix: string, text: string, sender: string)
+---@field ForgetBossMods fun()
+---@field SetupBossMods fun()
 ---@field CanTellGapfun(self: Addon, gap: AddonGap): boolean
 ---@field TellGap fun(self: Addon, gap: AddonGap)
 ---@field AtReadyCheck fun(): boolean
@@ -360,12 +367,14 @@
 ---@field missing string[] their short names
 ---@field instead table<number, string> by the place in missing: the flask or food they do have, that doesn't count
 ---@field yours? string what your own flask or food is, when it counts
+---@field mods table<string, number> how many have which boss mod
 ---@field seen boolean somebody has it, however short it still lasts
 ---@field giver? string a player who can cast it, somebody else than you if there is one; none for a flask or food
 
 ---What another class gives everybody, or everybody brings.
 ---@class AddonOther
----@field class? string who gives it; none for a flask or food
+---@field class? string who gives it; none for what everybody brings
+---@field icon? string for what is no spell
 ---@field ranks number[]
 ---@field greater number[] the ones for the group
 ---@field mana? boolean only for who has mana
@@ -549,6 +558,7 @@
 ---@field others boolean what other classes give shows too
 ---@field supplies string an Addon.supplyModes value: when who has no flask or food shows
 ---@field foodBehind number how many levels below somebody's own their food may be
+---@field bossMods boolean who has no boss mod in a raid shows too
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean

@@ -81,7 +81,7 @@ end
 ---@param gift AddonGift|AddonOther
 ---@return string|number|nil
 function Addon.GiftIcon(gift)
-    return (C_Spell.GetSpellTexture(gift.ranks[1]))
+    return gift.icon or (C_Spell.GetSpellTexture(gift.ranks[1]))
 end
 
 ---A text with an icon of its own height before it, a little lower than the game puts it: in line with the

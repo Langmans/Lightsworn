@@ -128,7 +128,7 @@ describe("what other classes give", function()
                 { name = "Cas", class = "MAGE" },
             }, true)
             local perLine = #Addon.coverage.columns
-            assert.are.equal(5, #Addon:Gaps())
+            assert.are.equal(6, #Addon:Gaps())
             assert.is_true(perLine < 5)
             local _, left, top = window.others[1].frame:GetPoint(1)
             local _, nextLeft, nextTop = window.others[perLine + 1].frame:GetPoint(1)
@@ -380,7 +380,7 @@ describe("what other classes give", function()
             titles[engine.current.info.title] = true
             engine.driver.scripts.OnUpdate(engine.driver, 1)
         end
-        assert.is_true(titles["Buffs missing"])
+        assert.is_true(titles["Still missing"])
         assert.is_true(titles["Righteous Fury needed"])
         assert.are.equal("0/3", box("fortitude").count.text)
         assert.are.same({}, client.errors)
@@ -452,7 +452,7 @@ describe("what other classes give", function()
         finish()
         assert.is_nil(engine.current, "no ready check yet")
         local toast = check()
-        assert.are.equal("Buffs missing", toast.title)
+        assert.are.equal("Still missing", toast.title)
         assert.are.equal("Fortitude: Aldo, Ana, Wyn", toast.text)
         assert.are.equal("Click: whisper them.", toast.hint)
         client.said = {}

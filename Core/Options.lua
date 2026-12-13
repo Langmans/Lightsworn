@@ -464,6 +464,13 @@ local function GeneralOptions()
                 hidden = NoPaladin,
             }),
             others = Setting({ type = "toggle", name = L.OTHERS, desc = L.OTHERS_DESC, order = 3.2, width = "full" }),
+            bossMods = Setting({
+                type = "toggle",
+                name = L.BOSS_MODS,
+                desc = L.BOSS_MODS_DESC,
+                order = 3.25,
+                width = "full",
+            }),
             supplies = Choice(Addon.SUPPLY_MODE_ORDER, "SUPPLY_MODE", {
                 name = L.SUPPLIES,
                 desc = L.SUPPLIES_DESC,
