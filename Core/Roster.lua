@@ -21,10 +21,10 @@ Addon.memberByUnit = {}
 -- Every member ever made, by name.
 ---@type table<string, AddonMember>
 local pool = {}
--- Who said they are of a specialization that hits things (LibSpecialization), by name.
----@type table<string, boolean>
-local melee = {}
--- The same for one that tanks.
+-- The specialization a player's addon says they are (LibSpecialization), by name.
+---@type table<string, number>
+local specs = {}
+-- Who said theirs tanks.
 ---@type table<string, boolean>
 local tanks = {}
 local inGroup, incomplete = false, false
@@ -47,6 +47,14 @@ function Addon.FullName(unit)
     ---@type string?, string?
     local name, second = UnitName(unit) --[[@as string]]
     return Addon.WholeName(name, second)
+end
+
+---Puts in a member what their addon said of their specialization, if it did.
+---@param member AddonMember
+local function ReadSpec(member)
+    local spec = specs[member.name]
+    member.spec, member.melee = spec, Addon.MELEE_SPECS[spec or 0] or false
+    member.tank = tanks[member.name] or false
 end
 
 ---What changes without a roster event.
@@ -73,7 +81,7 @@ local function Add(unit, name, class, subgroup, owner)
         pool[name] = member
     end
     member.unit, member.class, member.subgroup, member.owner = unit, class, subgroup, owner
-    member.melee, member.tank = melee[name] or false, tanks[name] or false
+    ReadSpec(member)
     member.visible = false
     table.insert(Addon.members, member)
     Addon.memberByName[name] = member
@@ -213,15 +221,17 @@ end
 ---Listens to the specializations the group's players say they have: LibSpecialization, which only
 ---Forever's .toc loads.
 function Addon:SetupSpecs()
-    local specs = LibStub("LibSpecialization", true) --[[@as AddonLibSpecialization?]]
-    if not specs then return end
-    self:FollowRole(specs)
-    specs.RegisterGroup(self, function(specID, role, _, player)
+    local library = LibStub("LibSpecialization", true) --[[@as AddonLibSpecialization?]]
+    if not library then return end
+    self:FollowRole(library)
+    library.RegisterGroup(self, function(specID, role, _, player)
         local name = self.SenderName(player)
         if not name then return end
         local member = self.memberByName[name]
-        melee[name], tanks[name] = self.MELEE_SPECS[specID] or false, role == "TANK"
-        member.melee, member.tank = melee[name], tanks[name]
+        specs[name], tanks[name] = specID, role == "TANK"
+        ReadSpec(member)
+        -- Their flask and food may be of the wrong kind now.
+        self:BuffsChanged(member)
         self:FillPart()
     end)
 end

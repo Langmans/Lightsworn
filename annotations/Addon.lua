@@ -84,6 +84,7 @@
 ---@field PRIORITIES table<string, string[]>
 ---@field MELEE_PRIORITY string[]
 ---@field AURA_PRIORITY string[]
+---@field SPECS table<string, number>
 ---@field MELEE_SPECS table<number, boolean>
 ---@field Wire AddonWire
 ---@field Plan AddonPlan
@@ -314,6 +315,7 @@
 ---@field online boolean
 ---@field dead boolean
 ---@field visible boolean near enough to read
+---@field spec? number their specialization, as their addon says
 ---@field melee boolean a mana class's player who hits things
 ---@field tank boolean their specialization tanks, as their addon says
 
@@ -373,7 +375,7 @@
 ---What food is worth.
 ---@class AddonFood
 ---@field [1] number|number[] the level it asks for, or what its buff gives at each level food comes in
----@field [2]? table<string, boolean> the classes it does nothing for
+---@field [2]? table<string|number, boolean> the classes and specializations it does nothing for
 
 ---A class and a blessing.
 ---@class AddonCell: AddonCount

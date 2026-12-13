@@ -100,8 +100,10 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   at a ready check. A click in the window tells the group. The options can show it always or never.
   Food far below somebody's level doesn't count, and neither does what only helps you fish: at 60 it takes food
   of level 35 or more. Who had less is named with *(weak)*. A flask or food that does nothing for a class
-  doesn't count either, such as Supreme Power on a warrior: that is *(wrong kind)*. For a class that can go either
-  way (druid, paladin, shaman) every kind counts.
+  doesn't count either, such as Supreme Power on a warrior: that is *(wrong kind)*. On Forever
+  it goes by somebody's specialization too, when an addon of theirs tells it (Lightsworn, or another with
+  LibSpecialization): spell damage is wrong for a healer, healing for a Shadow priest. For others, and on
+  Classic Era, everything their class may want counts.
   Elixirs are left out: which ones somebody needs is theirs to say.
 - **For a raid leader of any class:** you need no paladin for this. The window shows every blessing, the other
   buffs, flasks and food in one place, and the toasts at a ready check come to you too. As leader or assistant

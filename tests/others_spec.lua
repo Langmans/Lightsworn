@@ -182,9 +182,33 @@ describe("what other classes give", function()
             local AGILITY_FOOD, NIGHTFIN = 1248420, 18194
             assert.are.equal("Wyn (wrong kind)", brings("food", "PRIEST", AGILITY_FOOD, 20))
             assert.are.equal("Wyn (wrong kind)", brings("food", "WARRIOR", NIGHTFIN))
+            assert.are.equal("Wyn (wrong kind)", brings("food", "MAGE", 470367), "healing")
             assert.are.equal("", brings("food", "PRIEST", NIGHTFIN))
             assert.are.equal("", brings("food", "ROGUE", AGILITY_FOOD, 20))
             assert.are.equal("Wyn (weak)", brings("food", "ROGUE", AGILITY_FOOD, 5))
+        end)
+
+        it("goes by their specialization once their addon told it", function()
+            local SUPREME_POWER, MADNESS, HEALING_FOOD, MAGE_FOOD = 17628, 1213897, 470367, 470361
+            local BALANCE, FERAL, RESTORATION, HOLY, SHADOW = 11328, 11347, 11340, 11615, 11622
+            ---What a box says of Wyn, before and after the specialization is known.
+            local function told(key, class, specID, spell)
+                start({}, {})
+                client:group({ { name = "Wyn", class = class } }, true)
+                client:buff("raid1", FLASK, 7200):buff("raid1", WELL_FED_55, 900):buff("raid2", spell, 900)
+                assert.are.equal("", table.concat(box(key).gap.missing))
+                client:spec("Wyn", specID)
+                return table.concat(box(key).gap.missing)
+            end
+            assert.are.equal("Wyn (wrong kind)", told("flask", "DRUID", FERAL, SUPREME_POWER))
+            assert.are.equal("Wyn (wrong kind)", told("flask", "DRUID", RESTORATION, SUPREME_POWER))
+            assert.are.equal("", told("flask", "DRUID", BALANCE, SUPREME_POWER))
+            assert.are.equal("Wyn (wrong kind)", told("flask", "DRUID", BALANCE, MADNESS))
+            assert.are.equal("", told("flask", "DRUID", FERAL, MADNESS))
+            assert.are.equal("Wyn (wrong kind)", told("food", "PRIEST", SHADOW, HEALING_FOOD))
+            assert.are.equal("", told("food", "PRIEST", HOLY, HEALING_FOOD))
+            assert.are.equal("Wyn (wrong kind)", told("food", "PRIEST", HOLY, MAGE_FOOD))
+            assert.are.same({}, client.errors)
         end)
 
         describe("of food", function()
