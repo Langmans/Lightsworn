@@ -356,6 +356,7 @@
 ---What isn't a blessing, and who in the group misses it.
 ---@class AddonGap: AddonCount
 ---@field missing string[] their short names
+---@field seen boolean somebody has it, however short it still lasts
 ---@field giver? string a player who can cast it, somebody else than you if there is one; none for a flask or food
 
 ---What another class gives everybody, or everybody brings.
@@ -391,6 +392,7 @@
 ---@field New fun(): AddonCoverage
 ---@field Build fun(coverage: AddonCoverage, plan: AddonPlan, members: AddonMember[], buffs: table<string, table<string, number>>, now: number)
 ---@field Has fun(buffs: table<string, number>?, key: string, now: number): boolean?
+---@field Tally fun(count: AddonCount, buffs: table<string, number>?, key: string, till: number): boolean?
 ---@field StatusOf fun(cell: AddonCount): string
 ---@field AuraConflict fun(plan: AddonPlan, name: string, groupOf: fun(name: string): number?): boolean
 

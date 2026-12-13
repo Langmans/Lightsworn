@@ -301,6 +301,15 @@ describe("the only paladin", function()
             assert.are.equal("kings", given("WARRIOR"), "their addon knows better")
         end)
 
+        it("sees at once that a paladin without an addon gives the only one something else", function()
+            client.units.raid3.sources = { [KINGS] = "raid2", [MIGHT] = "raid2" }
+            client:buff("raid3", KINGS, 600)
+            assert.are.equal("kings", Addon.plan.paladins[BO].assign.WARRIOR)
+            client.units.raid3.buffs[KINGS] = nil
+            client:buff("raid3", MIGHT, 600)
+            assert.are.equal("might", Addon.plan.paladins[BO].assign.WARRIOR)
+        end)
+
         it("doesn't tell the others what a paladin without an addon was seen to give", function()
             client.units.raid3.sources = { [KINGS] = "raid2" }
             client:buff("raid3", KINGS, 600):takeSent()

@@ -44,7 +44,6 @@ local foods = {
     [1225779] = 55,
     [1225780] = 55,
     [1225782] = 55,
-    [1294007] = 55,
     -- Forever's
     [1248406] = STAT, -- Stamina
     [1248420] = STAT, -- Agility
@@ -60,6 +59,7 @@ local foods = {
     [1249521] = NEVER, -- Fishing
     [1249907] = NEVER, -- Herbalism
     [1248688] = NEVER, -- faster in Westfall
+    [1294007] = NEVER, -- faster in Hyjal
     [1283082] = NEVER, -- full of boar meat
 }
 for id in pairs(foods) do

@@ -48,6 +48,25 @@ function Coverage.Has(buffs, key, now)
 end
 local Has = Coverage.Has
 
+---Adds one player who should have something to a count.
+---@param count AddonCount
+---@param buffs table<string, number>?
+---@param key string
+---@param till number until when it must last
+---@return boolean? has nil when their buffs can't be read
+function Coverage.Tally(count, buffs, key, till)
+    local has = Has(buffs, key, till)
+    count.total = count.total + 1
+    if has == nil then
+        count.unknown = count.unknown + 1
+    elseif has then
+        count.have = count.have + 1
+        local expires = buffs and buffs[key] or 0
+        if expires > 0 and (not count.expires or expires < count.expires) then count.expires = expires end
+    end
+    return has
+end
+
 ---Counts one player in one cell.
 ---@param cell AddonCell
 ---@param plan AddonPlan
@@ -66,18 +85,10 @@ local function Count(cell, plan, member, buffs, now)
     end
     if exception then cell.exceptions = cell.exceptions + 1 end
 
-    local has = Has(buffs, cell.key, now)
-    if not expected then
-        if has then cell.extra = cell.extra + 1 end
-        return
-    end
-    cell.total = cell.total + 1
-    if has == nil then
-        cell.unknown = cell.unknown + 1
-    elseif has then
-        cell.have = cell.have + 1
-        local expires = buffs and buffs[cell.key] or 0
-        if expires > 0 and (not cell.expires or expires < cell.expires) then cell.expires = expires end
+    if expected then
+        Coverage.Tally(cell, buffs, cell.key, now)
+    elseif Has(buffs, cell.key, now) then
+        cell.extra = cell.extra + 1
     end
 end
 

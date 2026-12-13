@@ -87,20 +87,21 @@ function Addon:FindSilent()
     end
 end
 
----Whether somebody of a class has a blessing.
----@param class string
+---Whether somebody else of a player's class has a blessing.
+---@param player AddonMember
 ---@param key string
 ---@return boolean
-local function ClassHas(class, key)
+local function ClassmateHas(player, key)
     for _, member in ipairs(Addon.members) do
-        local buffs = Addon.buffs[member.name]
-        if member.class == class and buffs and Addon.Coverage.Has(buffs, key, GetTime()) then return true end
+        local other = member.class == player.class and member ~= player
+        if other and Addon.Coverage.Has(Addon.buffs[member.name], key, GetTime()) then return true end
     end
     return false
 end
 
 ---Somebody has a buff from this unit: when it is a blessing a silent paladin can give it then, talent or
----not. Where nobody assigns them, it is also what they give that class, until nobody there has it.
+---not. Where nobody assigns them, it is also what they give that class, once nobody else there has the one
+---from before.
 ---@param unit string
 ---@param key string
 ---@param receiver string the unit that has it
@@ -119,7 +120,8 @@ function Addon:SeenFrom(unit, key, receiver)
     if member then
         local class = member.class
         local before = paladin.assign[class]
-        if before ~= key and not (before and ClassHas(class, before)) then
+        -- A new one takes the place of the old one on who got it.
+        if before ~= key and not (before and ClassmateHas(member, before)) then
             paladin.assign[class] = key
             changed = true
         end

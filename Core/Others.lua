@@ -25,7 +25,8 @@ local function Reset(key)
         pool[key] = gap
     end
     wipe(gap.missing)
-    gap.have, gap.total, gap.unknown, gap.expires, gap.giver = 0, 0, 0, nil, nil
+    gap.have, gap.total, gap.unknown = 0, 0, 0
+    gap.seen, gap.expires, gap.giver = false, nil, nil
     return gap
 end
 
@@ -37,20 +38,12 @@ local function Count(gap, member, now)
     local def = Addon.otherDefs[gap.key]
     if member.class == def.class and (not gap.giver or gap.giver == Addon.player) then gap.giver = member.name end
     if def.mana and Addon.NO_MANA[member.class] then return end
-    gap.total = gap.total + 1
-    local buffs = Addon.buffs[member.name]
-    local has = Addon.Coverage.Has(buffs, gap.key, now + (def.brief and 0 or Addon:Lasting(0)))
-    if has == nil then
-        gap.unknown = gap.unknown + 1
-    elseif has then
-        gap.have = gap.have + 1
-        local expires = buffs[gap.key]
-        if expires > 0 and (not gap.expires or expires < gap.expires) then gap.expires = expires end
-    else
-        local name = Addon.ShortName(member.name)
-        if def.weak and Addon.Coverage.Has(buffs, def.weak, now) then name = L.GAP_WEAK:format(name) end
-        gap.missing[#gap.missing + 1] = name
-    end
+    local Coverage, buffs = Addon.Coverage, Addon.buffs[member.name]
+    gap.seen = gap.seen or Coverage.Has(buffs, gap.key, now) == true
+    if Coverage.Tally(gap, buffs, gap.key, now + (def.brief and 0 or Addon:Lasting(0))) ~= false then return end
+    local name = Addon.ShortName(member.name)
+    if def.weak and Coverage.Has(buffs, def.weak, now) then name = L.GAP_WEAK:format(name) end
+    gap.missing[#gap.missing + 1] = name
 end
 
 ---Whether the settings want it here.
@@ -77,7 +70,7 @@ function Addon:Gaps()
             for _, member in ipairs(self.members) do
                 if member.online and not member.dead and not member.owner then Count(gap, member, now) end
             end
-            if (gap.giver or not def.class) and (gap.have > 0 or not def.rare) then
+            if (gap.giver or not def.class) and (gap.seen or not def.rare) then
                 gap.status = self.Coverage.StatusOf(gap)
                 gaps[#gaps + 1] = gap
             end

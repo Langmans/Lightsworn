@@ -3,7 +3,7 @@
 
 local FORTITUDE, PRAYER, WILD, INTELLECT = 1243, 21562, 1126, 1459
 local SPIRIT, SHADOW, FLASK = 14752, 976, 17626
-local WELL_FED, WELL_FED_55, STAMINA_FOOD, FISHING_FOOD = 19705, 1225778, 1248406, 1249521
+local WELL_FED, WELL_FED_55, STAMINA_FOOD, FISHING_FOOD, HYJAL_FOOD = 19705, 1225778, 1248406, 1249521, 1294007
 
 describe("what other classes give", function()
     local client, Addon, engine, window
@@ -90,6 +90,10 @@ describe("what other classes give", function()
         buffAll(FORTITUDE, 1800)
         finish()
         assert.is_nil(check())
+        -- Too short for everybody is still something somebody has.
+        buffAll(SPIRIT, 480)
+        finish()
+        assert.are.equal("Spirit: Aldo, Ana", check().text)
     end)
 
     describe("and what everybody brings", function()
@@ -178,6 +182,7 @@ describe("what other classes give", function()
             it("never counts what helps nobody fight", function()
                 assert.are.equal("Wyn (weak)", eats(FISHING_FOOD, 8))
                 assert.are.equal("Wyn (weak)", eats(FISHING_FOOD, 8, 10))
+                assert.are.equal("Wyn (weak)", eats(HYJAL_FOOD, 5), "only faster in Hyjal")
             end)
 
             it("counts it when the client doesn't say how strong it is", function()
