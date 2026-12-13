@@ -220,6 +220,27 @@ local function RemindOptions()
 end
 
 ---@return table
+local function SymbolOptions()
+    local args = {
+        remindSymbols = Setting({
+            type = "toggle",
+            name = L.REMIND_SYMBOLS,
+            desc = L.REMIND_SYMBOLS_DESC,
+            order = 1,
+        }),
+        symbolsLow = Setting({ type = "range", name = L.SYMBOLS_LOW, order = 2, min = 1, max = 100, step = 1 }),
+        buySymbols = Setting({
+            type = "toggle",
+            name = L.BUY_SYMBOLS,
+            desc = L.BUY_SYMBOLS_DESC,
+            order = 3,
+        }),
+        symbolsTo = Setting({ type = "range", name = L.SYMBOLS_TO, order = 4, min = 1, max = 200, step = 1 }),
+    }
+    return { type = "group", inline = true, name = L.SYMBOLS_BOX, order = 5.5, args = args }
+end
+
+---@return table
 local function GeneralOptions()
     return {
         type = "group",
@@ -237,6 +258,7 @@ local function GeneralOptions()
             answer = Setting({ type = "toggle", name = L.ANSWER, desc = L.ANSWER_DESC, order = 3, width = "full" }),
             barBox = BarOptions(),
             remindBox = RemindOptions(),
+            symbolsBox = SymbolOptions(),
             windowBox = {
                 type = "group",
                 inline = true,

@@ -1,0 +1,182 @@
+-- The Symbols of Kings: their number on the bar, the toast when there are few, and buying them
+-- (Core/Symbols.lua).
+
+local SYMBOL, WATER = 21177, 8766
+local MIGHT, GREATER_MIGHT = 19740, 25782
+
+describe("the Symbols of Kings", function()
+    local client, Addon, engine
+
+    local function start(opts)
+        opts = opts or {}
+        opts.known = opts.known or { MIGHT, GREATER_MIGHT }
+        client = NewClient(opts):login()
+        Addon = client.Addon
+        engine = LibStub("LibCheers-1.0").engine
+        client:slash("bar always"):advance(0.5)
+    end
+    local function carry(count)
+        client.symbols = count
+        client:fire("BAG_UPDATE_DELAYED"):advance(0.5)
+    end
+    ---The toast that is up and not fading.
+    local function up()
+        local entry = engine.current
+        return entry and not engine.fadeStart and entry.info or nil
+    end
+    ---Lets the toast's clock run until it is gone.
+    local function finish()
+        while engine.current do
+            engine.driver.scripts.OnUpdate(engine.driver, 1)
+        end
+    end
+    local function tooltip()
+        client:run(Addon.bar.own.rest, "OnEnter")
+        local lines = {}
+        for index, line in ipairs(client.tooltipLines) do
+            lines[index] = line[1]
+        end
+        return table.concat(lines, "\n")
+    end
+
+    before_each(function()
+        start()
+    end)
+
+    it("are counted on the bar, red when there are few", function()
+        local text = Addon.bar.own.symbols
+        carry(45)
+        assert.is_truthy(text.text:find("45", 1, true))
+        assert.is_nil(text.text:find("|cff", 1, true))
+        assert.is_truthy(tooltip():find("Symbols of Kings: 45", 1, true))
+        carry(3)
+        assert.is_truthy(text.text:find("|cffff4d4d3|r", 1, true))
+    end)
+
+    it("count for who knows only a later rank of a greater blessing", function()
+        start({ known = { MIGHT, 25916 } })
+        carry(45)
+        assert.is_truthy(Addon.bar.own.symbols.text:find("45", 1, true))
+    end)
+
+    it("are left out for who knows no greater blessing", function()
+        start({ known = { MIGHT } })
+        carry(3)
+        assert.are.equal("", Addon.bar.own.symbols.text)
+        assert.is_nil(tooltip():find("Symbols", 1, true))
+        client.resting = true
+        client:fire("PLAYER_UPDATE_RESTING"):advance(0.5)
+        assert.is_nil(up())
+    end)
+
+    it("are not needed with Reagent Economy: no count, toast or purchase, and the greater blessing casts", function()
+        start({ known = { MIGHT, GREATER_MIGHT } })
+        local member = { level = 60 }
+        carry(0)
+        assert.is_nil(Addon:CastFor("might", member, true))
+        client.known[1225503] = true
+        client:fire("SPELLS_CHANGED"):advance(0.5)
+        assert.is_truthy(Addon:CastFor("might", member, true))
+        assert.are.equal("", Addon.bar.own.symbols.text)
+        Addon.db.profile.buySymbols, client.resting = true, true
+        client:shop({ { id = SYMBOL, price = 3000 } })
+        assert.are.same({}, client.bought)
+        assert.is_nil(up())
+    end)
+
+    it("bring a toast in a town when there are few, also outside a group and on a mount", function()
+        client:slash("bar group")
+        carry(19)
+        assert.is_nil(up(), "nowhere to buy them")
+        client.resting, client.mounted = true, true
+        client:fire("PLAYER_UPDATE_RESTING"):advance(0.5)
+        assert.are.equal("Symbols of Kings: 19", up().title)
+        assert.are.equal("A reagent vendor sells them.", up().hint)
+        carry(20)
+        assert.is_nil(up())
+        finish()
+        Addon.db.profile.symbolsLow = 30
+        client:advance(65)
+        assert.are.equal("Symbols of Kings: 20", up().title)
+    end)
+
+    it("bring it not in a flight, dead, or switched off, and not every five minutes", function()
+        carry(1)
+        client.resting = true
+        client.onTaxi = true
+        client:advance(6)
+        assert.is_nil(up())
+        client.onTaxi, client.units.player.dead = false, true
+        client:advance(6)
+        assert.is_nil(up())
+        client.units.player.dead = nil
+        Addon.db.profile.remindSymbols = false
+        client:advance(6)
+        assert.is_nil(up())
+        Addon.db.profile.remindSymbols = true
+        client:advance(6)
+        assert.is_table(up())
+        finish()
+        client:advance(600)
+        assert.is_nil(up())
+    end)
+
+    for name, era in pairs({ Forever = false, Era = true }) do
+        describe("at a vendor: " .. name, function()
+            before_each(function()
+                start({ era = era })
+                Addon.db.profile.buySymbols = true
+                carry(5)
+            end)
+
+            it("are bought up to the number you set, a stack at a time", function()
+                client:shop({ { id = WATER, price = 10 }, { id = SYMBOL, price = 3000 } })
+                assert.are.same({ { 2, 20 }, { 2, 15 } }, client.bought)
+                assert.is_true(client:printedContains("Buying 35 Symbols of Kings for 105000c"))
+                assert.are.same({}, client.errors)
+            end)
+
+            it("are not bought unless you asked, nor with enough of them", function()
+                Addon.db.profile.buySymbols = false
+                client:shop({ { id = SYMBOL, price = 3000 } })
+                assert.are.same({}, client.bought)
+                Addon.db.profile.buySymbols = true
+                carry(40)
+                client:shop({ { id = SYMBOL, price = 3000 } })
+                assert.are.same({}, client.bought)
+            end)
+
+            it("are bought as far as your gold and the vendor's stock go", function()
+                client.money = 10000
+                client:shop({ { id = SYMBOL, price = 3000 } })
+                assert.are.same({ { 1, 3 } }, client.bought)
+                client.money = 1000000
+                client:shop({ { id = SYMBOL, price = 15000, stackCount = 5, stock = 2 } })
+                assert.are.same({ { 1, 10 } }, client.bought)
+                client.money = 100
+                client:shop({ { id = SYMBOL, price = 3000 } })
+                assert.are.same({}, client.bought)
+            end)
+
+            it("are bought only for gold, and by who can use them", function()
+                client:shop({ { id = WATER, price = 10 } })
+                client:shop({ { id = SYMBOL, price = 0, tokens = true } })
+                client:shop({ { id = SYMBOL, price = 3000, locked = true } })
+                client:shop({ { id = SYMBOL, price = 3000, unloaded = true } })
+                assert.are.same({}, client.bought)
+                client.known[GREATER_MIGHT] = nil
+                client:shop({ { id = SYMBOL, price = 3000 } })
+                assert.are.same({}, client.bought)
+            end)
+        end)
+    end
+
+    it("are nothing to who is no paladin", function()
+        start({ class = "MAGE" })
+        client.resting = true
+        client:shop({ { id = SYMBOL, price = 3000 } })
+        assert.are.same({}, client.bought)
+        assert.are.equal("", Addon.bar.own.symbols.text)
+        assert.are.same({}, client.errors)
+    end)
+end)

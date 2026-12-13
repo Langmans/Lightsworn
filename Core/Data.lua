@@ -155,8 +155,9 @@ for key, def in pairs(Addon.auraDefs) do
     end
 end
 
--- The item a greater blessing costs.
+-- The item a greater blessing costs, and Forever's Legacy talent that makes it free.
 Addon.SYMBOL_OF_KINGS = 21177
+Addon.REAGENT_ECONOMY = 1225503
 
 -- What each class gets first, second and so on from the automatic assignment. Warriors get no
 -- Salvation: the tank would lose its threat.

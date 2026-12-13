@@ -149,6 +149,8 @@
     <g transform="translate(3,3)">
       <use href="#devotion" transform="scale(0.75)"/><use href="#good"/><use href="#mine"/>
       <use href="#fury" x="20"/><use href="#mine" x="20"/>
+      <!-- His Symbols of Kings -->
+      <circle cx="115" cy="9" r="4.500" fill="#c9a13a" stroke="#7a5a14"/><text class="white" x="121" y="13">45</text>
     </g>
     <g transform="translate(3,23)">
       <use href="#warrior"/><use href="#squares"/>

@@ -69,10 +69,6 @@ function Addon:OnSpellsChanged()
     self:QueueRefresh()
 end
 
-function Addon:ReadSymbols()
-    if self.me then self.me.symbols = C_Item.GetItemCount(self.SYMBOL_OF_KINGS) end
-end
-
 ---The plan, with you in it when you are a paladin. Your assignments are the saved tables themselves.
 function Addon:SetupPlan()
     self.player = self.FullName("player") or UNKNOWNOBJECT
@@ -85,8 +81,6 @@ function Addon:SetupPlan()
     me.free = self.db.profile.freeAssign
     self.me = me
     self:ReadSpells()
-    self:ReadSymbols()
-    self:RegisterEvent("BAG_UPDATE_DELAYED", "ReadSymbols")
 end
 
 ---A spell as the cast wants it, with its rank when it has one.
@@ -101,7 +95,7 @@ function Addon.CastName(id)
 end
 
 ---What to cast to give a player a blessing: the highest rank their level allows, or with `greater`
----the greater blessing, which needs a Symbol of Kings. nil when you can't.
+---the greater blessing, when you can pay for it. nil when you can't.
 ---@param key string
 ---@param member AddonMember|AddonStranger
 ---@param greater boolean?
@@ -111,8 +105,7 @@ function Addon:CastFor(key, member, greater)
     local def = self.blessingDefs[key]
     local ids = greater and def.greater or def.ranks
     local levels = greater and def.greaterLevels or def.levels --[[@as number[] ]]
-    local me = self.me --[[@as AddonPaladin]]
-    if greater and me.symbols == 0 then return nil end
+    if greater and not self:CanPayGreater() then return nil end
     for rank = #ids, 1, -1 do
         -- A level the client doesn't show is below 1.
         local allowed = member.level < 1 or member.level >= levels[rank] - LEVELS_BELOW

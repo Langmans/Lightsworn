@@ -93,6 +93,10 @@ local DEFAULTS = {
         remindAura = true,
         remindFury = true,
         remindBless = true,
+        remindSymbols = true,
+        symbolsLow = 20,
+        buySymbols = false,
+        symbolsTo = 40,
         toast = {},
     },
     char = { assign = {}, overrides = {}, picks = { assign = {}, players = {}, lent = {} } },
@@ -129,6 +133,7 @@ end
 
 function Addon:OnEnable()
     self:SetupPlan()
+    self:SetupSymbols()
     self:SetupComm()
     self:SetupAsk()
     self:SetupSpecs()

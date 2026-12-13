@@ -118,8 +118,8 @@ local function AddOwnState(state, expires)
     GameTooltip:AddLine(text, 1, 1, 1)
 end
 
----The squares above the classes: your own aura and Righteous Fury, with its time left beside it. The
----rest of that row opens the window.
+---The squares above the classes: your own aura and Righteous Fury, with its time left beside it, and the
+---number of your symbols. The rest of that row opens the window.
 ---@param bar Frame
 ---@return AddonOwnRow
 local function NewOwnRow(bar)
@@ -153,8 +153,11 @@ local function NewOwnRow(bar)
     rest:SetScript("OnClick", function()
         Addon:ToggleWindow()
     end)
+    own.symbols = Skin.Text(bar)
     rest:SetScript("OnEnter", function()
         Addon.OpenTooltip(rest, Addon.NAME)
+        local symbols = Addon:Symbols()
+        if symbols then GameTooltip:AddLine(L.SYMBOLS:format(symbols), 1, 1, 1) end
         Addon.AddHint(L.OWN_REST_HINT)
         GameTooltip:Show()
         UpdateHandle()
@@ -181,7 +184,17 @@ local function NewOwnRow(bar)
         Addon:StrangerClicked(button, down)
     end)
     social:Hide()
+    own.symbols:SetPoint("RIGHT", social, "LEFT", -2, 0)
     return own
+end
+
+---The symbols you carry beside their icon, the number red when it is few; nothing when you use none.
+---@return string
+local function SymbolText()
+    local symbols = Addon:Symbols()
+    if not symbols then return "" end
+    local text = Addon:SymbolsLow() and "|T%s:10|t|cffff4d4d%d|r" or "|T%s:10|t%d"
+    return text:format(C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS), symbols)
 end
 
 ---@param bar AddonBar
@@ -294,6 +307,7 @@ local function Colour(bar)
     local fury, expires = Addon:OwnStatus("fury", Addon:WantsFury())
     Paint(own.fury, fury, true)
     own.label:SetText(expires and own.fury.frame:IsShown() and Addon.TimeLeft(expires) or "")
+    own.symbols:SetText(SymbolText())
     for index = 1, bar.count do
         local row = bar.rows[index]
         -- Gone when the class left during combat.

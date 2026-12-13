@@ -60,6 +60,7 @@
 ---@field auras table<string, string>
 ---@field blessingBySpell table<number, string>
 ---@field SYMBOL_OF_KINGS number
+---@field REAGENT_ECONOMY number
 ---@field PRIORITIES table<string, string[]>
 ---@field MELEE_PRIORITY string[]
 ---@field AURA_PRIORITY string[]
@@ -80,6 +81,10 @@
 ---@field FullName fun(unit: string): string?
 ---@field ReadRoster fun(self: Addon)
 ---@field ReadStates fun(self: Addon)
+---@field CanPayGreater fun(self: Addon): boolean
+---@field UsesSymbols fun(self: Addon): boolean
+---@field Symbols fun(self: Addon): number?
+---@field SymbolsLow fun(self: Addon): boolean
 ---@field IsOnlyPaladin fun(self: Addon): boolean
 ---@field FillPart fun(self: Addon)
 ---@field NotePicks fun(self: Addon, byGroup: boolean)
@@ -256,6 +261,8 @@
 ---@field setting string its switch in the profile
 ---@field Due fun(): boolean
 ---@field Fill fun(toast: LibCheersToast) gives the toast its title, text and icon
+---@field inTown? boolean it comes in a town or inn, the others outside
+---@field again? number seconds until its toast comes again, when not as for the others
 ---@field at? number when its toast last came
 ---@field solved boolean it was not due at some time since
 
@@ -339,6 +346,7 @@
 ---@field aura AddonSquare
 ---@field fury AddonSquare
 ---@field label FontString Righteous Fury's time left
+---@field symbols FontString how many Symbols of Kings you carry
 ---@field rest Button the empty part of the row, to open the window with
 ---@field social AddonSquare for somebody outside the group, shown when there is one
 
@@ -429,6 +437,10 @@
 ---@field remindAura boolean
 ---@field remindFury boolean
 ---@field remindBless boolean
+---@field remindSymbols boolean
+---@field symbolsLow number fewer Symbols of Kings than this is few
+---@field buySymbols boolean
+---@field symbolsTo number how many to carry after a vendor
 ---@field toast LibCheersSettings
 
 ---What you chose as the only paladin of a group; false is nothing, until you leave it.

@@ -366,7 +366,62 @@ function NewClient(opts)
             assert(id == 21177, "only Symbols of Kings are counted")
             return client.symbols
         end,
+        GetItemIconByID = function(id)
+            return 130000 + id
+        end,
     }
+    -- A vendor: client.merchant lists what it sells, { id, price, stackCount?, stock?, tokens?, locked?,
+    -- unloaded? }.
+    -- client.bought: every purchase, { index, quantity }. The classic clients give an item as
+    -- GetMerchantItemInfo's returns, Forever as a table.
+    client.merchant, client.bought, client.money = {}, {}, 1000000
+    function GetMoney()
+        return client.money
+    end
+    function GetMoneyString(copper)
+        return copper .. "c"
+    end
+    function GetMerchantNumItems()
+        return #client.merchant
+    end
+    function GetMerchantItemID(index)
+        return client.merchant[index].id
+    end
+    function GetMerchantItemMaxStack()
+        return 20
+    end
+    GetMerchantItemInfo = opts.era
+            and function(index)
+                local item = client.merchant[index]
+                if item.unloaded then return nil end
+                local stack, stock = item.stackCount or 1, item.stock or -1
+                return "Item", 133000, item.price, stack, stock, not item.locked, true, item.tokens or false
+            end
+        or nil
+    C_MerchantFrame = not opts.era
+            and {
+                GetItemInfo = function(index)
+                    local item = client.merchant[index]
+                    if item.unloaded then return nil end
+                    return {
+                        price = item.price,
+                        stackCount = item.stackCount or 1,
+                        numAvailable = item.stock or -1,
+                        isPurchasable = not item.locked,
+                        hasExtendedCost = item.tokens or false,
+                    }
+                end,
+            }
+        or nil
+    function BuyMerchantItem(index, quantity)
+        client.bought[#client.bought + 1] = { index, quantity }
+    end
+    ---Opens a vendor who sells this.
+    function client:shop(items)
+        self.merchant, self.bought = items, {}
+        self:fire("MERCHANT_SHOW")
+        return self:advance(0.5)
+    end
     -- The talent frame's API, on Era only: the talents given in the first of the three trees, one
     -- talent in each of the others.
     GetNumTalentTabs, GetNumTalents, GetTalentInfo = nil, nil, nil

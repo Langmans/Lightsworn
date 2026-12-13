@@ -12,5 +12,6 @@
 - A bar with the same matrix as squares that cast, and a key for the most urgent blessing.
 - Works together with PallyPower and Benediction in the same group.
 - Toasts that remind you of your aura, Righteous Fury and your blessings, in a look you choose.
+- Your Symbols of Kings on the bar, a toast in town when there are few, and buying them at a vendor if you want.
 - ElvUI's look when ElvUI is loaded.
 - WoW: Forever and Classic Era.

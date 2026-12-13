@@ -11,6 +11,7 @@
     <Script file="Buffs.lua"/>
     <Script file="Own.lua"/>
     <Script file="Spells.lua"/>
+    <Script file="Symbols.lua"/>
     <Script file="Comm.lua"/>
     <Script file="Social.lua"/>
     <Script file="Remind.lua"/>

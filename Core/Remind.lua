@@ -1,8 +1,9 @@
 local _, ns = ...
 
 -- Toasts (LibCheers) for what is yours to cast and is missing or runs out: your aura, Righteous Fury,
--- your blessings. A toast says it and names the key; casting stays yours. Looked at on every refresh,
--- so it makes no tables until there is something to say.
+-- your blessings; and for what you need to buy, the Symbols of Kings. A toast says it and names the
+-- key; casting stays yours. Looked at on every refresh, so it makes no tables until there is something
+-- to say.
 
 ---@type Addon
 local Addon = ns
@@ -11,6 +12,7 @@ local L = Addon.L
 local PREFIX = "remind:" -- of the toasts' keys
 local AGAIN = 300 -- seconds until a toast for the same thing comes again
 local AGAIN_SOLVED = 60 -- the same once it was solved in between: people come and go
+local AGAIN_TOWN = 1800 -- the same for what you buy in a town: not while you are there anyway
 local LOW = 60 -- seconds left at which a blessing is worth casting again
 local MOST_NAMES = 5
 
@@ -100,6 +102,23 @@ local reminders = {
             toast.icon = Addon.GiftIcon(Addon.blessingDefs[needed])
         end,
     },
+    {
+        key = PREFIX .. "symbols",
+        setting = "remindSymbols",
+        solved = true,
+        again = AGAIN_TOWN,
+        inTown = true,
+        Due = function()
+            return Addon:SymbolsLow()
+        end,
+        ---@param toast LibCheersToast
+        Fill = function(toast)
+            local me = Addon.me --[[@as AddonPaladin]]
+            toast.title = L.SYMBOLS:format(me.symbols)
+            toast.icon = C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS)
+            toast.hint = L.SYMBOLS_HINT
+        end,
+    },
 }
 
 ---Shows a reminder's toast, with the key that casts, or where to click without one.
@@ -112,29 +131,24 @@ local function Show(reminder)
     toasts:Show(toast)
 end
 
----Whether this is a moment to be reminded: where the bar is for, and you could cast.
----@return boolean
-local function Awake()
-    return Addon:BarInUse()
-        and not (
-            InCombatLockdown()
-            or UnitIsDeadOrGhost("player")
-            or IsResting()
-            or IsMounted()
-            or UnitOnTaxi("player")
-        )
-end
-
----Shows what is needed and takes away what no longer is.
+---Shows what is needed and takes away what no longer is. What you cast is said where the bar is for
+---and you could cast it, what you buy in a town or inn.
 function Addon:Remind()
-    local awake, now = Awake(), GetTime()
+    local now = GetTime()
+    local busy = InCombatLockdown() or UnitIsDeadOrGhost("player") or UnitOnTaxi("player")
+    local inTown = not busy and IsResting()
+    local afield = not busy and not inTown and not IsMounted() and self:BarInUse()
     for _, reminder in ipairs(reminders) do
+        local awake = afield
+        if reminder.inTown then awake = inTown end
         if not awake or not self.db.profile[reminder.setting] then
             toasts:Drop(reminder.key)
         elseif not reminder.Due() then
             reminder.solved = true
             toasts:Drop(reminder.key)
-        elseif not reminder.at or now - reminder.at >= (reminder.solved and AGAIN_SOLVED or AGAIN) then
+        elseif
+            not reminder.at or now - reminder.at >= (reminder.solved and AGAIN_SOLVED or reminder.again or AGAIN)
+        then
             reminder.at, reminder.solved = now, false
             Show(reminder)
         end

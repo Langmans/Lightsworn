@@ -137,6 +137,8 @@
       <use href="#devotion" transform="scale(0.75)"/><rect class="good" x="1" y="1" width="16" height="16"/><rect class="mine" width="18" height="18"/>
       <use href="#fury" x="20"/><rect class="good" x="21" y="1" width="16" height="16"/><rect class="mine" x="20" width="18" height="18"/>
       <text class="white" x="42" y="13">24m</text>
+      <!-- His Symbols of Kings -->
+      <circle cx="75" cy="9" r="4.500" fill="#c9a13a" stroke="#7a5a14"/><text class="white" x="81" y="13">45</text>
     </g>
     <g transform="translate(3,35)">
       <use href="#warrior"/><use href="#squares"/>
