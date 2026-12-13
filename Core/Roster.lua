@@ -152,7 +152,12 @@ function Addon:ReadRoster()
 
     local was = inGroup
     inGroup = IsInGroup()
-    if inGroup and not was then self:Soon("Greet", JOIN_DELAY) end
+    local freed = self:UpdateFree()
+    if inGroup and not was then
+        self:Soon("Greet", JOIN_DELAY)
+    elseif inGroup and freed then
+        self:SendStatus()
+    end
 end
 
 ---Looks again at what changes without a roster event.

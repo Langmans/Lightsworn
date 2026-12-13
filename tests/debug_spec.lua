@@ -50,6 +50,8 @@ describe("the debug log", function()
         assertLogged("WARN~in~not in the group: Zed: REQ")
         client:receive("Bo Lee", "WHAT")
         assertLogged("WARN~in~not understood: Bo Lee: WHAT")
+        client.Addon.db.profile.freeMode = "never"
+        client.Addon:ApplySettings()
         client:receive("Bo Lee", "ASSIGN Aldo Dawn 1 2")
         assertLogged("WARN~in~not allowed: Bo Lee: ASSIGN Aldo Dawn 1 2")
     end)

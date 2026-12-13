@@ -47,6 +47,10 @@ function Addon.Yes(value)
     return Addon.Readable(value) and value == true
 end
 
+-- When anyone in the group may change your assignments: in a party, always, or never.
+Addon.FREE_MODE_ORDER = { "party", "always", "never" }
+Addon.freeModes = Addon.SelfKeyed(Addon.FREE_MODE_ORDER)
+
 -- When the bar shows: always, in a group, or never.
 Addon.BAR_MODE_ORDER = { "always", "group", "never" }
 Addon.barModes = Addon.SelfKeyed(Addon.BAR_MODE_ORDER)
@@ -70,7 +74,7 @@ Addon.messages = {
 -- The saved data: the settings per profile, your own assignments per character, the setups for all.
 local DEFAULTS = {
     profile = {
-        freeAssign = false,
+        freeMode = Addon.freeModes.party,
         soloAssign = true,
         -- single: on Era the plain blessing is over in five minutes.
         wishes = { first = {}, never = {}, single = not Addon.isEra },

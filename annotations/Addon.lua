@@ -126,6 +126,9 @@
 ---@field TellPart fun(self: Addon, name: string, target: string)
 ---@field OnChat fun(self: Addon, event: string, text: string, sender: string)
 ---@field SetupAsk fun(self: Addon)
+---@field FREE_MODE_ORDER string[]
+---@field freeModes table<string, string>
+---@field UpdateFree fun(self: Addon): boolean
 ---@field SendStatus fun(self: Addon)
 ---@field AnnounceChanges fun(self: Addon)
 ---@field CanEdit fun(self: Addon, name: string): boolean
@@ -434,7 +437,7 @@
 ---@field y? number
 
 ---@class AddonProfile
----@field freeAssign boolean
+---@field freeMode string an Addon.freeModes value: when anyone may change your assignments
 ---@field soloAssign boolean the only paladin of a group is assigned everything by itself
 ---@field wishes AddonWishes
 ---@field answer boolean a paladin who says !bless hears their part

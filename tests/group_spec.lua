@@ -2,7 +2,8 @@
 -- own spells (Core/Spells.lua), talking to PallyPower (Core/Comm.lua) and editing (Core/Edit.lua).
 
 local ME = "Aldo Dawn"
-local STATUS = "FREEASSIGN NO | SYMCOUNT 10 | COOLDOWNS:n:n:n:n"
+local STATUS = "FREEASSIGN YES | SYMCOUNT 10 | COOLDOWNS:n:n:n:n"
+local STATUS_NOT_FREE = "FREEASSIGN NO | SYMCOUNT 10 | COOLDOWNS:n:n:n:n"
 
 local function bo(fields)
     local member = { name = "Bo", surname = "Lee", class = "PALADIN" }
@@ -38,6 +39,31 @@ describe("talking to the group", function()
         assert.are.same({ "SELF 101010nnnnnn@nnnnnnnnn", "ASELF 10nnnnnnnnnnnn@0", STATUS, "REQ" }, client:takeSent())
         client:group({ bo(), war() })
         assert.are.same({}, client:takeSent(), "still the same group")
+    end)
+
+    it("has free assign on in a party, not in a raid or a group the game made, and says so", function()
+        client:group({ bo() }):takeSent()
+        client:receive("Bo Lee", "ASSIGN Aldo Dawn 1 2")
+        assert.are.equal("might", Addon.me.assign.WARRIOR, "Bo is no leader")
+        client:group({ bo() }, true):advance(1)
+        assert.are.same({ STATUS_NOT_FREE }, client:takeSent())
+        client:receive("Bo Lee", "ASSIGN Aldo Dawn 1 1")
+        assert.are.equal("might", Addon.me.assign.WARRIOR)
+        client:group({ bo() }):advance(1)
+        assert.are.same({ STATUS }, client:takeSent())
+        client.instanceGroup = true
+        client:fire("GROUP_ROSTER_UPDATE"):advance(1)
+        assert.are.same({ STATUS_NOT_FREE }, client:takeSent())
+    end)
+
+    it("has free assign on always, or never, when the settings say so", function()
+        Addon.db.profile.freeMode = "always"
+        client:group({ bo() }, true)
+        assert.are.equal(STATUS, client:takeSent()[3])
+        client = NewClient():login()
+        client.Addon.db.profile.freeMode = "never"
+        client:group({ bo() })
+        assert.are.equal(STATUS_NOT_FREE, client:takeSent()[3])
     end)
 
     it("uses the group's own channel", function()
@@ -86,6 +112,7 @@ describe("talking to the group", function()
     end)
 
     it("takes an edit of your row from the leader and keeps it for the next session", function()
+        Addon.db.profile.freeMode = "never"
         client.units.player.leader = false
         client:group({ bo({ leader = true }), war() })
         client:receive("Wyn", "ASSIGN Aldo Dawn 1 3")

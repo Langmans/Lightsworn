@@ -61,11 +61,7 @@ end
 
 ---Puts the settings into effect, after a change or another profile.
 function Addon:ApplySettings()
-    local me = self.me
-    if me and me.free ~= self.db.profile.freeAssign then
-        me.free = self.db.profile.freeAssign
-        self:SendStatus()
-    end
+    if self:UpdateFree() then self:SendStatus() end
     self.AutoAssign.wishes = self.db.profile.wishes
     self:FillPart()
     self:PlaceWindow()
@@ -260,18 +256,24 @@ end
 
 ---@return table
 local function GeneralOptions()
+    ---@type table<string, string>
+    local freeModes = {}
+    for _, mode in ipairs(Addon.FREE_MODE_ORDER) do
+        freeModes[mode] = L["FREE_MODE_" .. mode:upper()]
+    end
     return {
         type = "group",
         name = L.GENERAL,
         order = 1,
         args = {
             desc = { type = "description", name = L.GENERAL_DESC, order = 1 },
-            freeAssign = Setting({
-                type = "toggle",
+            freeMode = Setting({
+                type = "select",
                 name = L.FREE_ASSIGN,
                 desc = L.FREE_ASSIGN_DESC,
                 order = 2,
-                width = "full",
+                values = freeModes,
+                sorting = Addon.FREE_MODE_ORDER,
             }),
             single = {
                 type = "toggle",

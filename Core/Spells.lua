@@ -78,7 +78,6 @@ function Addon:SetupPlan()
     local saved = self.db.char
     local me = self.plan:Paladin(self.player)
     me.assign, me.overrides, me.aura = saved.assign, saved.overrides, saved.aura
-    me.free = self.db.profile.freeAssign
     self.me = me
     self:ReadSpells()
 end

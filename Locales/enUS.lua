@@ -155,7 +155,11 @@ L.SINGLE_DESC =
 L.ANSWER = "Answer !bless"
 L.ANSWER_DESC =
     "A paladin of your group who says !bless, in a whisper to you or in the group's chat, gets their part whispered back. In the group's chat only one of you answers: the leader first."
-L.FREE_ASSIGN_DESC ="Anyone in the group may change your assignments, not only its leader and assistants."
+L.FREE_ASSIGN_DESC =
+    "When anyone in the group may change your assignments, not only its leader and assistants. In a party: not in a raid, nor in a group the game made."
+L.FREE_MODE_PARTY = "In a party"
+L.FREE_MODE_ALWAYS = "Always"
+L.FREE_MODE_NEVER = "Never"
 L.BAR = "Bar"
 L.BAR_MODE = "Show the bar"
 L.BAR_MODE_ALWAYS = "Always"

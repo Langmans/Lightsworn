@@ -69,7 +69,22 @@ function Addon:SendOverrides(name, overrides)
     end
 end
 
----Tells the group your free assign setting and your symbols.
+---Puts free assign on or off, as the settings say for the group you are in. Not in a party the game
+---made: those in it are strangers.
+---@return boolean changed
+function Addon:UpdateFree()
+    local me = self.me
+    if not me then return false end
+    ---@type string
+    local mode = self.db.profile.freeMode
+    local party = IsInGroup() and not IsInRaid() and not IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
+    local free = mode == self.freeModes.always or mode == self.freeModes.party and party
+    if free == me.free then return false end
+    me.free = free
+    return true
+end
+
+---Tells the group whether your free assign is on, and your symbols.
 function Addon:SendStatus()
     local me = self.me --[[@as AddonPaladin]]
     self:Send(Wire.Status(me.free, me.symbols))
