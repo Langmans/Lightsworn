@@ -522,10 +522,10 @@ end
 
 ---Whether the bar should show. Hidden outside a group, it still comes up for who gave you something.
 ---@return boolean
-local function Wanted()
-    if Addon.bar.touring or Addon:BarInUse() then return true end
-    if Addon.db.profile.bar == barModes.never or not Addon.me then return false end
-    return Addon.stranger ~= nil and Addon.stranger.till ~= nil
+function Addon:BarWanted()
+    if self.bar.touring or self:BarInUse() then return true end
+    if self.db.profile.bar == barModes.never or not self.me then return false end
+    return self.stranger ~= nil and self.stranger.till ~= nil
 end
 
 ---Shows the bar and its handle for the tour, whatever the settings say, or no longer. At once, with what
@@ -541,7 +541,7 @@ function Addon:UpdateBar()
     if not InCombatLockdown() then
         if not bar.placed then Place(bar) end
         LayOut(bar)
-        bar.frame:SetShown(Wanted())
+        bar.frame:SetShown(self:BarWanted())
     end
     Colour(bar)
     if ShowHovered then ShowHovered() end
@@ -588,7 +588,7 @@ local function UseDragging(bar)
         -- Until after the fight: it could not follow another target.
         Addon.stranger = nil
         bar.own.social.frame:Hide()
-        bar.frame:SetShown(Wanted())
+        bar.frame:SetShown(Addon:BarWanted())
         bar.calm = false
         UpdateFade(false)
         Addon.GiveKeysBack()

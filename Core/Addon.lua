@@ -88,6 +88,7 @@ local DEFAULTS = {
         barFade = false,
         borrow = Addon.borrowModes.never,
         borrowInTown = false,
+        borrowSocial = false,
         glow = true,
         elvui = true,
         windowScale = 1,

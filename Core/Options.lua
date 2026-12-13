@@ -125,6 +125,12 @@ local function KeyOption()
     }
 end
 
+---Whether only the key casts what is needed most.
+---@return boolean
+local function BorrowsNothing()
+    return Addon.db.profile.borrow == Addon.borrowModes.never
+end
+
 ---@return table
 local function BarOptions()
     ---@type table<string, string>
@@ -189,9 +195,15 @@ local function BarOptions()
             desc = L.BORROW_IN_TOWN_DESC,
             order = 1.7,
             width = "double",
-            disabled = function()
-                return Addon.db.profile.borrow == Addon.borrowModes.never
-            end,
+            disabled = BorrowsNothing,
+        }),
+        borrowSocial = Setting({
+            type = "toggle",
+            name = L.BORROW_SOCIAL,
+            desc = L.BORROW_SOCIAL_DESC,
+            order = 1.8,
+            width = "double",
+            disabled = BorrowsNothing,
         }),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
         barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),

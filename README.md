@@ -72,7 +72,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 
   If you choose so, the scroll wheel or the jump key casts it too, out of combat and only while something is
   needed: not on a mount or while you eat or drink, and in a town or inn only with an option of its own. The
-  wheel zooms as well; the jump key casts first and jumps on the next press.
+  wheel zooms as well; the jump key casts first and jumps on the next press. Another option has
+  them bless who is offered one outside your group too, after your own.
 
 - **Reminders:** a toast when your aura or Righteous Fury is off, or when players miss a blessing of yours
   (or have less than a minute left), with their names and your key. It comes where the bar is shown, out
@@ -123,7 +124,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; blessings for single players; answering !bless; when the bar shows, the key that casts what is needed most, what else casts it and whether in a town too, the bar's glow, fading out, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; blessings for single players; answering !bless; when the bar shows, the key that casts what is needed most, what else casts it and whether in a town and outside your group too, the bar's glow, fading out, lock, button size, scale, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the reminders, the minutes left at a ready check, their look, an example and their place; when Symbols of Kings are few and how many to buy; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 
 **Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as

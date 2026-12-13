@@ -1,7 +1,7 @@
 -- The scroll wheel and the jump key that cast what is needed most (UI/Borrow.lua).
 
 local ME = "Aldo Dawn"
-local MIGHT, DEVOTION, DRINK = 19740, 465, 430
+local MIGHT, DEVOTION, DRINK, FORTITUDE = 19740, 465, 430, 1243
 
 describe("a borrowed key", function()
     local client, Addon, player
@@ -26,6 +26,23 @@ describe("a borrowed key", function()
     end
     local function press(key)
         client:press(key):advance(0.1)
+    end
+    ---The spell of yours goes off.
+    local function land()
+        client:fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", MIGHT):advance(3)
+    end
+    local function stranger(name, fields)
+        local member = { name = name, surname = "Far", class = "WARRIOR", level = 60 }
+        for key, value in pairs(fields or {}) do
+            member[key] = value
+        end
+        return member
+    end
+    ---Whom the wheel blesses now: a unit, a macro, or nil when it only zooms.
+    local function onWheel()
+        local click = client.overrides.MOUSEWHEELUP
+        local attributes = click and _G[click.name].attributes
+        return attributes and (attributes.type == "macro" and attributes.macrotext or attributes.unit)
     end
 
     it("is none of yours until you choose it", function()
@@ -109,6 +126,77 @@ describe("a borrowed key", function()
         client.mounted = true
         client:fire("PLAYER_MOUNT_DISPLAY_CHANGED"):advance(0.5)
         assert.are.equal("JUMP", does("SPACE"))
+    end)
+
+    it("leaves who is outside the group to the bar until you choose it", function()
+        start("wheel")
+        client:buff("player", MIGHT, 300)
+        client:target(stranger("Wyn"))
+        assert.is_not_nil(Addon.stranger)
+        assert.is_nil(onWheel())
+    end)
+
+    local function startSocial()
+        start("wheel")
+        Addon.db.profile.borrowSocial = true
+        Addon:ApplySettings()
+    end
+
+    it("blesses who is offered one outside the group, after your own", function()
+        startSocial()
+        client:target(stranger("Wyn"))
+        assert.are.equal("player", onWheel())
+        client:buff("player", MIGHT, 300):advance(1)
+        assert.are.equal("target", onWheel())
+        assert.are.equal("Blessing of Might", does("MOUSEWHEELUP"))
+        press("MOUSEWHEELUP")
+        land()
+        assert.is_nil(Addon.stranger, "passed over: they have one now")
+        assert.is_nil(onWheel())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("leaves who is too far or would flag you for PvP", function()
+        startSocial()
+        client:buff("player", MIGHT, 300)
+        client:target(stranger("Wyn", { far = true }))
+        assert.is_not_nil(Addon.stranger)
+        assert.is_nil(onWheel())
+        client:target(stranger("Wyn", { pvp = true }))
+        assert.is_true(Addon.stranger.flags)
+        assert.is_nil(onWheel())
+    end)
+
+    it("tries somebody outside the group once in a while, not at every turn", function()
+        startSocial()
+        client:buff("player", MIGHT, 300)
+        client:target(stranger("Wyn"))
+        press("MOUSEWHEELUP")
+        client:advance(5)
+        assert.is_not_nil(Addon.stranger, "it did not land")
+        assert.is_nil(onWheel())
+        client:target(stranger("Xan"))
+        assert.are.equal("target", onWheel(), "somebody else")
+        client:target(stranger("Wyn")):advance(40)
+        assert.are.equal("target", onWheel())
+    end)
+
+    it("gives back to who buffed you, also where the bar only came up for them", function()
+        startSocial()
+        Addon.db.profile.bar = "group"
+        Addon:ApplySettings()
+        client:buff("player", MIGHT, 300):advance(1)
+        client.units.nameplate1 = stranger("Wyn")
+        player.sources = { [FORTITUDE] = "nameplate1" }
+        client:buff("player", FORTITUDE, 1800):advance(1)
+        assert.is_truthy(onWheel():find("Wyn", 1, true))
+        client.resting = true
+        Addon:Refresh()
+        assert.is_nil(onWheel(), "in a town")
+        client.resting = nil
+        client:target(stranger("Wyn")):advance(1)
+        assert.are.equal("target", onWheel())
+        client:buff("target", MIGHT, 300):advance(1)
     end)
 
     it("is given back when you press it just before the fight", function()
