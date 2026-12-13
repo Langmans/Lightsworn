@@ -218,7 +218,7 @@ function NewClient(opts)
         return "Human", "Human", 1
     end
     function UnitFactionGroup()
-        return "Alliance", "Alliance"
+        return client.faction or "Alliance", client.faction or "Alliance"
     end
     function UnitIsConnected(token)
         return unitOf(token) ~= nil and not unitOf(token).offline

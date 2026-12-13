@@ -149,15 +149,24 @@ local function NewOwnRow(bar)
     local rest = CreateFrame("Button", nil, bar) --[[@as Button]]
     rest:SetPoint("TOPLEFT", own.fury.frame, "TOPRIGHT", GAP, 0)
     rest:SetPoint("TOPRIGHT", -PAD, -PAD)
-    rest:RegisterForClicks("RightButtonUp")
-    rest:SetScript("OnClick", function()
-        Addon:ToggleWindow()
+    rest:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    ---@param _ Frame
+    ---@param button string
+    rest:SetScript("OnClick", function(_, button)
+        if button == "LeftButton" then
+            Addon:GoToSymbols()
+        else
+            Addon:ToggleWindow()
+        end
     end)
     own.symbols = Skin.Text(bar)
     rest:SetScript("OnEnter", function()
         Addon.OpenTooltip(rest, Addon.NAME)
         local symbols = Addon:Symbols()
-        if symbols then GameTooltip:AddLine(L.SYMBOLS:format(symbols), 1, 1, 1) end
+        if symbols then
+            GameTooltip:AddLine(L.SYMBOLS:format(symbols), 1, 1, 1)
+            Addon.AddHint(L.OWN_SYMBOLS_HINT)
+        end
         Addon.AddHint(L.OWN_REST_HINT)
         GameTooltip:Show()
         UpdateHandle()

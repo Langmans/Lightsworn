@@ -1,7 +1,7 @@
 local _, ns = ...
 
--- The Symbols of Kings, one for every greater blessing: how many you carry, whether that is few, and
--- buying them at a vendor up to a number you set.
+-- The Symbols of Kings, one for every greater blessing: how many you carry, whether that is few, the way
+-- to a vendor (Data\), and buying them there up to a number you set.
 
 ---@type Addon
 local Addon = ns
@@ -90,6 +90,20 @@ function Addon:BuySymbols()
             return
         end
     end
+end
+
+---Shows the way to the nearest vendor who sells them to your faction, in the route or waypoint addon you
+---have. Nothing for who uses none.
+function Addon:GoToSymbols()
+    if not self:UsesSymbols() then return end
+    local side = UnitFactionGroup("player")
+    ---@type LibGoTherePoint[]
+    local spots = {}
+    for _, vendor in ipairs(self.SYMBOL_VENDORS) do
+        if not vendor.side or vendor.side == side then spots[#spots + 1] = vendor end
+    end
+    local goThere = LibStub("LibGoThere-1.0") --[[@as LibGoThere]]
+    goThere:NavigateNearest(self.NAME, spots)
 end
 
 function Addon:SetupSymbols()

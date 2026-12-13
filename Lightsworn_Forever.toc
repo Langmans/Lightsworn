@@ -14,6 +14,7 @@ embeds.xml
 Libs\LibSpecialization\LibSpecialization.lua
 Locales\enUS.lua
 Core\Core.xml
+Data\Forever\SymbolVendors.lua
 UI\UI.xml
 #@debug@
 Core\Dev.lua

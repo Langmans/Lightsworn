@@ -596,7 +596,7 @@ describe("the bar", function()
 
     it("a right-click beside your aura and Righteous Fury opens the window, and its tooltip says so", function()
         local rest = bar.own.rest
-        assert.are.same({ "RightButtonUp" }, rest.clicks)
+        assert.are.same({ "LeftButtonUp", "RightButtonUp" }, rest.clicks)
         client:run(rest, "OnEnter")
         assert.is_true(tooltipHas(client, "Right-click: open the window"))
         client:run(rest, "OnLeave"):run(rest, "OnClick", "RightButton")

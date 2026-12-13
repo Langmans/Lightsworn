@@ -148,7 +148,10 @@ local reminders = {
             local me = Addon.me --[[@as AddonPaladin]]
             toast.title = L.SYMBOLS:format(me.symbols)
             toast.icon = C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS)
-            toast.hint = L.SYMBOLS_HINT
+            toast.text, toast.hint = L.SYMBOLS_WHERE, L.SYMBOLS_HINT
+            toast.OnClick = function()
+                Addon:GoToSymbols()
+            end
         end,
     },
 }

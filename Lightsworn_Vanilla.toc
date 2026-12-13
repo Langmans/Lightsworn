@@ -13,6 +13,7 @@
 embeds.xml
 Locales\enUS.lua
 Core\Core.xml
+Data\Era\SymbolVendors.lua
 UI\UI.xml
 #@debug@
 Core\Dev.lua

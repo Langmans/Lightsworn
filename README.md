@@ -71,7 +71,10 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **Symbols of Kings:** once you know a greater blessing, the bar's top row counts them, red when you have
   fewer than 20 (an option). In a town or inn a toast says so too. Switch on "Buy them at a vendor" and it
   fills you up to the number you set whenever you open a vendor who sells them, as far as your gold goes,
-  with a line in the chat; it is off at first. With Forever's Legacy talent Reagent Economy you need none:
+  with a line in the chat; it is off at first. A click on the toast, or a left-click on the count, shows
+  the way to the nearest vendor of your faction, in the route or waypoint addon you have
+  ([LibGoThere](https://github.com/Langmans/LibGoThere-1.0) knows Shortest Path Forever, Polestar, TomTom
+  and others; without one the game's own pin, or on Classic Era the zone and coordinates in the chat). With Forever's Legacy talent Reagent Economy you need none:
   the count and the toast stay away, and the bar casts greater blessings without them.
 - **ElvUI:** with ElvUI loaded, everything takes ElvUI's look.
 
@@ -148,7 +151,8 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Coverage.lua` | the matrix's data |
 | `Core\AutoAssign.lua` | the automatic assignment |
 | `Core\Roster.lua`, `Buffs.lua`, `Spells.lua` | the group, its blessings, your own spells |
-| `Core\Symbols.lua` | the Symbols of Kings: how many, whether that is few, buying them |
+| `Core\Symbols.lua` | the Symbols of Kings: how many, whether that is few, the way to a vendor, buying them |
+| `Data\<client>\SymbolVendors.lua` | who sells them, and where |
 | `Core\Own.lua` | your own aura and Righteous Fury: on, wanted, due; whether you tank |
 | `Core\Comm.lua` | talking to the group |
 | `Core\Edit.lua` | changes made here: checked, made, sent |

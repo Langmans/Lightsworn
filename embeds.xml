@@ -15,5 +15,6 @@
     <Include file="Libs\LibAboutPanel-2.0\lib.xml"/>
     <Script file="Libs\LibButtonGlow-1.0\LibButtonGlow-1.0.lua"/>
     <Include file="Libs\LibCheers-1.0\lib.xml"/>
+    <Include file="Libs\LibGoThere-1.0\lib.xml"/>
     <!-- LibSpecialization is for Forever only: its .toc names it. -->
 </Ui>

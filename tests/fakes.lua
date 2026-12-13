@@ -30,6 +30,16 @@ FAKE_LIBS = {
             end
         end,
     },
+    -- client.wentTo: { owner, spots } of the last way asked for.
+    ["LibGoThere-1.0"] = {
+        name = "LibGoThere-1.0",
+        make = function(client, lib)
+            function lib:NavigateNearest(owner, points)
+                client.wentTo = { owner, points }
+                return "waypoint", 1
+            end
+        end,
+    },
     -- client.minimap: the button's data object, and whether it is hidden.
     ["LibDBIcon-1.0"] = {
         name = "LibDBIcon-1.0",

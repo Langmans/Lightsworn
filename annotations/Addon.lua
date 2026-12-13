@@ -93,6 +93,8 @@
 ---@field UsesSymbols fun(self: Addon): boolean
 ---@field Symbols fun(self: Addon): number?
 ---@field SymbolsLow fun(self: Addon): boolean
+---@field SYMBOL_VENDORS AddonVendor[]
+---@field GoToSymbols fun(self: Addon)
 ---@field IsOnlyPaladin fun(self: Addon): boolean
 ---@field FillPart fun(self: Addon)
 ---@field NotePicks fun(self: Addon, byGroup: boolean)
@@ -263,6 +265,10 @@
 ---@field visible boolean near enough to read
 ---@field melee boolean a mana class's player who hits things
 ---@field tank boolean their specialization tanks, as their addon says
+
+---A vendor and their spot.
+---@class AddonVendor: LibGoTherePoint
+---@field side? string the one faction they serve
 
 ---Something of yours a toast reminds of.
 ---@class AddonReminder

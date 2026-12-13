@@ -72,6 +72,10 @@ externals:
   Libs/LibCheers-1.0:
     url: https://github.com/Langmans/LibCheers-1.0.git
     commit: d616efd36f707a0d76dc1b40082ce28bad67a429
+  # The way to a vendor of Symbols of Kings; our own library, the commit of its MINOR 3.
+  Libs/LibGoThere-1.0:
+    url: https://github.com/Langmans/LibGoThere-1.0.git
+    commit: b7b9d34a98ce19e3e0851f31324c362f98affc6b
   # Forever only: the group's specializations.
   Libs/LibSpecialization:
     url: https://github.com/BigWigsMods/LibSpecialization.git

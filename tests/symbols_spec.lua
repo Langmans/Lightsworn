@@ -91,7 +91,8 @@ describe("the Symbols of Kings", function()
         client.resting, client.mounted = true, true
         client:fire("PLAYER_UPDATE_RESTING"):advance(0.5)
         assert.are.equal("Symbols of Kings: 19", up().title)
-        assert.are.equal("A reagent vendor sells them.", up().hint)
+        assert.are.equal("A reagent vendor sells them.", up().text)
+        assert.are.equal("Click: the way to the nearest one.", up().hint)
         carry(20)
         assert.is_nil(up())
         finish()
@@ -119,6 +120,60 @@ describe("the Symbols of Kings", function()
         finish()
         client:advance(600)
         assert.is_nil(up())
+    end)
+
+    describe("the way to a vendor", function()
+        ---The names of the vendors the way was asked to.
+        local function names()
+            local byName = {}
+            for _, spot in ipairs(client.wentTo[2]) do
+                byName[spot[4]] = true
+            end
+            return byName
+        end
+
+        it("is shown at a click on the toast", function()
+            client.resting = true
+            carry(3)
+            assert.is_nil(client.wentTo)
+            up().OnClick()
+            assert.are.equal("Lightsworn", client.wentTo[1])
+            assert.is_true(names()["Owen Vaughn"])
+        end)
+
+        it("is shown at a left-click on the bar's count, which says so", function()
+            carry(45)
+            assert.is_truthy(tooltip():find("Left-click: the way to the nearest vendor of Symbols of Kings.", 1, true))
+            client:run(Addon.bar.own.rest, "OnClick", "LeftButton")
+            assert.is_table(client.wentTo)
+            assert.is_nil(Addon.window and Addon.window.frame:IsShown() or nil)
+        end)
+
+        it("is not for who uses no symbols", function()
+            start({ known = { MIGHT } })
+            assert.is_nil(tooltip():find("Left-click", 1, true))
+            client:run(Addon.bar.own.rest, "OnClick", "LeftButton")
+            assert.is_nil(client.wentTo)
+        end)
+
+        it("goes to your faction's vendors and the neutral ones", function()
+            client.faction = "Horde"
+            client:run(Addon.bar.own.rest, "OnClick", "LeftButton")
+            assert.is_true(names()["Horthus"])
+            assert.is_true(names()["Vi'el"])
+            assert.is_nil(names()["Owen Vaughn"])
+        end)
+
+        for name, era in pairs({ Forever = false, Era = true }) do
+            it("knows spots on the map: " .. name, function()
+                start({ era = era })
+                client:run(Addon.bar.own.rest, "OnClick", "LeftButton")
+                assert.is_true(#client.wentTo[2] >= 10)
+                for _, spot in ipairs(client.wentTo[2]) do
+                    assert.is_true(spot[1] > 0 and spot[2] > 0 and spot[2] < 1 and spot[3] > 0 and spot[3] < 1, spot[4])
+                end
+            end)
+        end
     end)
 
     for name, era in pairs({ Forever = false, Era = true }) do
