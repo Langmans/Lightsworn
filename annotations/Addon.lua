@@ -171,6 +171,7 @@
 ---@field SetClassIcon fun(texture: Texture, class: string)
 ---@field BlessingName fun(key: string): string
 ---@field GiftIcon fun(gift: AddonGift): string|number|nil
+---@field WithIcon fun(icon: string|number|nil, text: string): string
 ---@field AuraName fun(key: string): string
 ---@field ShortName fun(name: string): string
 ---@field PaladinColor fun(name: string): number[]

@@ -22,13 +22,6 @@ local function Line(text, icon)
     return { text = text, icon = icon }
 end
 
----An icon the size of the text.
----@param icon string|number|nil
----@return string
-local function Inline(icon)
-    return ("|T%s:14:14:0:0:64:64:5:59:5:59|t"):format(icon or 134400)
-end
-
 ---A class's icon and name, in its colour.
 ---@param class string
 ---@return string
@@ -59,7 +52,7 @@ local function Blessings(order)
     for _, key in ipairs(order) do
         local def = Addon.blessingDefs[key]
         if def and not def.optional then
-            parts[#parts + 1] = Inline(Addon.GiftIcon(def)) .. " " .. Addon.BlessingName(key)
+            parts[#parts + 1] = Addon.WithIcon(Addon.GiftIcon(def), Addon.BlessingName(key))
         end
     end
     return table.concat(parts, "  ")

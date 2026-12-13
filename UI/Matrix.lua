@@ -253,7 +253,7 @@ local function OpenAuraMenu(chip)
         if not Addon:CanEdit(name) then return end
         for _, aura in ipairs(Addon.AURA_ORDER) do
             if paladin.auras[aura] then
-                root:CreateRadio(Addon.AuraName(aura), function()
+                root:CreateRadio(Addon.WithIcon(Addon.GiftIcon(Addon.auraDefs[aura]), Addon.AuraName(aura)), function()
                     return paladin.aura == aura
                 end, function()
                     Addon:SetAura(name, aura)
@@ -269,9 +269,11 @@ local function OpenAuraMenu(chip)
 end
 
 ---A tooltip line for a spell a paladin knows.
+---@param gift AddonGift
 ---@param label string
 ---@param spell AddonKnown
-local function AddSpell(label, spell)
+local function AddSpell(gift, label, spell)
+    label = Addon.WithIcon(Addon.GiftIcon(gift), label)
     GameTooltip:AddDoubleLine(label, Addon.RankText(spell), 1, 1, 1, 0.8, 0.8, 0.8)
 end
 
@@ -282,14 +284,15 @@ local function ShowChipTooltip(chip)
     Addon.OpenTooltip(chip.frame, chip.name)
     for _, key in ipairs(Addon.BLESSING_ORDER) do
         local spell = paladin.known[key]
-        if spell then AddSpell(Addon.BlessingName(key), spell) end
+        if spell then AddSpell(Addon.blessingDefs[key], Addon.BlessingName(key), spell) end
     end
     for _, key in ipairs(Addon.AURA_ORDER) do
         local spell = paladin.auras[key]
-        if spell then AddSpell(Addon.AuraName(key), spell) end
+        if spell then AddSpell(Addon.auraDefs[key], Addon.AuraName(key), spell) end
     end
     if paladin.heard then
-        GameTooltip:AddLine(L.SYMBOLS:format(paladin.symbols), 1, 1, 1)
+        local icon = C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS)
+        GameTooltip:AddLine(Addon.WithIcon(icon, L.SYMBOLS:format(paladin.symbols)), 1, 1, 1)
     else
         GameTooltip:AddLine(L.NO_ADDON_DESC, 1, 1, 1, true)
     end

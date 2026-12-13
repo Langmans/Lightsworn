@@ -215,6 +215,20 @@ describe("the window", function()
         assert.is_nil(Addon.plan.paladins[BO].aura)
     end)
 
+    it("has an icon before what a paladin knows, in the tooltip and in the menu of auras", function()
+        local chip = window.chips[2]
+        local function icon(gift)
+            return "|T" .. Addon.GiftIcon(gift) .. ":"
+        end
+        client:run(chip.frame, "OnEnter")
+        assert.is_true(tooltipHas(client, icon(Addon.blessingDefs.might), "rank 7, improved +5"))
+        assert.is_true(tooltipHas(client, icon(Addon.auraDefs.devotion), "rank 7"))
+        assert.is_true(tooltipHas(client, "|T" .. C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS) .. ":"))
+        client:run(chip.frame, "OnClick", "LeftButton")
+        assert.are.equal(1, (client.menu[2].text:find(icon(Addon.auraDefs.devotion), 1, true)))
+        assert.are.equal("None", client.menu[#client.menu].text)
+    end)
+
     it("shows two paladins holding the same aura, and one you may not change", function()
         Addon:SetAura(ME, "devotion")
         client:advance(0.5)

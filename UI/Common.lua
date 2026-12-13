@@ -76,6 +76,14 @@ function Addon.GiftIcon(gift)
     return (C_Spell.GetSpellTexture(gift.ranks[1]))
 end
 
+---A text with an icon of its own height before it.
+---@param icon string|number|nil
+---@param text string
+---@return string
+function Addon.WithIcon(icon, text)
+    return ("|T%s:14:14:0:0:64:64:5:59:5:59|t %s"):format(icon or 134400, text)
+end
+
 ---An aura's own name.
 ---@param key string
 ---@return string

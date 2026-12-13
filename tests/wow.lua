@@ -1180,10 +1180,10 @@ function NewClient(opts)
         return self:advance(0.5)
     end
 
-    ---Picks the entry of the open menu with this text.
+    ---Picks the entry of the open menu with this text, with or without an icon before it.
     function client:pick(text, child)
         for _, entry in ipairs(self.menu) do
-            if entry.text == text then
+            if entry.text:gsub("^|T.-|t ", "") == text then
                 for _, sub in ipairs(child and entry or {}) do
                     if sub.text == child then entry = sub end
                 end
