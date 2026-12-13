@@ -296,6 +296,13 @@ client only assumes.
 A copy straight from the repository has a *Dev screenshots* switch in its options: the first time each
 kind of moment happens it says so in chat and takes one screenshot.
 
+### Translations
+
+A file per language in `Locales/`; German so far, English for the rest. `enUS.lua` says above each string where it
+shows and what its placeholders hold. `tests/locales_spec.lua` checks that a translation has every string, with the same
+placeholders in the same order. For another language: copy `deDE.lua`, change the language in its `NewLocale`, and add it
+to both `.toc` files and to the list in the spec. What other players read in the chat is in the language of who sends it.
+
 ### Renaming
 
 Every name the game or another addon sees comes from the folder's name. A rename is: the folder, the two

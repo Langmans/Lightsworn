@@ -162,7 +162,7 @@ function NewClient(opts)
     WOW_PROJECT_MAINLINE, WOW_PROJECT_CLASSIC, WOW_PROJECT_CAMELOT = 1, 2, 18
     WOW_PROJECT_ID = opts.era and WOW_PROJECT_CLASSIC or WOW_PROJECT_CAMELOT
     function GetLocale()
-        return "enUS"
+        return opts.locale or "enUS"
     end
     function GetTime()
         return client.time

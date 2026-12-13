@@ -12,6 +12,7 @@
 
 embeds.xml
 Locales\enUS.lua
+Locales\deDE.lua
 Core\Core.xml
 Data\Era\SymbolVendors.lua
 UI\UI.xml

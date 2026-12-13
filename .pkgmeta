@@ -71,7 +71,7 @@ externals:
   # The reminders' toasts; our own library; the tag is its MINOR.
   Libs/LibCheers-1.0:
     url: https://github.com/Langmans/LibCheers-1.0.git
-    tag: 2
+    tag: 3
   # The way to a vendor of Symbols of Kings; our own library; the tag is its MINOR.
   Libs/LibGoThere-1.0:
     url: https://github.com/Langmans/LibGoThere-1.0.git

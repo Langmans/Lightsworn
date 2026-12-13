@@ -13,6 +13,7 @@
 embeds.xml
 Libs\LibSpecialization\LibSpecialization.lua
 Locales\enUS.lua
+Locales\deDE.lua
 Core\Core.xml
 Data\Forever\SymbolVendors.lua
 UI\UI.xml
