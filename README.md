@@ -100,13 +100,16 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   at a ready check. A click in the window tells the group. The options can show it always or never.
   Food far below somebody's level doesn't count: at 60 it takes food of level 35 or more, and an option sets how
   many levels below is fine. Who had less is named with *(weak)*, and the tooltip says what they had, such as
-  *Stamina, level 15*, and what yours is. A flask or food that does nothing for a class doesn't count either, such as Supreme Power on a
-  warrior, or what only helps you fish: that is *(wrong kind)*. It goes by somebody's specialization too, when an
-  addon of theirs tells it: spell damage is wrong for a healer, healing for a Shadow priest. On Forever that is
+  *Stamina, level 15*, and what yours is. A flask or food that does nothing for a class doesn't count either, such
+  as Supreme Power on a warrior, or what only helps you fish: that is *(wrong kind)*. It goes by somebody's
+  specialization too, when an addon of theirs tells it: spell damage is wrong for a healer, healing for a Shadow priest. On Forever that is
   Lightsworn, or another with LibSpecialization. On Classic Era you both need an addon with LibClassicInspector,
   such as TacoTip. For others everything their class may want counts. What each flask and food is worth comes from
   [LibWellFed](https://github.com/Langmans/LibWellFed-1.0).
   Elixirs are left out: which ones somebody needs is theirs to say.
+
+  ![The line of other buffs under the matrix in a raid of five: Fortitude and Mark of the Wild in green, Arcane Intellect in red, Flask 4/5 and Food 2/5 in yellow; and the tooltip of Food: Bo has not eaten, Wyn's is weak with Stamina of level 15, Ana's is the wrong kind with Fishing, yours is Stamina of level 45](media/supplies.svg)
+
 - **For a raid leader of any class:** you need no paladin for this. The window shows every blessing, the other
   buffs, flasks and food in one place, and the toasts at a ready check come to you too. As leader or assistant
   you also hand out the blessings. The bar and the options only a paladin has any use for stay away.
