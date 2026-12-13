@@ -69,9 +69,9 @@
 
   <!-- What they do, each beside its row -->
   <g transform="translate(604,52)">
-    <text class="noteHead" y="80">Assign by itself</text>
-    <text class="note" y="95">Without another paladin you give every</text>
-    <text class="note" y="109">class its best; your own choices stay.</text>
+    <text class="noteHead" y="80">Fill in my own row by itself</text>
+    <text class="note" y="95">As the only paladin, and in battlegrounds</text>
+    <text class="note" y="109">and finder groups. Your choices stay.</text>
 
     <text class="noteHead" y="150">First blessing per class</text>
     <text class="note" y="165">What a class gets first. Choosing here</text>
