@@ -7,7 +7,7 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local QUIET = 2 -- seconds without a change
+local QUIET = 5 -- seconds without a change
 local JOINING = 10 -- seconds in which a new group tells you what it already had
 
 -- Paladin -> their part as it was before the changes, and who changes it.

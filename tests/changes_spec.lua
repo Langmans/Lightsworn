@@ -21,7 +21,7 @@ describe("somebody else's changes", function()
     end
     ---The lines in the chat once it is quiet, without the addon's name.
     local function told()
-        client:advance(5)
+        client:advance(6)
         local lines = {}
         for _, line in ipairs(client.printed) do
             lines[#lines + 1] = line:gsub("^.-|r: ", "")
@@ -45,6 +45,16 @@ describe("somebody else's changes", function()
         from("Bo Lee", "CLEAR")
         assert.are.same({ "Bo changed your part: nothing to Warrior, Rogue; no aura" }, told())
         assert.are.same({}, client.errors)
+    end)
+
+    it("make one line when they come seconds apart", function()
+        start()
+        for class = 1, 2 do
+            from("Bo Lee", ("ASSIGN Aldo Dawn %d 2"):format(class))
+            client:advance(4)
+            assert.are.same({}, client.printed)
+        end
+        assert.are.same({ "Bo changed your part: Might to Warrior, Rogue" }, told())
     end)
 
     it("for single players are told too", function()
