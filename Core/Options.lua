@@ -66,6 +66,21 @@ local function Setting(option)
     return option
 end
 
+---A Setting that is a dropdown of modes.
+---@param modes string[] in their order
+---@param prefix string of their texts: L.<prefix>_<MODE>
+---@param option table an AceConfig option without type, values, get and set
+---@return table
+local function Choice(modes, prefix, option)
+    ---@type table<string, string>
+    local values = {}
+    for _, mode in ipairs(modes) do
+        values[mode] = L[prefix .. "_" .. mode:upper()]
+    end
+    option.type, option.values, option.sorting = "select", values, modes
+    return Setting(option)
+end
+
 ---A button that shows how things work. The options' own window makes room for it.
 ---@param name string
 ---@param order number
@@ -151,64 +166,25 @@ end
 ---The bar's page: when and where it shows, what it casts, and its look.
 ---@return table
 local function BarOptions()
-    ---@type table<string, string>
-    local modes = {}
-    for _, mode in ipairs(Addon.BAR_MODE_ORDER) do
-        modes[mode] = L["BAR_MODE_" .. mode:upper()]
-    end
-    ---@type table<string, string>
-    local styles = {}
-    for _, style in ipairs(Addon.BAR_STYLE_ORDER) do
-        styles[style] = L["BAR_STYLE_" .. style:upper()]
-    end
-    ---@type table<string, string>
-    local grows = {}
-    for _, mode in ipairs(Addon.GROW_MODE_ORDER) do
-        grows[mode] = L["GROW_MODE_" .. mode:upper()]
-    end
-    ---@type table<string, string>
-    local borrows = {}
-    for _, mode in ipairs(Addon.BORROW_MODE_ORDER) do
-        borrows[mode] = L["BORROW_MODE_" .. mode:upper()]
-    end
-    ---@type table<string, string>
-    local furyModes = {}
-    for _, mode in ipairs(Addon.FURY_MODE_ORDER) do
-        furyModes[mode] = L["FURY_MODE_" .. mode:upper()]
-    end
-    ---@type table<string, string>
-    local social = {}
-    for _, mode in ipairs(Addon.SOCIAL_MODE_ORDER) do
-        social[mode] = L["SOCIAL_MODE_" .. mode:upper()]
-    end
     local cast = {
-        social = Setting({
-            type = "select",
+        social = Choice(Addon.SOCIAL_MODE_ORDER, "SOCIAL_MODE", {
             name = L.SOCIAL_MODE,
             desc = L.SOCIAL_MODE_DESC,
             order = 10,
             width = "double",
-            values = social,
-            sorting = Addon.SOCIAL_MODE_ORDER,
         }),
-        furyMode = Setting({
-            type = "select",
+        furyMode = Choice(Addon.FURY_MODE_ORDER, "FURY_MODE", {
             name = L.FURY_MODE,
             desc = L.FURY_MODE_DESC,
             order = 9,
-            values = furyModes,
-            sorting = Addon.FURY_MODE_ORDER,
         }),
         glow = Setting({ type = "toggle", name = L.GLOW, desc = L.GLOW_DESC, order = 2, width = "double" }),
         key = KeyOption(),
-        borrow = Setting({
-            type = "select",
+        borrow = Choice(Addon.BORROW_MODE_ORDER, "BORROW_MODE", {
             name = L.BORROW_MODE,
             desc = L.BORROW_MODE_DESC,
             order = 1.6,
             width = "double",
-            values = borrows,
-            sorting = Addon.BORROW_MODE_ORDER,
         }),
         borrowInTown = Setting({
             type = "toggle",
@@ -237,33 +213,21 @@ local function BarOptions()
         }),
     }
     local show = {
-        bar = Setting({
-            type = "select",
-            name = L.BAR_MODE,
-            order = 1,
-            values = modes,
-            sorting = Addon.BAR_MODE_ORDER,
-        }),
+        bar = Choice(Addon.BAR_MODE_ORDER, "BAR_MODE", { name = L.BAR_MODE, order = 1 }),
         barMine = Setting({ type = "toggle", name = L.BAR_MINE, desc = L.BAR_MINE_DESC, order = 2.4, width = "double" }),
-        barGrow = Setting({
-            type = "select",
-            name = L.BAR_GROW,
-            desc = L.BAR_GROW_DESC,
-            order = 1.1,
-            values = grows,
-            sorting = Addon.GROW_MODE_ORDER,
-        }),
+        barGrow = Choice(
+            Addon.GROW_MODE_ORDER,
+            "GROW_MODE",
+            { name = L.BAR_GROW, desc = L.BAR_GROW_DESC, order = 1.1 }
+        ),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
         barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
     }
     local look = {
-        barStyle = Setting({
-            type = "select",
+        barStyle = Choice(Addon.BAR_STYLE_ORDER, "BAR_STYLE", {
             name = L.BAR_STYLE,
             desc = L.BAR_STYLE_DESC,
             order = 2.6,
-            values = styles,
-            sorting = Addon.BAR_STYLE_ORDER,
         }),
         barAlpha = Setting({
             type = "range",
@@ -458,30 +422,17 @@ end
 
 ---@return table
 local function GeneralOptions()
-    ---@type table<string, string>
-    local freeModes = {}
-    for _, mode in ipairs(Addon.FREE_MODE_ORDER) do
-        freeModes[mode] = L["FREE_MODE_" .. mode:upper()]
-    end
-    ---@type table<string, string>
-    local supplyModes = {}
-    for _, mode in ipairs(Addon.SUPPLY_MODE_ORDER) do
-        supplyModes[mode] = L["SUPPLY_MODE_" .. mode:upper()]
-    end
     return {
         type = "group",
         name = L.GENERAL,
         order = 1,
         args = {
             desc = { type = "description", name = L.GENERAL_DESC, order = 1 },
-            freeMode = Setting({
-                type = "select",
+            freeMode = Choice(Addon.FREE_MODE_ORDER, "FREE_MODE", {
                 name = L.FREE_ASSIGN,
                 desc = L.FREE_ASSIGN_DESC,
                 order = 2,
                 hidden = NoPaladin,
-                values = freeModes,
-                sorting = Addon.FREE_MODE_ORDER,
             }),
             single = {
                 type = "toggle",
@@ -509,13 +460,10 @@ local function GeneralOptions()
                 hidden = NoPaladin,
             }),
             others = Setting({ type = "toggle", name = L.OTHERS, desc = L.OTHERS_DESC, order = 3.2, width = "full" }),
-            supplies = Setting({
-                type = "select",
+            supplies = Choice(Addon.SUPPLY_MODE_ORDER, "SUPPLY_MODE", {
                 name = L.SUPPLIES,
                 desc = L.SUPPLIES_DESC,
                 order = 3.3,
-                values = supplyModes,
-                sorting = Addon.SUPPLY_MODE_ORDER,
             }),
             elvui = LookOption(),
             windowBox = Box(L.WINDOW, 6, {

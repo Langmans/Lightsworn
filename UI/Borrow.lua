@@ -55,8 +55,8 @@ function Addon.GiveKeysBack()
     ClearOverrideBindings(button)
 end
 
----Who is offered a blessing outside the group, if you want that and the key can give it: in range as far as the game
----tells, not at the price of a PvP flag, and not just tried.
+---Who is offered a blessing outside the group, if you want that and the key can give it: in range as
+---far as the game tells, not at the price of a PvP flag, and not just tried.
 ---@return AddonStranger?
 local function Reachable()
     local stranger = Addon.stranger

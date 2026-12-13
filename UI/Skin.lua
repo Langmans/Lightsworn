@@ -1,9 +1,8 @@
 local _, ns = ...
 
--- The look of every frame of the addon: plain dark panels, or ElvUI's own when it is loaded and the options
--- want it (its
--- Toolkit puts SetTemplate, FontTemplate and SetTexCoords on every frame, its Skins module draws
--- buttons). ElvUI is in the .toc's OptionalDeps, so it has loaded before this file. The status and
+-- The look of every frame of the addon: plain dark panels, or ElvUI's own when it is loaded and the
+-- options want it (its Toolkit puts SetTemplate, FontTemplate and SetTexCoords on every frame, its Skins
+-- module draws buttons). ElvUI is in the .toc's OptionalDeps, so it has loaded before this file. The status and
 -- paladin colours are the addon's own in both.
 
 ---@type Addon

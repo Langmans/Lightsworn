@@ -1,8 +1,8 @@
 local _, ns = ...
 
 -- A blessing for somebody outside the group: who just gave you something, your target, focus and who
--- those target, or whoever is near with a nameplate. The game hides the buffs this reads in combat, and lets no addon change a
--- casting button then, so it is for out of combat only.
+-- those target, or whoever is near with a nameplate. The game hides the buffs this reads in combat, and
+-- lets no addon change a casting button then, so it is for out of combat only.
 
 ---@type Addon
 local Addon = ns
