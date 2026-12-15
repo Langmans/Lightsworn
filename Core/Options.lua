@@ -523,31 +523,41 @@ local function Wishes()
     return Addon.db.profile.wishes --[[@as AddonWishes]]
 end
 
----Which look the frames get. They keep the one they were made with, so a change reloads the interface.
+---Whether the frames take ElvUI's look, or EllesmereUI's. They keep the one they were made with, so a change
+---reloads the interface.
+---@param key "elvui"|"ellesmere" the setting, the toasts' skins of that UI starting with it too
+---@param global string the UI's global, there when it is loaded
+---@param order number
 ---@return table
-local function LookOption()
+local function LookOption(key, global, order)
+    local prefix = key:upper()
     local option = Setting({
         type = "toggle",
-        name = L.ELVUI,
-        desc = L.ELVUI_DESC,
-        order = 3.5,
+        name = L[prefix],
+        desc = L[prefix .. "_DESC"],
+        order = order,
         width = "full",
         confirm = true,
         confirmText = L.ELVUI_RELOAD,
         ---@return boolean
         hidden = function()
-            return type(ElvUI) ~= "table"
+            local ui = _G[global] --[[@as table?]]
+            return type(ui) ~= "table"
+        end,
+        ---@return boolean
+        disabled = function()
+            return key == "ellesmere" and Addon.db.profile.elvui == true and type(ElvUI) == "table"
         end,
     })
     ---@param _ table AceConfig's info
     ---@param value boolean
     option.set = function(_, value)
-        Addon.db.profile.elvui = value
-        -- The toasts have a choice of their own, which is ElvUI's while nobody made one.
+        Addon.db.profile[key] = value
+        -- The toasts have a choice of their own, which is this UI's while nobody made one.
         local toast = Addon.toasts.Settings()
         if value then
             if toast.skin == "card" then toast.skin = nil end
-        elseif (toast.skin or "elvui"):find("^elvui") then
+        elseif (toast.skin or key):find("^" .. key) then
             toast.skin = "card"
         end
         ReloadUI()
@@ -684,7 +694,8 @@ local function GeneralOptions()
                     return Addon.db.profile.supplies == Addon.supplyModes.never
                 end,
             }),
-            elvui = LookOption(),
+            elvui = LookOption("elvui", "ElvUI", 3.5),
+            ellesmere = LookOption("ellesmere", "EllesmereUI", 3.51),
             windowBox = Box(L.WINDOW, 6, {
                 windowScale = Setting({
                     type = "range",

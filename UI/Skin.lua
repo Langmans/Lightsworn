@@ -2,8 +2,9 @@ local _, ns = ...
 
 -- The look of every frame of the addon: plain dark panels, or ElvUI's own when it is loaded and the
 -- options want it (its Toolkit puts SetTemplate, FontTemplate and SetTexCoords on every frame, its Skins
--- module draws buttons). ElvUI is in the .toc's OptionalDeps, so it has loaded before this file. The status and
--- paladin colours are the addon's own in both.
+-- module draws buttons), else EllesmereUI's (its global font, and its 1-pixel border, which it draws
+-- pixel-perfect at any UI scale, on the dark panel). Both are in the .toc's OptionalDeps, so they have loaded
+-- before this file. The status and paladin colours are the addon's own in all three.
 
 ---@type Addon
 local Addon = ns
@@ -15,18 +16,47 @@ Skin.ART = "Interface\\AddOns\\" .. Addon.NAME .. "\\Art\\"
 
 local FONT_SIZE = 11
 local BACKDROP = { bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 }
+-- Under EllesmereUI's own border.
+local FILL = { bgFile = "Interface\\Buttons\\WHITE8X8" }
 local GOLD, BLACK = { 1, 0.82, 0 }, { 0, 0, 0 }
 
 -- ElvUI's engine while its look is used.
 ---@type ElvUIEngine?
 local E
+-- EllesmereUI while its look is used, and the borders it drew, by frame.
+---@type EllesmereUIApi?
+local EUI
+---@type table<Frame, AddonEllesmereBorder>
+local borders = setmetatable({}, { __mode = "k" })
 
 ---Settles the look, before the first frame is made. It stays until the interface reloads: a frame keeps
 ---what it was made with.
 function Skin.Setup()
-    local wanted = Addon.db.profile.elvui and type(ElvUI) == "table"
-    E = wanted and (ElvUI --[[@as ElvUIEngine[] ]])[1] or nil
+    local profile = Addon.db.profile
+    E = nil
+    if profile.elvui and type(ElvUI) == "table" then
+        E = (ElvUI --[[@as ElvUIEngine[] ]])[1]
+    end
+    EUI = nil
+    local ellesmere = EllesmereUI --[[@as EllesmereUIApi?]]
+    if not E and profile.ellesmere and type(ellesmere) == "table" and ellesmere.MakeBorder then EUI = ellesmere end
     Skin.plain = E == nil
+end
+
+---Gives a frame EllesmereUI's border in a colour: drawn the first time, coloured after.
+---@param frame Frame
+---@param r number
+---@param g number
+---@param b number
+---@param a number
+local function EllesmereBorder(frame, r, g, b, a)
+    local border = borders[frame]
+    if border then
+        border:SetColor(r, g, b, a)
+    else
+        local MakeBorder = (EUI --[[@as EllesmereUIApi]]).MakeBorder --[[@as AddonMakeBorder]]
+        borders[frame] = MakeBorder(frame, r, g, b, a)
+    end
 end
 
 ---Four dots in a square in the middle of a handle, in ElvUI's value colour or gold: here it can be dragged.
@@ -58,7 +88,8 @@ function Skin.Panel(frame, alpha)
         return
     end
     local panel = frame --[[@as BackdropTemplate]]
-    panel:SetBackdrop(alpha ~= 0 and BACKDROP or nil)
+    if EUI then EllesmereBorder(frame, 0, 0, 0, alpha == 0 and 0 or 1) end
+    panel:SetBackdrop(alpha ~= 0 and (EUI and FILL or BACKDROP) or nil)
     if alpha == 0 then return end
     panel:SetBackdropColor(0.05, 0.05, 0.05, alpha or 0.9)
     panel:SetBackdropBorderColor(0, 0, 0, 1)
@@ -72,7 +103,8 @@ function Skin.Box(frame)
         return
     end
     local box = frame --[[@as BackdropTemplate]]
-    box:SetBackdrop(BACKDROP)
+    if EUI then EllesmereBorder(frame, 0, 0, 0, 1) end
+    box:SetBackdrop(EUI and FILL or BACKDROP)
     box:SetBackdropColor(0.12, 0.12, 0.12, 0.9)
     box:SetBackdropBorderColor(0, 0, 0, 1)
 end
@@ -82,6 +114,11 @@ end
 ---@param gold boolean
 function Skin.Border(frame, gold)
     local color = gold and GOLD or E and E.media.bordercolor or BLACK
+    local border = borders[frame]
+    if border then
+        border:SetColor(color[1], color[2], color[3], 1)
+        return
+    end
     local box = frame --[[@as BackdropTemplate]]
     box:SetBackdropBorderColor(color[1], color[2], color[3], 1)
 end
@@ -94,6 +131,9 @@ function Skin.Text(frame, size)
     local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     if E then
         (text --[[@as ElvUIFontString]]):FontTemplate(nil, size or FONT_SIZE)
+    elseif EUI then
+        text:SetFont(EUI.GetFontPath(), size or FONT_SIZE, EUI.GetFontOutlineFlag())
+        if EUI.PrimeFontShadow then EUI.PrimeFontShadow(text, EUI.GetFontUseShadow()) end
     else
         text:SetFont(STANDARD_TEXT_FONT, size or FONT_SIZE, "")
     end

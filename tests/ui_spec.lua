@@ -1072,6 +1072,41 @@ describe("the look", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("is EllesmereUI's when it is there: its font, and its border on a dark panel", function()
+        local client, Addon = start({ ellesmere = true })
+        client:slash("")
+        local window, borders = Addon.window, client.ellesmereBorders
+        assert.are.same({ 0, 0, 0, 1 }, borders[window.frame].color)
+        assert.is_nil(window.frame.backdrop.edgeFile, "its border instead of the backdrop's")
+        local might = cell(window, "WARRIOR", "might")
+        assert.are.same({ "EllesmereFont", 11, "OUTLINE" }, might.who.font)
+        assert.is_true(might.who.ellesmereShadow)
+        assert.is_not_nil(borders[might.frame])
+        local square = cell(Addon.bar, "WARRIOR", "might").frame
+        assert.are.same({ 0, 0, 0, 1 }, borders[square].color, "coloured by Border, not by the backdrop")
+        Addon.db.profile.barStyle = "transparent"
+        Addon:ApplySettings()
+        assert.are.equal(0, borders[Addon.bar.frame].color[4], "no border either")
+        assert.is_not_nil(borders[square])
+        Addon.db.profile.barStyle = "normal"
+        Addon:ApplySettings()
+        assert.are.equal(1, borders[Addon.bar.frame].color[4])
+        assert.are.same({}, client.errors)
+    end)
+
+    it("is ElvUI's when both are there, and its own when the options leave EllesmereUI out", function()
+        local client, Addon = start({ ellesmere = true, elvui = true })
+        client:slash("")
+        assert.are.equal("Transparent", Addon.window.frame.elvTemplate)
+        assert.is_nil(client.ellesmereBorders[Addon.window.frame])
+        Addon.db.profile.ellesmere = false
+        client:logout()
+        client = NewClient({ ellesmere = true, saved = Saved() }):login()
+        client:slash("")
+        assert.is_nil(client.ellesmereBorders[client.Addon.window.frame])
+        assert.are.same({ 0, 0, 0, 1 }, client.Addon.window.frame.borderColor)
+    end)
+
     it("the bar's background is see-through or gone if you want, the squares and the window as they were", function()
         local client, Addon = start()
         client:slash("")

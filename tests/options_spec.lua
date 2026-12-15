@@ -138,6 +138,28 @@ describe("the options", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("switch EllesmereUI's look off the same way, greyed while ElvUI's goes first", function()
+        local client = NewClient():login()
+        local path = { "general", "ellesmere" }
+        assert.is_true(at(path).hidden())
+        client = NewClient({ ellesmere = true }):login()
+        local toast = client.Addon.db.profile.toast
+        assert.is_false(at(path).hidden())
+        assert.is_false(at(path).disabled())
+        assert.is_true(at(path).confirm)
+        assert.is_true(get(path))
+        toast.skin = "ellesmeresplash"
+        set(path, false)
+        assert.is_false(get(path))
+        assert.are.equal("card", toast.skin)
+        assert.are.equal(1, client.reloads)
+        set(path, true)
+        assert.is_nil(toast.skin)
+        client = NewClient({ ellesmere = true, elvui = true }):login()
+        assert.is_true(at(path).disabled())
+        assert.are.same({}, client.errors)
+    end)
+
     it("bend what Auto-assign gives, at once for the only paladin", function()
         local client = NewClient({ known = { 19740, 19742, 20217, 465, 7294 } }):login()
         local me = client.Addon.me

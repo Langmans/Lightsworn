@@ -123,6 +123,7 @@ end
 ---@field class string? the player's class, PALADIN by default
 ---@field inspector boolean? another addon brought LibClassicInspector (Era)
 ---@field elvui boolean? ElvUI is loaded
+---@field ellesmere boolean? EllesmereUI is loaded
 ---@field known number[]? the spell IDs the player knows
 
 ---@param opts TestClientOptions?
@@ -1164,6 +1165,34 @@ function NewClient(opts)
                     return skins
                 end,
             },
+        }
+    end
+
+    -- EllesmereUI: its fonts, and the borders it drew, by the frame they are on.
+    EllesmereUI = nil
+    if opts.ellesmere then
+        client.ellesmereBorders = {}
+        EllesmereUI = {
+            GetFontPath = function()
+                return "EllesmereFont"
+            end,
+            GetFontOutlineFlag = function()
+                return "OUTLINE"
+            end,
+            GetFontUseShadow = function()
+                return true
+            end,
+            PrimeFontShadow = function(text, shadow)
+                text.ellesmereShadow = shadow
+            end,
+            MakeBorder = function(parent, r, g, b, a)
+                local border = { color = { r, g, b, a } }
+                function border:SetColor(...)
+                    self.color = { ... }
+                end
+                client.ellesmereBorders[parent] = border
+                return border
+            end,
         }
     end
 

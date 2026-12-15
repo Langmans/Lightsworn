@@ -132,6 +132,7 @@ local DEFAULTS = {
         hintPlace = {},
         glow = true,
         elvui = true,
+        ellesmere = true,
         windowScale = 1,
         window = {},
         barScale = 1,

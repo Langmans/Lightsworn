@@ -604,6 +604,12 @@
 ---@field moving boolean shown to be dragged to its place
 
 ---A colour as the game's class colours have it.
+---A border EllesmereUI's MakeBorder drew.
+---@class AddonEllesmereBorder
+---@field SetColor fun(self: AddonEllesmereBorder, r: number, g: number, b: number, a: number?)
+
+---@alias AddonMakeBorder fun(parent: Frame, r: number, g: number, b: number, a: number): AddonEllesmereBorder
+
 ---@class AddonColor
 ---@field r number
 ---@field g number
@@ -651,6 +657,7 @@
 ---@field barFade boolean out of sight while nothing needs a cast
 ---@field glow boolean
 ---@field elvui boolean ElvUI's look, when it is loaded
+---@field ellesmere boolean EllesmereUI's look, when it is loaded and ElvUI's is not used
 ---@field windowScale number
 ---@field window AddonPlace
 ---@field barScale number
