@@ -292,11 +292,28 @@ local function BarOptions()
             { name = L.BAR_GROW_SIDE, desc = L.BAR_GROW_SIDE_DESC, order = 1.15 }
         ),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
-        barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
+        -- With ElvUI's mover it only hides the paperclip: the mover still moves the bar.
+        barLocked = Setting({
+            type = "toggle",
+            ---@return string
+            name = function()
+                return Addon.BarHasMover() and L.BAR_CLIP_HIDDEN or L.BAR_LOCKED
+            end,
+            ---@return string
+            desc = function()
+                return Addon.BarHasMover() and L.BAR_CLIP_HIDDEN_DESC or L.BAR_LOCKED_DESC
+            end,
+            order = 3,
+        }),
         barMover = {
-            type = "description",
-            name = L.BAR_MOVER,
+            type = "execute",
+            name = L.BAR_MOVE,
+            desc = L.BAR_MOVER,
             order = 3.1,
+            func = function()
+                -- Shown only with ElvUI's mover, which brings it.
+                assert(Addon.bar.ToggleMover)()
+            end,
             ---@return boolean
             hidden = function()
                 return not Addon.BarHasMover()

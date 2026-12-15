@@ -23,7 +23,8 @@
 - The bar hangs from a small square with four dots at the corner it grows from, which also comes up when the mouse
   goes straight to its place. While you drag it, the bar turns over as it crosses the middle of the screen.
 - The bar starts locked: `/lightsworn unlock` and `/lightsworn lock`. With ElvUI it has a mover of its own, turned
-  on by a click on the paperclip at the bar's corner, or with `/moveui`.
+  on by a click on the paperclip at the bar's corner, the button in the options, or `/moveui`; the paperclip can be
+  hidden.
 - Which way the bar grows wider can be set too: automatic, to the left or to the right.
 - The way to the nearest vendor of Symbols of Kings: click the toast, or left-click their number on the bar.
 - At a ready check whatever has less than ten minutes left is needed, and other tanks without Righteous Fury are named.
