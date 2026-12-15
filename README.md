@@ -72,7 +72,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   targeted or see their nameplate.
 - **A key** for what is needed most, your own aura and Righteous Fury (missing, or under five minutes)
   before the blessings: set it in the options, or in the game's own Key Bindings.
-  Who turns out to be behind a wall waits ten seconds, while the others go first.
+  Who turns out to be behind a wall waits ten seconds, while the others go first. With nothing left for the
+  group, it blesses who the square for outside the group offers, also in a crowd.
   A macro does the same. Only one of its lines casts: the first when the game casts on key press, the second on release.
 
   ```

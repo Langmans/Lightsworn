@@ -387,6 +387,20 @@ local function SetCast(frame, suffix, spell, unit)
     frame:SetAttribute("type" .. suffix, spell and "spell" or nil)
     frame:SetAttribute("spell" .. suffix, spell)
     frame:SetAttribute("unit" .. suffix, unit)
+    frame:SetAttribute("macrotext" .. suffix, nil)
+end
+
+---Sets a button to bless somebody outside the group: on their unit, or by a macro that targets them by
+---name. Nothing for who would get you flagged for PvP.
+---@param frame Button
+---@param suffix string
+---@param stranger AddonStranger?
+local function SetStrangerCast(frame, suffix, stranger)
+    local casts = stranger and not stranger.flags
+    frame:SetAttribute("type" .. suffix, casts and (stranger.unit and "spell" or "macro") or nil)
+    frame:SetAttribute("spell" .. suffix, casts and stranger.spell or nil)
+    frame:SetAttribute("unit" .. suffix, casts and stranger.unit or nil)
+    frame:SetAttribute("macrotext" .. suffix, casts and not stranger.unit and Addon.StrangerMacro(stranger) or nil)
 end
 
 ---Gives a square its casts. Returns who it would bless.
@@ -488,10 +502,7 @@ local function LayOutSocial(square, width, height)
     frame:SetShown(stranger ~= nil)
     if not stranger then return end
     local casts = not stranger.flags
-    frame:SetAttribute("type1", casts and (stranger.unit and "spell" or "macro") or nil)
-    frame:SetAttribute("spell1", casts and stranger.spell or nil)
-    frame:SetAttribute("unit1", casts and stranger.unit or nil)
-    frame:SetAttribute("macrotext1", casts and not stranger.unit and Addon.StrangerMacro(stranger) or nil)
+    SetStrangerCast(frame, "1", stranger)
     square.icon:SetTexture(Addon.GiftIcon(Addon.blessingDefs[stranger.key]))
     Paint(square, status.none, casts)
     Skin.Border(frame, casts)
@@ -625,7 +636,13 @@ local function LayOut(bar)
     bar.frame:SetSize(WidthFor(bar, widest, width), 2 * PAD - GAP + (1 + bar.count + supplies) * stepY)
 
     local spell = urgent and urgent.frame:GetAttribute("spell1") --[[@as string?]]
-    SetCast(bar.bless, "", spell, unit)
+    -- With nothing for the group, the key blesses who the square for outside the group offers.
+    bar.blessesStranger = not spell and Addon.stranger ~= nil
+    if bar.blessesStranger then
+        SetStrangerCast(bar.bless, "", Addon.stranger)
+    else
+        SetCast(bar.bless, "", spell, unit)
+    end
     Addon:BorrowKeys(spell, unit)
     local glow = LibStub("LibButtonGlow-1.0") --[[@as AddonLibButtonGlow]]
     ---@type Button?
@@ -911,6 +928,9 @@ function Addon:SetupBar()
 
     -- The key's button: shown, or the game would not click it, but without a size.
     local bless = NewCaster(self.Global("Bless"), UIParent, "SecureActionButtonTemplate")
+    bless:SetScript("PostClick", function()
+        if self.bar.blessesStranger then self:StrangerClicked("LeftButton", true) end
+    end)
     local header = self.NAME:upper()
     _G["BINDING_HEADER_" .. header] = self.NAME
     _G["BINDING_NAME_CLICK " .. self.Global("Bless") .. ":LeftButton"] = L.BINDING_BLESS

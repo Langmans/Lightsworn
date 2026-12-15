@@ -563,6 +563,7 @@
 ---@field clip? Texture the paperclip on the handle, with ElvUI
 ---@field ToggleMover? fun() turns ElvUI's move mode on for the bar's mover alone, or off
 ---@field bless Button the key's
+---@field blessesStranger? boolean the key blesses somebody outside the group
 ---@field own AddonOwnRow
 ---@field supplies table<string, AddonSquare> flask and food, after the classes
 ---@field rows AddonRowFrame[]

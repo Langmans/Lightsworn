@@ -10,6 +10,7 @@
 - Options for what Auto-assign hands out: a class's first blessing, the first aura, and blessings it never gives.
 - Blessings somebody has from outside the plan show too.
 - While "Show the bar" hides the bar, the wheel, jump key and toasts still cast and remind, also for yourself.
+- With nothing left for the group, the key blesses the passer-by the bar offers.
 - In a crowd of players the wheel and jump key leave the passers-by to the bar's square, until it has been quiet
   for half a minute.
 - A blessing of their own for single players, an option that is off at first on Classic Era; an aura per paladin.
