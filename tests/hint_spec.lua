@@ -51,6 +51,15 @@ describe("the hint for the next press", function()
         client:advance(1)
         local _, who = lines()
         assert.are.equal("|cff3fbf3f55|r |cff7f7f7fAnn|r", who)
+        local tint = Addon.hint.tint
+        assert.are.equal("Interface\\AddOns\\" .. Addon.NAME .. "\\Art\\wheel-color", tint.texture)
+        assert.are.same({ 0.5, 0.5, 0.5 }, tint.vertexColor, "in their class's colour")
+        assert.are.same(Addon.hint.art.crop, tint.crop)
+    end)
+
+    it("is gold for yourself", function()
+        start("wheel")
+        assert.are.same({ 1, 0.82, 0 }, Addon.hint.tint.vertexColor)
     end)
 
     it("plays its own drawing of the wheel or the key, frame by frame, with the key's name pressed along", function()

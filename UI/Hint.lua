@@ -61,6 +61,7 @@ local function Step()
     if index == hint.index then return end
     hint.index = index
     hint.art:SetTexCoord(index / FRAMES, (index + 1) / FRAMES, 0, 1)
+    hint.tint:SetTexCoord(index / FRAMES, (index + 1) / FRAMES, 0, 1)
     local depth = hint.input == "key" and KEY_DEPTH[index + 1] or 0
     hint.cap:ClearAllPoints()
     hint.cap:SetPoint("CENTER", hint.art, "CENTER", 0, (CAP_HIGH - depth) * ICON / SIZE)
@@ -80,8 +81,20 @@ local function Animate(input, key)
     hint.cap:SetTextScale(width > CAP_ROOM and CAP_ROOM / width or 1)
     hint.cap:SetShown(input == "key")
     hint.art:SetTexture(ART .. input)
+    hint.tint:SetTexture(ART .. input .. "-color")
     hint.time, hint.index = 0, nil
     Step()
+end
+
+---Colours the drawing's accent: the class of who is blessed, or gold for yourself.
+---@param class string?
+local function Tint(class)
+    local color = class and RAID_CLASS_COLORS[class] --[[@as {r: number, g: number, b: number}?]]
+    if color then
+        hint.tint:SetVertexColor(color.r, color.g, color.b)
+    else
+        hint.tint:SetVertexColor(1, 0.82, 0)
+    end
 end
 
 ---Puts the hint where it was dragged to.
@@ -122,14 +135,18 @@ function Addon:ShowHint(wheel, key)
     hint.icon:SetTexture(C_Spell.GetSpellTexture(press.spell))
     -- Nobody named for yourself: your own aura, Righteous Fury or blessing.
     local stranger, unit = press.stranger, press.unit or "player"
+    ---@type string?
+    local class
     if stranger then
-        hint.who:SetText(Who(stranger.name, stranger.class, stranger.level))
+        class = stranger.class
+        hint.who:SetText(Who(stranger.name, class, stranger.level))
     elseif unit == "player" then
         hint.who:SetText("")
     else
-        local _, class = UnitClass(unit)
+        _, class = UnitClass(unit)
         hint.who:SetText(Who(Addon.FullName(unit) --[[@as string]], class, UnitLevel(unit)))
     end
+    Tint(class)
     hint.frame:Show()
 end
 
@@ -137,6 +154,7 @@ end
 function Addon.ShowHintToMove()
     hint.moving = true
     Animate("wheel")
+    Tint(nil)
     hint.text:SetText(L.HINT_LINE:format(L.HINT_WHEEL, Addon.BlessingName("kings")))
     hint.who:SetText(L.HINT_MOVING)
     hint.icon:SetTexture(Addon.GiftIcon(Addon.blessingDefs.kings))
@@ -164,6 +182,8 @@ function Addon:SetupHint()
     local art = frame:CreateTexture(nil, "ARTWORK")
     art:SetSize(ICON, ICON)
     art:SetPoint("LEFT")
+    local tint = frame:CreateTexture(nil, "ARTWORK", nil, 1)
+    tint:SetAllPoints(art)
     local cap = Skin.Text(frame, 11)
     ---@param _ Frame
     ---@param elapsed number
@@ -201,6 +221,7 @@ function Addon:SetupHint()
     hint = {
         frame = frame,
         art = art,
+        tint = tint,
         cap = cap,
         time = 0,
         icon = icon,

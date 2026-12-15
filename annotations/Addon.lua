@@ -586,6 +586,7 @@
 ---@class AddonHint
 ---@field frame Frame
 ---@field art Texture the wheel turning or a key pressed, a frame of its drawing at a time
+---@field tint Texture the drawing's accent over it, in the colour of who is blessed
 ---@field cap FontString the key's name on it
 ---@field time number how long the drawing has been playing, in seconds
 ---@field index? number the frame of the drawing shown, from 0

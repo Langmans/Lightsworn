@@ -28,39 +28,51 @@ const OUTLINE = `<filter id="o" x="-20%" y="-20%" width="140%" height="140%">
     <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>`;
 
+// Every drawing has two layers: the base, in its own colours, and the accent on top, drawn in `color`.
+// The game gets the accent in white and colours it with SetVertexColor, which multiplies: the class of who
+// is blessed, or gold. Dark parts of the accent stay dark in any colour.
+
 /** A mouse seen from above, its wheel turning towards you: the ridges slide down and wrap. */
-function wheel(frame) {
+function wheel(frame, layer, color = "#ffffff") {
     const left = 16, top = 4, width = 32, height = 54;
     // The wheel's slot, in the middle of the split between the two buttons.
     const slot = { x: 28, y: 12, w: 8, h: 18 };
+    if (layer === "base") {
+        return `
+    <rect x="${left}" y="${top}" width="${width}" height="${height}" rx="16" fill="#2a2d38" stroke="#e8e8e8" stroke-width="2"/>
+    <line x1="32" y1="${top}" x2="32" y2="${slot.y}" stroke="#e8e8e8" stroke-width="1.5"/>
+    <line x1="${left}" y1="34" x2="${left + width}" y2="34" stroke="#e8e8e8" stroke-width="1.5"/>`;
+    }
     const spacing = 6;
     const shift = (frame / FRAMES) * spacing;
     let ridges = "";
     for (let i = -1; i < 4; i++) {
         const y = slot.y + 2 + i * spacing + shift;
         if (y < slot.y + 1 || y > slot.y + slot.h - 2) continue;
-        ridges += `<rect x="${slot.x + 1.5}" y="${y.toFixed(2)}" width="${slot.w - 3}" height="1.6" fill="#7a5a00"/>`;
+        ridges += `<rect x="${slot.x + 1.5}" y="${y.toFixed(2)}" width="${slot.w - 3}" height="1.6" fill="#000000" opacity="0.55"/>`;
     }
     // An arrow under the mouse that pulses with the turn.
     const glow = 0.45 + 0.55 * Math.abs(Math.sin((frame / FRAMES) * Math.PI));
     return `
-    <rect x="${left}" y="${top}" width="${width}" height="${height}" rx="16" fill="#2a2d38" stroke="#e8e8e8" stroke-width="2"/>
-    <line x1="32" y1="${top}" x2="32" y2="${slot.y}" stroke="#e8e8e8" stroke-width="1.5"/>
-    <line x1="${left}" y1="34" x2="${left + width}" y2="34" stroke="#e8e8e8" stroke-width="1.5"/>
-    <rect x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" rx="3" fill="${GOLD}"/>
+    <rect x="${slot.x}" y="${slot.y}" width="${slot.w}" height="${slot.h}" rx="3" fill="${color}"/>
     ${ridges}
-    <path d="M27 42 l5 6 5 -6" fill="none" stroke="${GOLD}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="${glow.toFixed(2)}"/>`;
+    <path d="M27 42 l5 6 5 -6" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="${glow.toFixed(2)}"/>`;
 }
 
 /** A key cap being pressed: its top sinks into the base. The game writes the key's name on it. */
-function key(frame) {
+function key(frame, layer, color = "#ffffff") {
     const depth = KEY_DEPTH[frame];
     const x = 6, width = 52, base = 50;
     const topY = 10 + depth;
-    return `
+    if (layer === "base") {
+        return `
     <rect x="${x}" y="16" width="${width}" height="${base - 12}" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="${x + 3}" y="${topY}" width="${width - 6}" height="${base - 16}" rx="6" fill="#3a3e4c" stroke="${depth > 3 ? GOLD : "#e8e8e8"}" stroke-width="2"/>
+    <rect x="${x + 3}" y="${topY}" width="${width - 6}" height="${base - 16}" rx="6" fill="#3a3e4c"/>
     <rect x="${x + 7}" y="${topY + 3}" width="${width - 14}" height="4" rx="2" fill="#ffffff" opacity="0.12"/>`;
+    }
+    // The cap's edge, and a glow on it the deeper it is pressed.
+    return `
+    <rect x="${x + 3}" y="${topY}" width="${width - 6}" height="${base - 16}" rx="6" fill="${color}" fill-opacity="${(depth * 0.05).toFixed(2)}" stroke="${color}" stroke-width="2"/>`;
 }
 
 /** One frame on its own, for the TGA. */
@@ -115,12 +127,14 @@ function readme() {
         const y = 32 - (5 - KEY_DEPTH[i]) * 2 + 4;
         return `<text x="32" y="${y}" class="cap" style="font-size:${size.toFixed(1)}px">${name}</text>`;
     };
+    // Both layers, the accent in the colour the game gives it.
+    const both = (draw, color) => (i) => draw(i, "base") + draw(i, "accent", color);
     const rows = [
-        { draw: (i) => wheel(i), extra: () => "", line: "Scroll: Blessing of Might", icon: "might",
+        { draw: both(wheel, "#c79c6e"), extra: () => "", line: "Scroll: Blessing of Might", icon: "might",
           who: `<tspan fill="#3fbf3f">55</tspan> <tspan fill="#c79c6e">Ann</tspan>` },
-        { draw: (i) => key(i), extra: (i) => cap(i, "SPACE"), line: "Jump: Blessing of Kings", icon: "kings",
-          who: `<tspan fill="#ffff00">58</tspan> <tspan fill="#ff7d0a">Moss</tspan>`, note: "outside your group" },
-        { draw: (i) => key(i), extra: (i) => cap(i, "F"), line: "F: Devotion Aura", icon: "devotion", who: "" },
+        { draw: both(key, "#ff7d0a"), extra: (i) => cap(i, "SPACE"), line: "Jump: Blessing of Kings", icon: "kings",
+          who: `<tspan fill="#ffff00">58</tspan> <tspan fill="#ff7d0a">Moss</tspan>` },
+        { draw: both(key, GOLD), extra: (i) => cap(i, "F"), line: "F: Devotion Aura", icon: "devotion", who: "" },
     ];
     let body = "";
     rows.forEach((row, n) => {
@@ -175,7 +189,9 @@ function single(name, svgText) {
     }
 }
 
-strip("wheel", wheel);
-strip("key", key);
+strip("wheel", (i) => wheel(i, "base"));
+strip("wheel-color", (i) => wheel(i, "accent"));
+strip("key", (i) => key(i, "base"));
+strip("key-color", (i) => key(i, "accent"));
 single("paperclip", paperclip());
 writeFileSync(join(root, "media", "hint.svg"), readme());

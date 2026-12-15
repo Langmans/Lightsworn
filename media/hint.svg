@@ -26,72 +26,72 @@
     <rect x="16" y="4" width="32" height="54" rx="16" fill="#2a2d38" stroke="#e8e8e8" stroke-width="2"/>
     <line x1="32" y1="4" x2="32" y2="12" stroke="#e8e8e8" stroke-width="1.5"/>
     <line x1="16" y1="34" x2="48" y2="34" stroke="#e8e8e8" stroke-width="1.5"/>
-    <rect x="28" y="12" width="8" height="18" rx="3" fill="#ffd100"/>
-    <rect x="29.5" y="14.00" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="20.00" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="26.00" width="5" height="1.6" fill="#7a5a00"/>
-    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#ffd100" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/></g>
+    <rect x="28" y="12" width="8" height="18" rx="3" fill="#c79c6e"/>
+    <rect x="29.5" y="14.00" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="20.00" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="26.00" width="5" height="1.6" fill="#000000" opacity="0.55"/>
+    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#c79c6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/></g>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.125;0.250" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="16" y="4" width="32" height="54" rx="16" fill="#2a2d38" stroke="#e8e8e8" stroke-width="2"/>
     <line x1="32" y1="4" x2="32" y2="12" stroke="#e8e8e8" stroke-width="1.5"/>
     <line x1="16" y1="34" x2="48" y2="34" stroke="#e8e8e8" stroke-width="1.5"/>
-    <rect x="28" y="12" width="8" height="18" rx="3" fill="#ffd100"/>
-    <rect x="29.5" y="14.75" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="20.75" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="26.75" width="5" height="1.6" fill="#7a5a00"/>
-    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#ffd100" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.66"/></g>
+    <rect x="28" y="12" width="8" height="18" rx="3" fill="#c79c6e"/>
+    <rect x="29.5" y="14.75" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="20.75" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="26.75" width="5" height="1.6" fill="#000000" opacity="0.55"/>
+    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#c79c6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.66"/></g>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.250;0.375" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="16" y="4" width="32" height="54" rx="16" fill="#2a2d38" stroke="#e8e8e8" stroke-width="2"/>
     <line x1="32" y1="4" x2="32" y2="12" stroke="#e8e8e8" stroke-width="1.5"/>
     <line x1="16" y1="34" x2="48" y2="34" stroke="#e8e8e8" stroke-width="1.5"/>
-    <rect x="28" y="12" width="8" height="18" rx="3" fill="#ffd100"/>
-    <rect x="29.5" y="15.50" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="21.50" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="27.50" width="5" height="1.6" fill="#7a5a00"/>
-    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#ffd100" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.84"/></g>
+    <rect x="28" y="12" width="8" height="18" rx="3" fill="#c79c6e"/>
+    <rect x="29.5" y="15.50" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="21.50" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="27.50" width="5" height="1.6" fill="#000000" opacity="0.55"/>
+    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#c79c6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.84"/></g>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.375;0.500" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="16" y="4" width="32" height="54" rx="16" fill="#2a2d38" stroke="#e8e8e8" stroke-width="2"/>
     <line x1="32" y1="4" x2="32" y2="12" stroke="#e8e8e8" stroke-width="1.5"/>
     <line x1="16" y1="34" x2="48" y2="34" stroke="#e8e8e8" stroke-width="1.5"/>
-    <rect x="28" y="12" width="8" height="18" rx="3" fill="#ffd100"/>
-    <rect x="29.5" y="16.25" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="22.25" width="5" height="1.6" fill="#7a5a00"/>
-    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#ffd100" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/></g>
+    <rect x="28" y="12" width="8" height="18" rx="3" fill="#c79c6e"/>
+    <rect x="29.5" y="16.25" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="22.25" width="5" height="1.6" fill="#000000" opacity="0.55"/>
+    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#c79c6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/></g>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.500;0.625" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="16" y="4" width="32" height="54" rx="16" fill="#2a2d38" stroke="#e8e8e8" stroke-width="2"/>
     <line x1="32" y1="4" x2="32" y2="12" stroke="#e8e8e8" stroke-width="1.5"/>
     <line x1="16" y1="34" x2="48" y2="34" stroke="#e8e8e8" stroke-width="1.5"/>
-    <rect x="28" y="12" width="8" height="18" rx="3" fill="#ffd100"/>
-    <rect x="29.5" y="17.00" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="23.00" width="5" height="1.6" fill="#7a5a00"/>
-    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#ffd100" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="1.00"/></g>
+    <rect x="28" y="12" width="8" height="18" rx="3" fill="#c79c6e"/>
+    <rect x="29.5" y="17.00" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="23.00" width="5" height="1.6" fill="#000000" opacity="0.55"/>
+    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#c79c6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="1.00"/></g>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.625;0.750" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="16" y="4" width="32" height="54" rx="16" fill="#2a2d38" stroke="#e8e8e8" stroke-width="2"/>
     <line x1="32" y1="4" x2="32" y2="12" stroke="#e8e8e8" stroke-width="1.5"/>
     <line x1="16" y1="34" x2="48" y2="34" stroke="#e8e8e8" stroke-width="1.5"/>
-    <rect x="28" y="12" width="8" height="18" rx="3" fill="#ffd100"/>
-    <rect x="29.5" y="17.75" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="23.75" width="5" height="1.6" fill="#7a5a00"/>
-    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#ffd100" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/></g>
+    <rect x="28" y="12" width="8" height="18" rx="3" fill="#c79c6e"/>
+    <rect x="29.5" y="17.75" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="23.75" width="5" height="1.6" fill="#000000" opacity="0.55"/>
+    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#c79c6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.96"/></g>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.750;0.875" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="16" y="4" width="32" height="54" rx="16" fill="#2a2d38" stroke="#e8e8e8" stroke-width="2"/>
     <line x1="32" y1="4" x2="32" y2="12" stroke="#e8e8e8" stroke-width="1.5"/>
     <line x1="16" y1="34" x2="48" y2="34" stroke="#e8e8e8" stroke-width="1.5"/>
-    <rect x="28" y="12" width="8" height="18" rx="3" fill="#ffd100"/>
-    <rect x="29.5" y="18.50" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="24.50" width="5" height="1.6" fill="#7a5a00"/>
-    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#ffd100" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.84"/></g>
+    <rect x="28" y="12" width="8" height="18" rx="3" fill="#c79c6e"/>
+    <rect x="29.5" y="18.50" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="24.50" width="5" height="1.6" fill="#000000" opacity="0.55"/>
+    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#c79c6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.84"/></g>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.875;1.000" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="16" y="4" width="32" height="54" rx="16" fill="#2a2d38" stroke="#e8e8e8" stroke-width="2"/>
     <line x1="32" y1="4" x2="32" y2="12" stroke="#e8e8e8" stroke-width="1.5"/>
     <line x1="16" y1="34" x2="48" y2="34" stroke="#e8e8e8" stroke-width="1.5"/>
-    <rect x="28" y="12" width="8" height="18" rx="3" fill="#ffd100"/>
-    <rect x="29.5" y="13.25" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="19.25" width="5" height="1.6" fill="#7a5a00"/><rect x="29.5" y="25.25" width="5" height="1.6" fill="#7a5a00"/>
-    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#ffd100" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.66"/></g>
+    <rect x="28" y="12" width="8" height="18" rx="3" fill="#c79c6e"/>
+    <rect x="29.5" y="13.25" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="19.25" width="5" height="1.6" fill="#000000" opacity="0.55"/><rect x="29.5" y="25.25" width="5" height="1.6" fill="#000000" opacity="0.55"/>
+    <path d="M27 42 l5 6 5 -6" fill="none" stroke="#c79c6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.66"/></g>
     </g></g>
     <use href="#might" x="56" y="0"/>
     <text class="line" x="112" y="22" style="font-size:22.5px">Scroll: Blessing of Might</text>
@@ -102,50 +102,58 @@
       <animate attributeName="visibility" values="visible;hidden" keyTimes="0;0.125" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="10" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="13" y="13" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="26" class="cap" style="font-size:12.9px">SPACE</text>
+    <rect x="9" y="10" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="13" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="10" width="46" height="34" rx="6" fill="#ff7d0a" fill-opacity="0.00" stroke="#ff7d0a" stroke-width="2"/></g><text x="32" y="26" class="cap" style="font-size:12.9px">SPACE</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.125;0.250" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="12" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="13" y="15" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="30" class="cap" style="font-size:12.9px">SPACE</text>
+    <rect x="9" y="12" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="15" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="12" width="46" height="34" rx="6" fill="#ff7d0a" fill-opacity="0.10" stroke="#ff7d0a" stroke-width="2"/></g><text x="32" y="30" class="cap" style="font-size:12.9px">SPACE</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.250;0.375" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="14" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#ffd100" stroke-width="2"/>
-    <rect x="13" y="17" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="34" class="cap" style="font-size:12.9px">SPACE</text>
+    <rect x="9" y="14" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="17" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="14" width="46" height="34" rx="6" fill="#ff7d0a" fill-opacity="0.20" stroke="#ff7d0a" stroke-width="2"/></g><text x="32" y="34" class="cap" style="font-size:12.9px">SPACE</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.375;0.500" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="15" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#ffd100" stroke-width="2"/>
-    <rect x="13" y="18" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="36" class="cap" style="font-size:12.9px">SPACE</text>
+    <rect x="9" y="15" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="18" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="15" width="46" height="34" rx="6" fill="#ff7d0a" fill-opacity="0.25" stroke="#ff7d0a" stroke-width="2"/></g><text x="32" y="36" class="cap" style="font-size:12.9px">SPACE</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.500;0.625" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="15" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#ffd100" stroke-width="2"/>
-    <rect x="13" y="18" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="36" class="cap" style="font-size:12.9px">SPACE</text>
+    <rect x="9" y="15" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="18" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="15" width="46" height="34" rx="6" fill="#ff7d0a" fill-opacity="0.25" stroke="#ff7d0a" stroke-width="2"/></g><text x="32" y="36" class="cap" style="font-size:12.9px">SPACE</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.625;0.750" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="14" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#ffd100" stroke-width="2"/>
-    <rect x="13" y="17" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="34" class="cap" style="font-size:12.9px">SPACE</text>
+    <rect x="9" y="14" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="17" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="14" width="46" height="34" rx="6" fill="#ff7d0a" fill-opacity="0.20" stroke="#ff7d0a" stroke-width="2"/></g><text x="32" y="34" class="cap" style="font-size:12.9px">SPACE</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.750;0.875" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="12" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="13" y="15" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="30" class="cap" style="font-size:12.9px">SPACE</text>
+    <rect x="9" y="12" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="15" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="12" width="46" height="34" rx="6" fill="#ff7d0a" fill-opacity="0.10" stroke="#ff7d0a" stroke-width="2"/></g><text x="32" y="30" class="cap" style="font-size:12.9px">SPACE</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.875;1.000" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="10" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="13" y="13" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="26" class="cap" style="font-size:12.9px">SPACE</text>
+    <rect x="9" y="10" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="13" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="10" width="46" height="34" rx="6" fill="#ff7d0a" fill-opacity="0.00" stroke="#ff7d0a" stroke-width="2"/></g><text x="32" y="26" class="cap" style="font-size:12.9px">SPACE</text>
     </g></g>
     <use href="#kings" x="56" y="0"/>
     <text class="line" x="112" y="22" style="font-size:22.5px">Jump: Blessing of Kings</text>
@@ -156,50 +164,58 @@
       <animate attributeName="visibility" values="visible;hidden" keyTimes="0;0.125" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="10" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="13" y="13" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="26" class="cap" style="font-size:22.0px">F</text>
+    <rect x="9" y="10" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="13" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="10" width="46" height="34" rx="6" fill="#ffd100" fill-opacity="0.00" stroke="#ffd100" stroke-width="2"/></g><text x="32" y="26" class="cap" style="font-size:22.0px">F</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.125;0.250" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="12" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="13" y="15" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="30" class="cap" style="font-size:22.0px">F</text>
+    <rect x="9" y="12" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="15" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="12" width="46" height="34" rx="6" fill="#ffd100" fill-opacity="0.10" stroke="#ffd100" stroke-width="2"/></g><text x="32" y="30" class="cap" style="font-size:22.0px">F</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.250;0.375" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="14" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#ffd100" stroke-width="2"/>
-    <rect x="13" y="17" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="34" class="cap" style="font-size:22.0px">F</text>
+    <rect x="9" y="14" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="17" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="14" width="46" height="34" rx="6" fill="#ffd100" fill-opacity="0.20" stroke="#ffd100" stroke-width="2"/></g><text x="32" y="34" class="cap" style="font-size:22.0px">F</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.375;0.500" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="15" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#ffd100" stroke-width="2"/>
-    <rect x="13" y="18" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="36" class="cap" style="font-size:22.0px">F</text>
+    <rect x="9" y="15" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="18" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="15" width="46" height="34" rx="6" fill="#ffd100" fill-opacity="0.25" stroke="#ffd100" stroke-width="2"/></g><text x="32" y="36" class="cap" style="font-size:22.0px">F</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.500;0.625" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="15" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#ffd100" stroke-width="2"/>
-    <rect x="13" y="18" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="36" class="cap" style="font-size:22.0px">F</text>
+    <rect x="9" y="15" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="18" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="15" width="46" height="34" rx="6" fill="#ffd100" fill-opacity="0.25" stroke="#ffd100" stroke-width="2"/></g><text x="32" y="36" class="cap" style="font-size:22.0px">F</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.625;0.750" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="14" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#ffd100" stroke-width="2"/>
-    <rect x="13" y="17" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="34" class="cap" style="font-size:22.0px">F</text>
+    <rect x="9" y="14" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="17" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="14" width="46" height="34" rx="6" fill="#ffd100" fill-opacity="0.20" stroke="#ffd100" stroke-width="2"/></g><text x="32" y="34" class="cap" style="font-size:22.0px">F</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.750;0.875" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="12" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="13" y="15" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="30" class="cap" style="font-size:22.0px">F</text>
+    <rect x="9" y="12" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="15" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="12" width="46" height="34" rx="6" fill="#ffd100" fill-opacity="0.10" stroke="#ffd100" stroke-width="2"/></g><text x="32" y="30" class="cap" style="font-size:22.0px">F</text>
     </g><g visibility="hidden">
       <animate attributeName="visibility" values="hidden;visible;hidden" keyTimes="0;0.875;1.000" calcMode="discrete" dur="0.5s" repeatCount="indefinite"/>
       <g filter="url(#o)">
     <rect x="6" y="16" width="52" height="38" rx="7" fill="#15171f" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="9" y="10" width="46" height="34" rx="6" fill="#3a3e4c" stroke="#e8e8e8" stroke-width="2"/>
-    <rect x="13" y="13" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/></g><text x="32" y="26" class="cap" style="font-size:22.0px">F</text>
+    <rect x="9" y="10" width="46" height="34" rx="6" fill="#3a3e4c"/>
+    <rect x="13" y="13" width="38" height="4" rx="2" fill="#ffffff" opacity="0.12"/>
+    <rect x="9" y="10" width="46" height="34" rx="6" fill="#ffd100" fill-opacity="0.00" stroke="#ffd100" stroke-width="2"/></g><text x="32" y="26" class="cap" style="font-size:22.0px">F</text>
     </g></g>
     <use href="#devotion" x="56" y="0"/>
     <text class="line" x="112" y="31" style="font-size:22.5px">F: Devotion Aura</text>
