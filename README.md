@@ -84,6 +84,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   screen can say what the next press casts and on whom, with a drawn wheel turning or key being pressed beside it; you
   drag it to its place from the options.
 
+  ![The hint under the middle of the screen, three times: a mouse whose wheel turns beside "Scroll: Blessing of Might" for Ann, level 55; the space key being pressed beside "Jump: Blessing of Kings" for Moss outside the group; and the F key beside "F: Devotion Aura" for yourself](media/hint.svg)
+
 - **Reminders:** a toast when your aura or Righteous Fury is off, or when players miss a blessing of yours
   (or have less than a minute left), with their names and your key. It comes where the bar is shown, out
   of combat, and not in a town, on a mount or on a flight: once for each thing, again after five minutes,
@@ -150,10 +152,10 @@ When somebody else changes your part, a line in your own chat says who and what 
 without a change: *Bo changed your part: Kings to Rogue; Devotion Aura*. Options set how long it waits, and tell
 the changes to everybody's part too, or none.
 
-The bar starts locked. With ElvUI it moves among ElvUI's other frames: `/moveui`. Without, type
-`/lightsworn unlock` (or untick the lock in the options), put the mouse on the bar, out of combat, and drag it by
-the small square with four dots that comes up at its corner: the bar hangs from it. `/lightsworn lock` locks it
-again. In the lower half of the screen it grows up, with your own row at the bottom, else down; in the right half
+The bar starts locked. Type `/lightsworn unlock` (or untick the lock in the options), put the mouse on the bar, out
+of combat, and drag it by the small square with four dots that comes up at its corner: the bar hangs from it.
+`/lightsworn lock` locks it again. With ElvUI the square holds a paperclip instead: a click turns ElvUI's move mode
+on for the bar's mover alone, and off again; `/moveui` shows it among ElvUI's other frames. In the lower half of the screen it grows up, with your own row at the bottom, else down; in the right half
 it grows wider to the left, else to the right. Two options settle either way. While you drag, the square stays on
 the mouse and the bar turns over as it crosses the middle. A
 click on the square opens the window, a right-click the options, which lock the bar, scale it and size

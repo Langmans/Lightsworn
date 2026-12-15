@@ -450,6 +450,7 @@
 ---@field Auras fun(plan: AddonPlan, groupOf: (fun(name: string): number?), canEdit: fun(name: string): boolean): table<string, string>
 
 ---@class AddonSkin
+---@field ART string the folder of the addon's own drawings, with its last backslash
 ---@field Setup fun()
 ---@field plain boolean ElvUI's look is not used
 ---@field Grip fun(handle: Frame): Texture[]
@@ -557,6 +558,8 @@
 ---@field handle Button
 ---@field grip Texture[] the handle's dots
 ---@field holder? Frame what ElvUI's mover moves, when it is there; the bar hangs from its corner
+---@field clip? Texture the paperclip on the handle, with ElvUI
+---@field ToggleMover? fun() turns ElvUI's move mode on for the bar's mover alone, or off
 ---@field bless Button the key's
 ---@field own AddonOwnRow
 ---@field supplies table<string, AddonSquare> flask and food, after the classes

@@ -57,13 +57,13 @@ local function NewFade(frame)
 end
 
 ---Lets the handle at the bar's corner be seen while the mouse is on either, out of combat and unless
----locked or ElvUI's mover moves the bar. Unseen it is still there, or it would not notice the mouse, but
----clicks go through it. It stays while it is held: the mouse may leave it before the game calls that a
----drag. The tour shows it without a mouse, also while locked.
+---locked. Unseen it is still there, or it would not notice the mouse, but clicks go through it. It stays
+---while it is held: the mouse may leave it before the game calls that a drag. The tour shows it without a
+---mouse, also while locked.
 local function UpdateHandle()
     local bar = Addon.bar
     local unlocked = bar.touring or not Addon.db.profile.barLocked
-    local usable = unlocked and not bar.holder and not InCombatLockdown()
+    local usable = unlocked and not InCombatLockdown()
     local held = bar.touring or bar.held or bar.moving
     local over = held or bar.frame:IsMouseOver() or bar.handle:IsMouseOver()
     local seen = usable and over
@@ -800,7 +800,7 @@ local function UseDragging(bar)
     bar.handle:SetScript("OnDragStart", function()
         -- Without the button down nothing would end it, and the bar would hang on the mouse.
         local unlocked = bar.touring or not Addon.db.profile.barLocked
-        if not bar.held or not unlocked or InCombatLockdown() then return end
+        if not bar.held or not unlocked or bar.holder or InCombatLockdown() then return end
         bar.moving = true
         bar.handle:SetScript("OnUpdate", function()
             FollowMouse(bar)
@@ -840,13 +840,26 @@ local function UseDragging(bar)
     end)
 end
 
----With ElvUI, a mover of its own moves the bar among its other frames (/moveui), in place of the handle.
----It moves a frame the size of the mover, starting where the bar was; the bar hangs from that frame's
----corner the settings and the half of the screen it is in say.
+---With ElvUI, a mover of its own moves the bar among its other frames (/moveui), and the handle becomes a
+---paperclip that turns ElvUI's move mode on for this mover alone, or off again. The mover moves a frame of
+---its size, starting where the bar was; the bar hangs from that frame's corner the settings and the half
+---of the screen it is in say.
 ---@param bar AddonBar
 local function UseMover(bar)
     local E = type(ElvUI) == "table" and (ElvUI --[[@as ElvUIEngine[] ]])[1] or nil
     if not E then return end
+    for _, dot in ipairs(bar.grip) do
+        dot:Hide()
+    end
+    local clip = bar.handle:CreateTexture(nil, "OVERLAY")
+    clip:SetTexture(Skin.ART .. "paperclip")
+    clip:SetPoint("TOPLEFT", -2, 2)
+    clip:SetPoint("BOTTOMRIGHT", 2, -2)
+    bar.clip = clip
+    local name = Addon.Global("BarMover")
+    bar.ToggleMover = function()
+        E:ToggleMoveMode(not E.ConfigurationMode and name or nil)
+    end
     local holder = CreateFrame("Frame", nil, UIParent)
     holder:SetSize(MOVER_WIDTH, MOVER_HEIGHT)
     local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
@@ -854,7 +867,7 @@ local function UseMover(bar)
     local x, y = (saved.x or DEFAULT_PLACE.x) * scale, (saved.y or DEFAULT_PLACE.y) * scale
     holder:SetPoint(point, UIParent, point, x, y)
     bar.holder = holder
-    E:CreateMover(holder, Addon.Global("BarMover"), Addon.NAME, nil, nil, function()
+    E:CreateMover(holder, name, Addon.NAME, nil, nil, function()
         -- Turned over anew, at once or after combat.
         saved.grow = nil
         Addon:BarMoved()
@@ -881,11 +894,16 @@ function Addon:SetupBar()
     ---@param _ Frame
     ---@param button string
     handle:SetScript("OnClick", function(_, button)
-        self:Launch(button)
+        local bar = self.bar
+        if bar.ToggleMover and button == "LeftButton" then
+            bar.ToggleMover()
+        else
+            self:Launch(button)
+        end
     end)
     handle:SetScript("OnEnter", function()
         self.OpenTooltip(handle, self.NAME)
-        self.AddHint(L.BAR_HANDLE)
+        self.AddHint(self.bar.holder and L.BAR_HANDLE_ELVUI or L.BAR_HANDLE)
         GameTooltip:Show()
         UpdateHandle()
     end)

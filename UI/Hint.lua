@@ -13,12 +13,14 @@ local modes = Addon.borrowModes
 local ICON = 32
 local DEFAULT_PLACE = { point = "CENTER", x = 0, y = -160 }
 -- The drawings of the wheel and the key: strips of square frames, made by tools/sprites.mjs.
-local ART = "Interface\\AddOns\\" .. Addon.NAME .. "\\Art\\"
+local ART = Skin.ART
 local FRAMES, FPS, SIZE = 8, 16, 64
 -- How deep the key's cap is pressed in each frame, in the drawing's pixels; as in tools/sprites.mjs.
 local KEY_DEPTH = { 0, 2, 4, 5, 5, 4, 2, 0 }
 -- How far the middle of the cap is above the drawing's, unpressed.
 local CAP_HIGH = 5
+-- How wide the key's name may be on the cap, in the hint's pixels: the cap's top is 40 of the 64.
+local CAP_ROOM = 40 * ICON / SIZE
 
 ---@type AddonHint
 local hint
@@ -72,6 +74,10 @@ local function Animate(input, key)
     if hint.input == input and hint.cap.text == key then return end
     hint.input = input
     hint.cap:SetText(key)
+    -- As large as the game makes it, unless that is wider than the cap.
+    hint.cap:SetTextScale(1)
+    local width = hint.cap:GetStringWidth()
+    hint.cap:SetTextScale(width > CAP_ROOM and CAP_ROOM / width or 1)
     hint.cap:SetShown(input == "key")
     hint.art:SetTexture(ART .. input)
     hint.time, hint.index = 0, nil

@@ -216,14 +216,12 @@ describe("the options", function()
         assert.is_false(bar.barHeight.hidden())
     end)
 
-    it("the lock gives way to a word on ElvUI's movers when ElvUI moves the bar", function()
+    it("a word on ElvUI's movers when ElvUI moves the bar", function()
         NewClient():login()
         local show = options().args.bar.args.showBox.args
-        assert.is_false(show.barLocked.hidden())
         assert.is_true(show.barMover.hidden())
         NewClient({ elvui = true }):login()
         show = options().args.bar.args.showBox.args
-        assert.is_true(show.barLocked.hidden())
         assert.is_false(show.barMover.hidden())
         assert.are.equal("To the left", show.barGrowSide.values.left)
     end)

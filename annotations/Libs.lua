@@ -38,6 +38,10 @@
 ---@field media { bordercolor: number[], rgbvaluecolor: number[] }
 ---@field Media { Textures: { PlusButton: string, MinusButton: string } }
 ---@field GetModule fun(self: ElvUIEngine, name: string): ElvUISkins
+---Move mode on for the movers of one name or type, or on/off for all without one.
+---@field ToggleMoveMode fun(self: ElvUIEngine, which: string?)
+---Whether move mode is on.
+---@field ConfigurationMode boolean?
 ---Makes a mover for /moveui that moves parent; postdrag runs after each drag and at every loading screen.
 ---@field CreateMover fun(self: ElvUIEngine, parent: Frame, name: string, text: string?, overlay: boolean?, snapOffset: number?, postdrag: function?)
 

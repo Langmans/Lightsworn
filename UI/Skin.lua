@@ -10,6 +10,8 @@ local Addon = ns
 
 local Skin = {}
 Addon.Skin = Skin
+-- The addon's own drawings, made by tools/sprites.mjs.
+Skin.ART = "Interface\\AddOns\\" .. Addon.NAME .. "\\Art\\"
 
 local FONT_SIZE = 11
 local BACKDROP = { bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 }

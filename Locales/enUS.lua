@@ -107,6 +107,7 @@ L.NO_ADDON = "no addon"
 L.NO_ADDON_DESC = "No paladin addon answers for them. What they can give is guessed from their level, and shows once somebody has it when it takes a talent."
 -- The bar's handle, and the minimap button.
 L.BAR_HANDLE = "Click: open the window. Right-click: options. Drag: move the bar."
+L.BAR_HANDLE_ELVUI = "Click: move the bar with ElvUI's mover, or stop. Right-click: options."
 L.BROKER_HINT = "Click: open the window. Right-click: options."
 -- The key in the game's Key Bindings.
 L.BINDING_BLESS = "Cast what is needed most"
@@ -358,7 +359,7 @@ L.BAR_GROW_SIDE_DESC = "Which way the bar grows wider, and so which corner it ha
 L.GROW_SIDE_AUTO = "Automatic"
 L.GROW_SIDE_LEFT = "To the left"
 L.GROW_SIDE_RIGHT = "To the right"
-L.BAR_MOVER = "ElvUI moves the bar: /moveui, among its other frames."
+L.BAR_MOVER = "ElvUI moves the bar: click the paperclip at its corner, or /moveui among its other frames."
 L.BAR_FADE = "Fade out when nothing is needed"
 L.BAR_FADE_DESC = "Out of combat the bar goes away while your blessings, aura and Righteous Fury are fine. Move the mouse to its place to see it. Goes well with showing the bar always."
 L.GLOW = "Glow on the most urgent square"

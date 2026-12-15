@@ -724,9 +724,12 @@ function NewClient(opts)
     function Region:GetSize()
         return self:GetWidth(), self:GetHeight()
     end
-    -- A font string is 6 pixels per character wide.
+    -- A font string is 6 pixels per character wide, times its text scale.
     function Region:GetStringWidth()
-        return #(self.text or "") * 6
+        return #(self.text or "") * 6 * (self.textScale or 1)
+    end
+    function Region:SetTextScale(scale)
+        self.textScale = scale
     end
     Region.GetTextWidth = Region.GetStringWidth
     -- frame.rect: where the test says it is, { left, bottom, width, height }; else at the top left.
@@ -1120,10 +1123,16 @@ function NewClient(opts)
         }
         -- Its movers, by name: the frame each moves, its text and what runs after a drag.
         client.elvMovers = {}
+        -- What its move mode was toggled with, in turn: a mover's name, or "" for all.
+        client.elvMoveModes = {}
         ElvUI = {
             {
                 CreateMover = function(_, parent, name, text, _, _, postdrag)
                     client.elvMovers[name] = { parent = parent, text = text, postdrag = postdrag }
+                end,
+                ToggleMoveMode = function(self, which)
+                    table.insert(client.elvMoveModes, which or "")
+                    self.ConfigurationMode = which ~= nil or not self.ConfigurationMode
                 end,
                 media = { bordercolor = { 0.1, 0.1, 0.1 }, rgbvaluecolor = { 0.2, 0.6, 0.9 } },
                 Media = { Textures = { PlusButton = "elvui-plus", MinusButton = "elvui-minus" } },
