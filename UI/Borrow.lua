@@ -56,11 +56,13 @@ function Addon.GiveKeysBack()
 end
 
 ---Who is offered a blessing outside the group, if you want that and the key can give it: in range as
----far as the game tells, not at the price of a PvP flag, and not just tried.
+---far as the game tells, not at the price of a PvP flag, not just tried, and not a passer-by in a crowd:
+---those stay on the bar's square.
 ---@return AddonStranger?
 local function Reachable()
     local stranger = Addon.stranger
     if not stranger or not Addon.db.profile.borrowSocial or stranger.flags or not Addon:BarWanted() then return nil end
+    if stranger.near and Addon.crowded then return nil end
     if stranger.name == tried and GetTime() - triedAt < AGAIN then return nil end
     if stranger.unit and not Addon.Yes(C_Spell.IsSpellInRange(stranger.spell, stranger.unit)) then return nil end
     return stranger

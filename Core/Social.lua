@@ -150,7 +150,7 @@ end
 local function NextUnit(flags)
     for _, unit in ipairs(UNITS) do
         if ReadStranger(unit, seen, flags) and IsOpen(seen.name) then
-            seen.unit = unit
+            seen.unit, seen.near = unit, nil
             return seen
         end
     end
@@ -160,7 +160,7 @@ end
 ---Somebody in range with a nameplate.
 ---@return AddonStranger?
 local function NextNear()
-    seen.unit = nil
+    seen.unit, seen.near = nil, true
     for index = 1, NAMEPLATES do
         local unit = "nameplate" .. index
         if ReadStranger(unit, seen) and IsOpen(seen.name) and Yes(C_Spell.IsSpellInRange(seen.spell, unit)) then
@@ -198,7 +198,7 @@ local function Crowded()
 end
 
 ---Looks for who to bless next outside the group, into Addon.stranger. With nobody else, that is who you
----look at but would get you flagged for PvP, for the bar to say so. In a crowd, everyone near is left out.
+---look at but would get you flagged for PvP, for the bar to say so. Counts the crowd for the borrowed keys.
 function Addon:FindStranger()
     self.stranger = nil
     local mode = self.db.profile.social --[[@as string]]
@@ -211,7 +211,8 @@ function Addon:FindStranger()
         self.stranger = giver
         return
     end
-    local near = mode == socialModes.nearby and not Crowded()
+    local near = mode == socialModes.nearby
+    if near then Crowded() end
     self.stranger = NextUnit() or near and NextNear() or NextUnit(true)
 end
 

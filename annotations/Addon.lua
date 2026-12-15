@@ -51,7 +51,7 @@
 ---@field CommandHelp fun(self: Addon): string[]
 ---@field BlessKey fun(): string?
 ---@field stranger? AddonStranger who outside the group to bless next
----@field crowded boolean so many players near that everyone near is left out
+---@field crowded boolean so many players near that the borrowed keys leave everyone near out
 ---@field Yes fun(value: GameValue): boolean
 ---@field WholeName fun(name: string?, second: string?): string?
 ---@field ReadAuras fun(unit: string, filter: string, keyBySpell: table<number, string>): table<string, number>?
@@ -378,6 +378,7 @@
 ---@field unit? string the unit to cast on; without it a macro targets them by name
 ---@field till? number who gave you something: until when they are offered one back
 ---@field flags? boolean a blessing for them would get you flagged for PvP: shown, but not cast
+---@field near? boolean a passer-by found by their nameplate
 
 ---How many have something.
 ---@class AddonCount
