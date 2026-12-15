@@ -3,7 +3,8 @@
 ## Unreleased
 
 - A window with a row per class and a column per blessing: who gives it, how many have it, when the
-  first runs out. Assign by menu, dragging or mouse wheel, or automatically.
+  first runs out. Assign by menu, dragging or mouse wheel, or automatically. Its tooltips open beside it, so they
+  cover none of its squares.
 - As the only paladin of a group you are assigned everything by itself; in a battleground or finder group what no
   other paladin gives.
 - Options for what Auto-assign hands out: a class's first blessing, the first aura, and blessings it never gives.

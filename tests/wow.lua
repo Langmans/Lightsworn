@@ -918,8 +918,8 @@ function NewClient(opts)
     -- The tooltip. client.tooltipLines: the lines since it was last given an owner, { left, right }.
     GameTooltip = newRegion({ name = "GameTooltip", shown = false })
     client.tooltipLines = {}
-    function GameTooltip:SetOwner(owner)
-        self.owner = owner
+    function GameTooltip:SetOwner(owner, anchor)
+        self.owner, self.anchor = owner, anchor
         wipe(client.tooltipLines)
     end
     function GameTooltip:AddLine(text)

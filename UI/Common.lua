@@ -188,11 +188,37 @@ local function StateText(member, key, giver)
     return expires and Addon.TimeLeft(expires) or L.STATE_HAS
 end
 
----Opens the tooltip beside a frame, with a title.
+-- How wide a tooltip may come out, to tell whether it fits right of the window.
+local TOOLTIP_ROOM = 320
+
+---The window when a frame is in it.
+---@param frame Frame?
+---@return Frame?
+local function InWindow(frame)
+    local window = Addon.window and Addon.window.frame
+    while frame and frame ~= window do
+        frame = frame:GetParent()
+    end
+    return frame
+end
+
+---Opens the tooltip with a title: beside the window for what is in it, so it covers none of its squares,
+---to its right unless that runs off the screen; beside the frame itself for anything else.
 ---@param owner Frame
 ---@param title string
 function Addon.OpenTooltip(owner, title)
-    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    local window = InWindow(owner)
+    if window then
+        GameTooltip:SetOwner(owner, "ANCHOR_NONE")
+        GameTooltip:ClearAllPoints()
+        if window:GetRight() + TOOLTIP_ROOM > UIParent:GetWidth() then
+            GameTooltip:SetPoint("TOPRIGHT", window, "TOPLEFT", -4, 0)
+        else
+            GameTooltip:SetPoint("TOPLEFT", window, "TOPRIGHT", 4, 0)
+        end
+    else
+        GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    end
     GameTooltip:AddLine(title)
 end
 
