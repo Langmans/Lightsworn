@@ -4,6 +4,11 @@ Paladin blessings by **coverage**: which class has which blessing, from whom, an
 it. For WoW: Forever and Classic Era. It speaks PallyPower's protocol, so it shares a group with
 PallyPower and Benediction users: you see their assignments and they see yours.
 
+> [!NOTE]
+> **Inspiration:** PallyPower. I looked at PallyPower, Benediction, PP Forever, Forever Blessings
+> and PallyBuffs, then made my own window on top of PallyPower's protocol, around one question:
+> who still misses which blessing?
+
 ![The window with a row per class and a column per blessing: the paladin who gives it and how many have it or the time left, in green, yellow or red, with the druids folded out; the bar with the same cells as small squares, yours with a gold border and the most urgent one glowing; and that square's tooltip with the two mages who miss Wisdom](media/coverage.svg)
 
 - **The window** (`/lightsworn`): a row per class, a column per blessing. A cell shows the paladin
