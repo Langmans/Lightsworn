@@ -108,9 +108,9 @@ function Addon:SetupTutorial()
                 key = steps.drag,
                 title = L.GUIDE_PLACE,
                 icon = self.ICONS.place,
-                text = L.TOUR_DRAG,
+                text = L.TOUR_DRAG:format(self.NAME:lower()),
                 Target = function()
-                    return self.bar.touring and not self.db.profile.barLocked and self.bar.handle or nil
+                    return self.bar.touring and not self.BarHasMover() and self.bar.handle or nil
                 end,
             },
             {

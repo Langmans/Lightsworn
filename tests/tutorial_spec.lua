@@ -107,9 +107,9 @@ describe("the tutorial", function()
         assert.is_true(Addon.window.frame.shown)
     end)
 
-    it("leaves out the strip of a locked bar, and the key you have", function()
+    it("leaves out the handle when ElvUI moves the bar, and the key you have", function()
+        start({ elvui = true })
         client.bindings[KEY] = "F"
-        Addon.db.profile.barLocked = true
         client:slash("tutorial")
         next()
         next()

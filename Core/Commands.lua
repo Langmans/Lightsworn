@@ -70,6 +70,22 @@ local commands = {
         end,
     },
     {
+        word = "lock",
+        help = L.HELP_LOCK,
+        run = function()
+            Addon.db.profile.barLocked = true
+            Addon:UpdateBar()
+        end,
+    },
+    {
+        word = "unlock",
+        help = L.HELP_UNLOCK,
+        run = function()
+            Addon.db.profile.barLocked = false
+            Addon:UpdateBar()
+        end,
+    },
+    {
         word = "options",
         help = L.HELP_OPTIONS,
         run = function()

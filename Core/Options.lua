@@ -243,8 +243,31 @@ local function BarOptions()
             "GROW_MODE",
             { name = L.BAR_GROW, desc = L.BAR_GROW_DESC, order = 1.1 }
         ),
+        barGrowSide = Choice(
+            Addon.GROW_SIDE_ORDER,
+            "GROW_SIDE",
+            { name = L.BAR_GROW_SIDE, desc = L.BAR_GROW_SIDE_DESC, order = 1.15 }
+        ),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
-        barLocked = Setting({ type = "toggle", name = L.BAR_LOCKED, desc = L.BAR_LOCKED_DESC, order = 3 }),
+        barLocked = Setting({
+            type = "toggle",
+            name = L.BAR_LOCKED,
+            desc = L.BAR_LOCKED_DESC,
+            order = 3,
+            ---@return boolean
+            hidden = function()
+                return Addon.BarHasMover()
+            end,
+        }),
+        barMover = {
+            type = "description",
+            name = L.BAR_MOVER,
+            order = 3,
+            ---@return boolean
+            hidden = function()
+                return not Addon.BarHasMover()
+            end,
+        },
     }
     local look = {
         barStyle = Choice(Addon.BAR_STYLE_ORDER, "BAR_STYLE", {

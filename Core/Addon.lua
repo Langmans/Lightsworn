@@ -63,6 +63,10 @@ Addon.barStyles = Addon.SelfKeyed(Addon.BAR_STYLE_ORDER)
 Addon.GROW_MODE_ORDER = { "auto", "down", "up" }
 Addon.growModes = Addon.SelfKeyed(Addon.GROW_MODE_ORDER)
 
+-- Which way the bar grows wider: away from the nearest edge, to the left, or to the right.
+Addon.GROW_SIDE_ORDER = { "auto", "left", "right" }
+Addon.growSides = Addon.SelfKeyed(Addon.GROW_SIDE_ORDER)
+
 -- What casts what is needed most besides the key: nothing, the scroll wheel, or the jump key.
 Addon.BORROW_MODE_ORDER = { "never", "wheel", "jump" }
 Addon.borrowModes = Addon.SelfKeyed(Addon.BORROW_MODE_ORDER)
@@ -110,13 +114,14 @@ local DEFAULTS = {
         repairs = true,
         repairBelow = 30,
         bar = Addon.barModes.group,
-        barLocked = false,
+        barLocked = true,
         barFade = false,
         barMine = false,
         barSupplies = false,
         barStyle = Addon.barStyles.normal,
         barAlpha = 0.4,
         barGrow = Addon.growModes.auto,
+        barGrowSide = Addon.growSides.auto,
         borrow = Addon.borrowModes.never,
         borrowInTown = false,
         borrowSocial = false,

@@ -555,7 +555,8 @@
 ---@class AddonBar
 ---@field frame Frame
 ---@field handle Button
----@field grip Texture[] the handle's lines
+---@field grip Texture[] the handle's dots
+---@field holder? Frame what ElvUI's mover moves, when it is there; the bar hangs from its corner
 ---@field bless Button the key's
 ---@field own AddonOwnRow
 ---@field supplies table<string, AddonSquare> flask and food, after the classes
@@ -595,6 +596,7 @@
 ---A frame's saved place; every field falls back to a default.
 ---@class AddonPlace
 ---@field grow? string the Addon.growModes value the bar's was saved for
+---@field side? string the Addon.growSides value the bar's was saved for
 ---@field point? string
 ---@field x? number
 ---@field y? number
@@ -621,6 +623,7 @@
 ---@field barStyle string an Addon.barStyles value
 ---@field barAlpha number how solid the translucent background is
 ---@field barGrow string an Addon.growModes value
+---@field barGrowSide string an Addon.growSides value
 ---@field borrow string an Addon.borrowModes value
 ---@field borrowInTown boolean
 ---@field borrowSocial boolean also for who is offered a blessing outside the group

@@ -61,6 +61,7 @@ describe("development screenshots", function()
                 client:receive("Bo Lee", "SELF 607010nnnnnn@3nnnnnnnn")
             end,
             function()
+                client:slash("unlock")
                 client.mouseOver = Addon.bar.frame
             end,
             function()

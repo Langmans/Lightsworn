@@ -50,11 +50,13 @@
     <use href="#dropdown" x="40" y="106"/><text class="white right" x="180" y="121">In a group</text>
     <text class="gold" x="216" y="101">Grows</text>
     <use href="#dropdown" x="214" y="106"/><text class="white right" x="354" y="121">Automatic</text>
+    <text class="gold" x="216" y="149">Grows wider</text>
+    <use href="#dropdown" x="214" y="154"/><text class="white right" x="354" y="169">Automatic</text>
     <use href="#check" x="42" y="138"/><text class="white" x="62" y="149">Only your own blessings</text>
     <use href="#check" x="42" y="162"/><text class="white" x="62" y="173">Flask and food too</text>
     <g transform="translate(0,24)">
     <use href="#check" x="42" y="162"/><text class="white" x="62" y="173">Fade out when nothing is needed</text>
-    <use href="#check" x="42" y="186"/><text class="white" x="62" y="197">Lock the bar's place</text>
+    <use href="#checked" x="42" y="186"/><text class="white" x="62" y="197">Lock the bar's place</text>
 
     <text class="gold" x="38" y="230">Cast</text>
     <rect class="group" x="28" y="236" width="504" height="292"/>
@@ -101,8 +103,8 @@
   <!-- What they do, each beside its row -->
   <g transform="translate(604,52)">
     <text class="noteHead" y="78">Grows</text>
-    <text class="note" y="93">The classes go up or down from your own</text>
-    <text class="note" y="107">row. By itself: away from the nearest edge.</text>
+    <text class="note" y="93">Up or down, and wider to the left or the</text>
+    <text class="note" y="107">right. By itself: away from the nearest edges.</text>
 
     <text class="noteHead" y="130">Only your own blessings</text>
     <text class="note" y="145">As on PallyPower's bar: a row for each</text>

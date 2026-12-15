@@ -216,6 +216,18 @@ describe("the options", function()
         assert.is_false(bar.barHeight.hidden())
     end)
 
+    it("the lock gives way to a word on ElvUI's movers when ElvUI moves the bar", function()
+        NewClient():login()
+        local show = options().args.bar.args.showBox.args
+        assert.is_false(show.barLocked.hidden())
+        assert.is_true(show.barMover.hidden())
+        NewClient({ elvui = true }):login()
+        show = options().args.bar.args.showBox.args
+        assert.is_true(show.barLocked.hidden())
+        assert.is_false(show.barMover.hidden())
+        assert.are.equal("To the left", show.barGrowSide.values.left)
+    end)
+
     it("free assign is told to the group", function()
         local client = NewClient():login():group({ { name = "Bo", surname = "Lee", class = "PALADIN" } })
         client:takeSent()
@@ -256,7 +268,7 @@ describe("the slash command", function()
         assert.is_true(client:printedContains("/lightsworn bar always||group||never"))
         wipe(client.printed)
         client:slash("what")
-        assert.are.equal(9, #client.printed)
+        assert.are.equal(11, #client.printed)
     end)
 end)
 

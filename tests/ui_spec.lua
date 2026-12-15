@@ -363,6 +363,7 @@ describe("the bar", function()
     end
     before_each(function()
         use({ 19740, 19742, 20217, 465 })
+        client:slash("unlock")
     end)
     local function attributes(key)
         return cell(bar, "WARRIOR", key).frame.attributes
@@ -653,6 +654,18 @@ describe("the bar", function()
         return seen
     end
 
+    it("is locked at first, until you unlock it", function()
+        use({ 19740 })
+        mouse(bar.frame)
+        client:run(bar.frame, "OnEnter")
+        assert.is_false(handleSeen())
+        client:slash("unlock")
+        assert.is_true(handleSeen())
+        client:slash("lock")
+        assert.is_false(handleSeen())
+        assert.is_true(Addon.db.profile.barLocked)
+    end)
+
     it("shows its handle while the mouse is on it, out of combat and not locked", function()
         local square = cell(bar, "WARRIOR", "kings").frame
         assert.is_false(handleSeen())
@@ -795,6 +808,37 @@ describe("the bar", function()
         assert.are.same({ "TOPLEFT", UIParent, "TOPLEFT", 100, -200 }, bar.frame.points[1])
         drop(100, 100)
         assert.are.same(DOWN, stacked())
+    end)
+
+    it("grows left or right when you say so, from where it is", function()
+        drop(100, 800)
+        Addon.db.profile.barGrowSide = "left"
+        Addon:ApplySettings()
+        assert.are.same({ "TOPRIGHT", UIParent, "TOPRIGHT", -1700, -200 }, bar.frame.points[1])
+        assert.are.same({ "BOTTOMRIGHT", bar.frame, "TOPRIGHT" }, { unpack(bar.handle.points[1], 1, 3) })
+        Addon.db.profile.barGrowSide = "right"
+        Addon:ApplySettings()
+        assert.are.same({ "TOPLEFT", UIParent, "TOPLEFT", 100, -200 }, bar.frame.points[1])
+        dragTo(1813, 987)
+        assert.are.same({ "TOPLEFT", UIParent, "TOPLEFT", 1806, -100 }, bar.frame.points[1], "dragged, still right")
+    end)
+
+    it("moves with ElvUI's movers when ElvUI is there, and hangs from the corner of its mover", function()
+        use({ 19740 }, { elvui = true })
+        local mover = client.elvMovers[Addon.Global("BarMover")]
+        assert.are.equal(Addon.NAME, mover.text)
+        local holder = mover.parent
+        assert.are.same({ "CENTER", UIParent, "CENTER", 260, -120 }, holder.points[1], "where the bar was")
+        assert.are.same({ "TOPLEFT", holder, "TOPLEFT" }, { unpack(bar.frame.points[1], 1, 3) })
+        holder.rect = { 1700, 100, 120, 40 }
+        mover.postdrag()
+        assert.are.same({ "BOTTOMRIGHT", holder, "BOTTOMRIGHT" }, { unpack(bar.frame.points[1], 1, 3) })
+        assert.are.same(UP, stacked())
+        client:slash("unlock")
+        mouse(bar.frame)
+        client:run(bar.frame, "OnEnter")
+        assert.is_false(bar.handle.shown, "ElvUI moves it")
+        assert.are.same({}, client.errors)
     end)
 
     it("turns the rows that are hidden then too", function()

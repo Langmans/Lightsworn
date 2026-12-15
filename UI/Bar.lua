@@ -12,9 +12,10 @@ local Addon = ns
 local L = Addon.L
 local Skin = Addon.Skin
 local status = Addon.status
-local barModes, barStyles, growModes = Addon.barModes, Addon.barStyles, Addon.growModes
+local barModes, barStyles, growModes, growSides = Addon.barModes, Addon.barStyles, Addon.growModes, Addon.growSides
 
 local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 14, 34, 3
+local MOVER_WIDTH, MOVER_HEIGHT = 120, 40
 local SUPPLIES = { "flask", "food" }
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local FADE_DELAY, FADE_TIME = 1, 0.5 -- seconds
@@ -55,12 +56,14 @@ local function NewFade(frame)
     return group
 end
 
----Lets the handle above the bar be seen while the mouse is on either, out of combat and unless locked.
----Unseen it is still there, or it would not notice the mouse, but clicks go through it. It stays while
----it is held: the mouse may leave it before the game calls that a drag. The tour shows it without a mouse.
+---Lets the handle at the bar's corner be seen while the mouse is on either, out of combat and unless
+---locked or ElvUI's mover moves the bar. Unseen it is still there, or it would not notice the mouse, but
+---clicks go through it. It stays while it is held: the mouse may leave it before the game calls that a
+---drag. The tour shows it without a mouse, also while locked.
 local function UpdateHandle()
     local bar = Addon.bar
-    local usable = not Addon.db.profile.barLocked and not InCombatLockdown()
+    local unlocked = bar.touring or not Addon.db.profile.barLocked
+    local usable = unlocked and not bar.holder and not InCombatLockdown()
     local held = bar.touring or bar.held or bar.moving
     local over = held or bar.frame:IsMouseOver() or bar.handle:IsMouseOver()
     local seen = usable and over
@@ -654,7 +657,11 @@ local function Anchor(bar)
     local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
     local point = saved.point or DEFAULT_PLACE.point
     bar.frame:ClearAllPoints()
-    bar.frame:SetPoint(point, UIParent, point, saved.x or DEFAULT_PLACE.x, saved.y or DEFAULT_PLACE.y)
+    if bar.holder then
+        bar.frame:SetPoint(point, bar.holder, point)
+    else
+        bar.frame:SetPoint(point, UIParent, point, saved.x or DEFAULT_PLACE.x, saved.y or DEFAULT_PLACE.y)
+    end
     local up = point:find("^BOTTOM") ~= nil
     local side = point:find("RIGHT$") and "RIGHT" or "LEFT"
     bar.handle:ClearAllPoints()
@@ -676,26 +683,50 @@ local function Place(bar)
     bar.placed = true
 end
 
+---The corner the bar hangs from, for a point x, y of it on a screen wide by high, and saves it with the
+---settings it was found for: it grows up in the lower half and wider to the left in the right half, unless
+---the settings say.
+---@param x number
+---@param y number
+---@param wide number
+---@param high number
+---@return boolean up, boolean onRight
+local function Corner(x, y, wide, high)
+    local profile = Addon.db.profile
+    local mode = profile.barGrow --[[@as string]]
+    local side = profile.barGrowSide --[[@as string]]
+    local up = mode == growModes.up or mode == growModes.auto and y < high / 2
+    local onRight = side == growSides.left or side == growSides.auto and x > wide / 2
+    local saved = profile.barPlace --[[@as AddonPlace]]
+    saved.grow, saved.side = mode, side
+    saved.point = (up and "BOTTOM" or "TOP") .. (onRight and "RIGHT" or "LEFT")
+    return up, onRight
+end
+
 ---Saves the bar's place anew where it is now, by the corner it must grow from: the side your own row is
----on, up in the lower half of the screen unless the settings say, and the edge it is nearest to.
+---on, up in the lower half of the screen unless the settings say, and the edge it is nearest to. With
+---ElvUI's mover, by where that is.
 ---@param bar AddonBar
 local function Pin(bar)
-    local profile, frame = Addon.db.profile, bar.frame
+    local profile = Addon.db.profile
+    local frame = bar.holder or bar.frame
     local left, right, top, bottom = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom()
     if not left or not right or not top or not bottom then return end
-    local scale = profile.barScale --[[@as number]]
-    -- As large as the screen is in the bar's own scale.
+    local scale = bar.holder and 1 or profile.barScale --[[@as number]]
+    -- As large as the screen is in the frame's own scale.
     local wide, high = UIParent:GetWidth() / scale, UIParent:GetHeight() / scale
-    local mode = profile.barGrow --[[@as string]]
-    local up = mode == growModes.up or mode == growModes.auto and top + bottom < high
-    local onRight = left + right > wide
+    local up, onRight = Corner((left + right) / 2, (top + bottom) / 2, wide, high)
     local saved = profile.barPlace --[[@as AddonPlace]]
-    saved.grow = mode
-    saved.point = (up and "BOTTOM" or "TOP") .. (onRight and "RIGHT" or "LEFT")
     saved.x = onRight and right - wide or left
     saved.y = up and bottom or top - high
     Place(bar)
     LayOut(bar)
+end
+
+---Whether ElvUI's mover moves the bar, and not its handle.
+---@return boolean
+function Addon.BarHasMover()
+    return Addon.bar.holder ~= nil
 end
 
 ---Whether the settings want the bar here.
@@ -728,8 +759,9 @@ function Addon:UpdateBar()
         LayOut(bar)
         bar.frame:SetShown(self:BarWanted())
         -- Hidden it may be without its rows yet.
-        local profile = self.db.profile
-        if bar.frame:IsShown() and profile.barPlace.grow ~= profile.barGrow then Pin(bar) end
+        local profile, saved = self.db.profile, self.db.profile.barPlace --[[@as AddonPlace]]
+        local turned = saved.grow ~= profile.barGrow or saved.side ~= profile.barGrowSide
+        if bar.frame:IsShown() and turned then Pin(bar) end
     end
     Colour(bar)
     if ShowHovered then ShowHovered() end
@@ -748,16 +780,13 @@ local function FollowMouse(bar)
     x, y = x / per, y / per
     -- As large as the screen is in the bar's own scale.
     local wide, high = UIParent:GetWidth() / scale, UIParent:GetHeight() / scale
-    local mode = profile.barGrow --[[@as string]]
-    local up = mode == growModes.up or mode == growModes.auto and y < high / 2
-    local onRight = x > wide / 2
+    local saved = profile.barPlace --[[@as AddonPlace]]
+    local before = saved.point
+    local up, onRight = Corner(x, y, wide, high)
+    local turned = saved.point ~= before
     -- The corner the handle hangs from, half a handle away from its middle.
     local half = HANDLE / 2
     x, y = x + (onRight and half or -half), y + (up and half or -half)
-    local saved = profile.barPlace --[[@as AddonPlace]]
-    local point = (up and "BOTTOM" or "TOP") .. (onRight and "RIGHT" or "LEFT")
-    local turned = saved.point ~= point
-    saved.point, saved.grow = point, mode
     saved.x = onRight and x - wide or x
     saved.y = up and y or y - high
     Anchor(bar)
@@ -770,7 +799,8 @@ local function UseDragging(bar)
     bar.handle:RegisterForDrag("LeftButton")
     bar.handle:SetScript("OnDragStart", function()
         -- Without the button down nothing would end it, and the bar would hang on the mouse.
-        if not bar.held or Addon.db.profile.barLocked or InCombatLockdown() then return end
+        local unlocked = bar.touring or not Addon.db.profile.barLocked
+        if not bar.held or not unlocked or InCombatLockdown() then return end
         bar.moving = true
         bar.handle:SetScript("OnUpdate", function()
             FollowMouse(bar)
@@ -807,6 +837,27 @@ local function UseDragging(bar)
         UpdateFade(false)
         Addon.GiveKeysBack()
         Addon.HideHint()
+    end)
+end
+
+---With ElvUI, a mover of its own moves the bar among its other frames (/moveui), in place of the handle.
+---It moves a frame the size of the mover, starting where the bar was; the bar hangs from that frame's
+---corner the settings and the half of the screen it is in say.
+---@param bar AddonBar
+local function UseMover(bar)
+    local E = type(ElvUI) == "table" and (ElvUI --[[@as ElvUIEngine[] ]])[1] or nil
+    if not E then return end
+    local holder = CreateFrame("Frame", nil, UIParent)
+    holder:SetSize(MOVER_WIDTH, MOVER_HEIGHT)
+    local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
+    local point, scale = saved.point or DEFAULT_PLACE.point, Addon.db.profile.barScale --[[@as number]]
+    local x, y = (saved.x or DEFAULT_PLACE.x) * scale, (saved.y or DEFAULT_PLACE.y) * scale
+    holder:SetPoint(point, UIParent, point, x, y)
+    bar.holder = holder
+    E:CreateMover(holder, Addon.Global("BarMover"), Addon.NAME, nil, nil, function()
+        -- Turned over anew, at once or after combat.
+        saved.grow = nil
+        Addon:BarMoved()
     end)
 end
 
@@ -865,4 +916,5 @@ function Addon:SetupBar()
     } --[[@as AddonBar]]
     self.bar = bar
     UseDragging(bar)
+    UseMover(bar)
 end

@@ -1118,8 +1118,13 @@ function NewClient(opts)
                 client.elvHandled.close[button] = true
             end,
         }
+        -- Its movers, by name: the frame each moves, its text and what runs after a drag.
+        client.elvMovers = {}
         ElvUI = {
             {
+                CreateMover = function(_, parent, name, text, _, _, postdrag)
+                    client.elvMovers[name] = { parent = parent, text = text, postdrag = postdrag }
+                end,
                 media = { bordercolor = { 0.1, 0.1, 0.1 }, rgbvaluecolor = { 0.2, 0.6, 0.9 } },
                 Media = { Textures = { PlusButton = "elvui-plus", MinusButton = "elvui-minus" } },
                 GetModule = function(_, name)
