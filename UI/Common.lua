@@ -84,6 +84,29 @@ function Addon.GiftIcon(gift)
     return gift.icon or (C_Spell.GetSpellTexture(gift.ranks[1]))
 end
 
+---A class's icon and, in its colour, its name or the given text.
+---@param class string
+---@param text string?
+---@return string
+function Addon.ClassTag(class, text)
+    local name = text or Addon.ClassName(class)
+    local coords = CLASS_ICON_TCOORDS[class] --[[@as number[]?]]
+    local color = RAID_CLASS_COLORS[class] --[[@as {r: number, g: number, b: number}?]]
+    if not coords or not color then return name end
+    local left, right, top, bottom = coords[1] * 256, coords[2] * 256, coords[3] * 256, coords[4] * 256
+    return ("|T%s:18:18:0:-2:256:256:%d:%d:%d:%d|t |cff%02x%02x%02x%s|r"):format(
+        CLASS_ICONS,
+        left,
+        right,
+        top,
+        bottom,
+        color.r * 255,
+        color.g * 255,
+        color.b * 255,
+        name
+    )
+end
+
 ---A text with an icon of its own height before it, a little lower than the game puts it: in line with the
 ---letters.
 ---@param icon string|number|nil

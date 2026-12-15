@@ -375,6 +375,8 @@ L.BAR_FADE = "Fade out when nothing is needed"
 L.BAR_FADE_DESC = "Out of combat the bar goes away while your blessings, aura and Righteous Fury are fine. Move the mouse to its place to see it. Goes well with showing the bar always."
 L.GLOW = "Glow on the most urgent square"
 L.GLOW_DESC = "What the key casts next lights up: your own aura or Righteous Fury when it is missing, else the square of yours with the most players missing the blessing."
+L.OWN_ERRORS = "Say who is out of range or sight"
+L.OWN_ERRORS_DESC = "When a blessing of yours does not reach somebody, the game's red message names them: class icon, name in class colour, and the blessing. Other messages stay the game's."
 -- The reminders' box on the options page, and the toasts: %s is a spell, then the time left.
 L.REMINDERS = "Reminders"
 L.REMIND_DESC =

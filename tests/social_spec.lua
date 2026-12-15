@@ -254,6 +254,23 @@ describe("a blessing for a passer-by", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("is named in a message of its own when out of range", function()
+        start()
+        mode("nearby")
+        client.units.nameplate1 = wyn({ name = "Yve", level = 60 })
+        client:fire("NAME_PLATE_UNIT_ADDED", "nameplate1"):advance(1)
+        client:run(Addon.bar.bless, "PreClick", "LeftButton", true)
+        client:fire("UI_ERROR_MESSAGE", 51, ERR_SPELL_OUT_OF_RANGE)
+        local text = client.redText[#client.redText]
+        assert.is_truthy(text:find("Yve", 1, true))
+        assert.is_truthy(text:find("Blessing of", 1, true))
+        client.units.nameplate1 = nil
+        client:fire("NAME_PLATE_UNIT_REMOVED", "nameplate1"):advance(1)
+        client:run(Addon.bar.bless, "PreClick", "LeftButton", true)
+        client:fire("UI_ERROR_MESSAGE", 51, ERR_SPELL_OUT_OF_RANGE)
+        assert.are.equal(ERR_SPELL_OUT_OF_RANGE, client.redText[#client.redText], "a click on nobody")
+    end)
+
     it("is offered for a minute to who gave you something, by name", function()
         start()
         gift(wyn({ name = "Pia", surname = "Near", class = "PRIEST" }))

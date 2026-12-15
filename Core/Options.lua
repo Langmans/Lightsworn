@@ -112,6 +112,7 @@ function Addon:ApplySettings()
     end
     self:UpdateMatrix()
     self:Remind()
+    self:FollowErrors()
 end
 
 ---The key that casts what is needed most: the same one as in the game's Key Bindings.
@@ -202,6 +203,13 @@ local function BarOptions()
             order = 9,
         }),
         glow = Setting({ type = "toggle", name = L.GLOW, desc = L.GLOW_DESC, order = 2, width = "double" }),
+        ownErrors = Setting({
+            type = "toggle",
+            name = L.OWN_ERRORS,
+            desc = L.OWN_ERRORS_DESC,
+            order = 2.1,
+            width = "double",
+        }),
         key = KeyOption(),
         borrow = Choice(Addon.BORROW_MODE_ORDER, "BORROW_MODE", {
             name = L.BORROW_MODE,

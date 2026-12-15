@@ -214,6 +214,7 @@
 ---@field TellGap fun(self: Addon, gap: AddonGap)
 ---@field AtReadyCheck fun(): boolean
 ---@field WithIcon fun(icon: string|number|nil, text: string): string
+---@field ClassTag fun(class: string, text: string?): string
 ---@field AuraName fun(key: string): string
 ---@field ShortName fun(name: string): string
 ---@field PaladinColor fun(name: string): number[]
@@ -252,6 +253,7 @@
 ---@field SetupSight fun(self: Addon)
 ---@field OutOfSight fun(unit: string): boolean
 ---@field NoteAim fun(button: Button)
+---@field FollowErrors fun(self: Addon)
 ---@field UpdateBar fun(self: Addon)
 ---@field BarMoved fun(self: Addon)
 
@@ -658,6 +660,7 @@
 ---@field furyMode string an Addon.furyModes value
 ---@field social string an Addon.socialModes value
 ---@field crowd number more players near than this leave out everyone near; 0 never
+---@field ownErrors boolean a message of its own in place of the game's when a blessing is out of range or sight
 ---@field minimap LibDBIcon.button.DB
 ---@field remindAura boolean
 ---@field remindFury boolean

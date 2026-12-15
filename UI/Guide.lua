@@ -22,32 +22,11 @@ local function Line(text, icon)
     return { text = text, icon = icon }
 end
 
----A class's icon and name, in its colour.
----@param class string
----@return string
-local function ClassTag(class)
-    local name = Addon.ClassName(class)
-    local coords = CLASS_ICON_TCOORDS[class] --[[@as number[]?]]
-    local color = RAID_CLASS_COLORS[class] --[[@as {r: number, g: number, b: number}?]]
-    if not coords or not color then return name end
-    local left, right, top, bottom = coords[1] * 256, coords[2] * 256, coords[3] * 256, coords[4] * 256
-    return ("|TInterface\\TargetingFrame\\UI-Classes-Circles:18:18:0:-2:256:256:%d:%d:%d:%d|t |cff%02x%02x%02x%s|r"):format(
-        left,
-        right,
-        top,
-        bottom,
-        color.r * 255,
-        color.g * 255,
-        color.b * 255,
-        name
-    )
-end
-
 ---A class's row in the table: what the first and the second paladin give it, and all the others.
 ---@param class string
 ---@return LibShowMeLine
 local function ClassRow(class)
-    local cells = { ClassTag(class) }
+    local cells = { Addon.ClassTag(class) }
     for _, key in ipairs(Addon.PRIORITIES[class]) do
         local def = Addon.blessingDefs[key]
         if def and not def.optional then

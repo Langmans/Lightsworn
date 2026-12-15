@@ -312,7 +312,7 @@ function NewClient(opts)
             if override.owner == owner then client.overrides[key] = nil end
         end
     end
-    SPELL_FAILED_LINE_OF_SIGHT = "Target not in line of sight"
+    SPELL_FAILED_LINE_OF_SIGHT, ERR_SPELL_OUT_OF_RANGE = "Target not in line of sight", "Out of range."
     -- client.zoom: steps the camera came closer.
     client.zoom = 0
     function CameraZoomIn(steps)
@@ -435,8 +435,12 @@ function NewClient(opts)
         GetSpellSubtext = function(id)
             return SPELL_RANKS[id]
         end,
-        GetSpellTexture = function(id)
-            return SPELL_NAMES[id] and 135000 + id or nil
+        -- By ID, or by the name of a spell the player knows.
+        GetSpellTexture = function(spell)
+            for id, name in pairs(SPELL_NAMES) do
+                if name == spell and client.known[id] then return 135000 + id end
+            end
+            return SPELL_NAMES[spell] and 135000 + spell or nil
         end,
         IsSpellInRange = function(spell, token)
             assert(spell, "a spell is asked")
@@ -1083,6 +1087,16 @@ function NewClient(opts)
     function print(...)
         client.printed[#client.printed + 1] = table.concat({ tostringall(...) }, " ")
     end
+    -- client.redText: what the game's frame for errors shows, its own way or an addon's.
+    client.redText = {}
+    CreateFrame("MessageFrame", "UIErrorsFrame")
+    function UIErrorsFrame:AddMessage(text)
+        client.redText[#client.redText + 1] = text
+    end
+    UIErrorsFrame:RegisterEvent("UI_ERROR_MESSAGE")
+    UIErrorsFrame:SetScript("OnEvent", function(frame, _, _, message)
+        frame:AddMessage(message)
+    end)
 
     C_AddOns = {
         GetAddOnMetadata = function(name, key)

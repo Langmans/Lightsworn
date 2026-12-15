@@ -145,6 +145,7 @@ local DEFAULTS = {
         furyMode = Addon.furyModes.tank,
         social = Addon.socialModes.target,
         crowd = 20,
+        ownErrors = true,
         minimap = {},
         remindAura = true,
         remindFury = true,

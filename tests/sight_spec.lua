@@ -63,6 +63,36 @@ describe("a player out of sight", function()
         assert.are.equal("Cid", onKey())
     end)
 
+    it("is named in a message of its own, in place of the game's, also out of range", function()
+        local first = onKey()
+        press()
+        fail()
+        assert.are.equal(1, #client.redText)
+        local text = client.redText[1]
+        for _, part in ipairs({ first, "UI-Classes-Circles", "|cff", "Blessing of Might:", SPELL_FAILED_LINE_OF_SIGHT }) do
+            assert.is_truthy(text:find(part, 1, true), part)
+        end
+        assert.is_falsy(text:find("(Rank", 1, true))
+        press()
+        fail(ERR_SPELL_OUT_OF_RANGE)
+        assert.is_truthy(client.redText[2]:find(ERR_SPELL_OUT_OF_RANGE, 1, true))
+        assert.is_truthy(client.redText[2]:find("|t", 1, true))
+        fail("Not enough mana")
+        client:advance(3)
+        fail()
+        assert.are.same({ "Not enough mana", SPELL_FAILED_LINE_OF_SIGHT }, { client.redText[3], client.redText[4] })
+        Addon.db.profile.ownErrors = false
+        Addon:ApplySettings()
+        press()
+        fail()
+        assert.are.same({ SPELL_FAILED_LINE_OF_SIGHT }, { client.redText[5], client.redText[6] })
+        Addon.db.profile.ownErrors = true
+        Addon:ApplySettings()
+        fail("Not enough mana")
+        assert.are.equal(6, #client.redText, "once")
+        assert.are.same({}, client.errors)
+    end)
+
     it("is not who another error is about", function()
         local first = onKey()
         press()
