@@ -99,6 +99,8 @@
 ---@field memberByName table<string, AddonMember>
 ---@field memberByUnit table<string, AddonMember>
 ---@field buffs table<string, table<string, number>>
+---@field running table<string, string> player -> the aura they cast on themselves
+---@field camp table<string, table<string, boolean>> player -> blessings they have only the camp's lesser version of
 ---@field FullName fun(unit: string): string?
 ---@field ReadRoster fun(self: Addon)
 ---@field ReadStates fun(self: Addon)
@@ -667,6 +669,7 @@
 ---@field remindBless boolean
 ---@field remindTanks boolean
 ---@field remindSalvation boolean a toast for tanks with Salvation, on Classic Era
+---@field remindDoubled boolean a toast when another paladin runs the aura you do
 ---@field pullMinutes number what a buff must have left at a ready check; 0 for no more than usual
 ---@field remindSymbols boolean
 ---@field symbolsLow number fewer Symbols of Kings than this is few

@@ -73,6 +73,34 @@ local function SalvationGiver(member)
     return nil
 end
 
+-- The other paladins who run the aura you do, and that aura, as last looked at.
+---@type string[]
+local doubled = {}
+---@type string?
+local doubledKey
+
+---Finds the aura you run that another paladin runs too, which only one of you need do.
+---@return boolean
+local function Doubled()
+    wipe(doubled)
+    doubledKey = nil
+    local buffs, now = Addon.ownBuffs, GetTime()
+    for _, key in ipairs(Addon.AURA_ORDER) do
+        if buffs and Addon.Coverage.Has(buffs, key, now) then
+            for _, member in ipairs(Addon.members) do
+                if member.name ~= Addon.player and Addon.running[member.name] == key then
+                    doubled[#doubled + 1] = Addon.ShortName(member.name)
+                end
+            end
+            if #doubled > 0 then
+                doubledKey = key
+                return true
+            end
+        end
+    end
+    return false
+end
+
 -- In the order the key casts them.
 ---@type AddonReminder[]
 local reminders = {
@@ -188,6 +216,21 @@ local reminders = {
             toast.title = mine and L.REMIND_SALVATION_YOU or L.REMIND_SALVATION
             toast.text = #lines > 0 and table.concat(lines, ", ") or nil
             toast.icon = Addon.GiftIcon(Addon.blessingDefs.salvation)
+            toast.hint = nil
+        end,
+    },
+    {
+        key = PREFIX .. "doubled",
+        setting = "remindDoubled",
+        solved = true,
+        forGroup = true,
+        Due = Doubled,
+        ---@param toast LibCheersToast
+        Fill = function(toast)
+            local key = doubledKey --[[@as string]]
+            toast.title = L.REMIND_DOUBLED:format(Addon.AuraName(key))
+            toast.text = L.REMIND_DOUBLED_FROM:format(table.concat(doubled, ", "))
+            toast.icon = Addon.GiftIcon(Addon.auraDefs[key])
             toast.hint = nil
         end,
     },

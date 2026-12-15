@@ -16,6 +16,18 @@ Addon.buffs = {}
 ---@type table<string, table<string, string>>
 Addon.supplies = {}
 
+-- Camp Benefits (Forever): one buff whose tooltip has a line per thing at the camp. Three give a lesser
+-- blessing, which yours replaces. The lines name the thing in English; elsewhere it counts as nothing.
+local CAMP = 1229741
+local CAMP_GIVES = { lodestone = "might", ["mana well"] = "wisdom", ["fish bowl"] = "kings" }
+
+---Player -> the aura they cast on themselves, as last read: what a paladin runs.
+---@type table<string, string>
+Addon.running = {}
+---Player -> the blessings they have only the camp's lesser version of, as last read.
+---@type table<string, table<string, boolean>>
+Addon.camp = {}
+
 -- The members to read, and what is being read.
 ---@type table<AddonMember, boolean>
 local changed = {}
@@ -23,6 +35,9 @@ local changed = {}
 local found = {}
 ---@type table<string, string>
 local texts = {}
+-- Of the unit read last: the aura it cast on itself, and the instance of its Camp Benefits.
+---@type string?, number?
+local ranAura, campInstance
 
 ---Reads a unit's buffs: key -> when it runs out, in a table the next call uses again. nil when the
 ---client won't say.
@@ -33,6 +48,7 @@ local texts = {}
 function Addon.ReadAuras(unit, filter, keyBySpell)
     wipe(found)
     wipe(texts)
+    ranAura, campInstance = nil, nil
     local index = 1
     while true do
         -- The client may also refuse the call outright.
@@ -40,9 +56,8 @@ function Addon.ReadAuras(unit, filter, keyBySpell)
         if not ok then return nil end
         if aura == nil then return found end
         if not Addon.Readable(aura) or not Addon.Readable(aura.spellId) then return nil end
-        local key = keyBySpell[
-            aura.spellId --[[@as number]]
-        ]
+        local id = aura.spellId --[[@as number]]
+        local key = keyBySpell[id]
         local def = key and Addon.otherDefs[key]
         local flawed = def and def.flawed
         if flawed then
@@ -53,6 +68,10 @@ function Addon.ReadAuras(unit, filter, keyBySpell)
             found[key] = Addon.Readable(aura.expirationTime) and aura.expirationTime or 0
             if Addon.Readable(aura.sourceUnit) then Addon:SeenFrom(aura.sourceUnit, key, unit) end
         end
+        local own = Addon.ownBySpell[id]
+        local mine = Addon.Readable(aura.sourceUnit) and Addon.FullName(aura.sourceUnit) == Addon.FullName(unit)
+        if own and Addon.auraDefs[own] and mine then ranAura = own end
+        if id == CAMP and Addon.Readable(aura.auraInstanceID) then campInstance = aura.auraInstanceID end
         index = index + 1
     end
 end
@@ -70,12 +89,34 @@ local function Keep(kept, read)
     return kept
 end
 
+---Which blessings a unit's Camp Benefits gives the lesser version of, into `gives`, from its tooltip.
+---@param unit string
+---@param instance number
+---@param gives table<string, boolean>
+local function ReadCamp(unit, instance, gives)
+    local ok, data = pcall(C_TooltipInfo.GetUnitBuffByAuraInstanceID, unit, instance)
+    if not ok or not data then return end
+    for _, line in ipairs(data.lines) do
+        local text = line.leftText --[[@as string]]
+        if Addon.Readable(text) then
+            for thing in text:gmatch("([^\n:]+):") do
+                local key = CAMP_GIVES[strtrim(thing):lower()]
+                if key then gives[key] = true end
+            end
+        end
+    end
+end
+
 ---Reads the members whose buffs changed. One out of sight keeps what they had.
 function Addon:ReadBuffs()
     for member in pairs(changed) do
         if UnitIsVisible(member.unit) and self.ReadAuras(member.unit, "HELPFUL", self.buffBySpell) then
-            self.buffs[member.name] = Keep(self.buffs[member.name], found)
-            self.supplies[member.name] = Keep(self.supplies[member.name], texts)
+            local name = member.name
+            self.buffs[name] = Keep(self.buffs[name], found)
+            self.supplies[name] = Keep(self.supplies[name], texts)
+            self.running[name] = ranAura
+            self.camp[name] = campInstance and wipe(self.camp[name] or {}) or nil
+            if campInstance then ReadCamp(member.unit, campInstance, self.camp[name]) end
         end
         -- Another paladin's aura is on you as well; PLAYER leaves only what you cast.
         if member.name == self.player and self.ReadAuras("player", "HELPFUL|PLAYER", self.ownBySpell) then

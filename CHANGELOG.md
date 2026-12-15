@@ -11,6 +11,8 @@
 - Blessings somebody has from outside the plan show too.
 - While "Show the bar" hides the bar, the wheel, jump key and toasts still cast and remind, also for yourself.
 - With nothing left for the group, the key blesses the passer-by the bar offers.
+- A toast when another paladin runs the aura you do.
+- On Forever, a cell's tooltip says who has only the camp's lesser blessing.
 - Out of range or line of sight, the game's red message names who, with class icon and colour, and the blessing.
 - In a crowd of players the wheel and jump key leave the passers-by to the bar's square, until it has been quiet
   for half a minute.

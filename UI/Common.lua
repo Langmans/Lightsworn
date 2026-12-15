@@ -207,7 +207,10 @@ local function StateText(member, key, giver)
     if member.dead then return L.STATE_DEAD end
     local state, expires = Addon.MemberStatus(member, key, giver)
     if state == status.unknown then return L.STATE_UNKNOWN end
-    if state == status.missing then return L.STATE_MISSING end
+    if state == status.missing then
+        local camp = Addon.camp[member.name]
+        return camp and camp[key] and L.STATE_CAMP or L.STATE_MISSING
+    end
     return expires and Addon.TimeLeft(expires) or L.STATE_HAS
 end
 

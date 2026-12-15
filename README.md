@@ -108,6 +108,10 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   paladin whose plan gives it, and says so when you tank yourself. With blessings for single players on,
   Auto-assign gives a tank whose class gets Salvation a blessing of their own instead, from the same paladin: the
   next of the class's order that the class has from nobody.
+- **Your aura twice:** another paladin runs the aura you do, so a toast names it and who, until one of you
+  changes. It reads the aura each paladin cast on themselves, so it works without their addon.
+- **Camp Benefits** (Forever): who has only the camp's lesser Might, Wisdom or Kings still needs yours, and a
+  cell's tooltip says *camp only*. The camp's tooltip is read in English; other languages show *missing*.
 - **Buffs of other classes:** while there is a priest, druid or mage, a line under the matrix says who has
   Fortitude, Mark of the Wild or Arcane Intellect, in the same colours, and Divine Spirit and Shadow Protection
   once somebody has them. Intellect and Spirit count only for who has mana. A tooltip names who misses it, and

@@ -427,6 +427,15 @@ function NewClient(opts)
             }
         end,
     }
+    -- A buff's tooltip: unit.tooltips, { spell ID = its text }; the instance ID is the spell ID.
+    C_TooltipInfo = {
+        GetUnitBuffByAuraInstanceID = function(token, instance)
+            local unit = unitOf(token)
+            local text = unit and unit.tooltips and unit.tooltips[instance]
+            if not text then return nil end
+            return { lines = { { leftText = "Camp Benefits" }, { leftText = text } } }
+        end,
+    }
     -- Spells. unit.far: out of range.
     C_Spell = {
         GetSpellName = function(id)
