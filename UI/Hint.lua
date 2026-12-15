@@ -67,6 +67,40 @@ local function Step()
     hint.cap:SetPoint("CENTER", hint.art, "CENTER", 0, (CAP_HIGH - depth) * ICON / SIZE)
 end
 
+-- A key's name made short as ElvUI's action bars do it, in this order: CTRL-ALT-SHIFT-BUTTON4 is CASM4.
+local SHORT_KEYS = {
+    { "SHIFT%-", "S" },
+    { "ALT%-", "A" },
+    { "CTRL%-", "C" },
+    { "META%-", "M" },
+    { "BUTTON", "M" },
+    { "MOUSEWHEELUP", "MwU" },
+    { "MOUSEWHEELDOWN", "MwD" },
+    { "NUMPAD", "N" },
+    { "PAGEUP", "PU" },
+    { "PAGEDOWN", "PD" },
+    { "SPACE", "SpB" },
+    { "INSERT", "Ins" },
+    { "HOME", "Hm" },
+    { "DELETE", "Del" },
+    { "NDIVIDE", "N/" },
+    { "NMULTIPLY", "N*" },
+    { "NMINUS", "N-" },
+    { "NPLUS", "N+" },
+    { "NEQUALS", "N=" },
+}
+
+---A bound key's name, short enough for the key's cap.
+---@param key string? as GetBindingKey gives it
+---@return string
+local function ShortKey(key)
+    key = key or ""
+    for _, short in ipairs(SHORT_KEYS) do
+        key = key:gsub(short[1], short[2])
+    end
+    return key
+end
+
 ---The wheel turning, or a key being pressed with the key's name on it, from the first frame.
 ---@param input string "wheel" or "key"
 ---@param key string?
@@ -127,11 +161,11 @@ function Addon:ShowHint(wheel, key)
     if wheel then
         local jump = wheel.mode == modes.jump
         inputs = jump and L.HINT_JUMP or L.HINT_WHEEL
-        Animate(jump and "key" or "wheel", jump and GetBindingText(GetBindingKey("JUMP") or "") or nil)
+        Animate(jump and "key" or "wheel", jump and ShortKey(GetBindingKey("JUMP")) or nil)
         if bound and not wheel.stranger then inputs = L.HINT_OR:format(inputs, GetBindingText(bound)) end
     else
         inputs = GetBindingText(bound --[[@as string]])
-        Animate("key", inputs)
+        Animate("key", ShortKey(bound))
     end
     hint.text:SetText(L.HINT_LINE:format(inputs, Plain(press.spell)))
     hint.icon:SetTexture(C_Spell.GetSpellTexture(press.spell))

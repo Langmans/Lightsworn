@@ -914,6 +914,17 @@ function Addon:SetupBar()
     local header = self.NAME:upper()
     _G["BINDING_HEADER_" .. header] = self.NAME
     _G["BINDING_NAME_CLICK " .. self.Global("Bless") .. ":LeftButton"] = L.BINDING_BLESS
+    -- A key to move the bar: ElvUI's mover on and off, or else the lock.
+    local move = CreateFrame("Button", self.Global("Move"), UIParent)
+    move:SetScript("OnClick", function()
+        if self.bar.ToggleMover then
+            self.bar.ToggleMover()
+        else
+            self.db.profile.barLocked = not self.db.profile.barLocked
+            self:UpdateBar()
+        end
+    end)
+    _G["BINDING_NAME_CLICK " .. self.Global("Move") .. ":LeftButton"] = L.BAR_MOVE
 
     local bar = {
         frame = frame,

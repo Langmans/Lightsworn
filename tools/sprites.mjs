@@ -132,7 +132,7 @@ function readme() {
     const rows = [
         { draw: both(wheel, "#c79c6e"), extra: () => "", line: "Scroll: Blessing of Might", icon: "might",
           who: `<tspan fill="#3fbf3f">55</tspan> <tspan fill="#c79c6e">Ann</tspan>` },
-        { draw: both(key, "#ff7d0a"), extra: (i) => cap(i, "SPACE"), line: "Jump: Blessing of Kings", icon: "kings",
+        { draw: both(key, "#ff7d0a"), extra: (i) => cap(i, "SpB"), line: "Jump: Blessing of Kings", icon: "kings",
           who: `<tspan fill="#ffff00">58</tspan> <tspan fill="#ff7d0a">Moss</tspan>` },
         { draw: both(key, GOLD), extra: (i) => cap(i, "F"), line: "F: Devotion Aura", icon: "devotion", who: "" },
     ];

@@ -1,4 +1,5 @@
 <Bindings>
     <!-- The button is made in UI\Bar.lua; the game shows the names from the globals set there. -->
     <Binding name="CLICK LightswornBless:LeftButton" header="LIGHTSWORN" category="ADDONS"/>
+    <Binding name="CLICK LightswornMove:LeftButton" category="ADDONS"/>
 </Bindings>

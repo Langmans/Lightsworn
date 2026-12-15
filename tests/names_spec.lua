@@ -45,6 +45,7 @@ describe("the names that cannot be made from the folder", function()
         end
         local bindings = sh.read("Bindings.xml")
         assert.is_truthy(bindings:find('name="CLICK ' .. name .. 'Bless:LeftButton"', 1, true))
+        assert.is_truthy(bindings:find('name="CLICK ' .. name .. 'Move:LeftButton"', 1, true))
         assert.is_truthy(bindings:find('header="' .. name:upper() .. '"', 1, true))
     end)
 end)
