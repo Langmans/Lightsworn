@@ -216,6 +216,20 @@ describe("the options", function()
         assert.is_false(bar.barHeight.hidden())
     end)
 
+    it("the hint's colour as ElvUI's health: by class, or else one you pick, only with the hint on", function()
+        local client = NewClient():login()
+        local cast = options().args.bar.args.castBox.args
+        assert.is_true(cast.hintClass.disabled())
+        set({ "bar", "castBox", "barHint" }, true)
+        assert.is_false(cast.hintClass.disabled())
+        assert.is_false(cast.hintOwnClass.disabled())
+        assert.are.same({ 1, 0.82, 0 }, { cast.hintColor.get() })
+        cast.hintColor.set({}, 0.2, 0.4, 0.6)
+        assert.are.same({ r = 0.2, g = 0.4, b = 0.6 }, client.Addon.db.profile.hintColor)
+        set({ "bar", "castBox", "hintClass" }, false)
+        assert.is_true(cast.hintOwnClass.disabled())
+    end)
+
     it("a word on ElvUI's movers when ElvUI moves the bar", function()
         NewClient():login()
         local show = options().args.bar.args.showBox.args

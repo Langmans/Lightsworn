@@ -81,8 +81,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   needed: not on a mount or while you eat or drink, and in a town or inn only with an option of its own. The
   wheel zooms as well; the jump key casts first and jumps on the next press. Another option has
   them bless who is offered one outside your group too, after your own. A hint near the middle of the
-  screen can say what the next press casts and on whom, with a drawn wheel turning or key being pressed beside it, in the class colour of who it blesses (gold for
-  yourself); you
+  screen can say what the next press casts and on whom, with a drawn wheel turning or key being pressed beside it, in the class colour of who it blesses, or your
+  own, or a colour you pick (gold at first, and for yourself); you
   drag it to its place from the options.
 
   ![The hint under the middle of the screen, three times: a mouse whose wheel turns beside "Scroll: Blessing of Might" for Ann, level 55; the space key being pressed beside "Jump: Blessing of Kings" for Moss outside the group; and the F key beside "F: Devotion Aura" for yourself](media/hint.svg)

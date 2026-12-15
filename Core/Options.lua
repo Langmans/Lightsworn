@@ -158,6 +158,12 @@ local function BorrowsNothing()
     return Addon.db.profile.borrow == Addon.borrowModes.never
 end
 
+---Whether the hint is off, and its colour does not matter.
+---@return boolean
+local function HintOff()
+    return not Addon.db.profile.barHint
+end
+
 ---A box of options with a title.
 ---@param name string
 ---@param order number
@@ -213,6 +219,43 @@ local function BarOptions()
             desc = L.HINT_MOVE_DESC,
             order = 1.86,
             func = Addon.ShowHintToMove,
+        },
+        hintClass = Setting({
+            type = "toggle",
+            name = L.HINT_CLASS,
+            desc = L.HINT_CLASS_DESC,
+            order = 1.87,
+            disabled = HintOff,
+        }),
+        hintOwnClass = Setting({
+            type = "toggle",
+            name = L.HINT_OWN_CLASS,
+            desc = L.HINT_OWN_CLASS_DESC,
+            order = 1.88,
+            ---@return boolean
+            disabled = function()
+                return HintOff() or not Addon.db.profile.hintClass
+            end,
+        }),
+        hintColor = {
+            type = "color",
+            name = L.HINT_COLOR,
+            desc = L.HINT_COLOR_DESC,
+            order = 1.89,
+            disabled = HintOff,
+            ---@return number, number, number
+            get = function()
+                local color = Addon.db.profile.hintColor --[[@as AddonColor]]
+                return color.r, color.g, color.b
+            end,
+            ---@param _ table
+            ---@param r number
+            ---@param g number
+            ---@param b number
+            set = function(_, r, g, b)
+                Addon.db.profile.hintColor = { r = r, g = g, b = b }
+                Addon:QueueRefresh()
+            end,
         },
         greaterFrom = Setting({
             type = "range",

@@ -12,7 +12,7 @@
 - Named setups: save who gives what and put it back with one click, for all your characters.
 - A bar with the same matrix as squares that cast, and a key for the most urgent blessing. It can fade out while
   nothing needs a cast; the key can be set in the options. The scroll wheel or the jump key can do
-  the same, out of combat and while something is needed, if you want also in a town and for who is outside your group. A hint can say what the next press casts, and on whom, with a turning wheel or a key being pressed beside it, in the colour of the class it blesses.
+  the same, out of combat and while something is needed, if you want also in a town and for who is outside your group. A hint can say what the next press casts, and on whom, with a turning wheel or a key being pressed beside it, in the colour of the class it blesses, your own class's, or one you pick.
 - The bar grows up in the lower half of the screen and down in the upper, or as you set it; and it can show only your
   own blessings, no wider than those need, and whether the group has flasks and food. Its background can be see-through
   or left out.

@@ -596,6 +596,12 @@
 ---@field input? string "wheel" or "key": what moves beside it now
 ---@field moving boolean shown to be dragged to its place
 
+---A colour as the game's class colours have it.
+---@class AddonColor
+---@field r number
+---@field g number
+---@field b number
+
 ---A frame's saved place; every field falls back to a default.
 ---@class AddonPlace
 ---@field grow? string the Addon.growModes value the bar's was saved for
@@ -631,6 +637,9 @@
 ---@field borrowInTown boolean
 ---@field borrowSocial boolean also for who is offered a blessing outside the group
 ---@field barHint boolean a hint says what the next press of the wheel, jump key or key casts
+---@field hintClass boolean the hint's wheel or key in the class colour of who it blesses
+---@field hintOwnClass boolean in your own class's colour instead
+---@field hintColor AddonColor its colour without a class, and for yourself
 ---@field hintPlace AddonPlace
 ---@field barFade boolean out of sight while nothing needs a cast
 ---@field glow boolean

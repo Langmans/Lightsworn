@@ -57,9 +57,17 @@ describe("the hint for the next press", function()
         assert.are.same(Addon.hint.art.crop, tint.crop)
     end)
 
-    it("is gold for yourself", function()
+    it("is gold for yourself, or as the options colour it", function()
         start("wheel")
         assert.are.same({ 1, 0.82, 0 }, Addon.hint.tint.vertexColor)
+        local profile = Addon.db.profile
+        profile.hintOwnClass = true
+        Addon:ShowHint({ mode = "wheel", spell = "Blessing of Might", unit = "player" })
+        assert.are.same({ 0.5, 0.5, 0.5 }, Addon.hint.tint.vertexColor, "your own class's")
+        profile.hintClass = false
+        profile.hintColor = { r = 0, g = 1, b = 0.5 }
+        Addon:ShowHint({ mode = "wheel", spell = "Blessing of Might", unit = "player" })
+        assert.are.same({ 0, 1, 0.5 }, Addon.hint.tint.vertexColor, "the one you chose")
     end)
 
     it("plays its own drawing of the wheel or the key, frame by frame, with the key's name pressed along", function()

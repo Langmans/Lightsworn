@@ -86,15 +86,17 @@ local function Animate(input, key)
     Step()
 end
 
----Colours the drawing's accent: the class of who is blessed, or gold for yourself.
----@param class string?
+---Colours the drawing's accent as the options say, as ElvUI's health bars: by the class of who is blessed
+---(or your own), else in the colour picked, which is also yours when you bless yourself.
+---@param class string? who is blessed
 local function Tint(class)
-    local color = class and RAID_CLASS_COLORS[class] --[[@as {r: number, g: number, b: number}?]]
-    if color then
-        hint.tint:SetVertexColor(color.r, color.g, color.b)
-    else
-        hint.tint:SetVertexColor(1, 0.82, 0)
+    local profile = Addon.db.profile
+    if profile.hintOwnClass then
+        _, class = UnitClass("player")
     end
+    local own = profile.hintColor --[[@as AddonColor]]
+    local color = profile.hintClass and class and RAID_CLASS_COLORS[class] --[[@as AddonColor?]] or own
+    hint.tint:SetVertexColor(color.r, color.g, color.b)
 end
 
 ---Puts the hint where it was dragged to.
