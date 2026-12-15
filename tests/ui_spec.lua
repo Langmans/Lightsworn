@@ -690,9 +690,10 @@ describe("the bar", function()
         assert.is_true(tooltipHas(client, "open the window"))
     end)
 
-    it("has a grip of three lines on its handle", function()
-        assert.are.equal(3, #bar.grip)
+    it("hangs from a small square with four dots, at the corner it grows from", function()
+        assert.are.equal(4, #bar.grip)
         assert.are.same({ 1, 0.82, 0, 1 }, bar.grip[1].color)
+        assert.are.equal(bar.handle.width, bar.handle.height)
     end)
 
     it("keeps its handle while it is dragged", function()
@@ -713,34 +714,39 @@ describe("the bar", function()
         client:run(bar.handle, "OnLeave")
         assert.is_true(handleSeen(), "hidden, it would get no drag")
         client:run(bar.handle, "OnDragStart")
-        assert.is_true(bar.frame.moving)
+        assert.is_true(bar.moving)
         letGo()
-        assert.is_false(bar.frame.moving)
+        assert.is_false(bar.moving)
         assert.is_false(handleSeen())
     end)
 
     it("a drag that starts after the button came up is none", function()
         client:run(bar.handle, "OnMouseDown", "LeftButton"):run(bar.handle, "OnMouseUp", "LeftButton")
         client:run(bar.handle, "OnDragStart")
-        assert.is_falsy(bar.frame.moving)
+        assert.is_falsy(bar.moving)
     end)
 
+    ---Drags the handle to where the mouse is put, the handle's middle on it, and lets go.
+    local function dragTo(x, y)
+        drag()
+        client.cursor = { x, y }
+        client:nextFrame()
+        letGo()
+    end
+
     it("dragging the handle moves it, unless locked or in combat", function()
-        bar.frame.rect = { 100, 900, 120, 80 }
-        drag()
-        letGo()
+        dragTo(107, 987)
         assert.are.same({ "TOPLEFT", UIParent, "TOPLEFT", 100, -100 }, bar.frame.points[1])
-        bar.frame.rect = { 1700, 100, 120, 80 }
         Addon.db.profile.barLocked = true
-        drag()
-        letGo()
+        dragTo(1813, 93)
         Addon.db.profile.barLocked = false
         client:combat(true)
-        drag()
-        letGo()
+        dragTo(1813, 93)
         assert.are.equal("TOPLEFT", bar.frame.points[1][1])
         client:combat(false)
         drag()
+        client.cursor = { 1813, 93 }
+        client:nextFrame()
         client:combat(true)
         letGo()
         client:combat(false):advance(0.5)
@@ -752,11 +758,13 @@ describe("the bar", function()
         assert.are.same({ "BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -100, 100 }, client.Addon.bar.frame.points[1])
     end)
 
-    ---Drops the bar with its left and bottom there.
+    ---Drops the bar, 120 by 80, with its left and bottom there: by its handle, which hangs below it in the
+    ---lower half of the screen and above it in the upper, both in the bar's own scale.
     local function drop(left, bottom)
+        local scale = Addon.db.profile.barScale
         bar.frame.rect = { left, bottom, 120, 80 }
-        drag()
-        letGo()
+        local up = bottom + 40 < 540 / scale
+        dragTo((left + 7) * scale, (up and bottom - 7 or bottom + 87) * scale)
     end
     ---How the rows are stacked: the corner your own aura is in, and how far the first two classes are off.
     local function stacked()
@@ -819,6 +827,35 @@ describe("the bar", function()
             bar.frame.points[1],
             "the screen is 540 high in it"
         )
+    end)
+
+    it("hangs from its handle at the corner it grows from", function()
+        drop(100, 800)
+        assert.are.same({ "BOTTOMLEFT", bar.frame, "TOPLEFT" }, { unpack(bar.handle.points[1], 1, 3) })
+        drop(1700, 100)
+        assert.are.same({ "TOPRIGHT", bar.frame, "BOTTOMRIGHT" }, { unpack(bar.handle.points[1], 1, 3) })
+        assert.are.equal(1, #bar.handle.points)
+    end)
+
+    it("turns over while it is dragged: the handle on the mouse, the bar away from the nearest edges", function()
+        drag()
+        client.cursor = { 107, 987 }
+        client:nextFrame()
+        assert.are.same({ "TOPLEFT", UIParent, "TOPLEFT", 100, -100 }, bar.frame.points[1])
+        assert.are.same(DOWN, stacked())
+        client.cursor = { 107, 93 }
+        client:nextFrame()
+        assert.are.same({ "BOTTOMLEFT", UIParent, "BOTTOMLEFT", 100, 100 }, bar.frame.points[1])
+        assert.are.same(UP, stacked())
+        letGo()
+        client.cursor = { 500, 500 }
+        client:nextFrame()
+        assert.are.same({ "BOTTOMLEFT", UIParent, "BOTTOMLEFT", 100, 100 }, bar.frame.points[1], "let go")
+        Addon.db.profile.barGrow = "down"
+        Addon:ApplySettings()
+        dragTo(107, 93)
+        assert.are.same({ "TOPLEFT", UIParent, "TOPLEFT", 100, -994 }, bar.frame.points[1], "down when you say so")
+        assert.are.same({}, client.errors)
     end)
 
     it("is as wide as your own blessings need, with room for what comes and goes", function()

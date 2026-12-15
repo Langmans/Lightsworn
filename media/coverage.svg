@@ -130,8 +130,8 @@
   <!-- The bar as Aldo sees it, half as large again: class, a square per blessing, his own cell's text -->
   <g transform="translate(540,52) scale(1.5)">
     <rect class="panel" y="12" width="122" height="124"/>
-    <!-- The strip to drag it by, there while the mouse is on the bar -->
-    <rect class="box" y="2" width="122" height="10"/>
+    <!-- The square to drag it by, at the corner it hangs from, there while the mouse is on the bar -->
+    <rect class="box" y="2" width="10" height="10"/>
     <!-- His own aura and Righteous Fury -->
     <g transform="translate(3,15)">
       <use href="#devotion" transform="scale(0.75)"/><rect class="good" x="1" y="1" width="16" height="16"/><rect class="mine" width="18" height="18"/>

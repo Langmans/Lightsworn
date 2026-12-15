@@ -14,7 +14,7 @@ local Skin = Addon.Skin
 local status = Addon.status
 local barModes, barStyles, growModes = Addon.barModes, Addon.barStyles, Addon.growModes
 
-local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 13, 34, 3
+local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 14, 34, 3
 local SUPPLIES = { "flask", "food" }
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local FADE_DELAY, FADE_TIME = 1, 0.5 -- seconds
@@ -647,15 +647,32 @@ local function Solidity()
     return style == barStyles.translucent and profile.barAlpha --[[@as number]] or nil
 end
 
+---Puts the bar at its saved place, and its handle at the corner it grows from: outside it, above when it
+---grows down and below when it grows up, so the bar hangs from it.
+---@param bar AddonBar
+local function Anchor(bar)
+    local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
+    local point = saved.point or DEFAULT_PLACE.point
+    bar.frame:ClearAllPoints()
+    bar.frame:SetPoint(point, UIParent, point, saved.x or DEFAULT_PLACE.x, saved.y or DEFAULT_PLACE.y)
+    local up = point:find("^BOTTOM") ~= nil
+    local side = point:find("RIGHT$") and "RIGHT" or "LEFT"
+    bar.handle:ClearAllPoints()
+    if up then
+        bar.handle:SetPoint("TOP" .. side, bar.frame, "BOTTOM" .. side)
+        bar.frame:SetClampRectInsets(0, 0, 0, -HANDLE)
+    else
+        bar.handle:SetPoint("BOTTOM" .. side, bar.frame, "TOP" .. side)
+        bar.frame:SetClampRectInsets(0, 0, HANDLE, 0)
+    end
+end
+
 ---Puts the bar at its saved place and scale, with the background the settings want.
 ---@param bar AddonBar
 local function Place(bar)
     Skin.Panel(bar.frame, Solidity())
-    local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
-    local point = saved.point or DEFAULT_PLACE.point
     bar.frame:SetScale(Addon.db.profile.barScale)
-    bar.frame:ClearAllPoints()
-    bar.frame:SetPoint(point, UIParent, point, saved.x or DEFAULT_PLACE.x, saved.y or DEFAULT_PLACE.y)
+    Anchor(bar)
     bar.placed = true
 end
 
@@ -719,25 +736,51 @@ function Addon:UpdateBar()
     UpdateHandle()
 end
 
+---Moves the bar along with the mouse, which holds the handle by its middle. The bar turns over as the
+---mouse crosses the middle of the screen: it grows up in the lower half unless the settings say, and
+---hangs to the right in the right half, so it always stays away from the nearest edges.
+---@param bar AddonBar
+local function FollowMouse(bar)
+    local profile = Addon.db.profile
+    local scale = profile.barScale --[[@as number]]
+    local x, y = GetCursorPosition()
+    local per = UIParent:GetEffectiveScale() * scale
+    x, y = x / per, y / per
+    -- As large as the screen is in the bar's own scale.
+    local wide, high = UIParent:GetWidth() / scale, UIParent:GetHeight() / scale
+    local mode = profile.barGrow --[[@as string]]
+    local up = mode == growModes.up or mode == growModes.auto and y < high / 2
+    local onRight = x > wide / 2
+    -- The corner the handle hangs from, half a handle away from its middle.
+    local half = HANDLE / 2
+    x, y = x + (onRight and half or -half), y + (up and half or -half)
+    local saved = profile.barPlace --[[@as AddonPlace]]
+    local point = (up and "BOTTOM" or "TOP") .. (onRight and "RIGHT" or "LEFT")
+    local turned = saved.point ~= point
+    saved.point, saved.grow = point, mode
+    saved.x = onRight and x - wide or x
+    saved.y = up and y or y - high
+    Anchor(bar)
+    if turned then LayOut(bar) end
+end
+
 ---The handle drags the bar.
 ---@param bar AddonBar
 local function UseDragging(bar)
-    bar.frame:SetMovable(true)
     bar.handle:RegisterForDrag("LeftButton")
     bar.handle:SetScript("OnDragStart", function()
         -- Without the button down nothing would end it, and the bar would hang on the mouse.
         if not bar.held or Addon.db.profile.barLocked or InCombatLockdown() then return end
         bar.moving = true
-        bar.frame:StartMoving()
+        bar.handle:SetScript("OnUpdate", function()
+            FollowMouse(bar)
+        end)
     end)
     local function LetGo()
         bar.held = false
         if not bar.moving then return end
         bar.moving = false
-        bar.frame:StopMovingOrSizing()
-        local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
-        local point, _, _, x, y = bar.frame:GetPoint(1)
-        saved.point, saved.x, saved.y, saved.grow = point, x, y, nil
+        bar.handle:SetScript("OnUpdate", nil)
         Addon:BarMoved()
         Addon.tour:Did(Addon.tourSteps.drag)
     end
@@ -770,9 +813,8 @@ end
 function Addon:SetupBar()
     local frame = CreateFrame("Frame", self.Global("Bar"), UIParent, "BackdropTemplate")
     frame:SetFrameStrata("MEDIUM")
-    -- With room on the screen for the handle above it.
+    -- With room on the screen for the handle: Anchor says on which side.
     frame:SetClampedToScreen(true)
-    frame:SetClampRectInsets(0, 0, HANDLE, 0)
     frame:Hide()
     -- Only to see the mouse come and go: clicks between the squares go through.
     frame:SetScript("OnEnter", UpdateHandle)
@@ -782,9 +824,7 @@ function Addon:SetupBar()
 
     local handle = CreateFrame("Button", nil, frame, "BackdropTemplate") --[[@as Button]]
     Skin.Panel(handle)
-    handle:SetPoint("BOTTOMLEFT", frame, "TOPLEFT")
-    handle:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT")
-    handle:SetHeight(HANDLE)
+    handle:SetSize(HANDLE, HANDLE)
     handle:Hide()
     handle:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     ---@param _ Frame

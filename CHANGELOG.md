@@ -20,7 +20,8 @@
 - Toasts that remind you of your aura, Righteous Fury and your blessings, in a look you choose.
 - With another paladin addon on, a popup asks which of the two to keep.
 - Free assign is on by itself in a party; the options can also set it always or never.
-- The bar's drag handle has a grip on it, and also comes up when the mouse goes straight to its place.
+- The bar hangs from a small square with four dots at the corner it grows from, which also comes up when the mouse
+  goes straight to its place. While you drag it, the bar turns over as it crosses the middle of the screen.
 - The way to the nearest vendor of Symbols of Kings: click the toast, or left-click their number on the bar.
 - At a ready check whatever has less than ten minutes left is needed, and other tanks without Righteous Fury are named.
 - Who misses Fortitude, Mark of the Wild, Arcane Intellect, Divine Spirit or Shadow Protection, in the window and at a

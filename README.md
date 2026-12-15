@@ -150,10 +150,11 @@ When somebody else changes your part, a line in your own chat says who and what 
 without a change: *Bo changed your part: Kings to Rogue; Devotion Aura*. Options set how long it waits, and tell
 the changes to everybody's part too, or none.
 
-To move the bar, put the mouse on it or just above it, out of combat, and drag it by the strip with the
-three lines that comes up there. In the lower half of the screen it grows up, with your own row at the bottom,
-else down; an option settles which. A
-click on the strip opens the window, a right-click the options, which lock the bar, scale it and size
+To move the bar, put the mouse on it, out of combat, and drag it by the small square with four dots that
+comes up at its corner: the bar hangs from it. In the lower half of the screen it grows up, with your own row
+at the bottom, else down; an option settles which. It hangs to the right in the right half. While you drag,
+the square stays on the mouse and the bar turns over as it crosses the middle. A
+click on the square opens the window, a right-click the options, which lock the bar, scale it and size
 its buttons: square, or without *Keep size ratio* a width and a height. A right-click beside your aura
 and Righteous Fury opens the window too.
 
@@ -166,7 +167,7 @@ paladin outside the group for instance.
 
 ## Options
 
-`/lightsworn options`, a right-click on the minimap button or on the bar's strip, or Options > AddOns:
+`/lightsworn options`, a right-click on the minimap button or on the bar's square, or Options > AddOns:
 
 ![The options window on its General page: when free assign is on; whose changes the chat tells, and after how long; whispering paladins without an addon by itself; blessings for single players; answering !bless; the buffs of other classes; who has no boss mod in a raid; whose gear needs repairs, and under how many percent; when flasks and food show, and how many levels too low the food may be; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 

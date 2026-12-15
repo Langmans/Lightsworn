@@ -27,21 +27,21 @@ function Skin.Setup()
     Skin.plain = E == nil
 end
 
----Three lines in the middle of a handle, in ElvUI's value colour or gold: here it can be dragged.
+---Four dots in a square in the middle of a handle, in ElvUI's value colour or gold: here it can be dragged.
 ---@param handle Frame
 ---@return Texture[]
 function Skin.Grip(handle)
     local color = E and E.media.rgbvaluecolor or GOLD
     ---@type Texture[]
-    local lines = {}
-    for i = 1, 3 do
-        local line = handle:CreateTexture(nil, "OVERLAY")
-        line:SetColorTexture(color[1], color[2], color[3], 1)
-        line:SetSize(24, 1)
-        line:SetPoint("CENTER", 0, (2 - i) * 3)
-        lines[i] = line
+    local dots = {}
+    for i = 1, 4 do
+        local dot = handle:CreateTexture(nil, "OVERLAY")
+        dot:SetColorTexture(color[1], color[2], color[3], 1)
+        dot:SetSize(2, 2)
+        dot:SetPoint("CENTER", i % 2 == 1 and -2 or 2, i <= 2 and 2 or -2)
+        dots[i] = dot
     end
-    return lines
+    return dots
 end
 
 ---A window's background.
