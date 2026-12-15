@@ -99,6 +99,10 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   paladins who tank with Righteous Fury off or running out; a click on it whispers them. Who tanks is who
   has the tank role or is a main tank, and on Forever who is in a tank specialization, if their addons
   share that.
+- **Salvation on a tank** (Classic Era): a tank with Salvation loses the boss, so a toast names them, with the
+  paladin whose plan gives it, and says so when you tank yourself. With blessings for single players on,
+  Auto-assign gives a tank whose class gets Salvation a blessing of their own instead, from the same paladin: the
+  next of the class's order that the class has from nobody.
 - **Buffs of other classes:** while there is a priest, druid or mage, a line under the matrix says who has
   Fortitude, Mark of the Wild or Arcane Intellect, in the same colours, and Divine Spirit and Shadow Protection
   once somebody has them. Intellect and Spirit count only for who has mana. A tooltip names who misses it, and

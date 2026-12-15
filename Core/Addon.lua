@@ -149,6 +149,7 @@ local DEFAULTS = {
         remindFury = true,
         remindBless = true,
         remindTanks = true,
+        remindSalvation = true,
         pullMinutes = 10,
         remindSymbols = true,
         symbolsLow = 20,

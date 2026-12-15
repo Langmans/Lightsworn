@@ -44,6 +44,35 @@ local function Needs(member)
     return Addon:CastFor(key, member) and key
 end
 
+-- The tanks who have Salvation, as last looked at.
+---@type AddonMember[]
+local salved = {}
+
+---Finds the tanks who have Salvation, which loses them the boss. Classic Era only, where it is.
+---@return number
+local function SalvedTanks()
+    wipe(salved)
+    if not Addon.blessings.salvation then return 0 end
+    local now = GetTime()
+    for _, member in ipairs(Addon.members) do
+        if Addon.Coverage.Has(Addon.buffs[member.name], "salvation", now) and Addon.Tanks(member) then
+            salved[#salved + 1] = member
+        end
+    end
+    return #salved
+end
+
+---The paladin whose plan gives a player Salvation; nil when it is nobody's.
+---@param member AddonMember
+---@return string?
+local function SalvationGiver(member)
+    local plan = Addon.plan
+    for _, name in ipairs(plan:Names()) do
+        if plan.BlessingFor(plan.paladins[name], member) == "salvation" then return name end
+    end
+    return nil
+end
+
 -- In the order the key casts them.
 ---@type AddonReminder[]
 local reminders = {
@@ -132,6 +161,34 @@ local reminders = {
             toast.OnClick = function()
                 Addon:WhisperTanks()
             end
+        end,
+    },
+    {
+        key = PREFIX .. "salvation",
+        setting = "remindSalvation",
+        solved = true,
+        forGroup = true,
+        Due = function()
+            return SalvedTanks() > 0
+        end,
+        ---@param toast LibCheersToast
+        Fill = function(toast)
+            ---@type string[]
+            local lines = {}
+            local mine = false
+            for _, member in ipairs(salved) do
+                if member.name == Addon.player then
+                    mine = true
+                else
+                    local giver = SalvationGiver(member)
+                    local name = Addon.ShortName(member.name)
+                    lines[#lines + 1] = giver and L.REMIND_SALVATION_FROM:format(name, Addon.ShortName(giver)) or name
+                end
+            end
+            toast.title = mine and L.REMIND_SALVATION_YOU or L.REMIND_SALVATION
+            toast.text = #lines > 0 and table.concat(lines, ", ") or nil
+            toast.icon = Addon.GiftIcon(Addon.blessingDefs.salvation)
+            toast.hint = nil
         end,
     },
     {

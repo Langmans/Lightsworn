@@ -30,6 +30,8 @@
 - Which way the bar grows wider can be set too: automatic, to the left or to the right.
 - The way to the nearest vendor of Symbols of Kings: click the toast, or left-click their number on the bar.
 - At a ready check whatever has less than ten minutes left is needed, and other tanks without Righteous Fury are named.
+- Classic Era: a toast when a tank has Salvation, naming who gives it, and Auto-assign gives such a tank a blessing
+  of their own instead when blessings for single players are on.
 - Who misses Fortitude, Mark of the Wild, Arcane Intellect, Divine Spirit or Shadow Protection, in the window and at a
   ready check, with a whisper to who gives it; and in a raid who has no flask or food that is worth it for their class, specialization and level.
 - The tooltip of Flask and Food says what somebody has when it doesn't count, with the level of the food, and what

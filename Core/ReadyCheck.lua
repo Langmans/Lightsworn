@@ -66,14 +66,20 @@ function Addon:CountShort(class, key)
     return short
 end
 
+---Whether a member tanks: as their addon or talents say, as main tank, by their role; you as your own
+---specialization or talents say.
 ---@param member AddonMember
 ---@return boolean
-local function Tanks(member)
-    if member.tank or Yes(GetPartyAssignment("MAINTANK", member.unit)) then return true end
+function Addon.Tanks(member)
+    if member.tank then return true end
+    if member.name == Addon.player then return Addon.tanking end
+    if not member.unit then return false end
+    if Yes(GetPartyAssignment("MAINTANK", member.unit)) then return true end
     local role = UnitGroupRolesAssigned(member.unit)
     if not Addon.Readable(role) then return false end
     return role --[[@as string]] == "TANK"
 end
+local Tanks = Addon.Tanks
 
 ---How long another paladin's Righteous Fury still lasts when that is too short; nil when it is fine, they
 ---don't tank, or their buffs can't be read. Only during a ready check.

@@ -659,6 +659,7 @@
 ---@field remindFury boolean
 ---@field remindBless boolean
 ---@field remindTanks boolean
+---@field remindSalvation boolean a toast for tanks with Salvation, on Classic Era
 ---@field pullMinutes number what a buff must have left at a ready check; 0 for no more than usual
 ---@field remindSymbols boolean
 ---@field symbolsLow number fewer Symbols of Kings than this is few

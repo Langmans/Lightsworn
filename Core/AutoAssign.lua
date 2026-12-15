@@ -1,8 +1,8 @@
 local _, ns = ...
 
 -- The automatic assignment: each class's blessings in order of priority (Core\Data.lua), each to the
--- paladin who does it best; the auras the same way per raid group. Pure: it says who should give
--- what, Core\Edit.lua makes it so.
+-- paladin who does it best; the auras the same way per raid group. It reads only who tanks from the
+-- game, and says who should give what; Core\Edit.lua makes it so.
 
 ---@type Addon
 local Addon = ns
@@ -192,8 +192,34 @@ function AutoAssign.Blessings(plan, classes, members, canEdit)
     return rows
 end
 
----The exceptions to those rows: a player of a mana class who hits things gets Might from the
----paladin who gives their class Wisdom, unless the class has Might already.
+---A tank's own blessing instead of their class's Salvation, which would lose them the boss: the first of
+---their class's order the class has from nobody and their giver knows.
+---@param plan AddonPlan
+---@param rows table<string, table<string, string>>
+---@param overrides table<string, table<string, string>>
+---@param member AddonMember
+---@param members AddonMember[]
+local function SpareTank(plan, rows, overrides, member, members)
+    local class, giver = member.class, nil
+    for _, name in ipairs(plan:Names()) do
+        if rows[name] and rows[name][class] == "salvation" then giver = name end
+    end
+    if not giver then return end
+    for _, key in ipairs(Priorities(class, members)) do
+        local given = key == "salvation" or not plan.paladins[giver].known[key]
+        for _, name in ipairs(plan:Names()) do
+            given = given or (rows[name] or plan.paladins[name].assign)[class] == key
+        end
+        if not given then
+            overrides[giver][member.name] = key
+            return
+        end
+    end
+end
+
+---The exceptions to those rows: a tank whose class gets Salvation gets a blessing of their own from
+---who gives it; a player of a mana class who hits things gets Might from the paladin who gives their class
+---Wisdom, unless the class has Might already.
 ---@param plan AddonPlan
 ---@param rows table<string, table<string, string>> from Blessings
 ---@param members AddonMember[]
@@ -204,7 +230,11 @@ function AutoAssign.Overrides(plan, rows, members)
     for name in pairs(rows) do
         overrides[name] = {}
     end
-    if not AutoAssign.wishes.single or AutoAssign.wishes.never.might then return overrides end
+    if not AutoAssign.wishes.single then return overrides end
+    for _, member in ipairs(members) do
+        if Addon.Tanks(member) then SpareTank(plan, rows, overrides, member, members) end
+    end
+    if AutoAssign.wishes.never.might then return overrides end
     for _, member in ipairs(members) do
         if member.melee then
             ---@type string?

@@ -324,6 +324,25 @@ describe("the automatic assignment", function()
         assert.are.same({ Me = {} }, AutoAssign.Overrides(plan, rows, members))
     end)
 
+    it("gives a tank of a class with Salvation the next blessing of its own, from who gives Salvation", function()
+        local all6 = { might = rank(7), wisdom = rank(6), kings = rank(1), salvation = rank(1) }
+        plan:Paladin("Me").known = all6
+        local members = { { name = "Wyn", class = "WARRIOR", tank = true }, { name = "Ann", class = "WARRIOR" } }
+        AutoAssign.wishes = { first = { WARRIOR = "salvation" }, never = {}, single = true }
+        local rows = AutoAssign.Blessings(plan, { "WARRIOR" }, members, canEdit)
+        assert.are.equal("salvation", rows.Me.WARRIOR)
+        assert.are.same({ Me = { Wyn = "kings" } }, AutoAssign.Overrides(plan, rows, members), "not Ann")
+        plan:Paladin("Bo").known = all6
+        rows = AutoAssign.Blessings(plan, { "WARRIOR" }, members, canEdit)
+        local giver = rows.Me.WARRIOR == "salvation" and "Me" or "Bo"
+        local other = rows[giver == "Me" and "Bo" or "Me"].WARRIOR
+        local overrides = AutoAssign.Overrides(plan, rows, members)
+        assert.are_not.equal(other, overrides[giver].Wyn, "not what the class has already")
+        assert.is_string(overrides[giver].Wyn)
+        AutoAssign.wishes.single = false
+        assert.are.same({ Bo = {}, Me = {} }, AutoAssign.Overrides(plan, rows, members), "without single blessings")
+    end)
+
     it("gives who hits things Might, whatever mana their class wishes for", function()
         local members = { { name = "Dee", class = "DRUID", melee = true } }
         plan:Paladin("Me").known = all

@@ -424,6 +424,16 @@ local function RemindOptions()
         remindFury = Setting({ type = "toggle", name = L.FURY_MODE, order = 3, hidden = NoPaladin }),
         remindBless = Setting({ type = "toggle", name = L.REMIND_BLESSINGS, order = 4, hidden = NoPaladin }),
         remindTanks = Setting({ type = "toggle", name = L.TANKS_FURY, desc = L.TANKS_FURY_DESC, order = 4.1 }),
+        remindSalvation = Setting({
+            type = "toggle",
+            name = L.TANKS_SALVATION,
+            desc = L.TANKS_SALVATION_DESC,
+            order = 4.15,
+            ---@return boolean
+            hidden = function()
+                return not Addon.blessings.salvation
+            end,
+        }),
         pullMinutes = Setting({
             type = "range",
             name = L.PULL_MINUTES,

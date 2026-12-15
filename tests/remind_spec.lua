@@ -191,6 +191,9 @@ describe("a reminder", function()
                 local node, info = option(key)
                 assert.is_true(node.get(info), key)
             end
+            assert.is_true(option("remindSalvation").hidden(), "no Salvation on Forever")
+            start({ era = true })
+            assert.is_false(option("remindSalvation").hidden())
         end)
 
         it("the look, which starts as the best there is", function()
