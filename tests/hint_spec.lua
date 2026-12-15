@@ -53,6 +53,32 @@ describe("the hint for the next press", function()
         assert.are.equal("|cff3fbf3f55|r |cff7f7f7fAnn|r", who)
     end)
 
+    it("plays its own drawing of the wheel or the key, frame by frame, with the key's name pressed along", function()
+        start("wheel")
+        local art = Addon.hint.art
+        assert.are.equal("Interface\\AddOns\\" .. Addon.NAME .. "\\Art\\wheel", art.texture)
+        assert.are.same({ 0, 1 / 8, 0, 1 }, art.crop)
+        for _ = 1, 4 do
+            client:nextFrame()
+        end
+        assert.are.same({ 1 / 8, 2 / 8, 0, 1 }, art.crop, "16 frames a second")
+        Addon:Refresh()
+        assert.are.same({ 1 / 8, 2 / 8, 0, 1 }, art.crop, "not from the start again")
+        start("jump")
+        art = Addon.hint.art
+        assert.are.equal("Interface\\AddOns\\" .. Addon.NAME .. "\\Art\\key", art.texture)
+        local at = Addon.hint.cap.points[1][5]
+        for _ = 1, 16 do
+            client:nextFrame()
+        end
+        assert.are.same({ 4 / 8, 5 / 8, 0, 1 }, art.crop)
+        assert.are.equal(at - 2.5, Addon.hint.cap.points[1][5], "as deep as the cap")
+        Addon.HideHint()
+        local crop = art.crop
+        client:nextFrame()
+        assert.are.equal(crop, art.crop, "still while hidden")
+    end)
+
     it("says what the jump key casts", function()
         start("jump")
         assert.are.equal("Jump: Blessing of Might", (lines()))

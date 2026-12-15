@@ -81,7 +81,7 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   needed: not on a mount or while you eat or drink, and in a town or inn only with an option of its own. The
   wheel zooms as well; the jump key casts first and jumps on the next press. Another option has
   them bless who is offered one outside your group too, after your own. A hint near the middle of the
-  screen can say what the next press casts and on whom, with the wheel or key moving beside it; you
+  screen can say what the next press casts and on whom, with a drawn wheel turning or key being pressed beside it; you
   drag it to its place from the options.
 
 - **Reminders:** a toast when your aura or Righteous Fury is off, or when players miss a blessing of yours

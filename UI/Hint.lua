@@ -12,6 +12,13 @@ local modes = Addon.borrowModes
 
 local ICON = 32
 local DEFAULT_PLACE = { point = "CENTER", x = 0, y = -160 }
+-- The drawings of the wheel and the key: strips of square frames, made by tools/sprites.mjs.
+local ART = "Interface\\AddOns\\" .. Addon.NAME .. "\\Art\\"
+local FRAMES, FPS, SIZE = 8, 16, 64
+-- How deep the key's cap is pressed in each frame, in the drawing's pixels; as in tools/sprites.mjs.
+local KEY_DEPTH = { 0, 2, 4, 5, 5, 4, 2, 0 }
+-- How far the middle of the cap is above the drawing's, unpressed.
+local CAP_HIGH = 5
 
 ---@type AddonHint
 local hint
@@ -46,23 +53,29 @@ local function Who(name, class, level)
     return text
 end
 
----The wheel bobbing, or a key cap being pressed with the key's name on it.
+---Shows the frame of the drawing that is due, and moves the key's name down with its cap.
+local function Step()
+    local index = math.floor(hint.time * FPS) % FRAMES
+    if index == hint.index then return end
+    hint.index = index
+    hint.art:SetTexCoord(index / FRAMES, (index + 1) / FRAMES, 0, 1)
+    local depth = hint.input == "key" and KEY_DEPTH[index + 1] or 0
+    hint.cap:ClearAllPoints()
+    hint.cap:SetPoint("CENTER", hint.art, "CENTER", 0, (CAP_HIGH - depth) * ICON / SIZE)
+end
+
+---The wheel turning, or a key being pressed with the key's name on it, from the first frame.
 ---@param input string "wheel" or "key"
 ---@param key string?
 local function Animate(input, key)
+    key = key or ""
     if hint.input == input and hint.cap.text == key then return end
     hint.input = input
-    hint.cap:SetText(key or "")
-    hint.mouse:SetShown(input == "wheel")
-    hint.keycap:SetShown(input == "key")
+    hint.cap:SetText(key)
     hint.cap:SetShown(input == "key")
-    hint.bob:Stop()
-    hint.press:Stop()
-    if input == "wheel" then
-        hint.bob:Play()
-    else
-        hint.press:Play()
-    end
+    hint.art:SetTexture(ART .. input)
+    hint.time, hint.index = 0, nil
+    Step()
 end
 
 ---Puts the hint where it was dragged to.
@@ -142,30 +155,19 @@ function Addon:SetupHint()
     frame:EnableMouse(false)
     frame:Hide()
 
-    local mouse = frame:CreateTexture(nil, "ARTWORK")
-    mouse:SetAtlas("newplayertutorial-icon-mouse-middlebutton")
-    mouse:SetSize(ICON * 0.75, ICON)
-    mouse:SetPoint("LEFT")
-    local bob = mouse:CreateAnimationGroup()
-    bob:SetLooping("BOUNCE")
-    local slide = bob:CreateAnimation("Translation")
-    slide:SetOffset(0, -4)
-    slide:SetDuration(0.35)
-
-    local keycap = frame:CreateTexture(nil, "ARTWORK")
-    keycap:SetAtlas("newplayertutorial-icon-key")
-    keycap:SetSize(ICON * 1.15, ICON)
-    keycap:SetPoint("LEFT")
+    local art = frame:CreateTexture(nil, "ARTWORK")
+    art:SetSize(ICON, ICON)
+    art:SetPoint("LEFT")
     local cap = Skin.Text(frame, 11)
-    cap:SetPoint("CENTER", keycap, "CENTER", 0, 2)
-    local press = keycap:CreateAnimationGroup()
-    press:SetLooping("BOUNCE")
-    local squeeze = press:CreateAnimation("Scale")
-    squeeze:SetScaleTo(0.85, 0.85)
-    squeeze:SetDuration(0.3)
+    ---@param _ Frame
+    ---@param elapsed number
+    frame:SetScript("OnUpdate", function(_, elapsed)
+        hint.time = hint.time + elapsed
+        Step()
+    end)
 
     local icon = Skin.Icon(frame, ICON)
-    icon:SetPoint("LEFT", keycap, "RIGHT", 6, 0)
+    icon:SetPoint("LEFT", art, "RIGHT", 6, 0)
     local text = Skin.Text(frame, 15)
     text:SetPoint("BOTTOMLEFT", icon, "RIGHT", 6, 1)
     local who = Skin.Text(frame, 13)
@@ -192,11 +194,9 @@ function Addon:SetupHint()
 
     hint = {
         frame = frame,
-        mouse = mouse,
-        keycap = keycap,
+        art = art,
         cap = cap,
-        bob = bob,
-        press = press,
+        time = 0,
         icon = icon,
         text = text,
         who = who,

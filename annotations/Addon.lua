@@ -582,11 +582,10 @@
 ---The hint that says what the next press casts.
 ---@class AddonHint
 ---@field frame Frame
----@field mouse Texture the wheel, bobbing
----@field keycap Texture a key, pressed
+---@field art Texture the wheel turning or a key pressed, a frame of its drawing at a time
 ---@field cap FontString the key's name on it
----@field bob AnimationGroup
----@field press AnimationGroup
+---@field time number how long the drawing has been playing, in seconds
+---@field index? number the frame of the drawing shown, from 0
 ---@field icon Texture
 ---@field text FontString what casts what
 ---@field who FontString on whom
