@@ -216,6 +216,15 @@ describe("the options", function()
         assert.is_false(bar.barHeight.hidden())
     end)
 
+    it("the crowd that leaves out everyone near, only for everyone near", function()
+        NewClient():login()
+        local cast = options().args.bar.args.castBox.args
+        assert.is_true(cast.crowd.disabled())
+        set({ "bar", "castBox", "social" }, "nearby")
+        assert.is_false(cast.crowd.disabled())
+        assert.are.equal(20, cast.crowd.get({ "crowd" }))
+    end)
+
     it("the hint's colour as ElvUI's health: by class, or else one you pick, only with the hint on", function()
         local client = NewClient():login()
         local cast = options().args.bar.args.castBox.args

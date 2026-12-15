@@ -15,6 +15,13 @@ local DONE_TIME = 10 -- the same after blessing them: their buffs take a moment 
 local CAST_TIME = 3 -- seconds within which a click's blessing goes off
 local SCAN_DELAY = 0.5 -- seconds to gather nameplates coming and going into one look
 local NAMEPLATES = 40
+local QUIET = 0.6 -- of the crowd, under which a crowd starts to count as gone
+local QUIET_TIME = 30 -- seconds it takes that long to be gone
+
+-- Whether there were too many players near to offer them all; since when there have been few.
+Addon.crowded = false
+---@type number?
+local quietSince
 
 -- The units a button can cast on, first choice first.
 local UNITS = { "target", "focus", "targettarget", "focustarget" }
@@ -163,8 +170,35 @@ local function NextNear()
     return nil
 end
 
+---Whether there are so many players near that offering them all would never end: more with a nameplate than
+---the options' crowd. It lasts until there have been fewer than QUIET of it for QUIET_TIME, so walking
+---past a crowd does not switch it on and off.
+---@return boolean
+local function Crowded()
+    local crowd = Addon.db.profile.crowd --[[@as number]]
+    local players = 0
+    for index = 1, NAMEPLATES do
+        if Yes(UnitIsPlayer("nameplate" .. index)) then players = players + 1 end
+    end
+    local now = GetTime()
+    if crowd > 0 and players > crowd then
+        Addon.crowded, quietSince = true, nil
+    elseif not Addon.crowded then
+        return false
+    elseif crowd == 0 or players >= crowd * QUIET then
+        quietSince = nil
+        Addon.crowded = crowd > 0
+    elseif not quietSince then
+        quietSince = now
+        Addon:Soon("UpdateBar", QUIET_TIME)
+    elseif now - quietSince >= QUIET_TIME then
+        Addon.crowded, quietSince = false, nil
+    end
+    return Addon.crowded
+end
+
 ---Looks for who to bless next outside the group, into Addon.stranger. With nobody else, that is who you
----look at but would get you flagged for PvP, for the bar to say so.
+---look at but would get you flagged for PvP, for the bar to say so. In a crowd, everyone near is left out.
 function Addon:FindStranger()
     self.stranger = nil
     local mode = self.db.profile.social --[[@as string]]
@@ -177,7 +211,8 @@ function Addon:FindStranger()
         self.stranger = giver
         return
     end
-    self.stranger = NextUnit() or mode == socialModes.nearby and NextNear() or NextUnit(true)
+    local near = mode == socialModes.nearby and not Crowded()
+    self.stranger = NextUnit() or near and NextNear() or NextUnit(true)
 end
 
 ---The macro for who is none of UNITS: the game takes no name of a player outside the group to cast

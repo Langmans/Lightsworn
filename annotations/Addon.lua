@@ -51,6 +51,7 @@
 ---@field CommandHelp fun(self: Addon): string[]
 ---@field BlessKey fun(): string?
 ---@field stranger? AddonStranger who outside the group to bless next
+---@field crowded boolean so many players near that everyone near is left out
 ---@field Yes fun(value: GameValue): boolean
 ---@field WholeName fun(name: string?, second: string?): string?
 ---@field ReadAuras fun(unit: string, filter: string, keyBySpell: table<number, string>): table<string, number>?
@@ -654,6 +655,7 @@
 ---@field greaterFrom number players a class needs for the greater blessing
 ---@field furyMode string an Addon.furyModes value
 ---@field social string an Addon.socialModes value
+---@field crowd number more players near than this leave out everyone near; 0 never
 ---@field minimap LibDBIcon.button.DB
 ---@field remindAura boolean
 ---@field remindFury boolean

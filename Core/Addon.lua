@@ -144,6 +144,7 @@ local DEFAULTS = {
         greaterFrom = Addon.isEra and 1 or 2,
         furyMode = Addon.furyModes.tank,
         social = Addon.socialModes.target,
+        crowd = 20,
         minimap = {},
         remindAura = true,
         remindFury = true,

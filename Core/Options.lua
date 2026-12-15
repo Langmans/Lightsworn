@@ -183,6 +183,19 @@ local function BarOptions()
             order = 10,
             width = "double",
         }),
+        crowd = Setting({
+            type = "range",
+            name = L.CROWD,
+            desc = L.CROWD_DESC,
+            order = 10.1,
+            min = 0,
+            max = 40,
+            step = 1,
+            ---@return boolean
+            disabled = function()
+                return Addon.db.profile.social ~= Addon.socialModes.nearby
+            end,
+        }),
         furyMode = Choice(Addon.FURY_MODE_ORDER, "FURY_MODE", {
             name = L.FURY_MODE,
             desc = L.FURY_MODE_DESC,

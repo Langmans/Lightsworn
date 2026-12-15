@@ -193,6 +193,42 @@ describe("a blessing for a passer-by", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("leaves out everyone near in a crowd of players, until it has been quiet for half a minute", function()
+        start()
+        mode("nearby")
+        Addon.db.profile.crowd = 3
+        local function plates(count, npcs)
+            for index = 1, 6 do
+                local member = index <= count + (npcs or 0)
+                    and wyn({ name = "P" .. index, level = 60, npc = index > count or nil })
+                client.units["nameplate" .. index] = member or nil
+            end
+            client:fire("NAME_PLATE_UNIT_ADDED", "nameplate1"):advance(1)
+        end
+        plates(3, 3)
+        assert.is_true(square.shown, "guards and vendors count for nothing")
+        plates(4)
+        assert.is_false(square.shown, "more players than the crowd")
+        assert.is_true(Addon.crowded)
+        client:target(wyn())
+        assert.are.equal("spell", square.attributes.type1, "your target still")
+        client:target(nil)
+        plates(3)
+        client:advance(40)
+        assert.is_true(Addon.crowded, "a few less is still a crowd")
+        plates(1)
+        client:advance(10)
+        assert.is_false(square.shown, "not yet quiet long enough")
+        client:advance(25)
+        assert.is_false(Addon.crowded)
+        assert.is_true(square.shown)
+        plates(6)
+        assert.is_true(Addon.crowded)
+        Addon.db.profile.crowd = 0
+        plates(6)
+        assert.is_true(square.shown, "never with 0")
+    end)
+
     it("is offered for a minute to who gave you something, by name", function()
         start()
         gift(wyn({ name = "Pia", surname = "Near", class = "PRIEST" }))

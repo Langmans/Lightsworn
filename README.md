@@ -64,7 +64,9 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   Salvation, and nothing to who has one of yours. A dark square casts nothing: the one you look at is
   flagged for PvP, and blessing them would flag you too. Out of combat only, not in
   an instance or on a mount. The options can limit it to who buffed you, switch it off, or widen it to
-  everyone near in range, which works only with friendly nameplates on. Hidden outside a group, the bar
+  everyone near in range, which works only with friendly nameplates on. In a crowd (more players with a
+  nameplate than an option, 20 at first) everyone near is left out until it has been quiet for half a
+  minute; who buffed you and your target still count. Your group always goes first. Hidden outside a group, the bar
   still comes up for who buffed you. On Classic Era the game tells who that was only if you have them
   targeted or see their nameplate.
 - **A key** for what is needed most, your own aura and Righteous Fury (missing, or under five minutes)
