@@ -206,6 +206,14 @@ local function BarOptions()
             width = "double",
             disabled = BorrowsNothing,
         }),
+        barHint = Setting({ type = "toggle", name = L.HINT, desc = L.HINT_DESC, order = 1.85 }),
+        hintPlace = {
+            type = "execute",
+            name = L.HINT_MOVE,
+            desc = L.HINT_MOVE_DESC,
+            order = 1.86,
+            func = Addon.ShowHintToMove,
+        },
         greaterFrom = Setting({
             type = "range",
             name = L.GREATER_FROM,

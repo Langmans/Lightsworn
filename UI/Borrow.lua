@@ -67,10 +67,10 @@ local function Reachable()
 end
 
 ---Borrows the keys of the chosen mode while there is something to cast, or gives them back.
----Out of combat only.
+---@param self Addon
 ---@param spell string? what is needed most
 ---@param unit string?
-function Addon:BorrowKeys(spell, unit)
+local function Borrow(self, spell, unit)
     if not self:BarInUse() or unit and self.OutOfSight(unit) then spell = nil end
     offered = not spell and Reachable() or nil
     ---@type string?
@@ -98,6 +98,25 @@ function Addon:BorrowKeys(spell, unit)
             end
         end
     end
+end
+
+---Borrows the keys while there is something to cast, and has the hint say what a press does.
+---Out of combat only.
+---@param spell string? what is needed most, which the key casts
+---@param unit string?
+function Addon:BorrowKeys(spell, unit)
+    Borrow(self, spell, unit)
+    ---@type AddonPress?
+    local wheel
+    if borrowed then
+        wheel = {
+            mode = borrowed,
+            spell = button:GetAttribute("spell") --[[@as string]],
+            unit = button:GetAttribute("unit") --[[@as string?]],
+            stranger = offered,
+        }
+    end
+    self:ShowHint(wheel, spell and { spell = spell, unit = unit } or nil)
 end
 
 function Addon:SetupBorrow()

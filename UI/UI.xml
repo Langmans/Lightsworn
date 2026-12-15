@@ -6,6 +6,7 @@
     <Script file="Matrix.lua"/>
     <Script file="Bar.lua"/>
     <Script file="Borrow.lua"/>
+    <Script file="Hint.lua"/>
     <Script file="Tutorial.lua"/>
     <Script file="Guide.lua"/>
 </Ui>

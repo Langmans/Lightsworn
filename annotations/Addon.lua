@@ -241,6 +241,11 @@
 ---@field SetupBorrow fun(self: Addon)
 ---@field BorrowKeys fun(self: Addon, spell: string?, unit: string?)
 ---@field GiveKeysBack fun()
+---@field hint AddonHint
+---@field SetupHint fun(self: Addon)
+---@field ShowHint fun(self: Addon, wheel: AddonPress?, key: AddonPress?)
+---@field ShowHintToMove fun()
+---@field HideHint fun()
 ---@field Afield fun(self: Addon, town: boolean?): boolean
 ---@field BarWanted fun(self: Addon): boolean
 ---@field SetupSight fun(self: Addon)
@@ -566,6 +571,27 @@
 ---@field fade AnimationGroup
 ---@field faded boolean it fades out, or has
 
+---What a press casts, for the hint.
+---@class AddonPress
+---@field spell string
+---@field unit? string
+---@field mode? string the Addon.borrowModes value of the borrowed wheel or jump key
+---@field stranger? AddonStranger who outside the group it blesses
+
+---The hint that says what the next press casts.
+---@class AddonHint
+---@field frame Frame
+---@field mouse Texture the wheel, bobbing
+---@field keycap Texture a key, pressed
+---@field cap FontString the key's name on it
+---@field bob AnimationGroup
+---@field press AnimationGroup
+---@field icon Texture
+---@field text FontString what casts what
+---@field who FontString on whom
+---@field input? string "wheel" or "key": what moves beside it now
+---@field moving boolean shown to be dragged to its place
+
 ---A frame's saved place; every field falls back to a default.
 ---@class AddonPlace
 ---@field grow? string the Addon.growModes value the bar's was saved for
@@ -598,6 +624,8 @@
 ---@field borrow string an Addon.borrowModes value
 ---@field borrowInTown boolean
 ---@field borrowSocial boolean also for who is offered a blessing outside the group
+---@field barHint boolean a hint says what the next press of the wheel, jump key or key casts
+---@field hintPlace AddonPlace
 ---@field barFade boolean out of sight while nothing needs a cast
 ---@field glow boolean
 ---@field elvui boolean ElvUI's look, when it is loaded

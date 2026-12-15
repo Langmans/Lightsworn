@@ -763,6 +763,7 @@ local function UseDragging(bar)
         bar.calm = false
         UpdateFade(false)
         Addon.GiveKeysBack()
+        Addon.HideHint()
     end)
 end
 

@@ -236,6 +236,17 @@ function NewClient(opts)
     function UnitLevel(token)
         return unitOf(token) and unitOf(token).level or 0
     end
+    function GetMaxPlayerLevel()
+        return 60
+    end
+    -- Grey far below you, green a little, yellow about even, red above: the game's own steps, simplified.
+    function GetQuestDifficultyColor(level)
+        local gap = level - UnitLevel("player")
+        if gap >= 5 then return { r = 1, g = 0.1, b = 0.1 } end
+        if gap >= -2 then return { r = 1, g = 1, b = 0 } end
+        if gap >= -10 then return { r = 0.25, g = 0.75, b = 0.25 } end
+        return { r = 0.5, g = 0.5, b = 0.5 }
+    end
     function UnitRace()
         return "Human", "Human", 1
     end

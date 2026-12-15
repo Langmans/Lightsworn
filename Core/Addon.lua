@@ -120,6 +120,8 @@ local DEFAULTS = {
         borrow = Addon.borrowModes.never,
         borrowInTown = false,
         borrowSocial = false,
+        barHint = false,
+        hintPlace = {},
         glow = true,
         elvui = true,
         windowScale = 1,
@@ -194,6 +196,7 @@ function Addon:OnEnable()
     self:SetupMatrix()
     self:SetupBar()
     self:SetupBorrow()
+    self:SetupHint()
     self:SetupTutorial()
     self:SetupGuide()
     for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PARTY_LEADER_CHANGED", "UNIT_CONNECTION" }) do
