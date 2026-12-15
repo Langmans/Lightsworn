@@ -235,10 +235,12 @@ describe("the options", function()
         local show = options().args.bar.args.showBox.args
         assert.is_true(show.barMover.hidden())
         assert.are.equal("Lock the bar's place", show.barLocked.name())
+        assert.matches("square", show.barLocked.desc())
         local client = NewClient({ elvui = true }):login()
         show = options().args.bar.args.showBox.args
         assert.is_false(show.barMover.hidden())
         assert.are.equal("Hide the paperclip", show.barLocked.name())
+        assert.matches("/moveui", show.barLocked.desc())
         show.barMover.func()
         assert.are.same({ client.Addon.Global("BarMover") }, client.elvMoveModes, "a button for it too")
         assert.are.equal("To the left", show.barGrowSide.values.left)
