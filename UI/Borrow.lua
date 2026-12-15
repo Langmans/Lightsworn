@@ -71,7 +71,7 @@ end
 ---@param spell string? what is needed most
 ---@param unit string?
 local function Borrow(self, spell, unit)
-    if not self:BarInUse() or unit and self.OutOfSight(unit) then spell = nil end
+    if not self.me or unit and self.OutOfSight(unit) then spell = nil end
     offered = not spell and Reachable() or nil
     ---@type string?
     local macro

@@ -133,7 +133,7 @@ describe("a reminder", function()
         end
     end)
 
-    it("stays away in combat, dead, in a town, on a mount or a flight, and where the bar is not for", function()
+    it("stays away in combat, dead, in a town, on a mount or a flight, but not while the bar is hidden", function()
         start()
         aura()
         local function away(what)
@@ -151,11 +151,10 @@ describe("a reminder", function()
         client.units.player.dead = nil
         for _, mode in ipairs({ "never", "group" }) do
             client:slash("bar " .. mode)
-            away(mode)
+            client:fire("READY_CHECK"):advance(5)
+            assert.is_table(up(), mode)
+            finish()
         end
-        client:slash("bar always")
-        client:fire("READY_CHECK"):advance(5)
-        assert.is_table(up())
     end)
 
     it("can be switched off, each on its own", function()

@@ -51,6 +51,15 @@ describe("a borrowed key", function()
         assert.are.same({}, client.overrides)
     end)
 
+    it("casts on yourself also while the bar is hidden by its setting", function()
+        for _, show in ipairs({ "group", "never" }) do
+            start("wheel")
+            client:slash("bar " .. show):advance(1)
+            assert.is_false(Addon.bar.frame.shown, show)
+            assert.are.equal("Blessing of Might", does("MOUSEWHEELUP"), show)
+        end
+    end)
+
     it("casts on the scroll wheel, which zooms all the same", function()
         start("wheel")
         assert.are.equal("Blessing of Might", does("MOUSEWHEELUP"))

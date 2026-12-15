@@ -9,6 +9,7 @@
   other paladin gives.
 - Options for what Auto-assign hands out: a class's first blessing, the first aura, and blessings it never gives.
 - Blessings somebody has from outside the plan show too.
+- While "Show the bar" hides the bar, the wheel, jump key and toasts still cast and remind, also for yourself.
 - Blessing everyone near leaves out the passers-by in a crowd of players, until it has been quiet for half a minute.
 - A blessing of their own for single players, an option that is off at first on Classic Era; an aura per paladin.
 - Named setups: save who gives what and put it back with one click, for all your characters.

@@ -280,13 +280,13 @@ function Addon:Afield(town)
     return not IsBusy() and (town or not IsResting()) and not IsMounted()
 end
 
----Shows what is needed and takes away what no longer is. What you cast is said where the bar is for
----and you could cast it, what you buy in a town or inn, and what the group needs anywhere.
+---Shows what is needed and takes away what no longer is. What you cast is said where you could cast
+---it, whether the bar shows or not; what you buy in a town or inn, and what the group needs anywhere.
 function Addon:Remind()
     local now = GetTime()
     local busy = IsBusy()
     local inTown = not busy and IsResting()
-    local afield = self:Afield() and self:BarInUse()
+    local afield = self:Afield() and self.me ~= nil
     for _, reminder in ipairs(reminders) do
         local awake = afield
         if reminder.forGroup then

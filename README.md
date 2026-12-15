@@ -47,7 +47,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   pet, or a player too low for the greater blessing, is always the plain one. The
   options say how many players of a class the greater one is worth: from two on Forever, where both
   last as long, and from one on Era.
-- **Out of the way:** the bar shows always, in a group, or never. With an option it fades out while nothing needs
+- **Out of the way:** the bar shows always, in a group, or never. Hidden, its key, wheel, jump key and toasts
+  still work, also for yourself. With an option it fades out while nothing needs
   a cast, out of combat; the mouse at its place brings it back. Its background can be
   see-through, or left out: then only the squares and texts are there.
 - **Only yours:** an option leaves out what others give, as PallyPower's bar does: a row for each class you bless,
