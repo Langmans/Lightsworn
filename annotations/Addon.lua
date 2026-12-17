@@ -87,6 +87,7 @@
 ---@field AURA_PRIORITY string[]
 ---@field MELEE_SPECS table<number, boolean>
 ---@field Wire AddonWire
+---@field Sync LibPallyPowerSync
 ---@field Plan AddonPlan
 ---@field Coverage AddonCoverageModule
 ---@field AutoAssign AddonAutoAssign
@@ -272,45 +273,11 @@
 ---@field optional? boolean its column shows once a paladin has it
 ---@field raidWide? boolean an aura that reaches the whole raid
 
----How well a paladin knows a spell.
----@class AddonKnown
----@field rank number
----@field talent number points in the talent that improves it
-
----A player's own blessing.
----@class AddonOverride
----@field name? string the paladin who gives it
----@field player string
----@field class string
----@field key? string nil takes it away
-
----A received message; which fields it has depends on its kind.
----@class AddonMessage
----@field kind string a Wire.kinds value
----@field name string
----@field class string
----@field key? string
----@field known table<string, AddonKnown>
----@field assign table<string, string>
----@field aura? string
----@field entries AddonOverride[]
----@field keepAuras? boolean
----@field free boolean
----@field symbols? number
-
----@class AddonWire
----@field PREFIX string
----@field REQ string
----@field CLEAR string
----@field kinds table<string, string>
----@field Self fun(known: table<string, AddonKnown>, assign: table<string, string>): string
----@field Auras fun(known: table<string, AddonKnown>, aura: string?): string
----@field Assign fun(name: string, class: string, key: string?): string
----@field Row fun(name: string, assign: table<string, string>): string
----@field Aura fun(name: string, aura: string?): string
----@field Overrides fun(name: string, list: AddonOverride[]): string[]
----@field Status fun(free: boolean, symbols: number): string
----@field Decode fun(text: string): AddonMessage?
+-- PallyPower's messages are LibPallyPowerSync's; these are its types under the names the addon uses.
+---@alias AddonKnown LibPallyPowerSyncKnown
+---@alias AddonOverride LibPallyPowerSyncOverride
+---@alias AddonMessage LibPallyPowerSyncMessage
+---@alias AddonWire LibPallyPowerSyncCodec
 
 ---What a paladin gives, in the plan or in a setup.
 ---@class AddonPart

@@ -84,6 +84,10 @@ externals:
   Libs/LibWellFed-1.0:
     url: https://github.com/Langmans/LibWellFed-1.0.git
     tag: 2
+  # PallyPower's messages, written, read and sent once; our own library; the tag is its MINOR.
+  Libs/LibPallyPowerSync-1.0:
+    url: https://github.com/Langmans/LibPallyPowerSync-1.0.git
+    tag: 1
   # How whole the group's gear is; BigWigs and DBM bring it too. Only in CurseForge's svn, pinned to a tag.
   Libs/LibDurability:
     url: https://repos.wowace.com/wow/libdurability/trunk/LibDurability

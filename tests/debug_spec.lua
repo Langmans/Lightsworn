@@ -34,6 +34,15 @@ describe("the debug log", function()
         assertLogged("out~ASSIGN Aldo Dawn 1 2")
     end)
 
+    it("has what another addon on LibPallyPowerSync just sent, and so went out once", function()
+        local sent = #client.sent
+        LibStub("LibPallyPowerSync-1.0"):Send("AASSIGN Aldo Dawn 1", "PARTY")
+        Addon:Send("AASSIGN Aldo Dawn 1")
+        client:advance(1)
+        assertLogged("WARN~out~sent already: AASSIGN Aldo Dawn 1")
+        assert.are.equal(sent + 1, #client.sent)
+    end)
+
     it("has what waits for the chat to open", function()
         client.chatLocked = true
         Addon:SetBlessing(ME, "WARRIOR", "might")

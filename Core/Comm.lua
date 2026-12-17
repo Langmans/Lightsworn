@@ -1,8 +1,8 @@
 local _, ns = ...
 
 -- Talking with the group's PallyPower, Benediction and Lightsworn users: PallyPower's messages as raw
--- addon messages through ChatThrottleLib. Forever can shut addons out of the chat for a while; what
--- there was to say waits until it opens.
+-- addon messages, sent by LibPallyPowerSync through ChatThrottleLib. Forever can shut addons out of the
+-- chat for a while; what there was to say waits until it opens.
 
 ---@type Addon
 local Addon = ns
@@ -47,8 +47,8 @@ function Addon:Send(text)
         self.Log("out", text, "waits")
         return
     end
-    self.Log("out", text)
-    ChatThrottleLib:SendAddonMessage("NORMAL", Wire.PREFIX, text, channel)
+    -- Another addon on LibPallyPowerSync may have just said the same: the library sends it once.
+    self.Log("out", text, not self.Sync:Send(text, channel) and "sent already" or nil)
 end
 
 ---The chat may have opened: says what was waiting.

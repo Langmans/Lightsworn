@@ -257,7 +257,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Addon.lua` | the addon object, saved data, events, the refresh |
 | `Core\Debug.lua` | lines for the _DebugLog addon, when installed: messages in and out, what the buttons cast |
 | `Core\Data.lua` | blessings, auras, classes and priorities of this client |
-| `Core\Wire.lua` | PallyPower's messages to tables and back |
+| `Core\Wire.lua` | PallyPower's messages, through LibPallyPowerSync |
 | `Core\Plan.lua` | the plan, and who may change whom |
 | `Core\Coverage.lua` | the matrix's data |
 | `Core\AutoAssign.lua` | the automatic assignment |
@@ -292,22 +292,10 @@ burst of them gives one. The window and the bar only draw the coverage.
 
 ### Protocol
 
-PallyPower's, prefix `PLPWR`, raw text on the group's channel through ChatThrottleLib. A digit is a
-blessing: 1 Wisdom, 2 Might, 3 Kings, 4 Salvation, 5 Light, 6 Sanctuary. Classes go in the order
-Warrior, Rogue, Priest, Druid, Paladin, Hunter, Mage, Warlock, and ninth Shaman (Forever) or pets (Era).
-
-| Message | Says |
-|---|---|
-| `REQ` | tell me what you have |
-| `SELF <rank+talent per blessing>@<digit per class>` | what I can give and to whom; `n` is none |
-| `ASELF <rank+talent per aura>@<aura>` | the same for auras |
-| `FREEASSIGN YES\|NO \| SYMCOUNT <n> \| COOLDOWNS:…` | my status |
-| `ASSIGN <paladin> <class> <blessing>` | one cell; 0 is none |
-| `PASSIGN <paladin>@<digit per class>` | a whole row |
-| `MASSIGN <paladin> <blessing>` | one blessing for every class |
-| `NASSIGN <paladin> <class> <player> <blessing>@…` | single players; a space in a name is `_` |
-| `AASSIGN <paladin> <aura>` | an aura |
-| `CLEAR [SKIP]` | take everything away (`SKIP`: but the auras) |
+PallyPower's, prefix `PLPWR`, raw text on the group's channel. Writing, reading and sending it is
+[LibPallyPowerSync-1.0](https://github.com/Langmans/LibPallyPowerSync-1.0), whose README describes the
+messages; `Core\Wire.lua` sets it up for the client's classes, blessings and auras. Another addon that
+embeds the library and sends the same at the same moment, sends it once with Lightsworn.
 
 ### Messages for other addons
 

@@ -13,6 +13,8 @@
 - With nothing left for the group, the key blesses the passer-by the bar offers.
 - A toast when another paladin runs the aura you do.
 - On Forever, a cell's tooltip says who has only the camp's lesser blessing.
+- PallyPower's messages go through LibPallyPowerSync-1.0: with another addon on that library, what both
+  say at the same moment goes out once.
 - Out of range or line of sight, the game's red message names who, with class icon and colour, and the blessing.
 - In a crowd of players the wheel and jump key leave the passers-by to the bar's square, until it has been quiet
   for half a minute.
