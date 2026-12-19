@@ -22,7 +22,7 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **In a battleground or finder group** nobody assigns anybody, so your own row fills itself in there too:
   each class gets the best no other paladin gives, and it moves along when one comes, goes or changes. It
   takes some seconds, so two paladins don't keep taking the same one. What you choose yourself stays until
-  you leave. A paladin without an addon counts by the blessings seen from them, as far as the game shows
+  you leave. A paladin without an addon counts by the blessings and aura seen from them, as far as the game shows
   buffs there.
 - **Setups:** save who gives what under a name, such as one for the raid and one per boss that needs a
   resistance aura, and put it back with one click, for all your characters. Each paladin gets their own
@@ -37,7 +37,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   paladins in reach with the same aura turn red.
 - **Paladins without an addon:** who stays silent for some ten seconds gets a place too, with "no addon"
   under their name and what their level gives them (a talent's blessing once somebody has it). Assign
-  them like the others; Auto-assign does. As leader or assistant you then get a **Whisper** button: one
+  them like the others; Auto-assign does, and gives you another aura than the one they run when they are not
+  yours to assign. As leader or assistant you then get a **Whisper** button: one
   click tells each of them their part, and it comes back only when there is something new.
   An option has it go by itself, ten seconds after your last change (to set); the button counts down meanwhile.
 - **!bless:** a paladin of the group who says this, in a whisper to you or in the group's chat, gets

@@ -12,6 +12,8 @@
 - While "Show the bar" hides the bar, the wheel, jump key and toasts still cast and remind, also for yourself.
 - With nothing left for the group, the key blesses the passer-by the bar offers.
 - A toast when another paladin runs the aura you do.
+- Auto-assign, and your row where it fills itself in, leave the aura that a paladin without an addon runs when you
+  may not assign them.
 - On Forever, a cell's tooltip says who has only the camp's lesser blessing.
 - PallyPower's messages go through LibPallyPowerSync-1.0: with another addon on that library, what both
   say at the same moment goes out once.

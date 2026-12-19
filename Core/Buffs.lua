@@ -114,7 +114,10 @@ function Addon:ReadBuffs()
             local name = member.name
             self.buffs[name] = Keep(self.buffs[name], found)
             self.supplies[name] = Keep(self.supplies[name], texts)
-            self.running[name] = ranAura
+            if self.running[name] ~= ranAura then
+                self.running[name] = ranAura
+                if name ~= self.player then self:FillShared() end
+            end
             self.camp[name] = campInstance and wipe(self.camp[name] or {}) or nil
             if campInstance then ReadCamp(member.unit, campInstance, self.camp[name]) end
         end

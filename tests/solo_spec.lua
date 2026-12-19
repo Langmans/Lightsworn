@@ -284,6 +284,17 @@ describe("the only paladin", function()
             assert.are.equal("devotion", Addon.me.aura, "your choice")
         end)
 
+        it("takes another aura than a paladin without an addon runs, and moves along", function()
+            client.units.raid3.sources = { [KINGS] = "raid2" }
+            client:buff("raid3", KINGS, 600):advance(WAIT)
+            assert.are.equal("devotion", Addon.me.aura)
+            client.units.raid2.sources = { [DEVOTION] = "raid2", [RETRIBUTION] = "raid2" }
+            client:buff("raid2", DEVOTION, 0):advance(WAIT)
+            assert.are.equal("retribution", Addon.me.aura)
+            client:buff("raid2", DEVOTION, nil):buff("raid2", RETRIBUTION, 0):advance(WAIT)
+            assert.are.equal("devotion", Addon.me.aura)
+        end)
+
         it("goes by the buffs seen from a paladin without an addon", function()
             client:advance(WAIT)
             client.units.raid3.sources = { [KINGS] = "raid2", [MIGHT] = "raid2" }

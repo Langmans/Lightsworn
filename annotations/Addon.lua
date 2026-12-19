@@ -420,6 +420,7 @@
 ---@field Place fun(key: string, group: number): string
 ---@field Blessings fun(plan: AddonPlan, classes: string[], members: AddonMember[], canEdit: fun(name: string): boolean): table<string, table<string, string>>
 ---@field Overrides fun(plan: AddonPlan, rows: table<string, table<string, string>>, members: AddonMember[]): table<string, table<string, string>>
+---@field AuraOf fun(plan: AddonPlan, name: string): string?
 ---@field Auras fun(plan: AddonPlan, groupOf: (fun(name: string): number?), canEdit: fun(name: string): boolean): table<string, string>
 
 ---@class AddonSkin

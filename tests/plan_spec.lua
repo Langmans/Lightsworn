@@ -362,6 +362,27 @@ describe("the automatic assignment", function()
         assert.are.same({ Bo = "concentration", Me = "devotion" }, AutoAssign.Auras(plan, sameGroup, canEdit))
     end)
 
+    it("leaves the aura that a paladin without an addon runs, when it may not change them", function()
+        local auras = { devotion = rank(7), retribution = rank(5) }
+        plan:Paladin("Bo").auras, plan:Paladin("Me").auras = auras, auras
+        local function sameGroup()
+            return 1
+        end
+        local function onlyMe(name)
+            return name == "Me"
+        end
+        assert.are.same({ Me = "devotion" }, AutoAssign.Auras(plan, sameGroup, onlyMe), "Bo runs none")
+        Addon.running.Bo = "devotion"
+        assert.are.same({ Me = "retribution" }, AutoAssign.Auras(plan, sameGroup, onlyMe))
+        plan.paladins.Bo.aura = "retribution"
+        assert.are.same({ Me = "retribution" }, AutoAssign.Auras(plan, sameGroup, onlyMe), "what they run counts")
+        plan.paladins.Bo.heard = true
+        assert.are.same({ Me = "devotion" }, AutoAssign.Auras(plan, sameGroup, onlyMe), "their addon knows better")
+        plan.paladins.Bo.heard = false
+        local both = AutoAssign.Auras(plan, sameGroup, canEdit)
+        assert.are.same({ Bo = "retribution", Me = "devotion" }, both, "who you may change can switch")
+    end)
+
     it("spreads the auras over each raid group", function()
         local auras = { devotion = rank(7), retribution = rank(5), concentration = rank(1) }
         local subgroup = { Al = 1, Bo = 1, Me = 2 }

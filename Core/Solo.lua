@@ -134,10 +134,11 @@ end
 ---@param key string
 ---@return boolean
 local function IsAuraGiven(key)
-    local Place, GroupOf = Addon.AutoAssign.Place, Addon.GroupOf
+    local Place, AuraOf, GroupOf = Addon.AutoAssign.Place, Addon.AutoAssign.AuraOf, Addon.GroupOf
     local here = Place(key, GroupOf(Addon.player) or 1)
-    for name, paladin in pairs(Addon.plan.paladins) do
-        if not IsMe(name) and paladin.aura == key and Place(key, GroupOf(name) or 1) == here then return true end
+    for name in pairs(Addon.plan.paladins) do
+        local same = not IsMe(name) and AuraOf(Addon.plan, name) == key
+        if same and Place(key, GroupOf(name) or 1) == here then return true end
     end
     return false
 end

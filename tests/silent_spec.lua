@@ -117,6 +117,16 @@ describe("a paladin without an addon", function()
         assert.are.equal("devotion", Addon.plan.paladins[BO].aura)
     end)
 
+    it("keeps the aura they run when you are not the leader: you get another", function()
+        local client, Addon = start({ known = { 19740, 465, 7294 } })
+        client.units.party1.sources = { [465] = "party1" }
+        client:buff("party1", 465, 0):advance(1)
+        client.units.player.leader = false
+        Addon:AutoAssignAll()
+        assert.are.equal("retribution", Addon.me.aura)
+        assert.is_nil(Addon.plan.paladins[BO].aura, "seen, not assigned")
+    end)
+
     it("the leader tells who asks what they were given: nobody else does", function()
         local client, Addon = start()
         Addon:SetBlessing(BO, "WARRIOR", "kings")

@@ -260,6 +260,17 @@ function AutoAssign.Place(key, group)
 end
 local Place = AutoAssign.Place
 
+---The aura to expect from a paladin you don't assign: the one in the plan, but from one without an
+---addon rather the one they run.
+---@param plan AddonPlan
+---@param name string
+---@return string?
+function AutoAssign.AuraOf(plan, name)
+    local paladin = plan.paladins[name]
+    return not paladin.heard and Addon.running[name] or paladin.aura
+end
+local AuraOf = AutoAssign.AuraOf
+
 ---An aura for every paladin you may change: no two the same where both reach.
 ---@param plan AddonPlan
 ---@param groupOf fun(name: string): number?
@@ -276,7 +287,7 @@ function AutoAssign.Auras(plan, groupOf, canEdit)
     local order = {}
     for _, name in ipairs(plan:Names()) do
         local group = groupOf(name) or 1
-        local aura = plan.paladins[name].aura
+        local aura = AuraOf(plan, name)
         if canEdit(name) then
             if not groups[group] then
                 groups[group] = {}
