@@ -169,18 +169,20 @@ function Addon:ShowHint(wheel, key)
     end
     hint.text:SetText(L.HINT_LINE:format(inputs, Plain(press.spell)))
     hint.icon:SetTexture(C_Spell.GetSpellTexture(press.spell))
-    -- Nobody named for yourself: your own aura, Righteous Fury or blessing.
+    -- Nobody named for yourself (your own aura, Righteous Fury or blessing), nor for someone whose name the game
+    -- does not give yet.
     local stranger, unit = press.stranger, press.unit or "player"
+    local name = unit ~= "player" and Addon.FullName(unit)
     ---@type string?
     local class
     if stranger then
         class = stranger.class
         hint.who:SetText(Who(stranger.name, class, stranger.level))
-    elseif unit == "player" then
-        hint.who:SetText("")
-    else
+    elseif name then
         _, class = UnitClass(unit)
-        hint.who:SetText(Who(Addon.FullName(unit) --[[@as string]], class, UnitLevel(unit)))
+        hint.who:SetText(Who(name, class, UnitLevel(unit)))
+    else
+        hint.who:SetText("")
     end
     Tint(class)
     hint.frame:Show()
