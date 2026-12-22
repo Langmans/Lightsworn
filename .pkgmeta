@@ -71,7 +71,11 @@ externals:
   # The reminders' toasts; our own library; the tag is its MINOR.
   Libs/LibCheers-1.0:
     url: https://github.com/Langmans/LibCheers-1.0.git
-    tag: 3
+    tag: 4
+  # The shadow around those toasts as the player has it in ElvUI; our own library; the tag is its MINOR.
+  Libs/LibElvLook-1.0:
+    url: https://github.com/Langmans/LibElvLook-1.0.git
+    tag: 1
   # The way to a vendor of Symbols of Kings; our own library; the tag is its MINOR.
   Libs/LibGoThere-1.0:
     url: https://github.com/Langmans/LibGoThere-1.0.git

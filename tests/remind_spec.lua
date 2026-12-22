@@ -56,6 +56,13 @@ describe("a reminder", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("has the shadow the player has on in ElvUI", function()
+        start({ elvui = true, windtools = true })
+        aura()
+        assert.is_true(up().title ~= nil and _G.LibCheersElvUI.shadow.wind)
+        assert.are.same({}, client.errors)
+    end)
+
     it("names the key, when there is one", function()
         start()
         client.bindings["CLICK LightswornBless:LeftButton"] = "SHIFT-B"

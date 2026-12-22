@@ -56,7 +56,8 @@
 - A tour that points at what to click, offered the first time the window opens, and a guide to read.
 - Classic Era: a Feral druid, Enhancement shaman or Protection or Retribution paladin gets Might first there too, when
   you both have an addon with LibClassicInspector, such as TacoTip.
-- ElvUI's look when ElvUI is loaded, and an option to switch that off.
+- ElvUI's look when ElvUI is loaded, and an option to switch that off. Its toasts have the shadow of Eltruism or
+  WindTools while that is on.
 - EllesmereUI's font and borders when EllesmereUI is loaded, and an option to switch that off.
 - In English, German, French, Spanish, Russian and Korean.
 - WoW: Forever and Classic Era.

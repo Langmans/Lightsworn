@@ -123,6 +123,7 @@ end
 ---@field class string? the player's class, PALADIN by default
 ---@field inspector boolean? another addon brought LibClassicInspector (Era)
 ---@field elvui boolean? ElvUI is loaded
+---@field windtools boolean? with ElvUI, its plugin WindTools is loaded
 ---@field ellesmere boolean? EllesmereUI is loaded
 ---@field known number[]? the spell IDs the player knows
 
@@ -1134,7 +1135,8 @@ function NewClient(opts)
     UISpecialFrames = {}
 
     -- ElvUI: its engine, whose Skins module notes what it was handed.
-    ElvUI = nil
+    -- opts.windtools: its plugin WindTools too, with its shadows on.
+    ElvUI, WindTools = nil, nil
     if opts.elvui then
         client.elvHandled = { button = {}, close = {} }
         local skins = {
@@ -1158,6 +1160,8 @@ function NewClient(opts)
                     table.insert(client.elvMoveModes, which or "")
                     self.ConfigurationMode = which ~= nil or not self.ConfigurationMode
                 end,
+                db = {},
+                private = { WT = { skins = { enable = true, shadow = true } } },
                 media = { bordercolor = { 0.1, 0.1, 0.1 }, rgbvaluecolor = { 0.2, 0.6, 0.9 } },
                 Media = { Textures = { PlusButton = "elvui-plus", MinusButton = "elvui-minus" } },
                 GetModule = function(_, name)
@@ -1166,6 +1170,13 @@ function NewClient(opts)
                 end,
             },
         }
+        if opts.windtools then
+            local windSkins = {}
+            function windSkins:CreateShadow(frame)
+                frame.shadow = newRegion({ wind = true })
+            end
+            WindTools = { { Modules = { Skins = windSkins } } }
+        end
     end
 
     -- EllesmereUI: its fonts, and the borders it drew, by the frame they are on.
