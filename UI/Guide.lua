@@ -82,6 +82,7 @@ local function ClassLines()
     end
     lines[#lines + 1] = Line(Addon.isEra and L.GUIDE_NO_SALVATION or L.GUIDE_MELEE)
     lines[#lines + 1] = Line(L.GUIDE_CLASSES_CHANGE:format(L.AUTO))
+    lines[#lines + 1] = Line(L.GUIDE_CLASSES_NEVER:format(L.AUTO, L.SKIP))
     return lines
 end
 
@@ -96,10 +97,13 @@ local function WindowLines()
         Heading(L.GUIDE_PLAYERS),
         Line(L.GUIDE_FOLD),
         Line(L.GUIDE_SINGLE),
-        Heading(L.SETUPS),
-        Line(L.GUIDE_SETUPS:format(L.SETUPS)),
+        Line(L.GUIDE_WISH),
     }
-    if Addon.isEra then table.insert(lines, 8, Line(L.GUIDE_SINGLE_ERA:format(L.SINGLE))) end
+    if Addon.isEra then lines[#lines + 1] = Line(L.GUIDE_SINGLE_ERA:format(L.SINGLE)) end
+    lines[#lines + 1] = Heading(L.SETUPS)
+    lines[#lines + 1] = Line(L.GUIDE_SETUPS:format(L.SETUPS))
+    lines[#lines + 1] = Line(L.GUIDE_UNDO:format(L.AUTO, L.CLEAR))
+    lines[#lines + 1] = Line(L.GUIDE_SHARE:format(L.SETUP_COPY, L.SETUP_PASTE))
     return lines
 end
 
@@ -120,6 +124,7 @@ local function BarLines()
         Heading(L.GUIDE_PLACE),
         Line(L.GUIDE_BAR_MOVE),
         Line(L.GUIDE_BAR_COMBAT),
+        Line(L.GUIDE_BROKER),
     }
 end
 

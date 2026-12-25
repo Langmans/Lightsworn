@@ -148,6 +148,35 @@ describe("the tutorial", function()
     end)
 end)
 
+describe("the guide's pages", function()
+    ---Where a text is among a page's lines.
+    local function place(client, key, text)
+        for _, page in ipairs(client.Addon.guide.pages) do
+            for index, line in ipairs(page.key == key and page.Lines() or {}) do
+                if line.text and line.text:find(text, 1, true) then return index end
+            end
+        end
+    end
+
+    it("tell of a player's own wish, undo, sharing, a class's never and the datatext", function()
+        local client = NewClient():login()
+        assert.is_number(place(client, "window", "Click a player's |cffffd200name|r"))
+        assert.is_number(place(client, "window", "also undo"))
+        assert.is_number(place(client, "window", "Copy as text"))
+        assert.is_number(place(client, "classes", "Never for a class"))
+        assert.is_number(place(client, "bar", "datatexts"))
+        assert.is_nil(place(client, "window", "On Classic Era"))
+    end)
+
+    it("say on Era that blessings for one player are off, after what they are", function()
+        local client = NewClient({ era = true }):login()
+        local era = place(client, "window", "On Classic Era")
+        assert.is_true(era > place(client, "window", "Click a player's square"))
+        assert.is_true(era > place(client, "window", "Click a player's |cffffd200name|r"))
+        assert.is_true(era < place(client, "window", "saves who gives what"))
+    end)
+end)
+
 describe("the guide", function()
     ---The text of every line on every page.
     local function everything()
