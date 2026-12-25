@@ -1,9 +1,12 @@
 // Draws the moving pictures of the Combat Tracker for its page, one per build, in media/tracker/. Needs ImageMagick
-// (`magick`), to cut the crescents out of Art/materials/. Run from the repository: node tools/tracker-drawings.mjs
+// (`magick`), to cut the crescents out of Art/materials/, and a folder with the spells' icons as .tga, such as the game's
+// Interface/Icons with an icon pack in it. From the repository: node tools/tracker-drawings.mjs <folder of icons>
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { ARC_BOX as BOX, ARCS } from "./shapes.mjs";
 
+const ICONS = process.argv[2];
+if (!ICONS) throw new Error("Which folder has the icons?");
 const OUT = "media/tracker/";
 const LOOP = 30; // seconds
 const CENTER = { x: 360, y: 158 };
@@ -20,20 +23,26 @@ function painted(key, ring) {
     return `data:image/webp;base64,${image.toString("base64")}`;
 }
 
-const icon = {
-    righteousness: `<path d="M27 5L12 27h10l-3 16 17-24H25z" fill="#8ff0e0"/>`,
-    command: `<circle cx="24" cy="24" r="16" fill="#e0502a"/><path d="M24 11l4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z" fill="#ffe8b0"/>`,
-    judgement: `<path d="M12 15l12-8 9 13-12 8z" fill="#ffe08a"/><path d="M26 22l12 19" stroke="#b07a30" stroke-width="5"/>`,
-    echo: `<path d="M9 12h22v13H9z" fill="#c8d4e0"/><path d="M20 25v17" stroke="#a87840" stroke-width="5"/>`,
-    vengeance: `<circle cx="24" cy="24" r="15" fill="#c84020"/><path d="M16 32l5-16 4 9 4-11 4 18z" fill="#ffe0a0"/>`,
-    shield: `<path d="M24 6l15 5v12c0 10-7 16-15 20C16 39 9 33 9 23V11z" fill="#ffc83c"/><path d="M24 12v25M14 21h20" stroke="#8a5a10" stroke-width="4"/>`,
-    redoubt: `<path d="M24 6l15 5v12c0 10-7 16-15 20C16 39 9 33 9 23V11z" fill="#5a90c8"/><path d="M24 11v28" stroke="#c8e0f8" stroke-width="4"/>`,
-    strike: `<path d="M9 39L33 9l6 6L15 42z" fill="#d8e8ff"/><path d="M11 29l10 10" stroke="#c89030" stroke-width="5"/>`,
-    infusion: `<circle cx="24" cy="24" r="9" fill="#fff0a0"/><path d="M24 5v9M24 34v9M5 24h9M34 24h9M11 11l6 6M31 31l6 6M37 11l-6 6M17 31l-6 6" stroke="#ffd860" stroke-width="3"/>`,
-    favor: `<path d="M24 7c10 10 12 16 8 24s-14 10-18 1 4-10 5-15c3 3 4 5 4 8 4-5 4-11 1-18z" fill="#ffb020"/>`,
-    reckoning: `<path d="M10 38L36 10M10 26L26 10M22 38l16-16" stroke="#d050f0" stroke-width="5"/>`,
-    wisdom: `<path d="M24 6c9 12 13 18 13 24a13 13 0 0 1-26 0c0-6 4-12 13-24z" fill="#58b0f8"/>`,
+// The spells' icons, by the names in BUILDS.
+const ICON = {
+    righteousness: "Ability_ThunderBolt",
+    command: "Ability_Warrior_InnerRage",
+    wisdom: "Spell_Holy_RighteousnessAura",
+    judgement: "Spell_Holy_HealingAura",
+    vengeance: "Ability_Racial_Avatar",
+    shield: "Spell_Holy_BlessingOfProtection",
+    redoubt: "Ability_Defend",
+    strike: "Spell_Holy_GreaterBlessingofSanctuary",
+    infusion: "Ability_Paladin_InfusionofLight",
+    favor: "Spell_Holy_Heal",
+    reckoning: "Spell_Holy_BlessingOfStrength",
 };
+
+/** An icon as a data URI, without the edge the game's icons have. */
+function iconImage(name) {
+    const args = [`${ICONS}/${ICON[name]}.tga`, "-gravity", "center", "-crop", "86%x86%+0+0", "+repage", "-resize", "56x56", "-quality", "85", "webp:-"];
+    return `data:image/webp;base64,${execFileSync("magick", args, { maxBuffer: 1e8 }).toString("base64")}`;
+}
 
 const VENGEANCE = [[1, 0.95, 0.55], [1, 0.75, 0.15], [1, 0.5, 0.1], [0.95, 0.2, 0.15], [0.85, 0.2, 0.95]];
 const RECKONING = [[0.52, 0.72, 0.92], [0.36, 0.79, 0.65], [0.94, 0.62, 0.15], [0.89, 0.29, 0.29]];
@@ -44,7 +53,7 @@ const PLACES = {
     rightInner: { side: 1, radius: INNER },
 };
 
-// A buff: how long it lasts and when in the loop it is cast again, each time with its count. It `ends` early when
+// A buff: how long it lasts, unless it stays until it is used, and when in the loop it is cast again, each time with its count. It `ends` early when
 // it is used up.
 const BUILDS = {
     retribution: {
@@ -52,7 +61,7 @@ const BUILDS = {
         buffs: [
             { place: "leftOuter", art: "command", icon: "command", name: "Your seal", note: "here Command", lasts: 30, casts: [[0]] },
             { place: "leftInner", art: "light", icon: "judgement", name: "Judgement", note: "on the target", lasts: 20, casts: [[1], [11], [21]] },
-            { place: "rightOuter", art: "righteousness", icon: "echo", name: "Echo", note: "3 stacks, along the rim", lasts: 30, max: 3, casts: [[2, 1], [9, 2], [16, 3]] },
+            { place: "rightOuter", art: "righteousness", icon: "righteousness", name: "Echo", note: "3 stacks, along the rim", lasts: 30, max: 3, casts: [[2, 1], [9, 2], [16, 3]] },
             { place: "rightInner", art: "vengeance", icon: "vengeance", name: "Vengeance", note: "a colour per stack", lasts: 30, max: 5, colors: VENGEANCE, casts: [[3, 1], [7, 2], [12, 3], [17, 4], [22, 5]] },
         ],
     },
@@ -63,7 +72,7 @@ const BUILDS = {
             { place: "leftInner", art: "shieldsworn", icon: "strike", name: "Holy Strike", note: "what it leaves on you", lasts: 10, casts: [[2], [12], [22]] },
             { place: "rightOuter", art: "holyShield", icon: "shield", name: "Holy Shield", note: "4 charges, a block takes one", lasts: 10, max: 4, casts: [[1, 4], [3, 3, 1], [6, 2, 1], [8, 1, 1], [11, 4], [14, 3, 11], [17, 2, 11], [21, 4], [23, 3, 21], [26, 2, 21]] },
             { place: "rightInner", art: "redoubt", icon: "redoubt", name: "Redoubt", note: "5 blocks after a critical hit", lasts: 10, max: 5, casts: [[4, 5], [6, 4, 4], [8, 3, 4], [11, 2, 4], [18, 5], [20, 4, 18], [23, 3, 18], [26, 2, 18]] },
-            { place: "below", art: "reckoning", icon: "reckoning", name: "Reckoning", note: "4 extra swings", lasts: 8, max: 4, colors: RECKONING, casts: [[5, 1], [7, 2], [11, 3], [15, 4]], ends: 19 },
+            { place: "below", art: "reckoning", icon: "reckoning", name: "Reckoning", note: "4 extra swings", max: 4, colors: RECKONING, casts: [[5, 1], [7, 2], [11, 3], [15, 4]], ends: 19 },
         ],
     },
     holy: {
@@ -72,7 +81,7 @@ const BUILDS = {
             { place: "leftOuter", art: "wisdom", icon: "wisdom", name: "Your seal", note: "here Wisdom", lasts: 30, casts: [[0]] },
             { place: "leftInner", art: "light", icon: "judgement", name: "Judgement", note: "on the target", lasts: 20, casts: [[1], [19]] },
             { place: "rightOuter", art: "infusion", icon: "infusion", name: "Infusion of Light", note: "until your next heal", lasts: 15, casts: [[4, 0, 4, 9], [14, 0, 14, 17], [21, 0, 21, 28]] },
-            { place: "below", art: "divineFavor", icon: "favor", name: "Divine Favor", note: "until your next heal", lasts: 12, casts: [[7]], ends: 14 },
+            { place: "below", art: "divineFavor", icon: "favor", name: "Divine Favor", note: "until your next heal", casts: [[7]], ends: 14 },
         ],
     },
     shockadin: {
@@ -82,7 +91,7 @@ const BUILDS = {
             { place: "leftInner", art: "infusion", icon: "infusion", name: "Infusion of Light", note: "until your next heal", lasts: 15, casts: [[5, 0, 5, 11], [16, 0, 16, 23]] },
             { place: "rightOuter", art: "vengeance", icon: "vengeance", name: "Vengeance", note: "a colour per stack", lasts: 30, max: 5, colors: VENGEANCE, casts: [[2, 1], [6, 2], [11, 3], [17, 4], [22, 5]] },
             { place: "rightInner", art: "light", icon: "judgement", name: "Judgement", note: "on the target", lasts: 20, casts: [[1], [11], [21]] },
-            { place: "below", art: "divineFavor", icon: "favor", name: "Divine Favor", note: "until your next heal", lasts: 12, casts: [[8]], ends: 15 },
+            { place: "below", art: "divineFavor", icon: "favor", name: "Divine Favor", note: "until your next heal", casts: [[8]], ends: 15 },
         ],
     },
 };
@@ -94,7 +103,7 @@ const share = (second) => +(second / LOOP).toFixed(4);
 function pieces(buff) {
     const list = buff.casts.map(([from, count = 0, start = from, used], index) => {
         const next = buff.casts[index + 1];
-        const runsOut = start + buff.lasts;
+        const runsOut = start + (buff.lasts ?? LOOP);
         return { from, count, start, to: Math.min(next ? next[0] : LOOP, runsOut, used ?? LOOP, buff.ends ?? LOOP) };
     });
     return list.filter((piece) => piece.to > piece.from);
@@ -137,11 +146,11 @@ function outline(shape, radius, side, from = -shape.span, to = shape.span) {
 const text = (x, y, content, more = "") => `<text x="${n(x)}" y="${n(y)}" ${more}>${content}</text>`;
 
 function draw(name, build) {
-    const defs = [], body = [], images = new Map();
+    const defs = [], body = [], images = new Set();
     const image = (art, ring) => {
         const id = art + (ring ? "-ring" : "");
         if (!images.has(id)) {
-            images.set(id, id);
+            images.add(id);
             const size = ring ? 'width="62.4" height="62.4"' : `width="${BOX.w}" height="${BOX.h}" preserveAspectRatio="none"`;
             defs.push(`<image id="${id}" ${size} href="${painted(art, ring)}"/>`);
         }
@@ -153,12 +162,12 @@ function draw(name, build) {
         const spans = list.map(({ from, to }) => [from, to]);
         const { now, animate } = shown(spans, STILL);
         const current = list.find(({ from, to }) => from <= STILL && STILL < to);
-        const left = (piece, second) => Math.max(0, 1 - (second - piece.start) / buff.lasts);
+        const left = (piece, second) => !buff.lasts ? 1 : Math.max(0, 1 - (second - piece.start) / buff.lasts);
         const id = `${name}-${index}`;
         const ring = !place;
         const radius = ring ? 24 : place.radius;
         const x = CENTER.x, y = ring ? 312 : CENTER.y;
-        const reach = ring ? radius : radius * 0.763; // half the height that drains
+        const reach = ring ? 31.2 : radius * 0.763; // half the height that drains
 
         // The time: a rectangle over the fill that sinks.
         const times = [], values = [];
@@ -206,14 +215,19 @@ function draw(name, build) {
             on += `${shape(color)} opacity="${lit.now}">${lit.animate}</path>`;
         }
 
+        const iconId = `icon-${buff.icon}`;
+        if (!images.has(iconId)) {
+            images.add(iconId);
+            defs.push(`<image id="${iconId}" width="48" height="48" href="${iconImage(buff.icon)}"/>`);
+        }
         // The icon at the lower end with the time under it. The number is a column that moves one line a second.
         const tipX = ring ? x : x + place.side * radius * 0.67, tipY = ring ? y : y + radius * 0.763;
         const size = ring ? 0.6 : 0.5;
-        on += `<g transform="translate(${n(tipX - 24 * size)} ${n(tipY - (ring ? 24 * size : 4))}) scale(${size})"><rect width="48" height="48" fill="#191c22" stroke="#000" stroke-width="3"/>${icon[buff.icon]}</g>`;
+        on += `<g transform="translate(${n(tipX - 24 * size)} ${n(tipY - (ring ? 24 * size : 4))}) scale(${size})"><use href="#${iconId}"/><rect width="48" height="48" fill="none" stroke="#000" stroke-width="3"/></g>`;
         const lineY = ring ? y + 46 : tipY + 34;
         const numbers = new Map();
         for (const piece of list) {
-            for (let second = piece.from; second < piece.to; second++) {
+            for (let second = piece.from; buff.lasts && second < piece.to; second++) {
                 const value = buff.lasts - (second - piece.start);
                 numbers.set(value, [...(numbers.get(value) ?? []), [second, second + 1]]);
             }
