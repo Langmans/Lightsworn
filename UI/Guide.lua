@@ -102,6 +102,7 @@ local function WindowLines()
     if Addon.isEra then lines[#lines + 1] = Line(L.GUIDE_SINGLE_ERA:format(L.SINGLE)) end
     lines[#lines + 1] = Heading(L.SETUPS)
     lines[#lines + 1] = Line(L.GUIDE_SETUPS:format(L.SETUPS))
+    lines[#lines + 1] = Line(L.GUIDE_LAST:format(L.SETUP_LAST))
     lines[#lines + 1] = Line(L.GUIDE_UNDO:format(L.AUTO, L.CLEAR))
     lines[#lines + 1] = Line(L.GUIDE_SHARE:format(L.SETUP_COPY, L.SETUP_PASTE))
     return lines

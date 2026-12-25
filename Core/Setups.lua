@@ -271,15 +271,12 @@ function Addon:Undo()
     undo.before, undo.redo = now, not undo.redo
 end
 
----Puts a setup back, for the paladins you may change. Who gets no part gives nothing any more.
----@param typed string
-function Addon:LoadSetup(typed)
-    local name = Find(Clean(typed))
-    if not name then
-        self:Print(L.SETUP_UNKNOWN:format(Clean(typed)))
-        return
-    end
-    local parts = Setups()[name]
+---Puts parts back, for the paladins you may change. Who gets none gives nothing any more.
+---@param parts table<string, AddonPart>
+---@param label string what they are called
+---@return boolean done false when you may change nobody
+local function PutBack(parts, label)
+    local self = Addon
     ---@type table<string, AddonPart>
     local given = {}
     ---@type string[]
@@ -292,7 +289,7 @@ function Addon:LoadSetup(typed)
     end
     if not next(given) and #free == 0 then
         self:Print(L.NOTHING_TO_ASSIGN)
-        return
+        return false
     end
     ---@type string[]
     local left = {}
@@ -303,7 +300,7 @@ function Addon:LoadSetup(typed)
     HandOut(parts, free, left, given)
     local before = self:Snapshot()
 
-    self:Print(L.SETUP_LOADED:format(name))
+    self:Print(L.SETUP_LOADED:format(label))
     for _, paladin in ipairs(self.plan:Names()) do
         if given[paladin] then Give(paladin, given[paladin]) end
     end
@@ -314,7 +311,44 @@ function Addon:LoadSetup(typed)
     for _, owner in ipairs(left) do
         PrintPart(parts[owner], L.SETUP_LEFT:format(owner))
     end
-    self.lastSetup = name
     self:PlanChanged()
-    self:KeepUndo(before, name)
+    self:KeepUndo(before, label)
+    return true
+end
+
+---Puts a setup back.
+---@param typed string
+function Addon:LoadSetup(typed)
+    local name = Find(Clean(typed))
+    if not name then
+        self:Print(L.SETUP_UNKNOWN:format(Clean(typed)))
+        return
+    end
+    if PutBack(Setups()[name], name) then self.lastSetup = name end
+end
+
+---Keeps who gives what for after a reload or the group's end: what you gave a paladin without an addon is
+---nowhere else. Only when somebody besides you has a part.
+function Addon:KeepLastGroup()
+    for name, paladin in pairs(self.plan.paladins) do
+        if name ~= self.player and (next(paladin.assign) or next(paladin.overrides) or paladin.aura) then
+            self.db.char.last = Parts()
+            return
+        end
+    end
+end
+
+---Whether there is a last group to put back, and another paladin here for it.
+---@return boolean
+function Addon:HasLastGroup()
+    if not self.db.char.last then return false end
+    for name in pairs(self.plan.paladins) do
+        if name ~= self.player then return true end
+    end
+    return false
+end
+
+---Puts back who gave what in the last group.
+function Addon:LoadLastGroup()
+    PutBack(self.db.char.last, L.SETUP_LAST)
 end

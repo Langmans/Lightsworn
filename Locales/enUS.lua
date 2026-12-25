@@ -16,6 +16,7 @@ L.CLEAR_TIP = "Takes away every blessing and aura of the paladins you may change
 L.SETUPS = "Setups"
 L.SETUPS_TIP = "Click: load who gives what from a setup, or save it as one."
 L.SETUP_SAVE = "Save as..."
+L.SETUP_LAST = "Last group"
 L.SETUP_RENAME = "Rename"
 L.SETUP_DELETE = "Delete"
 L.UNDO = "Undo: %s"
@@ -241,6 +242,7 @@ L.GUIDE_WISH = "Click a player's |cffffd200name|r to choose what they always get
 L.GUIDE_SINGLE_ERA = "On Classic Era this is off until you switch on \"%s\" in the options: the blessing for one player lasts only five minutes."
 -- %s is the button.
 L.GUIDE_SETUPS = "|cffffd200%s|r saves who gives what under a name, such as one for the raid and one for a boss. One click puts it back."
+L.GUIDE_LAST = "After a reload or in a new group, |cffffd200%s|r under Setups gives everybody their part of before again."
 L.GUIDE_UNDO = "There you also undo the last |cffffd200%s|r, |cffffd200%s|r or loaded setup."
 L.GUIDE_SHARE = "|cffffd200%s|r gives a setup as text for somebody else, who takes it with |cffffd200%s|r."
 L.GUIDE_CASTING = "Casting"

@@ -20,6 +20,7 @@
 - Options for what Auto-assign hands out: a class's first blessing, the first aura, and blessings it never gives.
 - Click a player's name in the window to choose the blessing they always get, in later groups too.
 - Whoever whispers you `!stop` gets no more whispers from the addon. The first whisper of a session says so.
+- "Last group" under Setups puts back who gave what before a reload, a logout or the end of the group.
 - `/lsw whisper`, and an entry under To chat, whisper the paladins what is missing without the bar, also for a leader of
   another class.
 - An option for a letter on the bar: a click whispers every other paladin what they still have to give, by class where a

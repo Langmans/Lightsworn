@@ -79,6 +79,53 @@ describe("a setup", function()
         assert.are.same({ "Raid" }, client.Addon:SetupNames())
     end)
 
+    describe("of the last group", function()
+        ---@return boolean
+        local function offered()
+            for _, text in ipairs(openMenu()) do
+                if text == "Last group" then return true end
+            end
+            return false
+        end
+
+        it("is offered after a reload, and gives who has no addon their part again", function()
+            assert.is_false(offered(), "nothing to go back to yet")
+            plan()
+            client:logout()
+            local saved = Saved()
+            client = NewClient({ saved = saved }):login():slash("")
+            Addon = client.Addon
+            assert.is_false(offered(), "nobody to give a part")
+            client:group({ paladin("Bo", "Lee"), warrior() })
+            client:receive(BO, "SELF " .. ALL_THREE):receive(BO, "ASELF 70nnnnnnnnnnnn@0")
+            assert.are.same({}, part(BO))
+            assert.is_true(offered())
+            client:pick("Last group")
+            assert.are.same({ "kings", "wisdom" }, part(ME))
+            assert.are.same({ "might", nil, "devotion" }, part(BO))
+            assert.is_true(client:printedContains("Setup loaded: Last group"))
+            assert.is_nil(Addon.lastSetup, "no name to save over")
+            assert.are.same({}, Addon:SetupNames())
+            Addon:Undo()
+            assert.are.same({}, part(BO))
+            assert.are.same({}, client.errors)
+        end)
+
+        it("is kept when the group ends, not when it had no part for anybody else", function()
+            plan()
+            client:group({}):advance(1)
+            client:group({ paladin("Cy", "Moe"), warrior() }):advance(1)
+            client:receive(CY, "SELF " .. ALL_THREE)
+            client:group({}):advance(1)
+            client:group({ paladin("Bo", "Lee"), warrior() })
+            client:receive(BO, "SELF " .. ALL_THREE):receive(BO, "ASELF 70nnnnnnnnnnnn@0")
+            assert.is_true(offered())
+            client:pick("Last group")
+            assert.are.same({ "might", nil, "devotion" }, part(BO))
+            assert.are.same({}, client.errors)
+        end)
+    end)
+
     it("gives a part of who is not here to who does it best", function()
         plan()
         Addon:SetOverride(BO, Addon.memberByName["Wyn Far"], "wisdom")

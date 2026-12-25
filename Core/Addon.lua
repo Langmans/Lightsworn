@@ -184,6 +184,7 @@ function Addon:OnEnable()
     if self.isEra then self:RegisterEvent("UNIT_PET", "OnRosterEvent") end
     self:RegisterEvent("UNIT_AURA", "OnUnitAura")
     self:RegisterEvent("SPELLS_CHANGED", "OnSpellsChanged")
+    self:RegisterEvent("PLAYER_LOGOUT", "KeepLastGroup")
     for _, event in ipairs({ "CHARACTER_POINTS_CHANGED", "ACTIVE_TALENT_GROUP_CHANGED" }) do
         if C_EventUtils.IsEventValid(event) then self:RegisterEvent(event, "OnSpellsChanged") end
     end

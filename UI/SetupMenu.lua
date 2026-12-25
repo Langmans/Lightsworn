@@ -130,12 +130,16 @@ function Addon:OpenSetupMenu(button)
             end)
             root:CreateDivider()
         end
+        local hasLast = self:HasLastGroup()
+        if hasLast then root:CreateButton(L.SETUP_LAST, function()
+            self:LoadLastGroup()
+        end) end
         for _, name in ipairs(names) do
             root:CreateButton(name, function()
                 self:LoadSetup(name)
             end)
         end
-        if #names > 0 then root:CreateDivider() end
+        if hasLast or #names > 0 then root:CreateDivider() end
         root:CreateButton(L.SETUP_SAVE, function()
             StaticPopup_Show(SAVE)
         end)
