@@ -3,7 +3,7 @@
 For paladins on Forever. Arcs left and right of your character, each on a dark band, run out with the time of
 a buff; the pieces along the rim count its stacks. The spell's icon and the time in numbers are at the lower end.
 
-![Arcs around your character for a Retribution paladin: the seal and the Judgement on the left, the Echo with three stacks and Vengeance with five on the right, each with its icon and time](../../media/modules/combat-tracker.svg)
+![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance goes from yellow to purple in five](../../media/tracker/retribution.svg)
 
 - **It follows your talents.** Your seal is on the left, in a colour per seal, and the rest falls into place:
 
@@ -40,6 +40,22 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
   runs out: straight down or along the circle.
 - **ElvUI's aura bars** of your own unit frame can leave out what the tracker shows, with every rank, and follow your
   talents in that. The filter lists you have stay as they are; switched off, the bars get theirs back. Per ElvUI profile.
+
+## The other builds
+
+In the bold crescents, thirty seconds of a fight each.
+
+**Protection**
+
+![Protection in a fight, as a loop: the seal of Righteousness and Holy Strike on the left; on the right Holy Shield loses its four charges and Redoubt its five as you block, and Reckoning gathers four stacks in a ring below](../../media/tracker/protection.svg)
+
+**Holy**
+
+![Holy in a fight, as a loop: the seal of Wisdom and the Judgement on the left, Infusion of Light on the right each time a heal crits, until the next heal uses it, and Divine Favor in a ring below](../../media/tracker/holy.svg)
+
+**Shockadin**
+
+![A Shockadin in a fight, as a loop: the seal of Righteousness and Infusion of Light on the left; on the right Vengeance, which changes colour with each of its five stacks, and the Judgement inside it; Divine Favor in a ring below](../../media/tracker/shockadin.svg)
 
 ## The textures
 
