@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Lightsworn
 ## Category: Paladin
-## Notes: For paladins: who has which blessing and who still misses it, together with PallyPower. With reminders, a combat tracker, what to press next, and more, each on or off.
+## Notes: For paladins, in a group and in a fight: blessings shared with PallyPower, your seal and procs around your character, what to press next, and a check of the whole raid. Each part on or off.
 ## Author: Langmans
 ## Version: @project-version@
 ## SavedVariables: LightswornDB

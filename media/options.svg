@@ -45,7 +45,7 @@
     <g>
     <rect class="page" x="18" y="56" width="524" height="400"/>
     <text class="white" x="28" y="75">Who gives which blessing to which class, and who still misses it. Works</text>
-    <text class="white" x="28" y="89">together with PallyPower.</text>
+    <text class="white" x="28" y="89">together with PallyPower. Everything else the addon does is under Modules.</text>
     <text class="gold" x="32" y="107">Free assign</text>
     <use href="#dropdown" x="30" y="112"/><text class="white right" x="170" y="127">In a party</text>
     <use href="#checked" x="32" y="148"/><text class="white" x="52" y="159">Blessings for single players</text>

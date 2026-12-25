@@ -159,6 +159,19 @@ local function GroupLines()
     }
 end
 
+---What else the addon does: each module there is for you.
+---@return LibShowMeLine[]
+local function ModuleLines()
+    local lines = { Line(L.GUIDE_MODULES:format(L.MODULES)) }
+    for _, module in ipairs(Addon.orderedModules) do
+        if Addon.IsModuleUsable(module) then
+            lines[#lines + 1] = Heading(module.title)
+            lines[#lines + 1] = Line(module.description)
+        end
+    end
+    return lines
+end
+
 ---@return LibShowMeLine[]
 local function CommandLines()
     ---@type LibShowMeLine[]
@@ -191,6 +204,12 @@ function Addon:SetupGuide()
                 Lines = AuraLines,
             },
             { key = "group", title = L.GUIDE_GROUP, icon = ICONS.group, Lines = GroupLines },
+            {
+                key = "modules",
+                title = L.MODULES,
+                icon = self.GiftIcon(self.auraDefs.retribution),
+                Lines = ModuleLines,
+            },
             { key = "commands", title = L.GUIDE_COMMANDS, icon = ICONS.chat, Lines = CommandLines },
         },
     }) --[[@as LibShowMeGuide]]

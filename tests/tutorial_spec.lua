@@ -179,6 +179,29 @@ describe("the guide's pages", function()
     end)
 end)
 
+describe("the guide's page of modules", function()
+    ---What it says, in one text.
+    local function said(opts)
+        local client = NewClient(opts):login()
+        for _, page in ipairs(client.Addon.guide.pages) do
+            if page.key == "modules" then
+                local texts = {}
+                for _, line in ipairs(page.Lines()) do
+                    texts[#texts + 1] = line.heading or line.text
+                end
+                return table.concat(texts, "\n"), client.Addon.L
+            end
+        end
+    end
+
+    it("names each one there is for you, with what it does", function()
+        local text, L = said()
+        assert.is_truthy(text:find(L.TRACKER, 1, true) and text:find(L.TRACKER_DESC, 1, true))
+        assert.is_truthy(text:find(L.PRIORITY, 1, true) and text:find(L.GROUP_CHECK, 1, true))
+        assert.is_nil(said({ era = true }):find(L.TRACKER, 1, true), "not on Classic Era")
+    end)
+end)
+
 describe("the guide", function()
     ---The text of every line on every page.
     local function everything()

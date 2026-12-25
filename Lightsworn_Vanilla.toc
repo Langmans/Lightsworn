@@ -1,7 +1,7 @@
 ## Interface: 11509
 ## Title: Lightsworn
 ## Category: Paladin
-## Notes: For paladins: who has which blessing and who still misses it, together with PallyPower. With reminders, a cast key, a group check and more, each on or off.
+## Notes: For paladins: who has which blessing and who still misses it, shared with PallyPower. Plus a check of the whole raid, a cast key, blessings for passers-by and more. Each part on or off.
 ## Author: Langmans
 ## Version: @project-version@
 ## SavedVariables: LightswornDB

@@ -1,16 +1,31 @@
 # Lightsworn
 
-A paladin's addon for WoW: Forever and Classic Era. At its heart are the blessings, by **coverage**: which class has
-which blessing, from whom, and who still misses it. Around them are modules you switch on or off: a tracker for your
-seal and procs, what to press next, a check of the whole group, and more.
+A paladin's addon for WoW: Forever and Classic Era, in three parts:
 
-It speaks PallyPower's protocol, so it shares a group with
-PallyPower and Benediction users: you see their assignments and they see yours.
+- **In a group:** who gives which blessing, who has it and who still misses it, together with PallyPower users.
+- **In a fight** (Forever): your seal, procs and stacks as arcs around your character, and what to press next.
+- **For the raid, whatever class you play:** who has no flask, food, boss mod or whole gear.
 
-> [!NOTE]
-> **Inspiration:** PallyPower. I looked at PallyPower, Benediction, PP Forever, Forever Blessings
-> and PallyBuffs, then made my own window on top of PallyPower's protocol, around one question:
-> who still misses which blessing?
+Use what you like: each part beside the blessings is a module with a switch of its own.
+
+## In a fight
+
+![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance goes from yellow to purple in five](media/tracker/retribution.svg)
+
+- **[Combat Tracker](docs/modules/combat-tracker.md):** your seal, your talents' buffs and your Judgement run out with the
+  time, around your character. It lays itself out by your talents, for Retribution, Protection, Holy or a mix.
+- **Textures that move:** lightning over Righteousness, blows of fire over Command. In four looks, still if you
+  like, or with a bar texture of your own.
+- **You hear it** when your seal is about to run out.
+- **[What to press next](docs/modules/what-to-press-next.md):** the first spell of your rotation that is ready, with its
+  key. In your own order, or as Hekili Forever, MaxDps or the game says. Off at first.
+
+Both are for Forever only.
+
+## The blessings
+
+By **coverage**: which class has which blessing, from whom, and who still misses it. It speaks PallyPower's
+protocol, so you see the assignments of PallyPower and Benediction users and they see yours.
 
 ![The window with a row per class and a column per blessing: the paladin who gives it and how many have it or the time left, in green, yellow or red, with the druids folded out; the bar with the same cells as small squares, yours with a gold border and the most urgent one glowing; and that square's tooltip with the two mages who miss Wisdom](media/coverage.svg)
 
@@ -21,10 +36,26 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **Setups:** save who gives what under a name and put it back with one click.
 - **Paladins without an addon** get a place too, and a whisper with their part.
 - **Reminders** as a toast: your aura, Righteous Fury, who misses a blessing, and what won't last the pull.
-- **For a raid leader of any class:** every blessing, the other buffs, flasks, food, boss mods and repairs in one place.
+
+## Modules
+
+All of them, on the *Modules* page of the options. Off, a module does nothing at all. None needs another; where two work
+together, only the option that joins them is grey while the other is off.
+
+| Module | For whom | What it does |
+|---|---|---|
+| [Combat Tracker](docs/modules/combat-tracker.md) | paladins, Forever | your seal, procs and stacks as arcs around your character |
+| [What to press next](docs/modules/what-to-press-next.md) | paladins, Forever, off at first | the next spell of your rotation |
+| [Group check](docs/modules/group-check.md) | every class | who misses other classes' buffs, a flask or food, a boss mod or whole gear |
+| [Passers-by](docs/modules/passers-by.md) | paladins | blessings for who isn't in your group |
+| [Cast key and hint](docs/modules/cast-key.md) | paladins | the scroll wheel or the jump key casts; a hint says what the next press casts |
+| [Symbols of Kings](docs/modules/symbols-of-kings.md) | paladins | how many you carry, a toast when there are few, buying them |
+
+## Getting started
+
 - **New here:** the first time the window opens it asks whether you want a tour. An arrow then points at
   what to click, from the window to the bar and your key, and goes on once you did it. Who would rather
-  read gets the guide: pages on who gets what, the window, the bar, the auras and other paladins. Both are
+  read gets the guide: pages on who gets what, the window, the bar, the auras, other paladins and the modules. Both are
   in the options and behind `/lightsworn tutorial` and `/lightsworn guide`; the `?` in the window opens the
   guide. They come from [LibShowMe](https://github.com/Langmans/LibShowMe-1.0).
 - **ElvUI:** with ElvUI loaded, everything takes ElvUI's look; an option switches that off.
@@ -42,19 +73,10 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 | [How it works](docs/05-how-it-works.md) | for developers: the files, the protocol, messages for other addons |
 | [Development](docs/06-development.md) | tests, translations, renaming |
 
-## Modules
-
-A module is a part with a switch and options of its own, on the *Modules* page. Off, it does nothing at all. None needs another; where two work together, only the option
-that joins them is grey while the other is off.
-
-| Module | For whom | What it does |
-|---|---|---|
-| [Group check](docs/modules/group-check.md) | every class | who misses other classes' buffs, a flask or food, a boss mod or whole gear |
-| [Passers-by](docs/modules/passers-by.md) | paladins | blessings for who isn't in your group |
-| [Cast key and hint](docs/modules/cast-key.md) | paladins | the scroll wheel or the jump key casts; a hint says what the next press casts |
-| [Symbols of Kings](docs/modules/symbols-of-kings.md) | paladins | how many you carry, a toast when there are few, buying them |
-| [Combat Tracker](docs/modules/combat-tracker.md) | paladins, Forever | your buffs in a fight as arcs around your character |
-| [What to press next](docs/modules/what-to-press-next.md) | paladins, Forever, off at first | the next spell of your rotation |
+> [!NOTE]
+> **Inspiration** for the blessings: PallyPower. I looked at PallyPower, Benediction, PP Forever, Forever Blessings
+> and PallyBuffs, then made my own window on top of PallyPower's protocol, around one question:
+> who still misses which blessing?
 
 ## With other paladin addons
 

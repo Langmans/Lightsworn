@@ -241,7 +241,7 @@ L.GUIDE_MACRO_WHAT = "Das wirkt das Nötigste, wie die Taste:"
 L.GUIDE_MACRO_LINES = "Benutze beide Zeilen: das Spiel wirkt beim Drücken oder beim Loslassen einer Taste, und jede Zeile ist für eins davon. Nur eine von beiden wirkt."
 
 L.GENERAL = "Allgemein"
-L.GENERAL_DESC = "Wer welcher Klasse welchen Segen gibt und wem er noch fehlt. Arbeitet mit PallyPower zusammen."
+L.GENERAL_DESC = "Wer welcher Klasse welchen Segen gibt und wem er noch fehlt. Arbeitet mit PallyPower zusammen. Alles andere, was das Addon tut, steht unter Module."
 L.SOLO_ASSIGN = "Meine eigene Zeile von selbst füllen"
 L.SOLO_ASSIGN_DESC = "Als einziger Paladin gibst du jeder Klasse, was \"Verteilen\" ihr geben würde. Auf einem Schlachtfeld oder in einer Gruppe aus der Gruppensuche gibst du, was kein anderer Paladin gibt. Was du dort selbst wählst, bleibt."
 L.FIRST = "Erster Segen je Klasse"
@@ -489,6 +489,7 @@ L.ELLESMERE = "Aussehen von EllesmereUI"
 L.ELLESMERE_DESC = "Seine Schrift und seine Rahmen für das Fenster, die Leiste und die Meldungen. Aus: das eigene schlichte Aussehen des Addons. Mit dem Aussehen von ElvUI an hat dieses Vorrang."
 L.MINIMAP = "Minikartensymbol"
 L.MODULES = "Module"
+L.GUIDE_MODULES = "Die Segen sind ein Teil. Das sind die anderen; jeder hat in den Optionen unter |cffffd200%s|r einen eigenen Schalter und eigene Einstellungen."
 L.MODULE_ON = "Eingeschaltet"
 
 -- The Combat Tracker module.

@@ -1,5 +1,8 @@
 # Handing out blessings
 
+What Lightsworn does in a group. For your own seal and procs in a fight there is the
+[Combat Tracker](modules/combat-tracker.md); the [README](../README.md#modules) lists all modules.
+
 - **The window** (`/lightsworn`): a row per class, a column per blessing. A cell shows the paladin
   who gives it, how many have it (`4/5`) or when the first runs out (`12m`), in green, yellow or red.
 - **Assign** by clicking a cell, by dragging a paladin onto it, or with the mouse wheel. When a

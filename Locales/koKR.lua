@@ -242,7 +242,7 @@ L.GUIDE_MACRO_WHAT = "키와 똑같이 가장 필요한 것을 시전합니다:"
 L.GUIDE_MACRO_LINES = "두 줄을 모두 쓰세요. 게임은 키를 누를 때나 뗄 때 시전하는데, 각 줄이 그중 하나를 맡습니다. 실제로는 한 줄만 시전합니다."
 
 L.GENERAL = "일반"
-L.GENERAL_DESC = "누가 어느 직업에 어떤 축복을 주는지, 아직 누구에게 없는지 보여 줍니다. PallyPower와 함께 작동합니다."
+L.GENERAL_DESC = "누가 어느 직업에 어떤 축복을 주는지, 아직 누구에게 없는지 보여 줍니다. PallyPower와 함께 작동합니다. 애드온의 다른 기능은 모두 모듈에 있습니다."
 L.SOLO_ASSIGN = "나의 줄을 저절로 채우기"
 L.SOLO_ASSIGN_DESC = "성기사가 당신뿐이면 모든 직업에 \"자동 배정\"과 같은 축복을 줍니다. 전장이나 파티 찾기로 만든 파티에서는 다른 성기사가 주지 않는 것을 줍니다. 거기서 직접 고른 것은 그대로 남습니다."
 L.FIRST = "직업별 첫 번째 축복"
@@ -490,6 +490,7 @@ L.ELLESMERE = "EllesmereUI 모양"
 L.ELLESMERE_DESC = "창, 바, 알림에 EllesmereUI의 글꼴과 테두리를 씁니다. 끄면 애드온 자체의 단순한 모양입니다. ElvUI 모양이 켜져 있으면 그쪽이 우선입니다."
 L.MINIMAP = "미니맵 버튼"
 L.MODULES = "모듈"
+L.GUIDE_MODULES = "축복은 일부일 뿐입니다. 다른 기능은 다음과 같으며, 설정의 |cffffd200%s|r에서 각각 켜고 끄고 설정할 수 있습니다."
 L.MODULE_ON = "사용"
 
 -- The Combat Tracker module.

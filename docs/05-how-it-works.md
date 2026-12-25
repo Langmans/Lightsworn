@@ -1,6 +1,9 @@
 # How it works
 
-Everything turns around three tables: the **plan** (who gives what), the **members** with their
+The addon has two halves. The **core** hands out the blessings; the **modules** do the rest, such as the Combat Tracker, and
+each stands on its own.
+
+The core turns around three tables: the **plan** (who gives what), the **members** with their
 **buffs**, and the **coverage** computed from them. A change in the first two asks for a refresh; a
 burst of them gives one. The window and the bar only draw the coverage.
 
@@ -47,6 +50,8 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\CombatTracker.lua` | the module: its settings, when it shows |
 | `Modules\CombatTracker\Buffs.lua`, `Layout.lua` | the buffs, their spell IDs and colours; which goes where |
 | `Modules\CombatTracker\Draw.lua` | the arcs and rings, which the game fills; the preview |
+| `Modules\CombatTracker\Motion.lua`, `Appear.lua` | how the textures move and which light each has; how a buff comes in |
+| `Modules\CombatTracker\Sounds.lua` | the sounds of a seal that runs out and of the other buffs |
 | `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | ElvUI's aura bars; the page in the options |
 | `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
 | `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |

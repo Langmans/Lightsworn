@@ -2,6 +2,8 @@
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's square, or Options > AddOns:
 
+The first four pages are about the blessings and the bar. The Combat Tracker and everything else are under **Modules**.
+
 ![The options window on its General page: when free assign is on; blessings for single players; answering !bless; whose changes the chat tells, and after how long; whispering paladins without an addon by itself; the window's scale and the minimap button; the tour and the guide](../media/options.svg)
 
 **Bar** says when it shows, what it casts and how it looks:

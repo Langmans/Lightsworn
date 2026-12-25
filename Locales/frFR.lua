@@ -241,7 +241,7 @@ L.GUIDE_MACRO_WHAT = "Ceci lance le plus urgent, comme la touche :"
 L.GUIDE_MACRO_LINES = "Mettez les deux lignes : le jeu lance quand vous appuyez sur une touche ou quand vous la relâchez, et chaque ligne sert à l'un des deux. Une seule des deux lance."
 
 L.GENERAL = "Général"
-L.GENERAL_DESC = "Qui donne quelle bénédiction à quelle classe, et à qui elle manque encore. Fonctionne avec PallyPower."
+L.GENERAL_DESC = "Qui donne quelle bénédiction à quelle classe, et à qui elle manque encore. Fonctionne avec PallyPower. Tout ce que l'addon fait d'autre se trouve sous Modules."
 L.SOLO_ASSIGN = "Remplir ma propre ligne d'office"
 L.SOLO_ASSIGN_DESC = "Seul paladin, vous donnez à chaque classe ce que « Répartir » lui donnerait. Sur un champ de bataille ou dans un groupe de la recherche de groupe, vous donnez ce qu'aucun autre paladin ne donne. Ce que vous y choisissez vous-même reste."
 L.FIRST = "Première bénédiction par classe"
@@ -489,6 +489,7 @@ L.ELLESMERE = "Apparence d'EllesmereUI"
 L.ELLESMERE_DESC = "Sa police et ses bordures pour la fenêtre, la barre et les messages. Désactivé : l'apparence simple de l'addon. Avec l'apparence d'ElvUI activée, celle-ci passe d'abord."
 L.MINIMAP = "Bouton de la minicarte"
 L.MODULES = "Modules"
+L.GUIDE_MODULES = "Les bénédictions sont une partie. Voici les autres ; chacune a son interrupteur et ses options sous |cffffd200%s|r dans les options."
 L.MODULE_ON = "Activé"
 
 -- The Combat Tracker module.

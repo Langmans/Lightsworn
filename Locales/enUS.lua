@@ -292,7 +292,7 @@ L.GUIDE_MACRO_LINES = "Use both lines: the game casts when you press a key or wh
 
 -- The options.
 L.GENERAL = "General"
-L.GENERAL_DESC = "Who gives which blessing to which class, and who still misses it. Works together with PallyPower."
+L.GENERAL_DESC = "Who gives which blessing to which class, and who still misses it. Works together with PallyPower. Everything else the addon does is under Modules."
 L.SOLO_ASSIGN = "Fill in my own row by itself"
 L.SOLO_ASSIGN_DESC =
     "As the only paladin you give every class what Auto-assign would give it. In a battleground or finder group you give what no other paladin gives. What you choose yourself there stays."
@@ -564,6 +564,8 @@ L.ELLESMERE = "EllesmereUI's look"
 L.ELLESMERE_DESC = "Its font and its borders for the window, the bar and the toasts. Off: the addon's own plain look. With ElvUI's look on, that one goes first."
 L.MINIMAP = "Minimap button"
 L.MODULES = "Modules"
+-- The guide's page about them. %s is the name of their page in the options.
+L.GUIDE_MODULES = "The blessings are one part. These are the others; each has a switch and options of its own under |cffffd200%s|r in the options."
 L.MODULE_ON = "Switched on"
 
 -- The Combat Tracker module.

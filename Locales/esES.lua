@@ -243,7 +243,7 @@ L.GUIDE_MACRO_WHAT = "Esto lanza lo más necesario, como la tecla:"
 L.GUIDE_MACRO_LINES = "Usa las dos líneas: el juego lanza al pulsar una tecla o al soltarla, y cada línea es para uno de los dos. Solo una de ellas lanza."
 
 L.GENERAL = "General"
-L.GENERAL_DESC = "Quién da qué bendición a qué clase, y a quién le falta todavía. Funciona junto con PallyPower."
+L.GENERAL_DESC = "Quién da qué bendición a qué clase, y a quién le falta todavía. Funciona junto con PallyPower. Todo lo demás que hace el addon está en Módulos."
 L.SOLO_ASSIGN = "Rellenar mi propia fila automáticamente"
 L.SOLO_ASSIGN_DESC = "Como único paladín das a cada clase lo que \"Repartir\" le daría. En un campo de batalla o un grupo del buscador das lo que ningún otro paladín da. Lo que elijas tú mismo allí se queda."
 L.FIRST = "Primera bendición por clase"
@@ -491,6 +491,7 @@ L.ELLESMERE = "Aspecto de EllesmereUI"
 L.ELLESMERE_DESC = "Su fuente y sus bordes para la ventana, la barra y los avisos. Desactivado: el aspecto sencillo propio del addon. Con el aspecto de ElvUI activado, ese va primero."
 L.MINIMAP = "Botón del minimapa"
 L.MODULES = "Módulos"
+L.GUIDE_MODULES = "Las bendiciones son una parte. Estas son las demás; cada una tiene su interruptor y sus opciones en |cffffd200%s|r, dentro de las opciones."
 L.MODULE_ON = "Activado"
 
 -- The Combat Tracker module.
