@@ -39,7 +39,7 @@ const round = (inner, outer, span) => ({
         return { along, across: Math.hypot(x, y), inner: inner(held), outer: outer(held) };
     },
 });
-const flat = (inner, outer, span) => round(at(inner), at(outer), span);
+export const flat = (inner, outer, span) => round(at(inner), at(outer), span);
 // `blunt`: how thick its points stay.
 const crescent = (inner, outer, tip, reach, blunt = 0) =>
     round(through(inner, tip, reach), through(outer, tip, reach + blunt), tip);

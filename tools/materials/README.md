@@ -26,6 +26,7 @@ node tools/materials.mjs <that folder>                    all of them
 node tools/materials.mjs <that folder> --seed=2 wisdom    another try at one
 node tools/bend.mjs                                       bend them all into Art/materials/
 node tools/bend.mjs preview.png wisdom crusader           show some of those
+node tools/motion-drawing.mjs                             the moving picture in the docs
 ```
 
 Vengeance and Reckoning come out grey, since the addon lays a colour per stack over them.

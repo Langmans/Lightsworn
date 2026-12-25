@@ -898,6 +898,12 @@
 ---@field STYLE_ORDER string[]
 ---@field styles table<string, string> how an arc runs out: styles.round is "round"
 ---@field FILL_ORDER string[]
+---@field MOTION_ORDER string[]
+---@field motions table<string, string>
+---@field Moves fun(self: AddonCombatTracker, buff: AddonTrackerBuff): boolean
+---@field LightOf fun(self: AddonCombatTracker, buff: AddonTrackerBuff, key: string): AddonTrackerLight?
+---@field Flow fun(self: AddonCombatTracker, button: AddonAuraButton, texture: Texture, shape: AddonTrackerShape, upright: boolean, light: AddonTrackerLight?)
+---@field Flicker fun(self: AddonCombatTracker, button: AddonAuraButton, texture: Texture, light: AddonTrackerLight, count: number?)
 ---@field SharedMedia fun(self: AddonCombatTracker): AddonLibSharedMedia?
 ---@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): string
 ---@field Opacity fun(self: AddonCombatTracker, key: string): number
@@ -960,6 +966,7 @@
 ---@field style string a styles value
 ---@field fill string a fills value
 ---@field media string the name of a bar texture in LibSharedMedia
+---@field motion string a motions value
 ---@field look string a looks value
 ---@field back string a backs value
 ---@field stacks string a stacks value
@@ -1004,6 +1011,16 @@
 ---@field onTarget? boolean your debuff on the target
 ---@field swings? boolean the swing timer runs along its border
 ---@field variants AddonTrackerVariant[] those that never run together
+
+---A light over a painting that moves.
+---@class AddonTrackerLight
+---@field art string
+---@field color number[] red, green and blue
+---@field seconds number in which it moves on by its own length
+---@field steps? number[][] how bright it gets, and in how many seconds, over and over
+
+---@class AddonTextureCoordTranslation: Animation
+---@field SetOffset fun(self: AddonTextureCoordTranslation, u: number, v: number)
 
 ---@class AddonTrackerPlaced
 ---@field buff AddonTrackerBuff

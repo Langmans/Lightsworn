@@ -44,6 +44,8 @@ Thirty seconds of a fight per build, in the bold crescents:
   the character. Per character. Divine Shield, Divine Protection and Templar's Bulwark show once you give them a place.
 - **A texture per buff,** in the mood of its icon: lightning on steel for Righteousness, sunfire for the Crusader, water
   for Wisdom. Or a solid colour per buff, which you can set.
+- **The textures move:** they flow up along the arcs and round the rings. Let them come alive and each has a light of its
+  own over it, or keep them still; for all bars or for one. See [how they move](#how-they-move).
 - **Or any bar texture of SharedMedia,** cut to the shape of the arc and in the colour of the buff, once one of your
   addons brings that library (ElvUI and Details do). A texture pack is a small addon that registers its own:
   `LibStub("LibSharedMedia-3.0"):Register("statusbar", "My texture", [[Interface\AddOns\MyPack\MyTexture]])`.
@@ -86,13 +88,27 @@ Six of the 46 animations, slower here than the 0.4 seconds at first:
 
 ## Options
 
-![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Look; How the arcs run out; What the arcs are filled with; Background; Dark background; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; When a buff comes; Seconds it takes; Light over a new stack; Scale; Left or right; Down or up; The seal runs out soon; Seconds before; The seal ran out; A buff comes; Another stack; A buff goes; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Bar; 1; 2; 3; 4; 5; 1; 2; 3; 4](../../media/options/combat-tracker.svg)
+![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Look; How the arcs run out; What the arcs are filled with; What the texture does; Background; Dark background; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; When a buff comes; Seconds it takes; Light over a new stack; Scale; Left or right; Down or up; The seal runs out soon; Seconds before; The seal ran out; A buff comes; Another stack; A buff goes; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Bar; 1; 2; 3; 4; 5; 1; 2; 3; 4](../../media/options/combat-tracker.svg)
 
 ## The textures
 
 Sixteen of them, here as crescents. Vengeance and Reckoning take the colour of the count.
 
 ![The sixteen textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt blue steel, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Vengeance cracked stone and Reckoning slashes](../../media/modules/tracker-textures.webp)
+
+### How they move
+
+*What the texture does*, among the options, has three choices: nothing, flow (at first), or flow and come alive. This is
+the last one, each with a light and a rhythm of its own:
+
+![The sixteen textures flowing upwards, each with a light over it: lightning flickers over Righteousness, Command lights up in blows, sunfire races over the Crusader, Fury beats like a heart, water runs over Wisdom, a gleam slides along Justice, sparks twinkle over Divine Favor and Infusion of Light](../../media/modules/tracker-motion.webp)
+
+The lightning over Vengeance and Reckoning beats faster with every stack. What stays still: the pieces for the stacks, and
+an arc or ring that runs out along the circle.
+
+The game plays it all. In a fight an addon cannot touch a buff's bar, so every bar gets its animations beforehand: a
+painting that goes all the way round turns behind a mask with the shape of the arc, and a light turns over it at a speed
+of its own. The addon itself does nothing per frame.
 
 <details>
 <summary>How they were made</summary>
@@ -108,7 +124,7 @@ Sixteen of them, here as crescents. Vengeance and Reckoning take the colour of t
    violet glow*. For Wisdom: *bright azure blue energy flowing like water, with white crests and deep navy between them*.
 3. **Bent by a script.** It takes the middle of the painting, wraps it round the arc in each look and round a ring, and
    cuts the pieces for the stacks. An arc is only some 20 pixels thick on your screen, so what is small in the painting
-   disappears.
+   disappears. To move, each painting also goes all the way round a wheel, three times, without a seam.
 4. **Grey where the count gives the colour.** Vengeance and Reckoning lose theirs, so the game can lay one per stack
    over them.
 

@@ -23,12 +23,15 @@ local LIT = { 1, 1, 1 }
 -- column: the fill, the dark band, the band with room for the rim, the rim in 3, 4 and 5 pieces, and both
 -- bands faded. The round art has the fill of a ring, or of both arcs, in one drawing. tools/bend.mjs draws the
 -- fill and the pieces of the rim per buff, painted, in MATERIALS. A bar texture of LibSharedMedia is straight,
--- so that one is cut to the shape with the round art as its mask.
+-- so that one is cut to the shape with the round art as its mask. So is a painting that moves (Motion.lua): it goes
+-- all the way round and turns behind the mask.
 local SPAN = 48 -- degrees an arc reaches above and below the middle
 local SHEET = { width = 1024, height = 512, cell = 128 }
 local MATERIALS = ART .. "materials\\"
 local COLUMN = { fill = 0, band = 1, wideBand = 2, faded = 6, wideFaded = 7 }
 local ARC_BOX = { left = 0.55, right = 1.15, half = 0.9 } -- what an arc's cell shows
+local UNDER_LIGHT = 0.6 -- how bright a painting stays under a light, for that to stand out
+local BAR_BOX = { left = 0.905, right = 1 } -- the fill of an upright bar
 local RING_BOX = 1.3 -- half of what a ring's cell shows
 local ROUND_BOX = 1.04 -- half of what the round art shows
 ---@type table<string, AddonTrackerLook>
@@ -288,6 +291,7 @@ end
 ---@param texture Texture
 ---@param width number of the bar
 ---@param height number
+---@return MaskTexture
 local function Reveal(bar, texture, width, height)
     bar:SetOrientation("VERTICAL")
     bar:SetStatusBarTexture(WHITE)
@@ -297,6 +301,7 @@ local function Reveal(bar, texture, width, height)
     mask:SetSize(width, height)
     mask:SetPoint("TOP", bar:GetStatusBarTexture(), "TOP")
     texture:AddMaskTexture(mask)
+    return mask
 end
 
 ---A bar that runs out straight down: unseen itself, it says how much of the fill shows.
@@ -304,12 +309,13 @@ end
 ---@param shape AddonTrackerShape
 ---@param fill Texture
 ---@param reach number? how far that is above and below the middle, in R; as far as the fill without it
+---@return MaskTexture
 local function StraightBar(bar, shape, fill, reach)
     reach = reach or (shape.side and math.sin(math.rad(SPAN)) or 1)
     bar:SetPoint("CENTER", fill, "CENTER")
     local width, height = fill:GetWidth(), 2 * reach * shape.radius
     bar:SetSize(width, height)
-    Reveal(bar, fill, width, height)
+    return Reveal(bar, fill, width, height)
 end
 
 ---Has the game run a bar out with the time. Renewed, it glides back to full or is so at once.
@@ -361,6 +367,47 @@ local function SharedFill(parent, shape, path, color, art)
     return texture
 end
 
+---A painting that moves, or the light over it: more of it than shows, cut to the shape.
+---@param button AddonAuraButton
+---@param parent Frame
+---@param shape AddonTrackerShape
+---@param name string of its art
+---@param color number[]
+---@param bright number how much of that
+---@param light AddonTrackerLight?
+---@param count number? for a buff with a colour per count
+---@return Texture
+local function MovingFill(button, parent, shape, name, color, bright, light, count)
+    local radius, side, look = shape.radius, shape.side, Look(shape)
+    local upright = side ~= nil and look.bar == true
+    local texture = parent:CreateTexture(nil, "ARTWORK", nil, light and 1 or 0)
+    if upright then
+        texture:SetTexture(MATERIALS .. name .. "-strip", "CLAMP", "REPEAT")
+        texture:SetSize((BAR_BOX.right - BAR_BOX.left) * radius, 2 * math.sin(math.rad(SPAN)) * radius)
+        texture:SetPoint("CENTER", shape.frame, "CENTER", side * (BAR_BOX.left + BAR_BOX.right) / 2 * radius, 0)
+    else
+        texture:SetTexture(MATERIALS .. name .. (side and "-wheel-" or "-ring-") .. look.rings)
+        texture:SetSize(2 * ROUND_BOX * radius, 2 * ROUND_BOX * radius)
+        texture:SetPoint("CENTER", shape.frame, "CENTER")
+    end
+    if side and not upright then
+        CutOut(parent, shape, texture, ART .. "tracker-round-arc" .. Ending(shape))
+        -- That has both arcs: only the one on this side.
+        local half = parent:CreateMaskTexture()
+        half:SetTexture(WHITE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        half:SetSize(ROUND_BOX * radius, 2 * ROUND_BOX * radius)
+        half:SetPoint(side > 0 and "LEFT" or "RIGHT", shape.frame, "CENTER")
+        texture:AddMaskTexture(half)
+    end
+    -- The painting runs up the right side, so on the left it is mirrored.
+    if side ~= 1 then texture:SetTexCoord(1, 0, 0, 1) end
+    texture:SetVertexColor(color[1] * bright, color[2] * bright, color[3] * bright)
+    if light then texture:SetBlendMode("ADD") end
+    M:Flow(button, texture, shape, upright, light)
+    if light then M:Flicker(button, texture, light, count) end
+    return texture
+end
+
 ---@param buff AddonTrackerBuff
 ---@return boolean
 local function Textured(buff)
@@ -380,15 +427,22 @@ local function Fill(button, parent, shape, buff, key, count)
     -- A painting has its own colours, except where the colour tells the count: that one is grey.
     local color = painted and not count and LIT or M:Color(key .. (count or ""))
     local shared, art = SharedBar(buff), ART .. "tracker-round-" .. kind
+    local moves = M:Moves(buff)
     ---@param on Frame
     ---@return Texture
-    local function Still(on)
+    ---@return Texture? light
+    local function Paint(on)
+        if moves then
+            local light = M:LightOf(buff, key)
+            local fill = MovingFill(button, on, shape, key, color, light and UNDER_LIGHT or 1)
+            return fill, light and MovingFill(button, on, shape, light.art, light.color, 1, light, count) or nil
+        end
         if painted then return PaintedFill(on, shape, painted, color) end
         if shared then return SharedFill(on, shape, shared, color, art) end
         return Whole(on, shape, PARTS.rim, COLUMN.fill, "ARTWORK", color)
     end
     if buff.timeless then
-        Still(parent)
+        Paint(parent)
         return
     end
     local bar = CreateFrame("StatusBar", nil, parent)
@@ -396,7 +450,9 @@ local function Fill(button, parent, shape, buff, key, count)
         local texture = RoundBar(bar, shape, painted or shared or art, color)
         if shared then CutOut(bar, shape, texture, art) end
     else
-        StraightBar(bar, shape, Still(bar))
+        local fill, light = Paint(bar)
+        local mask = StraightBar(bar, shape, fill)
+        if light then light:AddMaskTexture(mask) end
     end
     RunOut(button, bar)
 end
@@ -843,6 +899,7 @@ local function Signature()
         parts[#parts + 1] = M:Of(buff, "look")
         parts[#parts + 1] = M:Of(buff, "stacks")
         parts[#parts + 1] = M:Of(buff, "appear")
+        parts[#parts + 1] = M:Of(buff, "motion")
         parts[#parts + 1] = SharedBar(buff) or M:Of(buff, "fill")
         parts[#parts + 1] = tostring(M:Opacity(buff.key))
     end

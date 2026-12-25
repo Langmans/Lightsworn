@@ -326,6 +326,16 @@ local function OwnOptions()
                 return M.db.profile.own[buff.key].fill ~= M.fills.media or not M:SharedMedia()
             end
         ),
+        motion = OwnChoice(
+            M.MOTION_ORDER,
+            "TRACKER_MOTION",
+            { name = L.TRACKER_MOTION, desc = L.TRACKER_MOTION_DESC, order = 4.5 },
+            ---@param buff AddonTrackerBuff
+            ---@return boolean
+            function(buff)
+                return M:Of(buff, "fill") ~= M.fills.texture
+            end
+        ),
         stacks = OwnChoice(
             M.STACK_ORDER,
             "TRACKER_STACKS",
@@ -531,6 +541,15 @@ function M:GetOptions()
                     order = 3,
                 })),
                 media = MediaOption(),
+                motion = Choice(self.MOTION_ORDER, "TRACKER_MOTION", {
+                    name = L.TRACKER_MOTION,
+                    desc = L.TRACKER_MOTION_DESC,
+                    order = 4.5,
+                    ---@return boolean
+                    hidden = function()
+                        return not AnyOf("fill", M.fills.texture, true)
+                    end,
+                }),
                 back = Choice(self.BACK_ORDER, "TRACKER_BACK", { name = L.TRACKER_BACK, order = 5 }),
                 band = Slider(L.TRACKER_BAND, 6, 0, 1, 0.05),
                 opacity = Setting({

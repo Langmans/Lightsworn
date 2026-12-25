@@ -4,6 +4,7 @@
     <Script file="Buffs.lua"/>
     <Script file="Layout.lua"/>
     <Script file="Appear.lua"/>
+    <Script file="Motion.lua"/>
     <Script file="Draw.lua"/>
     <Script file="AuraBars.lua"/>
     <Script file="Sounds.lua"/>

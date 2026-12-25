@@ -1094,6 +1094,22 @@ function NewClient(opts)
         table.insert(self.animations, animation)
         return animation
     end
+    function Region:SetLooping(how)
+        self.looping = how
+    end
+    function Region:SetDegrees(degrees)
+        self.degrees = degrees
+    end
+    function Region:SetTarget(target)
+        self.target = target
+    end
+    function Region:SetBlendMode(mode)
+        self.blend = mode
+    end
+    function Region:AddMaskTexture(mask)
+        self.masks = self.masks or {}
+        table.insert(self.masks, mask)
+    end
     function Region:SetOrigin(...)
         self.origin = { ... }
     end

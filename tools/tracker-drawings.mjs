@@ -36,6 +36,16 @@ function painted(key, look, ring, piece) {
     return `data:image/webp;base64,${image.toString("base64")}`;
 }
 
+/** The painting all the way round, which turns behind the shape of an arc. */
+function wheel(key, look) {
+    const file = `Art/materials/${key}-wheel-${LOOKS[look].rings}.tga`;
+    const image = execFileSync("magick", [file, "-resize", "75%", "-quality", "70", "webp:-"], { maxBuffer: 1e8 });
+    return `data:image/webp;base64,${image.toString("base64")}`;
+}
+
+const FLOW = 8; // as in Modules/CombatTracker/Motion.lua
+const turning = (degrees) => `<animateTransform attributeName="transform" type="rotate" from="0" to="${-degrees}" dur="${FLOW}s" repeatCount="indefinite"/>`;
+
 // The spells' icons, by the names in BUILDS.
 const ICON = {
     righteousness: "Ability_ThunderBolt",
@@ -228,7 +238,20 @@ function scene(name, build, key, labels, appear = APPEAR) {
         const drawn = (art) => ring
             ? `<use href="#${art}" x="${x - 31.2}" y="${y - 31.2}"/>`
             : `<use href="#${art}" transform="translate(${x} ${y}) scale(${-place.side * radius} ${radius}) translate(${ROUND_BOX.x} ${ROUND_BOX.y})"/>`;
-        const fill = drawn(image(buff.art, ring));
+        let fill;
+        if (ring) {
+            fill = `<g transform="translate(${x} ${y}) scale(-1 1)"><g>${turning(180)}<use href="#${image(buff.art, ring)}" x="-31.2" y="-31.2"/></g></g>`;
+        } else if (look.bar) {
+            fill = drawn(image(buff.art));
+        } else {
+            const wheelId = `${name}-${buff.art}-wheel`;
+            if (!images.has(wheelId)) {
+                images.add(wheelId);
+                defs.push(`<image id="${wheelId}" x="${ROUND_BOX.x}" y="${ROUND_BOX.y}" width="${ROUND_BOX.w}" height="${ROUND_BOX.h}" href="${wheel(buff.art, key)}"/>`);
+            }
+            defs.push(`<clipPath id="${id}-shape"><path d="${outline(arcs.fill, x, radius, place.side)}"/></clipPath>`);
+            fill = `<g clip-path="url(#${id}-shape)"><g transform="translate(${x} ${y}) scale(${place.side * radius} ${radius})"><g>${turning(120)}<use href="#${wheelId}"/></g></g></g>`;
+        }
         // The dark band, which always shows.
         body.push(ring
             ? circle(buff.max ? rings.wideBand : rings.band, x, y)

@@ -33,7 +33,7 @@ local DRAWN = {
 
 ---Forever's aura containers (CustomAuraContainerTemplate): client.containers lists them, each with its
 ---`unit`, `on`, `updates` and `slots`: key -> the button, which keeps its `filter`, its `spells` and what it
----was given to draw in by the method's name. As in the game a slot cannot be made twice or in combat's
+---was given to draw in by the method's name, and in `groups` every animation. As in the game a slot cannot be made twice or in combat's
 ---lockdown of the test, and its button is closed to the addon once AddAuraSlot is done.
 function FakeAuraContainer(client, container)
     container.slots, container.updates, container.on, container.onBeforeSlots = {}, 0, false, false
@@ -64,6 +64,10 @@ function FakeAuraContainer(client, container)
                 assert(up, method .. ": not in the button")
                 rawset(button, "given", rawget(button, "given") or {})
                 button.given[method] = { region = region, how = how }
+                if kind == "AnimationGroup" then
+                    rawset(button, "groups", rawget(button, "groups") or {})
+                    table.insert(button.groups, region)
+                end
             end
         end
         options.initializeFrame(button)

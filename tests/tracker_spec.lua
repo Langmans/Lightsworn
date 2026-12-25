@@ -301,8 +301,10 @@ describe("what the game draws", function()
     describe("comes in with an animation of LibAnimate", function()
         ---The steps the game plays on a slot: { type, order, duration, animation }.
         local function steps(client, key)
-            local group = live(client).player.slots[key].given.AddAuraAssignedAnimation
-            return group and group.region.animations or {}
+            for _, group in ipairs(live(client).player.slots[key].groups or {}) do
+                if not group.looping then return group.animations end
+            end
+            return {}
         end
         local function ofType(client, key, type)
             local found = {}
@@ -481,6 +483,7 @@ describe("what the game draws", function()
 
     it("has the buff's own texture, greys under a colour per count, or a solid colour", function()
         local client, module = login({ traits = { VENGEANCE, FAVOR } })
+        set(client, { "motion" }, "still")
         local function painted(from)
             local found = {}
             for index = from, #client.textures do
@@ -521,6 +524,120 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
+    describe("has a texture that moves", function()
+        ---What loops in a slot: of each animation its type, whose art it moves, and which way it turns.
+        local function loops(slot)
+            local found = {}
+            for _, group in ipairs(slot.groups) do
+                if group.looping then
+                    assert.are.equal("REPEAT", group.looping)
+                    local first = group.animations[1]
+                    local art = first.target.texture:match("materials\\(.+)$")
+                    assert(io.open("Art/materials/" .. art .. ".tga", "rb"), art):close()
+                    assert.is_true(#(first.target.masks or {}) <= 3, "the game takes no more")
+                    local way = first.degrees and (first.degrees > 0 and " up right" or " up left") or ""
+                    found[#found + 1] = first.type .. " " .. art .. way
+                end
+            end
+            return found
+        end
+        local function slots(client)
+            return live(client).player.slots
+        end
+
+        it("round the arc at first, still if you like, or with an effect of its own per seal", function()
+            local client, module = login({ traits = { UNSEALED, VENGEANCE } })
+            assert.are.same({ "Rotation fury-wheel-calm up left" }, loops(slots(client)["seal:fury"]))
+            assert.are.same({ "Rotation fury-wheel-calm up right" }, loops(slots(client)["echo:fury"]))
+            assert.are.same({ "Rotation vengeance-wheel-calm up right" }, loops(slots(client)["vengeance:vengeance:2"]))
+            local colored = slots(client)["vengeance:vengeance:2"].groups
+            assert.are.same(module:Color("vengeance2"), colored[1].animations[1].target.vertexColor)
+            set(client, { "motion" }, "alive")
+            assert.are.same({
+                "Rotation righteousness-wheel-calm up left",
+                "Rotation lightning-wheel-calm up left",
+                "Alpha lightning-wheel-calm",
+            }, loops(slots(client)["seal:righteousness"]))
+            assert.are.equal("Alpha flare-wheel-calm", loops(slots(client)["seal:crusader"])[3])
+            local under = slots(client)["seal:crusader"].groups[1].animations[1].target.vertexColor
+            assert.is_true(under[1] < 1, "darker, for the light to stand out")
+            ---How long the light of that many stacks takes to flash up.
+            local function pace(key)
+                local groups = slots(client)[key].groups
+                for _, group in ipairs(groups) do
+                    if group.looping and group.animations[1].type == "Alpha" then
+                        return group.animations[1].duration
+                    end
+                end
+            end
+            assert.is_true(pace("vengeance:vengeance:5") < pace("vengeance:vengeance"), "more stacks beat faster")
+            assert.are.same({
+                "Rotation wisdom-wheel-calm up left",
+                "Rotation glint-wheel-calm up left",
+            }, loops(slots(client)["seal:wisdom"]))
+            set(client, { "motion" }, "still")
+            assert.are.same({}, loops(slots(client)["seal:righteousness"]))
+            assert.are.same({}, client.errors)
+        end)
+
+        it("in every look: a bar's slides, a ring's turns", function()
+            local client = login({ traits = { FAVOR } })
+            set(client, { "motion" }, "alive")
+            assert.are.same({
+                "Rotation divineFavor-ring-calm up left",
+                "Rotation sparks-ring-calm up left",
+                "Alpha sparks-ring-calm",
+            }, loops(slots(client)["divineFavor:divineFavor"]))
+            set(client, { "look" }, "crescent")
+            assert.are.equal("Rotation fury-wheel-bold up left", loops(slots(client)["seal:fury"])[1])
+            set(client, { "look" }, "bar")
+            assert.are.equal("TextureCoordTranslation fury-strip", loops(slots(client)["seal:fury"])[1])
+            assert.are.same({}, client.errors)
+        end)
+
+        it("on an arc without a time too, but not when that runs out along the circle or has no texture", function()
+            local client, module = login({ traits = { FAVOR } })
+            module:SetPlace("divineFavor", "rightInner")
+            client:advance(1)
+            assert.are.same(
+                { "Rotation divineFavor-wheel-calm up right" },
+                loops(slots(client)["divineFavor:divineFavor"])
+            )
+            set(client, { "style" }, "round")
+            assert.are.same({}, loops(slots(client)["seal:fury"]))
+            set(client, { "style" }, "straight")
+            set(client, { "fill" }, "solid")
+            assert.are.same({}, loops(slots(client)["seal:fury"]))
+            assert.is_true(options().lookBox.args.motion.hidden())
+            assert.are.same({}, client.errors)
+        end)
+
+        it("or not, for one bar; only where there is a painting to move", function()
+            local client = login({ traits = { UNSEALED } })
+            set(client, { "ownBox", "buff" }, "seal")
+            assert.is_false(options().ownBox.args.motion.hidden())
+            set(client, { "ownBox", "motion" }, "still")
+            assert.are.same({}, loops(slots(client)["seal:fury"]))
+            assert.are.equal(1, #loops(slots(client)["echo:fury"]))
+            set(client, { "ownBox", "fill" }, "solid")
+            assert.is_true(options().ownBox.args.motion.hidden())
+            assert.are.same({}, client.errors)
+        end)
+
+        it("in the preview as well", function()
+            local client, module = login()
+            set(client, { "motion" }, "still")
+            module:SetPreview(true)
+            local before = client.animated
+            module:SetPreview(false)
+            set(client, { "motion" }, "alive")
+            local between = client.animated
+            module:SetPreview(true)
+            assert.is_true(client.animated - between > before)
+            assert.are.same({}, client.errors)
+        end)
+    end)
+
     ---A function that gives the art drawn since it was last asked: name -> its textures.
     local function newArt(client)
         local seen = 0
@@ -542,6 +659,7 @@ describe("what the game draws", function()
 
     it("has the look you choose, in every style; a crescent and a band share their rings", function()
         local client = login({ traits = { VENGEANCE, RECKONING } })
+        set(client, { "motion" }, "still")
         local drawn = newArt(client)
         local art = drawn()
         assert.is_truthy(art["tracker-arcs-calm"] and art["materials\\fury-arc-calm"])
@@ -584,6 +702,9 @@ describe("what the game draws", function()
         end
         for _, buff in ipairs(module.buffs) do
             for _, variant in ipairs(buff.variants) do
+                for _, kind in ipairs({ "wheel-calm", "wheel-bold", "strip" }) do
+                    assertArt(variant.key .. "-" .. kind)
+                end
                 for _, kind in ipairs({ "arc-calm", "arc-crescent", "arc-band", "arc-bar", "ring-calm", "ring-bold" }) do
                     assertArt(variant.key .. "-" .. kind)
                     if buff.max then
@@ -745,6 +866,7 @@ describe("what the game draws", function()
 
     it("turns it round: the stacks are the fill, and the time runs along the border", function()
         local client, module = login({ traits = { UNSEALED, VENGEANCE, RECKONING } })
+        set(client, { "motion" }, "still")
         local drawn = newArt(client)
         set(client, { "flash" }, false)
         drawn()
@@ -778,6 +900,7 @@ describe("what the game draws", function()
 
     it("lets one bar have its own look, fill and stacks, and the rest follow the settings", function()
         local client, module = login({ traits = { UNSEALED, VENGEANCE } })
+        set(client, { "motion" }, "still")
         local drawn = newArt(client)
         local box = { "ownBox" }
         local args = options().ownBox.args
