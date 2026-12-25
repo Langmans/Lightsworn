@@ -241,6 +241,7 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
   the character. Per character. Divine Shield, Divine Protection and Templar's Bulwark show once you give them a place.
 - **A texture per buff,** in the mood of its icon: lightning on steel for Righteousness, sunfire for the Crusader, water
   for Wisdom. Or a solid colour per buff, which you can set.
+- **Crescents or bands:** the arcs run to a point at both ends, or are cut off square.
 - **Vengeance and Reckoning change colour with every stack,** in colours you can set, over their texture too.
 - **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.
 - **With ElvUI's look on** the time has ElvUI's font, the icons its border and crop, and the bands its backdrop colour.

@@ -698,6 +698,8 @@
 ---@field styles table<string, string> how an arc runs out: styles.round is "round"
 ---@field FILL_ORDER string[]
 ---@field fills table<string, string> what an arc is filled with: fills.solid is "solid"
+---@field END_ORDER string[]
+---@field ends table<string, string> what an arc looks like at its ends: ends.square is "square"
 ---@field PLACE_ORDER string[]
 ---@field places table<string, string> where a buff can be: places.center is "center"
 ---@field AUTO string a buff's place: the first of its own that is free
@@ -736,6 +738,7 @@
 ---@field show string a showModes value
 ---@field style string a styles value
 ---@field fill string a fills value
+---@field ends string an ends value
 ---@field time boolean the time in numbers
 ---@field scale number
 ---@field x number from the middle of the screen

@@ -26,6 +26,23 @@ function band(inner, outer, from, to) {
         L${at(inner, to)} A${inner} ${inner} 0 ${large} 1 ${at(inner, from)} Z"/>`;
 }
 
+/**
+ * A crescent, or the piece of it between two angles: `inner` and `outer` are its edges in the middle, and both are
+ * circles through the points it runs to, at `tip` degrees up and down and `reach` from the middle.
+ */
+function crescent(inner, outer, tip, reach, from = -tip, to = tip) {
+    const angle = (tip * Math.PI) / 180, x = reach * Math.cos(angle), y = reach * Math.sin(angle);
+    const edge = (middle, degrees) => {
+        const depth = middle - x, radius = (y * y + depth * depth) / (2 * depth), center = middle - radius;
+        const at = (degrees * Math.PI) / 180;
+        const distance = center * Math.cos(at) + Math.sqrt(radius ** 2 - (center * Math.sin(at)) ** 2);
+        return `${(distance * Math.cos(at)).toFixed(5)} ${(-distance * Math.sin(at)).toFixed(5)}`;
+    };
+    const angles = Array.from({ length: 101 }, (_, i) => from + ((to - from) * i) / 100);
+    const points = [...angles.map((a) => edge(outer, a)), ...angles.reverse().map((a) => edge(inner, a))];
+    return `<path fill="#fff" d="M${points.join(" L")} Z"/>`;
+}
+
 /** A whole ring. */
 function ring(inner, outer) {
     return band(inner, outer, 0, 180) + band(inner, outer, 180, 360);
@@ -44,7 +61,7 @@ function render(name, width, height, content) {
     // White everywhere, also where it is transparent, or the edges would come out dark.
     execFileSync("magick", [
         "-background", "none", svg, "-channel", "RGB", "-evaluate", "set", "100%", "+channel",
-        "-depth", "8", "-type", "TrueColorAlpha", "-compress", "none", join(art, name),
+        "-depth", "8", "-type", "TrueColorAlpha", "-compress", "RLE", join(art, name),
     ]);
     rmSync(dir, { recursive: true });
 }
@@ -52,21 +69,31 @@ function render(name, width, height, content) {
 // The right-hand arc, a column per drawing: the fill, the dark band behind it, the same with room for the
 // rim, then the rim in 3, 4 and 5 pieces.
 const ARC = { x: 0.55, y: -0.9, w: 0.6, h: 1.8 };
-const arcs = [
-    band(0.87, 1, -SPAN, SPAN),
-    band(0.845, 1.025, -SPAN - 1, SPAN + 1),
-    band(0.845, 1.125, -SPAN - 1, SPAN + 1),
-];
-for (const count of [3, 4, 5]) {
-    const step = (2 * SPAN) / count;
-    let rim = "";
-    for (let piece = 0; piece < count; piece++) {
-        const from = -SPAN + piece * step;
-        rim += band(1.045, 1.1, from + GAP, from + step - GAP);
-    }
-    arcs.push(rim);
+// With square ends, and as crescents of which the fill, the rim and the band run to a point together;
+// tools/bend.mjs has the same THICK.
+const THICK = 0.16;
+const ENDS = {
+    "": {
+        fills: [band(0.87, 1, -SPAN, SPAN), band(0.845, 1.025, -SPAN - 1, SPAN + 1), band(0.845, 1.125, -SPAN - 1, SPAN + 1)],
+        rim: (from, to) => band(1.045, 1.1, from, to),
+    },
+    "-pointed": {
+        fills: [
+            crescent(1 - THICK, 1, SPAN, 1),
+            crescent(0.975 - THICK, 1.025, SPAN + 4, 1.01),
+            crescent(0.975 - THICK, 1.125, SPAN + 4, 1.01),
+        ],
+        rim: (from, to) => crescent(1.045, 1.1, SPAN + 1, 1.01, from, to),
+    },
+};
+for (const [ends, { fills, rim }] of Object.entries(ENDS)) {
+    const rims = [3, 4, 5].map((count) => {
+        const step = (2 * SPAN) / count;
+        return Array.from({ length: count }, (_, piece) => rim(-SPAN + piece * step + GAP, -SPAN + (piece + 1) * step - GAP)).join("");
+    });
+    const cells = [...fills, ...rims].map((drawing, i) => cell(i, 0, 128, 512, ARC, drawing));
+    render(`tracker-arcs${ends}.tga`, 1024, 512, cells.join(""));
 }
-render("tracker-arcs.tga", 1024, 512, arcs.map((drawing, i) => cell(i, 0, 128, 512, ARC, drawing)).join(""));
 
 // The ring: the first row as the arc's first three columns, then a row for the rim in 3, 4 and 5 pieces,
 // a column per piece, clockwise from the top.
@@ -86,4 +113,6 @@ render("tracker-rings.tga", 1024, 512, rings);
 // The fill as a whole circle, for what runs out along it.
 const WHOLE = { x: -1.04, y: -1.04, w: 2.08, h: 2.08 };
 render("tracker-round-arc.tga", 512, 512, cell(0, 0, 512, 512, WHOLE, ring(0.87, 1)));
+const both = crescent(1 - THICK, 1, SPAN, 1);
+render("tracker-round-arc-pointed.tga", 512, 512, cell(0, 0, 512, 512, WHOLE, `${both}<g transform="scale(-1 1)">${both}</g>`));
 render("tracker-round-ring.tga", 256, 256, cell(0, 0, 256, 256, WHOLE, ring(0.74, 1)));

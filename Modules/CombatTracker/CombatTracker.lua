@@ -27,6 +27,10 @@ M.styles = Addon.SelfKeyed(M.STYLE_ORDER)
 M.FILL_ORDER = { "texture", "solid" }
 M.fills = Addon.SelfKeyed(M.FILL_ORDER)
 
+-- What an arc looks like at its ends: a crescent that runs to a point, or cut off.
+M.END_ORDER = { "pointed", "square" }
+M.ends = Addon.SelfKeyed(M.END_ORDER)
+
 -- Where a buff can be: an arc left or right of the character, or a ring below it. Or where its own first
 -- choice is, or nowhere.
 M.PLACE_ORDER = { "leftOuter", "leftInner", "rightOuter", "rightInner", "center" }
@@ -40,6 +44,7 @@ M.defaults = {
         show = M.showModes.target,
         style = M.styles.straight,
         fill = M.fills.texture,
+        ends = M.ends.pointed,
         time = true,
         scale = 1,
         x = 0,

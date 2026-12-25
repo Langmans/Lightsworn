@@ -1,5 +1,5 @@
-// Bends the paintings in tools/materials/ into what the Combat Tracker shows: per material a pair of arcs and a
-// ring, as TGAs in Art/materials/. The shapes are those of tools/arcs.mjs' round art: everything in R, the outer
+// Bends the paintings in tools/materials/ into what the Combat Tracker shows: per material a pair of arcs, the
+// same as crescents, and a ring, as TGAs in Art/materials/. The shapes are those of tools/arcs.mjs' round art: everything in R, the outer
 // edge, in a square of 2 * BOX. The left arc is the right one mirrored.
 //
 //   node tools/bend.mjs                       (needs ImageMagick 7's `magick` on the PATH)
@@ -15,11 +15,24 @@ const paintings = join(tools, "materials"), art = join(tools, "..", "Art", "mate
 const BOX = 1.04, SPAN = 48; // as in arcs.mjs
 const STRIP = { width: 1024, height: 86, crop: 300 }; // crop: of the painting's height, squeezed into the arc
 const SAMPLES = 4; // per pixel, across and down
-const SHAPES = { arc: { size: 512, inner: 0.87, span: SPAN }, ring: { size: 128, inner: 0.74, span: 180 } };
+const THICK = 0.16; // a crescent's, in the middle
+const SHAPES = {
+    arc: { size: 512, inner: () => 0.87, span: SPAN },
+    "arc-pointed": { size: 512, inner: crescent, span: SPAN },
+    ring: { size: 128, inner: () => 0.74, span: 180 },
+};
 // The addon lays a colour per count over these, so they are greys, as light as they go.
 const GREY = ["vengeance", "reckoning"];
 
 const magick = (args, options) => execFileSync("magick", args, { maxBuffer: 1 << 28, ...options });
+
+/** The inner edge of a crescent at an angle: on a circle through its points and its middle. */
+function crescent(degrees) {
+    const tip = (SPAN * Math.PI) / 180, angle = (degrees * Math.PI) / 180;
+    const depth = 1 - THICK - Math.cos(tip);
+    const radius = (Math.sin(tip) ** 2 + depth ** 2) / (2 * depth), center = 1 - THICK - radius;
+    return center * Math.cos(angle) + Math.sqrt(radius ** 2 - (center * Math.sin(angle)) ** 2);
+}
 
 /** The middle of a painting as raw RGB. */
 function strip(name) {
@@ -42,14 +55,15 @@ function bend(pixels, { size, inner, span }) {
             const py = ((y + (Math.floor(i / SAMPLES) + 0.5) / SAMPLES) / size * 2 - 1) * BOX;
             const radius = Math.hypot(px, py);
             const angle = (Math.atan2(py, span < 180 ? Math.abs(px) : px) * 180) / Math.PI;
-            if (radius < inner - margin || radius > 1 + margin || Math.abs(angle) > span + 3) continue;
+            const edge = Math.min(inner(angle), 1 - 1e-6);
+            if (radius < edge - margin || radius > 1 + margin || Math.abs(angle) > span + 3) continue;
             // A ring goes round the painting twice, which has no seam.
             const along = span < 180 ? (angle + span) / (2 * span) : (angle + 180) / 180 % 1;
             const column = Math.min(STRIP.width - 1, Math.max(0, Math.floor(along * STRIP.width)));
-            const row = Math.min(STRIP.height - 1, Math.max(0, Math.floor(((1 - radius) / (1 - inner)) * STRIP.height)));
+            const row = Math.min(STRIP.height - 1, Math.max(0, Math.floor(((1 - radius) / (1 - edge)) * STRIP.height)));
             for (let c = 0; c < 3; c++) sum[c] += pixels[(row * STRIP.width + column) * 3 + c];
             near++;
-            if (radius >= inner && radius <= 1 && Math.abs(angle) <= span) inside++;
+            if (radius >= edge && radius <= 1 && Math.abs(angle) <= span) inside++;
         }
         const at = (y * size + x) * 4;
         for (let c = 0; c < 3; c++) out[at + c] = near ? sum[2 - c] / near : 0;
@@ -89,7 +103,7 @@ const [preview, ...names] = process.argv.slice(2);
 if (preview) {
     const rows = names.map((name) => [
         "(", join(paintings, `${name}.webp`), "-resize", "512x256", ")",
-        "(", join(art, `${name}-arc.tga`), "-resize", "312x312", ")", join(art, `${name}-ring.tga`),
+        ...["arc", "arc-pointed"].flatMap((kind) => ["(", join(art, `${name}-${kind}.tga`), "-resize", "312x312", ")"]), join(art, `${name}-ring.tga`),
         "(", join(art, `${name}-ring.tga`), "-resize", "50x50", ")",
     ]);
     magick(["-background", "#181919", "-gravity", "center", ...rows.flatMap((row) => ["(", ...row, "+append", ")"]), "-append", "+repage", "-alpha", "remove", preview]);

@@ -293,10 +293,10 @@ describe("what the game draws", function()
             end
         end
         local first = painted(1)
-        assert.are.same({ 1, 1, 1 }, colorOf(first, "fury-arc", 1))
+        assert.are.same({ 1, 1, 1 }, colorOf(first, "fury-arc-pointed", 1))
         assert.are.same({ 1, 1, 1 }, colorOf(first, "divineFavor-ring", 1))
-        assert.are.same(module:Color("vengeance1"), colorOf(first, "vengeance-arc", 1))
-        assert.are.same(module:Color("vengeance5"), colorOf(first, "vengeance-arc", 5))
+        assert.are.same(module:Color("vengeance1"), colorOf(first, "vengeance-arc-pointed", 1))
+        assert.are.same(module:Color("vengeance5"), colorOf(first, "vengeance-arc-pointed", 5))
         for _, entry in ipairs(first) do
             local file = assert(io.open("Art/materials/" .. entry[1] .. ".tga", "rb"), entry[1])
             file:close()
@@ -312,6 +312,40 @@ describe("what the game draws", function()
         assert.is_true(#client.textures > made)
         assert.are.same({}, painted(made + 1))
         assert.is_false(options().colorsBox.args.fury.hidden())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("has arcs that run to a point, or with square ends, in every style; a ring has no ends", function()
+        local client = login({ traits = { VENGEANCE, RECKONING } })
+        local shown = 1
+        ---The art drawn since the last look: name -> true.
+        local function drawn()
+            local found = {}
+            for index = shown, #client.textures do
+                local name = tostring(client.textures[index].texture):match("Art\\(.+)$")
+                if name then
+                    found[name] = true
+                    assert(io.open("Art/" .. name:gsub("\\", "/") .. ".tga", "rb"), name):close()
+                end
+            end
+            shown = #client.textures + 1
+            return found
+        end
+        local art = drawn()
+        assert.is_true(art["tracker-arcs-pointed"] and art["materials\\fury-arc-pointed"])
+        assert.is_true(art["tracker-rings"] and art["materials\\reckoning-ring"])
+        assert.is_nil(art["tracker-arcs"])
+        set(client, { "ends" }, "square")
+        art = drawn()
+        assert.is_true(art["tracker-arcs"] and art["materials\\fury-arc"])
+        assert.is_nil(art["tracker-arcs-pointed"])
+        set(client, { "style" }, "round")
+        set(client, { "fill" }, "solid")
+        drawn()
+        set(client, { "ends" }, "pointed")
+        art = drawn()
+        assert.is_true(art["tracker-round-arc-pointed"])
+        assert.is_nil(art["tracker-round-arc"])
         assert.are.same({}, client.errors)
     end)
 

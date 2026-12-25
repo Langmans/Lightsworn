@@ -21,6 +21,7 @@ local LIT = { 1, 1, 1 }
 -- tools/arcs.mjs draws the art, in R, the outer edge of an arc or a ring. A sheet has a drawing per
 -- column: the fill, the dark band, and the band with room for the rim. The round art has the fill of a
 -- ring, or of both arcs, in one drawing; tools/bend.mjs draws the same per buff, painted, in MATERIALS.
+-- All that is an arc is there twice: with square ends, and as a crescent.
 local SPAN = 48 -- degrees an arc reaches above and below the middle
 local SHEET = { width = 1024, height = 512, cell = 128 }
 local MATERIALS = ART .. "materials\\"
@@ -28,7 +29,8 @@ local COLUMN = { fill = 0, band = 1, wideBand = 2 }
 local ARC_BOX = { left = 0.55, right = 1.15, half = 0.9 } -- what an arc's cell shows
 local RING_BOX = 1.3 -- half of what a ring's cell shows
 local ROUND_BOX = 1.04 -- half of what the round art shows
-local RIM = 1.0725 -- the middle of an arc's rim
+---@type table<string, number>
+local RIM = { square = 1.0725, pointed = 1.05 } -- where an arc's rim has its gaps, by its ends
 local FIRST_RIM = 3 -- the fewest pieces a rim is drawn in: the next column or row, and so on
 
 -- Where the places are, in pixels before the scale. side: -1 is left of the character, 1 right.
@@ -46,6 +48,12 @@ local LEVELS = 4 -- frame levels a count needs for itself
 
 local EXAMPLE_LEFT, EXAMPLE_TIME = 0.65, "12" -- in the preview
 
+---What the names of an arc's art end in.
+---@return string
+local function Ends()
+    return M.db.profile.ends == M.ends.pointed and "-pointed" or ""
+end
+
 ---The drawing in one column of an arc's sheet, or the piece of it between two heights in R.
 ---@param parent Frame
 ---@param shape AddonTrackerShape
@@ -59,7 +67,7 @@ local function ArcPiece(parent, shape, column, layer, color, from, to)
     from, to = from or -ARC_BOX.half, to or ARC_BOX.half
     local radius, side = shape.radius, shape.side
     local texture = parent:CreateTexture(nil, layer)
-    texture:SetTexture(ART .. "tracker-arcs")
+    texture:SetTexture(ART .. "tracker-arcs" .. Ends())
     texture:SetVertexColor(color[1], color[2], color[3])
     texture:SetSize((ARC_BOX.right - ARC_BOX.left) * radius, (to - from) * radius)
     texture:SetPoint(
@@ -123,9 +131,9 @@ local function RimPiece(parent, shape, piece, count, layer, color)
         return
     end
     -- An arc only ever goes up, so each piece has heights of its own.
-    local step = 2 * SPAN / count
-    local from = piece == 1 and -ARC_BOX.half or RIM * math.sin(math.rad(-SPAN + (piece - 1) * step))
-    local to = piece == count and ARC_BOX.half or RIM * math.sin(math.rad(-SPAN + piece * step))
+    local step, rim = 2 * SPAN / count, RIM[M.db.profile.ends]
+    local from = piece == 1 and -ARC_BOX.half or rim * math.sin(math.rad(-SPAN + (piece - 1) * step))
+    local to = piece == count and ARC_BOX.half or rim * math.sin(math.rad(-SPAN + piece * step))
     ArcPiece(parent, shape, COLUMN.wideBand + 1 + index, layer, color, from, to)
 end
 
@@ -205,7 +213,7 @@ end
 ---@param key string the variant's
 ---@param count number? for a buff with a colour per count
 local function Fill(button, parent, shape, buff, key, count)
-    local kind = shape.side and "arc" or "ring"
+    local kind = shape.side and "arc" .. Ends() or "ring"
     local painted = M.db.profile.fill == M.fills.texture and MATERIALS .. key .. "-" .. kind
     -- A painting has its own colours, except where the colour tells the count: that one is grey.
     local color = painted and not count and LIT or M:Color(key .. (count or ""))
@@ -423,7 +431,7 @@ end
 ---@return string
 local function Signature()
     local profile = M.db.profile
-    local parts = { profile.style, profile.fill, tostring(profile.time), tostring(profile.band) }
+    local parts = { profile.style, profile.fill, profile.ends, tostring(profile.time), tostring(profile.band) }
     for _, placed in ipairs(M.layout) do
         parts[#parts + 1] = placed.buff.key .. "@" .. placed.place
     end
