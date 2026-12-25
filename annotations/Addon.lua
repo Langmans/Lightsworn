@@ -162,7 +162,7 @@
 ---@field NoteJoined fun()
 ---@field WatchChange fun(self: Addon, sender: string, message: AddonMessage)
 ---@field TellChanges fun(self: Addon)
----@field PartLines fun(self: Addon, part: AddonPart, start: string): string[]
+---@field PartLines fun(self: Addon, part: AddonPart, start: string, first: string?): string[]
 ---@field Say fun(self: Addon, line: string, channel: string, target: string?)
 ---@field Report fun(self: Addon, channel: string, silentOnly: boolean)
 ---@field PrintMissing fun(self: Addon)

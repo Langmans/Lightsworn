@@ -13,6 +13,9 @@ local REMIND_AGAIN = 60 -- seconds before a paladin is whispered again what is m
 -- The chat lines being made.
 ---@type string[]
 local lines = {}
+-- What the first of them begins with, when that is something else.
+---@type string?
+local opening
 
 ---Adds to the last line, or begins another where that has no room.
 ---@param start string what every line begins with
@@ -25,7 +28,7 @@ local function Append(start, separator, text, whole)
     if longer and #longer <= MAX_LENGTH then
         lines[#lines] = longer
     else
-        lines[#lines + 1] = start .. whole
+        lines[#lines + 1] = (#lines == 0 and opening or start) .. whole
     end
 end
 
@@ -47,9 +50,11 @@ end
 ---classes and players who are here. The table is used again by the next call.
 ---@param part AddonPart
 ---@param start string what every line begins with
+---@param first string? what the first line begins with instead
 ---@return string[]
-function Addon:PartLines(part, start)
+function Addon:PartLines(part, start, first)
     wipe(lines)
+    opening = first
     for _, key in ipairs(self.BLESSING_ORDER) do
         local first = true
         for _, row in ipairs(self.coverage.rows) do
@@ -229,10 +234,10 @@ function Addon:RemindOthers()
     for _, name in ipairs(self.plan:Names()) do
         local part = OthersDue(name)
         if part and MayRemind(name) then
-            local start = L.MISSING_START
-            if not reminded[name] and not self.plan.paladins[name].heard then start = L.MISSING_START_SILENT end
+            local explain = not reminded[name] and not self.plan.paladins[name].heard
+            local first = explain and L.MISSING_START_SILENT:format(self.NAME) or nil
             reminded[name] = GetTime()
-            for _, line in ipairs(self:PartLines(part, start:format(self.NAME))) do
+            for _, line in ipairs(self:PartLines(part, L.MISSING_START:format(self.NAME), first)) do
                 self:Say(line, "WHISPER", name)
             end
             self:OfferStop(name)

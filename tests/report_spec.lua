@@ -223,4 +223,35 @@ describe("the bar's letter", function()
         assert.is_false(letter.frame.shown)
         assert.are.same({}, client.errors)
     end)
+
+    for _, locale in ipairs({ "enUS", "deDE", "esES", "frFR", "koKR", "ruRU" }) do
+        it("fits its whispers in the game's 255 bytes, and explains itself only in the first: " .. locale, function()
+            client = NewClient({ locale = locale }):login()
+            Addon = client.Addon
+            Addon.OfferStop = function() end
+            local members = { { name = "Bo", surname = "Lee", class = "PALADIN" } }
+            for i = 1, 30 do
+                members[#members + 1] = { name = "Longfirstname" .. i, surname = "Longsurname", class = "WARRIOR" }
+            end
+            client:group(members, true):advance(16)
+            Addon:ClearAll()
+            for i, member in ipairs(Addon.members) do
+                if member.class == "WARRIOR" then
+                    Addon.plan.paladins[BO].overrides[member.name] = i % 2 == 0 and "might" or "wisdom"
+                end
+            end
+            client.said = {}
+            Addon:RemindOthers()
+            client:advance(30)
+            assert.is_true(#client.said > 1)
+            local names = 0
+            for i, said in ipairs(client.said) do
+                assert.is_true(#said[1] <= 255)
+                assert.are.equal(i == 1, said[1]:find("PallyPower", 1, true) ~= nil)
+                names = names + select(2, said[1]:gsub("Longfirstname", ""))
+            end
+            assert.are.equal(30, names)
+            assert.are.same({}, client.errors)
+        end)
+    end
 end)
