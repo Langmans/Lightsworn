@@ -57,7 +57,7 @@ Thirty seconds of a fight per build, in the bold crescents:
   with the addon, and it takes any your addons share through SharedMedia.
 - **A buff comes in with an animation,** one of the 46 of
   [LibAnimate](https://www.curseforge.com/wow/addons/libanimate): fading and growing at first, or bouncing, sliding,
-  a heartbeat, or at once. As long as you like, and one bar can have another one.
+  a heartbeat, or at once. As long as you like, and one bar can have another one. See [how a buff comes in](#how-a-buff-comes-in).
 - **A light runs over the piece of a new stack,** of Vengeance, Reckoning, Redoubt, Holy Shield and the Echo.
 - **A swing timer,** when you switch it on: a line along the border of your seal, empty when your weapon hits again.
 - **As see-through as you like,** all of it, or a single bar.
@@ -75,6 +75,12 @@ Thirty seconds of a fight per build, in the bold crescents:
 The same buffs in each, with the end of an arc enlarged:
 
 ![The four looks with the same buffs, each with the end of an arc enlarged: calm is thin with small icons, crescents are bold and run to a point, bands are bold and end square, bars stand upright and are all as high](../../media/tracker/looks.svg)
+
+## How a buff comes in
+
+Six of the 46 animations, slower here than the 0.4 seconds at first:
+
+![Six ways a buff can come in, over and over: zooming in from the character as it does at first, fading in, bouncing in, sliding in from the left, fading in from below, and beating like a heart](../../media/tracker/entrances.svg)
 
 ## Options
 

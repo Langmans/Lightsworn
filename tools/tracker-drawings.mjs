@@ -1,8 +1,8 @@
-// Draws the moving pictures of the Combat Tracker for its page, one per build and one with the four looks, in media/tracker/. Needs ImageMagick
+// Draws the moving pictures of the Combat Tracker for its page, one per build, one with the four looks and one with ways a buff comes in, in media/tracker/. Needs LibAnimate in Libs/, ImageMagick
 // (`magick`), to cut the crescents out of Art/materials/, and a folder with the spells' icons as .tga, such as the game's
 // Interface/Icons with an icon pack in it. From the repository: node tools/tracker-drawings.mjs <folder of icons>
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { LOOP, STILL, iconImage, n, share, shown, text } from "./drawing.mjs";
 import { ARC_BOX as BOX, ARCS, RINGS, ROUND_BOX } from "./shapes.mjs";
 
@@ -103,6 +103,39 @@ const BUILDS = {
     },
 };
 
+const APPEAR = { name: "zoomIn", seconds: 0.4 }; // as `appear` and `appearTime` in Modules/CombatTracker/CombatTracker.lua
+const FARTHEST = 60; // as in Modules/CombatTracker/Appear.lua
+const SMOOTH = { none: "0 0 1 1", in: ".42 0 1 1", out: "0 0 .58 1", inOut: ".42 0 .58 1" };
+const animations = readFileSync("Libs/LibAnimate/Animations.lua", "utf8");
+
+/** The steps of one of LibAnimate's animations, as M:Animation in Appear.lua reads them: what a step leaves out is as usual. */
+function keyframes(name) {
+    const source = animations.split(`RegisterAnimation("${name}", {`)[1]?.split("\n})")[0];
+    if (!source) throw new Error(`LibAnimate has no ${name}`);
+    const distance = Math.min(+source.match(/defaultDistance = ([\d.]+)/)[1], FARTHEST);
+    return [...source.matchAll(/\{ progress = .*\}/g)].map(([line]) => {
+        const read = (key, usual) => +(line.match(new RegExp(`\\b${key} = (-?[\\d.]+)`))?.[1] ?? usual);
+        const curve = line.match(/easing = \{([^}]*)\}/)?.[1].split(",").map(Number);
+        const named = line.match(/easing = "ease(InOut|In|Out)/)?.[1];
+        const easing = curve ? (curve[1] > curve[0] ? "out" : "in") : named ? named[0].toLowerCase() + named.slice(1) : "none";
+        return { at: read("progress"), opacity: read("alpha", 1), scale: read("scale", 1), move: `${n(read("translateX", 0) * distance)} ${n(-read("translateY", 0) * distance)}`, easing };
+    });
+}
+
+/** All that a buff draws, coming in at each of these seconds, from the middle it grows from. */
+function comingIn(drawn, starts, { name, seconds }, x, y) {
+    const frames = keyframes(name);
+    const track = (key, usual, attributes) => {
+        if (frames.every((frame) => frame[key] === usual)) return "";
+        const points = starts.flatMap((start) => frames.map((frame) => [start + frame.at * seconds, frame[key], SMOOTH[frame.easing]]));
+        if (points[0][0] > 0) points.unshift([0, usual, SMOOTH.none]);
+        points.push([LOOP, usual]);
+        return `<${attributes} dur="${LOOP}s" repeatCount="indefinite" calcMode="spline" keyTimes="${points.map(([s]) => share(s)).join(";")}" values="${points.map(([, value]) => value).join(";")}" keySplines="${points.slice(0, -1).map(([, , spline]) => spline).join(";")}"/>`;
+    };
+    const transform = (type) => `animateTransform attributeName="transform" type="${type}"`;
+    return `<g>${track("opacity", 1, 'animate attributeName="opacity"')}${track("move", "0 0", transform("translate"))}<g transform="translate(${x} ${y})"><g>${track("scale", 1, transform("scale"))}<g transform="translate(${-x} ${-y})">${drawn}</g></g></g></g>`;
+}
+
 /** What a buff does over the loop: pieces from one second to another, each with its count and the time left. */
 function pieces(buff) {
     const list = buff.casts.map(([from, count = 0, start = from, used], index) => {
@@ -145,7 +178,7 @@ const circle = (shape, x, y) => {
 };
 
 /** A build's buffs in a look, with what they are beside them if `labels`. */
-function scene(name, build, key, labels) {
+function scene(name, build, key, labels, appear = APPEAR) {
     const defs = [], body = [], images = new Set();
     const look = LOOKS[key], arcs = ARCS[key], rings = RINGS[look.rings];
     const image = (art, ring, piece) => {
@@ -246,7 +279,9 @@ function scene(name, build, key, labels) {
             const number = shown(seconds);
             on += `<text class="t" x="${n(tipX)}" y="${n(lineY)}" opacity="${number.now}">${value}${number.animate}</text>`;
         }
-        body.push(`<g opacity="${now}">${on}${animate}</g>`);
+        // Cast again while it is there, it stays as it is.
+        const starts = list.filter(({ from }, at) => list[at - 1]?.to !== from).map(({ from }) => from);
+        body.push(`<g opacity="${now}">${comingIn(on, starts, appear, CENTER.x, ring ? y : CENTER.y)}${animate}</g>`);
 
         if (!labels) return;
         // What it is, beside it.
@@ -308,6 +343,33 @@ function drawLooks() {
     return svg(2 * PANEL.h + 16, "The four looks with the same buffs, each with the end of an arc enlarged: calm is thin with small icons, crescents are bold and run to a point, bands are bold and end square, bars stand upright and are all as high", defs, body);
 }
 
+// A buff on each side that comes again every three seconds.
+const AGAIN = Array.from({ length: LOOP / 3 }, (_, index) => [3 * index, 0, 3 * index, 3 * index + 2.4]);
+const COMES = {
+    buffs: [
+        { place: "leftOuter", art: "righteousness", icon: "righteousness", lasts: 10, casts: AGAIN },
+        { place: "rightOuter", art: "infusion", icon: "infusion", lasts: 10, casts: AGAIN },
+    ],
+};
+const ENTRANCES = { zoomIn: "Zoom in", fadeIn: "Fade in", bounceIn: "Bounce in", slideInLeft: "Slide in left", fadeInUp: "Fade in up", heartBeat: "Heart beat" };
+const TILE = { w: 240, h: 226, scale: 0.58 };
+
+/** Six of the ways a buff can come in, side by side and slower than at first, to see them. */
+function drawEntrances() {
+    const defs = [], body = [];
+    Object.entries(ENTRANCES).forEach(([name, title], index) => {
+        const drawn = scene(name, COMES, "crescent", false, { name, seconds: 0.8 });
+        defs.push(...drawn.defs);
+        const note = name === APPEAR.name ? '<tspan class="s" dx="8">at first</tspan>' : "";
+        body.push(
+            `<g transform="translate(${(index % 3) * TILE.w + TILE.w / 2} ${Math.floor(index / 3) * TILE.h + 26})">`,
+            text(0, 0, title + note, 'class="n" text-anchor="middle"'),
+            `<g transform="translate(0 100) scale(${TILE.scale}) translate(${-CENTER.x} ${-CENTER.y})">${PERSON}${drawn.body.join("\n")}</g></g>`,
+        );
+    });
+    return svg(2 * TILE.h + 6, "Six ways a buff can come in, over and over: zooming in from the character as it does at first, fading in, bouncing in, sliding in from the left, fading in from below, and beating like a heart", defs, body);
+}
+
 function write(name, picture) {
     writeFileSync(`${OUT}${name}.svg`, picture);
     console.log(name, Math.round(picture.length / 1024) + " KB");
@@ -319,3 +381,4 @@ for (const [name, build] of Object.entries(BUILDS)) {
     write(name, svg(370, build.title, defs, [PERSON, ...body]));
 }
 write("looks", drawLooks());
+write("entrances", drawEntrances());
