@@ -3,13 +3,21 @@
 // and KEY_DEPTH must match it there). From the same frames it writes media/hint.svg for the README: the
 // hint as the game shows it, playing.
 //
-//   node tools/sprites.mjs        (needs ImageMagick 7's `magick` on the PATH)
+//   node tools/sprites.mjs <folder of icons>
+//
+// Needs ImageMagick 7's `magick` on the PATH, and a folder with the spells' icons as .tga, such as the game's
+// Interface/Icons with an icon pack in it.
 
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { iconImage } from "./drawing.mjs";
+
+const ICONS = process.argv[2];
+if (!ICONS) throw new Error("Which folder has the icons?");
+const SPELLS = { might: "Spell_Holy_FistOfJustice", kings: "Spell_Magic_MageArmor", devotion: "Spell_Holy_DevotionAura" };
 
 const SIZE = 64; // one frame, square
 const FRAMES = 8;
@@ -147,6 +155,9 @@ function readme() {
     ${row.who ? `<text class="who" x="112" y="44" style="font-size:${13 * font}px">${row.who}</text>` : ""}
   </g>`;
     });
+    const icons = Object.entries(SPELLS)
+        .map(([id, name]) => `<g id="${id}"><image width="48" height="48" href="${iconImage(ICONS, name)}"/></g>`)
+        .join("\n    ");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 262" width="560" height="262" font-family="Friz Quadrata TT, Verdana, Segoe UI, Arial, sans-serif">
   <title>The hint under the middle of the screen, three times: a mouse whose wheel turns beside "Scroll: Blessing of Might" for Ann, level 55; the space key being pressed beside "Jump: Blessing of Kings" for Moss outside the group; and the F key beside "F: Devotion Aura" for yourself, with no name</title>
   <defs>
@@ -157,12 +168,10 @@ function readme() {
       .cap { fill: #ffffff; text-anchor: middle; dominant-baseline: middle; }
       .head { fill: #ffd100; font-size: 13px; }
     </style>
-    <g id="might"><rect width="48" height="48" rx="4" fill="#7a2c1a"/><g transform="scale(2.667)"><path d="M4 11V7.500h2V6h2.500V5H11v1h2.500v5.500L12 14H6z" fill="#ffd9a0"/></g></g>
-    <g id="kings"><rect width="48" height="48" rx="4" fill="#6b4a0c"/><g transform="scale(2.667)"><path d="M3.500 13.500V6l3 3L9 4l2.500 5 3-3v7.500z" fill="#ffe27a"/></g></g>
-    <g id="devotion"><rect width="48" height="48" rx="4" fill="#2f5d8c"/><g transform="scale(2)"><path d="M12 4l7 2.500v5c0 4-3 7-7 8.500-4-1.500-7-4.500-7-8.500v-5z" fill="#dbe9ff"/></g></g>
+    ${icons}
   </defs>
   <rect width="560" height="262" rx="10" fill="#1b1d26"/>
-  <text class="head" x="24" y="24">The hint, as the game shows it (Options &gt; Bar &gt; Show what a press casts)</text>${body}
+  <text class="head" x="24" y="24">The hint, as the game shows it (Options &gt; Modules &gt; Cast key and hint)</text>${body}
 </svg>
 `;
 }

@@ -15,13 +15,21 @@ end
 
 local AS_ALL = "" -- in the dropdowns of one bar: no value of its own
 
----What a buff, a variant or a colour is called, its icon first. "vengeance3" is Vengeance, 3.
+---The names that are no spell's, and the spell whose icon is before each.
+local OWN_NAMES = {
+    seal = { L.TRACKER_SEAL, "righteousness" },
+    defensive = { L.TRACKER_DEFENSIVE, "defensive" },
+    seals = { L.TRACKER_COLORS_SEALS, "righteousness" },
+    buffs = { L.TRACKER_COLORS_BUFFS, "holyShield" },
+}
+
+---What a buff, a variant, a colour or a group of colours is called, its icon first. "vengeance3" is Vengeance, 3.
 ---@param key string
 ---@return string
 local function Label(key)
-    if key == "seal" then return L.TRACKER_SEAL end
     if key == "holyStrike" then return Label("shieldsworn") .. " / " .. Label("ironCreed") end
-    if key == "defensive" then return L.TRACKER_DEFENSIVE end
+    local own = OWN_NAMES[key]
+    if own then return Addon.WithIcon(C_Spell.GetSpellTexture(M.NAMED_AFTER[own[2]]), own[1]) end
     local name, count = key:match("^(%a+)(%d*)$")
     local spell = M.NAMED_AFTER[name]
     local text = C_Spell.GetSpellName(spell) or name --[[@as string]]
@@ -132,7 +140,7 @@ local function MediaOption()
         type = "select",
         name = L.TRACKER_MEDIA,
         desc = L.TRACKER_MEDIA_DESC,
-        order = 3.6,
+        order = 4,
         ---@return boolean
         hidden = function()
             return M.db.profile.fill ~= M.fills.media or not M:SharedMedia()
@@ -212,12 +220,8 @@ local function OwnOpacity()
         ---@param _ table AceConfig's info
         ---@param opacity number
         set = function(_, opacity)
-            local profile = M.db.profile
-            profile.opacities[
-                M.ownBuff --[[@as string]]
-            ] = opacity ~= profile.opacity
-                    and opacity
-                or nil
+            local profile, key = M.db.profile, M.ownBuff --[[@as string]]
+            profile.opacities[key] = opacity ~= profile.opacity and opacity or nil
             M:QueueUpdate()
         end,
     }
@@ -405,17 +409,14 @@ end
 
 ---@param key string
 ---@param order number
+---@param count string? which stack it is of
 ---@return table
-local function ColorOption(key, order)
+local function ColorOption(key, order, count)
     return {
         type = "color",
-        name = Label(key),
+        name = count or Label(key),
         order = order,
-        -- A texture has its own colours; those per count lie over it.
-        ---@return boolean
-        hidden = function()
-            return not AnyOf("fill", M.fills.texture, false) and not key:find("%d")
-        end,
+        width = count and "half" or nil,
         ---@return number, number, number
         get = function()
             local color = M:Color(key)
@@ -433,16 +434,55 @@ local function ColorOption(key, order)
     }
 end
 
+---The colours: of the seals, of the other buffs, and of each buff that has one per stack.
+---@return table<string, table>
+local function ColorGroups()
+    ---@type table<string, table>
+    local groups = { desc = { type = "description", name = L.TRACKER_COLORS_DESC, order = 0 } }
+    ---@type table<string, boolean>
+    local isSeal = {}
+    for _, seal in ipairs(Addon.SEALS) do
+        isSeal[seal.key] = true
+    end
+    for order, key in ipairs(M.COLOR_ORDER) do
+        local counted, count = key:match("^(%a+)(%d)$") --[[@as string?]]
+        local which = counted or isSeal[key] and "seals" or "buffs"
+        local group = groups[which]
+        if not group then
+            group = {
+                type = "group",
+                inline = true,
+                name = Label(which),
+                order = order,
+                -- A texture has its own colours; those per count lie over it.
+                ---@return boolean
+                hidden = function()
+                    return not counted and not AnyOf("fill", M.fills.texture, false)
+                end,
+                args = {},
+            }
+            groups[which] = group
+        end
+        group.args[key] = ColorOption(key, order, count)
+    end
+    return groups
+end
+
+---A box of settings on the page.
+---@param name string
+---@param order number
+---@param args table<string, table>
+---@return table
+local function Box(name, order, args)
+    return { type = "group", inline = true, name = name, order = order, args = args }
+end
+
 ---The page; the core adds its type, name and place.
 ---@return table
 function M:GetOptions()
     local places = { desc = { type = "description", name = L.TRACKER_PLACES_DESC, order = 0 } }
     for order, buff in ipairs(self.buffs) do
         places[buff.key] = PlaceOption(buff, order)
-    end
-    local colors = { desc = { type = "description", name = L.TRACKER_COLORS_DESC, order = 0 } }
-    for order, key in ipairs(self.COLOR_ORDER) do
-        colors[key] = ColorOption(key, order)
     end
     local sounds = { desc = { type = "description", name = L.TRACKER_SOUNDS_DESC, order = 0 } }
     sounds.sealSoon, sounds.sealGone = SoundOption("sealSoon", 1), SoundOption("sealGone", 3)
@@ -474,39 +514,61 @@ function M:GetOptions()
                 "TRACKER_SHOW",
                 { name = L.TRACKER_SHOW, order = 2, width = "double" }
             ),
-            style = Choice(self.STYLE_ORDER, "TRACKER_STYLE", {
-                name = L.TRACKER_STYLE,
-                order = 3,
-                -- An upright bar has no circle to run along.
-                ---@return boolean
-                disabled = function()
-                    return not AnyOf("look", M.looks.bar, false)
-                end,
+            lookBox = Box(L.TRACKER_LOOK, 3, {
+                look = Choice(self.LOOK_ORDER, "TRACKER_LOOK", { name = L.TRACKER_LOOK, order = 1 }),
+                style = Choice(self.STYLE_ORDER, "TRACKER_STYLE", {
+                    name = L.TRACKER_STYLE,
+                    order = 2,
+                    -- An upright bar has no circle to run along.
+                    ---@return boolean
+                    disabled = function()
+                        return not AnyOf("look", M.looks.bar, false)
+                    end,
+                }),
+                fill = WithMedia(Choice(self.FILL_ORDER, "TRACKER_FILL", {
+                    name = L.TRACKER_FILL,
+                    desc = L.TRACKER_FILL_DESC,
+                    order = 3,
+                })),
+                media = MediaOption(),
+                back = Choice(self.BACK_ORDER, "TRACKER_BACK", { name = L.TRACKER_BACK, order = 5 }),
+                band = Slider(L.TRACKER_BAND, 6, 0, 1, 0.05),
+                opacity = Setting({
+                    type = "range",
+                    name = L.TRACKER_OPACITY,
+                    desc = L.TRACKER_OPACITY_DESC,
+                    order = 7,
+                    min = 0.1,
+                    max = 1,
+                    step = 0.05,
+                    isPercent = true,
+                }),
             }),
-            look = Choice(self.LOOK_ORDER, "TRACKER_LOOK", { name = L.TRACKER_LOOK, order = 2.5 }),
-            stacks = Choice(self.STACK_ORDER, "TRACKER_STACKS", {
-                name = L.TRACKER_STACKS,
-                order = 4.4,
-                width = "double",
+            stacksBox = Box(L.TRACKER_STACKS_BOX, 4, {
+                stacks = Choice(self.STACK_ORDER, "TRACKER_STACKS", {
+                    name = L.TRACKER_STACKS,
+                    order = 1,
+                    width = "double",
+                }),
+                empty = Setting({ type = "toggle", name = L.TRACKER_EMPTY, desc = L.TRACKER_EMPTY_DESC, order = 2 }),
+                time = Setting({ type = "toggle", name = L.TRACKER_TIME, desc = L.TRACKER_TIME_DESC, order = 3 }),
+                swing = Setting({ type = "toggle", name = L.TRACKER_SWING, desc = L.TRACKER_SWING_DESC, order = 4 }),
             }),
-            back = Choice(self.BACK_ORDER, "TRACKER_BACK", { name = L.TRACKER_BACK, order = 6.5 }),
-            fill = WithMedia(Choice(self.FILL_ORDER, "TRACKER_FILL", {
-                name = L.TRACKER_FILL,
-                desc = L.TRACKER_FILL_DESC,
-                order = 3.5,
-            })),
-            media = MediaOption(),
-            appear = Setting(AppearOption(4.7)),
-            appearTime = Slider(L.TRACKER_APPEAR_TIME, 4.75, 0.1, 1.5, 0.05),
-            flash = Setting({ type = "toggle", name = L.TRACKER_FLASH, desc = L.TRACKER_FLASH_DESC, order = 4.8 }),
-            time = Setting({ type = "toggle", name = L.TRACKER_TIME, desc = L.TRACKER_TIME_DESC, order = 4 }),
-            empty = Setting({ type = "toggle", name = L.TRACKER_EMPTY, desc = L.TRACKER_EMPTY_DESC, order = 4.5 }),
-            swing = Setting({ type = "toggle", name = L.TRACKER_SWING, desc = L.TRACKER_SWING_DESC, order = 4.6 }),
+            appearBox = Box(L.TRACKER_APPEAR_BOX, 5, {
+                appear = Setting(AppearOption(1)),
+                appearTime = Slider(L.TRACKER_APPEAR_TIME, 2, 0.1, 1.5, 0.05),
+                flash = Setting({ type = "toggle", name = L.TRACKER_FLASH, desc = L.TRACKER_FLASH_DESC, order = 3 }),
+            }),
+            placeBox = Box(L.TRACKER_PLACE_BOX, 6, {
+                scale = Slider(L.TRACKER_SCALE, 1, 0.5, 2, 0.05),
+                x = Slider(L.TRACKER_X, 2, -600, 600, 1),
+                y = Slider(L.TRACKER_Y, 3, -400, 400, 1),
+            }),
             auraBars = {
                 type = "toggle",
                 name = L.TRACKER_BARS,
                 desc = L.TRACKER_BARS_DESC,
-                order = 5,
+                order = 2.5,
                 width = "full",
                 ---@return boolean
                 hidden = function()
@@ -523,30 +585,10 @@ function M:GetOptions()
                     self:HideOnAuraBars(on)
                 end,
             },
-            scale = Slider(L.TRACKER_SCALE, 6, 0.5, 2, 0.05),
-            opacity = Setting({
-                type = "range",
-                name = L.TRACKER_OPACITY,
-                desc = L.TRACKER_OPACITY_DESC,
-                order = 6.2,
-                min = 0.1,
-                max = 1,
-                step = 0.05,
-                isPercent = true,
-            }),
-            band = Slider(L.TRACKER_BAND, 7, 0, 1, 0.05),
-            x = Slider(L.TRACKER_X, 8, -600, 600, 1),
-            y = Slider(L.TRACKER_Y, 9, -400, 400, 1),
-            placesBox = { type = "group", inline = true, name = L.TRACKER_PLACES, order = 10, args = places },
-            soundsBox = {
-                type = "group",
-                inline = true,
-                name = L.TRACKER_SOUNDS,
-                order = 9.5,
-                args = sounds,
-            },
-            ownBox = { type = "group", inline = true, name = L.TRACKER_OWN, order = 10.5, args = OwnOptions() },
-            colorsBox = { type = "group", inline = true, name = L.TRACKER_COLORS, order = 11, args = colors },
+            soundsBox = Box(L.TRACKER_SOUNDS, 9, sounds),
+            placesBox = Box(L.TRACKER_PLACES, 10, places),
+            ownBox = Box(L.TRACKER_OWN, 11, OwnOptions()),
+            colorsBox = Box(L.TRACKER_COLORS, 12, ColorGroups()),
         },
     }
 end

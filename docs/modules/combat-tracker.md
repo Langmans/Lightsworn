@@ -78,7 +78,7 @@ The same buffs in each, with the end of an arc enlarged:
 
 ## Options
 
-![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Look; How the arcs run out; What the arcs are filled with; Time in numbers; Stacks; Show empty stacks; Swing timer; When a buff comes; Seconds it takes; and more](../../media/options/combat-tracker.svg)
+![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Look; How the arcs run out; What the arcs are filled with; Background; Dark background; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; When a buff comes; Seconds it takes; Light over a new stack; Scale; Left or right; Down or up; The seal runs out soon; Seconds before; The seal ran out; A buff comes; Another stack; A buff goes; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Bar; 1; 2; 3; 4; 5; 1; 2; 3; 4](../../media/options/combat-tracker.svg)
 
 ## The textures
 

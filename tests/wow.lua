@@ -68,6 +68,7 @@ local SPELLS = {
     [1328551] = { "Shieldsworn", { 1328551 } },
     [1311033] = { "Iron Creed", { 1311033 } },
     [437063] = { "Infusion of Light", { 437063 } },
+    [642] = { "Divine Shield", { 642, 1020 } },
     [20216] = { "Divine Favor", { 20216 } },
     -- What a paladin hits with.
     [21084] = { "Seal of Righteousness", { 21084 } },

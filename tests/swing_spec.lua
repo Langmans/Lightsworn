@@ -17,7 +17,8 @@ local function options()
 end
 
 local function switch(client, option, value)
-    options()[option].set({ option }, value)
+    local args = options();
+    (args[option] or args.stacksBox.args[option]).set({ option }, value)
     client:advance(1)
 end
 
@@ -42,7 +43,7 @@ describe("the swing timer", function()
 
     it("is off until you switch it on, and not there without the seal", function()
         local client, module = login({ saved = {} })
-        assert.is_false(options().swing.get({ "swing" }))
+        assert.is_false(options().stacksBox.args.swing.get({ "swing" }))
         assert.is_nil(module.build.swing)
         client:fire("PLAYER_SWING", 3.4, MAIN)
         switch(client, "swing", true)

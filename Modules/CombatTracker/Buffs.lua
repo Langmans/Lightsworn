@@ -111,6 +111,7 @@ M.NAMED_AFTER = {
     judgement = 20271,
     reckoning = 1326084,
     divineFavor = 20216,
+    defensive = 642,
     righteousness = 20154,
     crusader = 21082,
     command = 20375,

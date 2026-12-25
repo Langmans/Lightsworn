@@ -32,8 +32,21 @@ local function live(client)
     return found
 end
 
+-- The boxes of the page whose settings go by their own key, unlike those of one bar.
+local BOXES = { "lookBox", "stacksBox", "appearBox", "placeBox" }
+
+---The page's options by key, whatever box they are in.
 local function options()
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.CombatTracker.args
+    local args =
+        LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.CombatTracker.args
+    return setmetatable({}, {
+        __index = function(_, key)
+            if args[key] then return args[key] end
+            for _, box in ipairs(BOXES) do
+                if args[box].args[key] then return args[box].args[key] end
+            end
+        end,
+    })
 end
 
 ---Sets an option at a path under the tracker's page, and lets it take effect.
@@ -454,8 +467,8 @@ describe("what the game draws", function()
             local file = assert(io.open("Art/materials/" .. entry[1] .. ".tga", "rb"), entry[1])
             file:close()
         end
-        assert.is_true(options().colorsBox.args.fury.hidden())
-        assert.is_false(options().colorsBox.args.vengeance2.hidden())
+        assert.is_true(options().colorsBox.args.seals.hidden())
+        assert.is_false(options().colorsBox.args.vengeance.hidden())
 
         local made = #client.textures
         set(client, { "style" }, "round")
@@ -464,7 +477,7 @@ describe("what the game draws", function()
         set(client, { "fill" }, "solid")
         assert.is_true(#client.textures > made)
         assert.are.same({}, painted(made + 1))
-        assert.is_false(options().colorsBox.args.fury.hidden())
+        assert.is_false(options().colorsBox.args.seals.hidden())
         assert.are.same({}, client.errors)
     end)
 
@@ -606,7 +619,7 @@ describe("what the game draws", function()
             assert.are.equal(5, turned)
             assert.are.equal("Interface\\AddOns\\Lightsworn\\Art\\tracker-round-arc-calm", cuts[1].texture)
             assert.are.equal("Interface\\AddOns\\Lightsworn\\Art\\tracker-round-ring-calm", cuts[#cuts].texture)
-            assert.is_false(options().colorsBox.args.fury.hidden())
+            assert.is_false(options().colorsBox.args.seals.hidden())
 
             before = #client.textures
             set(client, { "style" }, "round")
@@ -746,11 +759,11 @@ describe("what the game draws", function()
         art = drawn()
         assert.are.equal(5, #art["materials\\vengeance-arc-bar"])
         assert.is_truthy(art["tracker-arcs-fill-bar"] and art["materials\\righteousness-arcrim-calm"])
-        assert.is_true(options().colorsBox.args.fury.hidden())
+        assert.is_true(options().colorsBox.args.seals.hidden())
         set(client, { box[1], "fill" }, "solid")
         art = drawn()
         assert.is_truthy(art["tracker-arcs-fill-bar"] and art["materials\\righteousness-arc-calm"])
-        assert.is_false(options().colorsBox.args.fury.hidden())
+        assert.is_false(options().colorsBox.args.seals.hidden())
         set(client, { box[1], "look" }, "")
         assert.is_truthy(drawn()["tracker-arcs-fill-calm"])
         assert.are.equal("calm", module:Of(module.layout[1].buff, "look"))
@@ -813,9 +826,9 @@ describe("what the game draws", function()
         client:fire("SPELLS_CHANGED"):advance(1)
         set(client, { "scale" }, 1.5)
         assert.are.equal(made, #client.containers)
-        set(client, { "colorsBox", "fury" }, 0.1, 0.2, 0.3)
+        set(client, { "colorsBox", "seals", "fury" }, 0.1, 0.2, 0.3)
         assert.are.equal(made + 2, #client.containers)
-        assert.are.same({ 0.1, 0.2, 0.3 }, { options().colorsBox.args.fury.get({ "fury" }) })
+        assert.are.same({ 0.1, 0.2, 0.3 }, { options().colorsBox.args.seals.args.fury.get({ "fury" }) })
         client:combat(true)
         set(client, { "time" }, false)
         assert.are.equal(made + 2, #client.containers)
@@ -940,20 +953,29 @@ end)
 
 describe("the tracker's options", function()
     it("name each buff and say where automatic puts it", function()
-        login({ traits = { UNSEALED, VENGEANCE } })
+        local client = login({ traits = { UNSEALED, VENGEANCE } })
         local box = options().placesBox.args
         assert.is_truthy(box.echo.name:find("Unsealed Wrath", 1, true))
         assert.are.equal("Automatic (Right, outer)", box.echo.values.auto)
         assert.are.equal("Automatic (Right, inner)", box.vengeance.values.auto)
-        assert.are.equal("Your seal", box.seal.name)
+        for key, name in pairs({ seal = "Your seal", defensive = "Divine Shield and the like" }) do
+            assert.is_truthy(box[key].name:find("^|T%d+:.+|t " .. name .. "$"), "an icon before " .. name)
+        end
         assert.are.equal("Automatic", box.defensive.values.auto)
         assert.are.equal("Automatic (not shown)", box.reckoning.values.auto)
         assert.are.equal("auto", box.echo.get({ "placesBox", "echo" }))
-        local colors = options().colorsBox.args
-        assert.is_truthy(colors.righteousness.name:find("Seal of Righteousness", 1, true))
-        assert.is_truthy(colors.vengeance3.name:find("Vengeance, 3", 1, true))
-        assert.is_truthy(colors.reckoning4)
-        assert.is_nil(colors.vengeance, "each count has its own")
+        local groups = options().colorsBox.args
+        assert.is_truthy(groups.seals.args.righteousness.name:find("Seal of Righteousness", 1, true))
+        assert.is_truthy(groups.buffs.args.holyShield)
+        assert.is_truthy(groups.vengeance.name:find("Vengeance", 1, true))
+        for count = 1, 5 do
+            assert.are.equal(tostring(count), groups.vengeance.args["vengeance" .. count].name)
+        end
+        assert.is_truthy(groups.reckoning.args.reckoning4)
+        assert.is_true(groups.seals.hidden(), "a texture has its own colours")
+        assert.is_false(groups.vengeance.hidden())
+        set(client, { "fill" }, "solid")
+        assert.is_false(options().colorsBox.args.seals.hidden())
     end)
 
     it("keep the places per character, the rest per profile", function()
