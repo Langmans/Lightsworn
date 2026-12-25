@@ -570,9 +570,10 @@
 ---@field frame Frame
 ---@field handle Button
 ---@field grip Texture[] the handle's dots
----@field holder? Frame what ElvUI's mover moves, when it is there; the bar hangs from its corner
----@field clip? Texture the paperclip on the handle, with ElvUI
----@field ToggleMover? fun() turns ElvUI's move mode on for the bar's mover alone, or off
+---@field mover LibPutItTherePlace without a way when the handle moves the bar
+---@field moverStale boolean other settings: the mover may have another place
+---@field holder? Frame what ElvUI's or EllesmereUI's mover moves, when one is there; the bar hangs from its corner
+---@field clip? Texture the paperclip on the handle, with a mover
 ---@field bless Button the key's
 ---@field blessesStranger? boolean the key blesses somebody outside the group
 ---@field own AddonOwnRow
@@ -659,6 +660,7 @@
 ---@field barKeepRatio boolean
 ---@field barHeight number a square's height without barKeepRatio
 ---@field barPlace AddonPlace
+---@field barSpots table<string, LibPutItThereSpot>
 ---@field greaterFrom number players a class needs for the greater blessing
 ---@field furyMode string an Addon.furyModes value
 ---@field ownErrors boolean a message of its own in place of the game's when a blessing is out of range or sight

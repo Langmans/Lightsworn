@@ -113,6 +113,8 @@ local DEFAULTS = {
         barKeepRatio = true,
         barHeight = 18,
         barPlace = {},
+        -- Where EllesmereUI's mover has the bar; ElvUI keeps that itself.
+        barSpots = {},
         -- The players a class needs for the greater blessing. On Era it lasts longer than the plain
         -- one, on Forever as long.
         greaterFrom = Addon.isEra and 1 or 2,

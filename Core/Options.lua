@@ -100,6 +100,7 @@ function Addon:ApplySettings()
     self.AutoAssign.wishes = self.db.profile.wishes
     self:FillPart()
     self:PlaceWindow()
+    self.bar.moverStale = true
     self:BarMoved()
     self:ApplyMinimapButton()
     -- Whether food is enough (Modules\GroupCheck) was settled when it was read.
@@ -205,7 +206,7 @@ local function BarOptions()
             { name = L.BAR_GROW_SIDE, desc = L.BAR_GROW_SIDE_DESC, order = 1.15 }
         ),
         barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
-        -- With ElvUI's mover it only hides the paperclip: the mover still moves the bar.
+        -- With a mover it only hides the paperclip: the mover still moves the bar.
         barLocked = Setting({
             type = "toggle",
             ---@return string
@@ -214,18 +215,20 @@ local function BarOptions()
             end,
             ---@return string
             desc = function()
-                return Addon.BarHasMover() and L.BAR_CLIP_HIDDEN_DESC or L.BAR_LOCKED_DESC
+                return Addon.BarHasMover() and L.BAR_CLIP_HIDDEN_DESC:format(Addon.BarMover()) or L.BAR_LOCKED_DESC
             end,
             order = 3,
         }),
         barMover = {
             type = "execute",
             name = L.BAR_MOVE,
-            desc = L.BAR_MOVER,
+            ---@return string
+            desc = function()
+                return L.BAR_MOVER:format(Addon.BarMover())
+            end,
             order = 3.1,
             func = function()
-                -- Shown only with ElvUI's mover, which brings it.
-                assert(Addon.bar.ToggleMover)()
+                Addon.bar.mover:Toggle()
             end,
             ---@return boolean
             hidden = function()

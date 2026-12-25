@@ -16,6 +16,8 @@ local barModes, barStyles, growModes, growSides = Addon.barModes, Addon.barStyle
 
 local GAP, HANDLE, LABEL_WIDTH, PAD = 2, 14, 34, 3
 local MOVER_WIDTH, MOVER_HEIGHT = 120, 40
+---@type LibPutItThereWay[]
+local MOVER_WAYS = { "elvui", "ellesmere" }
 local SUPPLIES = { "flask", "food" }
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local FADE_DELAY, FADE_TIME = 1, 0.5 -- seconds
@@ -770,15 +772,18 @@ end
 
 ---Saves the bar's place anew where it is now, by the corner it must grow from: the side your own row is
 ---on, up in the lower half of the screen unless the settings say, and the edge it is nearest to. With
----ElvUI's mover, by where that is.
+---a mover, by where that is.
 ---@param bar AddonBar
 local function Pin(bar)
     local profile = Addon.db.profile
     local frame = bar.holder or bar.frame
     local left, right, top, bottom = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom()
     if not left or not right or not top or not bottom then return end
-    local scale = bar.holder and 1 or profile.barScale --[[@as number]]
-    -- As large as the screen is in the frame's own scale.
+    local scale = profile.barScale --[[@as number]]
+    if bar.holder then
+        left, right, top, bottom = left / scale, right / scale, top / scale, bottom / scale
+    end
+    -- As large as the screen is in the bar's own scale.
     local wide, high = UIParent:GetWidth() / scale, UIParent:GetHeight() / scale
     local up, onRight = Corner((left + right) / 2, (top + bottom) / 2, wide, high)
     local saved = profile.barPlace --[[@as AddonPlace]]
@@ -788,7 +793,21 @@ local function Pin(bar)
     LayOut(bar)
 end
 
----Whether ElvUI's mover moves the bar, and not its handle.
+---Where the mover starts: where the settings have the bar, in the screen's scale.
+---@return LibPutItThereSpot
+local function Start()
+    local profile = Addon.db.profile
+    local saved, scale =
+        profile.barPlace, --[[@as AddonPlace]]
+        profile.barScale --[[@as number]]
+    return {
+        point = (saved.point or DEFAULT_PLACE.point) --[[@as FramePoint]],
+        x = (saved.x or DEFAULT_PLACE.x) * scale,
+        y = (saved.y or DEFAULT_PLACE.y) * scale,
+    }
+end
+
+---Whether ElvUI's or EllesmereUI's mover moves the bar, and not its handle.
 ---@return boolean
 function Addon.BarHasMover()
     return Addon.bar.holder ~= nil
@@ -820,6 +839,10 @@ end
 function Addon:UpdateBar()
     local bar = self.bar
     if not InCombatLockdown() then
+        if bar.moverStale then
+            bar.moverStale = false
+            bar.mover:Use(nil, Start())
+        end
         if not bar.placed then Place(bar) end
         LayOut(bar)
         bar.frame:SetShown(self:BarWanted())
@@ -905,14 +928,45 @@ local function UseDragging(bar)
     end)
 end
 
----With ElvUI, a mover of its own moves the bar among its other frames (/moveui), and the handle becomes a
----paperclip that turns ElvUI's move mode on for this mover alone, or off again. The mover moves a frame of
----its size, starting where the bar was; the bar hangs from that frame's corner the settings and the half
----of the screen it is in say.
+---With ElvUI or EllesmereUI, a mover of its own moves the bar among its other frames, and the handle becomes
+---a paperclip that turns their move mode on, or off again: with ElvUI for this mover alone. The mover moves a
+---frame of its size, starting where the bar was; the bar hangs from that frame's corner the settings and the
+---half of the screen it is in say. BlizzMove and Edit Mode have no part in it: the handle does as much.
 ---@param bar AddonBar
 local function UseMover(bar)
-    local E = type(ElvUI) == "table" and (ElvUI --[[@as ElvUIEngine[] ]])[1] or nil
-    if not E then return end
+    local lib = LibStub("LibPutItThere-1.0") --[[@as LibPutItThere]]
+    local place = lib:New({
+        frame = bar.frame,
+        key = Addon.Global("BarMover"),
+        addon = Addon.NAME,
+        title = Addon.NAME,
+        ways = MOVER_WAYS,
+        width = MOVER_WIDTH,
+        height = MOVER_HEIGHT,
+        default = Start(),
+        ---@param spot string
+        ---@return LibPutItThereSpot?
+        get = function(spot)
+            return Addon.db.profile.barSpots[spot] --[[@as LibPutItThereSpot?]]
+        end,
+        ---@param spot string
+        ---@param where LibPutItThereSpot?
+        set = function(spot, where)
+            Addon.db.profile.barSpots[spot] = where
+        end,
+        ---@param holder Frame
+        hang = function(holder)
+            bar.holder = holder
+        end,
+        onMoved = function()
+            -- Turned over anew, at once or after combat.
+            Addon.db.profile.barPlace.grow = nil
+            Addon:BarMoved()
+        end,
+    })
+    bar.mover = place
+    place:Use()
+    if not place.way then return end
     for _, dot in ipairs(bar.grip) do
         dot:Hide()
     end
@@ -921,22 +975,16 @@ local function UseMover(bar)
     clip:SetPoint("TOPLEFT", -2, 2)
     clip:SetPoint("BOTTOMRIGHT", 2, -2)
     bar.clip = clip
-    local name = Addon.Global("BarMover")
-    bar.ToggleMover = function()
-        E:ToggleMoveMode(not E.ConfigurationMode and name or nil)
-    end
-    local holder = CreateFrame("Frame", nil, UIParent)
-    holder:SetSize(MOVER_WIDTH, MOVER_HEIGHT)
-    local saved = Addon.db.profile.barPlace --[[@as AddonPlace]]
-    local point, scale = saved.point or DEFAULT_PLACE.point, Addon.db.profile.barScale --[[@as number]]
-    local x, y = (saved.x or DEFAULT_PLACE.x) * scale, (saved.y or DEFAULT_PLACE.y) * scale
-    holder:SetPoint(point, UIParent, point, x, y)
-    bar.holder = holder
-    E:CreateMover(holder, name, Addon.NAME, nil, nil, function()
-        -- Turned over anew, at once or after combat.
-        saved.grow = nil
-        Addon:BarMoved()
-    end)
+end
+
+---The addon that moves the bar and how to see all it moves, for a text; nil when the handle does.
+---@return string? name
+---@return string? how
+function Addon.BarMover()
+    local way = Addon.bar.mover.way
+    if not way then return end
+    local lib = LibStub("LibPutItThere-1.0") --[[@as LibPutItThere]]
+    return lib.names[way], way == "elvui" and "/moveui" or "Unlock Mode"
 end
 
 function Addon:SetupBar()
@@ -960,15 +1008,16 @@ function Addon:SetupBar()
     ---@param button string
     handle:SetScript("OnClick", function(_, button)
         local bar = self.bar
-        if bar.ToggleMover and button == "LeftButton" then
-            bar.ToggleMover()
+        if bar.holder and button == "LeftButton" then
+            bar.mover:Toggle()
         else
             self:Launch(button)
         end
     end)
     handle:SetScript("OnEnter", function()
         self.OpenTooltip(handle, self.NAME)
-        self.AddHint(self.bar.holder and L.BAR_HANDLE_ELVUI or L.BAR_HANDLE)
+        local mover = self.BarMover()
+        self.AddHint(mover and L.BAR_HANDLE_MOVER:format(mover) or L.BAR_HANDLE)
         GameTooltip:Show()
         UpdateHandle()
     end)
@@ -982,11 +1031,11 @@ function Addon:SetupBar()
     local header = self.NAME:upper()
     _G["BINDING_HEADER_" .. header] = self.NAME
     _G["BINDING_NAME_CLICK " .. self.Global("Bless") .. ":LeftButton"] = L.BINDING_BLESS
-    -- A key to move the bar: ElvUI's mover on and off, or else the lock.
+    -- A key to move the bar: its mover on and off, or else the lock.
     local move = CreateFrame("Button", self.Global("Move"), UIParent)
     move:SetScript("OnClick", function()
-        if self.bar.ToggleMover then
-            self.bar.ToggleMover()
+        if self.bar.holder then
+            self.bar.mover:Toggle()
         else
             self.db.profile.barLocked = not self.db.profile.barLocked
             self:UpdateBar()
@@ -1011,6 +1060,7 @@ function Addon:SetupBar()
         held = false,
         moving = false,
         touring = false,
+        moverStale = false,
     } --[[@as AddonBar]]
     self.bar = bar
     UseDragging(bar)

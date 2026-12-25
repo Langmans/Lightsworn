@@ -18,6 +18,7 @@
     <Include file="Libs\LibCheers-1.0\lib.xml"/>
     <Include file="Libs\LibGoThere-1.0\lib.xml"/>
     <Include file="Libs\LibShowMe-1.0\lib.xml"/>
+    <Include file="Libs\LibPutItThere-1.0\lib.xml"/>
     <Include file="Libs\LibWellFed-1.0\lib.xml"/>
     <Include file="Libs\LibPallyPowerSync-1.0\lib.xml"/>
     <Script file="Libs\LibDurability\LibDurability.lua"/>

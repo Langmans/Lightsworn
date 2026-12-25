@@ -1389,12 +1389,23 @@ function NewClient(opts)
                         return client.elvProfile
                     end,
                 },
+                CreatedMovers = client.elvMovers,
                 CreateMover = function(_, parent, name, text, _, _, postdrag)
-                    client.elvMovers[name] = { parent = parent, text = text, postdrag = postdrag }
+                    local mover = CreateFrame("Frame")
+                    mover:Hide()
+                    client.elvMovers[name] = { parent = parent, text = text, postdrag = postdrag, mover = mover }
+                end,
+                SetMoverPoints = function() end,
+                EnableMover = function() end,
+                ToggleMovers = function(_, show, which)
+                    for name, holder in pairs(client.elvMovers) do
+                        holder.mover:SetShown(show and (which == "all" or which == name))
+                    end
                 end,
                 ToggleMoveMode = function(self, which)
                     table.insert(client.elvMoveModes, which or "")
                     self.ConfigurationMode = which ~= nil or not self.ConfigurationMode
+                    self:ToggleMovers(self.ConfigurationMode, which or "all")
                 end,
                 db = {
                     unitframe = { units = { player = { aurabar = { friendlyFilter = { filterLists = lists } } } } },
@@ -1424,7 +1435,24 @@ function NewClient(opts)
     EllesmereUI = nil
     if opts.ellesmere then
         client.ellesmereBorders = {}
+        -- What its Unlock Mode moves, by key, and whether it is open.
+        client.unlockElements, client.unlocked = {}, false
         EllesmereUI = {
+            MakeUnlockElement = function(element)
+                return element
+            end,
+            RegisterUnlockElements = function(_, elements)
+                for _, element in ipairs(elements) do
+                    client.unlockElements[element.key] = element
+                end
+            end,
+            RegisterUnlockModeListener = function() end,
+            IsUnlockModeActive = function()
+                return client.unlocked
+            end,
+            ToggleUnlockMode = function()
+                client.unlocked = not client.unlocked
+            end,
             GetFontPath = function()
                 return "EllesmereFont"
             end,

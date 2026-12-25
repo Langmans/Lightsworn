@@ -897,6 +897,53 @@ describe("the bar", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("stays where it is over logins with ElvUI, at any size", function()
+        local db = { profileKeys = {}, profiles = { Default = { barScale = 0.5 } } }
+        use({ 19740 }, { elvui = true, saved = db })
+        local mover = client.elvMovers[Addon.Global("BarMover")]
+        assert.are.same({ "CENTER", UIParent, "CENTER", 130, -60 }, mover.parent.points[1])
+        mover.parent.rect = { 100, 900, 120, 40 }
+        mover.postdrag()
+        local place = Addon.db.profile.barPlace
+        local screen = UIParent:GetHeight()
+        assert.are.same({ "TOPLEFT", 200, (940 - screen) * 2 }, { place.point, place.x, place.y })
+        use({ 19740 }, { elvui = true, saved = _G[Addon.Global("DB")] })
+        mover = client.elvMovers[Addon.Global("BarMover")]
+        assert.are.same({ "TOPLEFT", UIParent, "TOPLEFT", 100, 940 - screen }, mover.parent.points[1])
+    end)
+
+    it("moves in EllesmereUI's Unlock Mode without ElvUI, and comes back there", function()
+        use({ 19740 }, { ellesmere = true })
+        local element = client.unlockElements[Addon.Global("BarMover")]
+        assert.are.equal(Addon.NAME, element.label)
+        assert.are.same({ 120, 40 }, { element.getSize() })
+        local holder = element.getFrame()
+        assert.are.same({ "TOPLEFT", holder, "TOPLEFT" }, { unpack(bar.frame.points[1], 1, 3) })
+        holder.rect = { 1700, 100, 120, 40 }
+        element.savePos(nil, "CENTER", "CENTER", 700, -400)
+        assert.are.same({ "BOTTOMRIGHT", holder, "BOTTOMRIGHT" }, { unpack(bar.frame.points[1], 1, 3) })
+        client:run(bar.handle, "OnClick", "LeftButton")
+        assert.is_true(client.unlocked)
+        client:run(_G[Addon.Global("Move")], "OnClick", "LeftButton")
+        assert.is_false(client.unlocked)
+        client:run(bar.handle, "OnEnter")
+        assert.matches("move the bar with EllesmereUI", client.tooltipLines[#client.tooltipLines][1])
+        use({ 19740 }, { ellesmere = true, saved = _G[Addon.Global("DB")] })
+        holder = client.unlockElements[Addon.Global("BarMover")].getFrame()
+        assert.are.same({ "CENTER", UIParent, "CENTER", 700, -400 }, holder.points[1])
+        client.inCombat = true
+        Addon.db:SetProfile("Another")
+        assert.are.equal(700, holder.points[1][4], "another profile waits for the end of the fight")
+        client.inCombat = false
+        client:fire("PLAYER_REGEN_ENABLED")
+        client:advance(1)
+        assert.are.same({ "CENTER", UIParent, "CENTER", 260, -120 }, holder.points[1])
+        Addon.db.profile.barPlace.x = 90
+        Addon:ApplySettings()
+        assert.are.equal(90, holder.points[1][4], "starts where that profile has the bar")
+        assert.are.same({}, client.errors)
+    end)
+
     it("turns the rows that are hidden then too", function()
         drop(100, 800)
         local last = bar.rows[2].frame
