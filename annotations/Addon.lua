@@ -900,6 +900,7 @@
 ---@field FILL_ORDER string[]
 ---@field SharedMedia fun(self: AddonCombatTracker): AddonLibSharedMedia?
 ---@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): string
+---@field Opacity fun(self: AddonCombatTracker, key: string): number
 ---@field NO_SOUND string
 ---@field SOUND_ORDER string[] the settings of the sounds
 ---@field CanSound fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): boolean
@@ -916,7 +917,7 @@
 ---@field stacks table<string, string> where the stacks are: stacks.rim is "rim"
 ---@field NO_ANIMATION string
 ---@field AppearNames fun(self: AddonCombatTracker): table<string, string> animation -> its name in the options
----@field Animation fun(self: AddonCombatTracker, frame: Frame, name: string, seconds: number, x: number, y: number): AnimationGroup?
+---@field Animation fun(self: AddonCombatTracker, frame: Frame, name: string, seconds: number, x: number, y: number, opacity: number): AnimationGroup?
 ---@field BACK_ORDER string[]
 ---@field backs table<string, string> how the dark background is: backs.faded is "faded"
 ---@field PLACE_ORDER string[]
@@ -969,6 +970,8 @@
 ---@field empty boolean the stacks you do not have, in grey
 ---@field swing boolean the swing timer along the seal's border
 ---@field scale number
+---@field opacity number
+---@field opacities table<string, number> buff -> its own
 ---@field x number from the middle of the screen
 ---@field y number
 ---@field band number how dark the background is

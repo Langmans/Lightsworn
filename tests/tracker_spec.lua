@@ -366,6 +366,43 @@ describe("what the game draws", function()
         end)
     end)
 
+    it("is as see-through as you set, all of it or one bar, also once a buff has come in", function()
+        local client, module = login({ traits = { UNSEALED } })
+        ---How opaque the seal is: its dark band, what the game shows, and where its entrance ends.
+        local function seal()
+            local slot = live(client).player.slots["seal:fury"]
+            local entrance = slot.given.AddAuraAssignedAnimation.region.animations
+            local index
+            for place, placed in ipairs(module.layout) do
+                if placed.buff.key == "seal" then index = place end
+            end
+            local bands = {}
+            for _, texture in ipairs(client.textures) do
+                if texture.alpha == 0.9 then bands[#bands + 1] = texture end
+            end
+            return { bands[#bands - #module.layout + index].parent.alpha, slot.alpha, entrance[#entrance].toAlpha }
+        end
+        set(client, { "band" }, 0.9)
+        set(client, { "appear" }, "fadeIn")
+        assert.are.same({ 1, 1, 1 }, seal())
+        set(client, { "opacity" }, 0.6)
+        assert.are.same({ 0.6, 0.6, 0.6 }, seal())
+        assert.are.equal(0.6, live(client).player.slots["echo:flash:2"].alpha)
+        assert.is_true(options().ownBox.args.opacity.hidden(), "no bar picked yet")
+        set(client, { "ownBox", "buff" }, "seal")
+        local own = options().ownBox.args.opacity
+        assert.are.equal(0.6, own.get())
+        set(client, { "ownBox", "opacity" }, 0.3)
+        assert.are.equal(0.3, own.get())
+        assert.are.same({ 0.3, 0.3, 0.3 }, seal())
+        assert.are.equal(0.6, live(client).player.slots["echo:fury"].alpha)
+        set(client, { "ownBox", "opacity" }, 0.6)
+        assert.are.same({}, module.db.profile.opacities, "the same as the others: follows them again")
+        set(client, { "opacity" }, 1)
+        assert.are.same({ 1, 1, 1 }, seal())
+        assert.are.same({}, client.errors)
+    end)
+
     it("has a light run over the piece of each new stack, from a bar that glides to the count", function()
         local client = login({ traits = { UNSEALED, VENGEANCE } })
         local function slots()

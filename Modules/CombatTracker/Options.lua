@@ -189,6 +189,40 @@ local function OwnChoice(order, prefix, option, hidden)
     return Own(option, hidden)
 end
 
+---How opaque one bar is. At what the others have it follows them.
+---@return table
+local function OwnOpacity()
+    return {
+        type = "range",
+        name = L.TRACKER_OPACITY,
+        desc = L.TRACKER_OPACITY_OWN_DESC,
+        order = 5.6,
+        min = 0.1,
+        max = 1,
+        step = 0.05,
+        isPercent = true,
+        ---@return boolean
+        hidden = function()
+            return not OwnBuff()
+        end,
+        ---@return number
+        get = function()
+            return M:Opacity(M.ownBuff --[[@as string]])
+        end,
+        ---@param _ table AceConfig's info
+        ---@param opacity number
+        set = function(_, opacity)
+            local profile = M.db.profile
+            profile.opacities[
+                M.ownBuff --[[@as string]]
+            ] = opacity ~= profile.opacity
+                    and opacity
+                or nil
+            M:QueueUpdate()
+        end,
+    }
+end
+
 local SHARED_SILENCE = "None" -- LibSharedMedia's own "no sound"; the dropdowns have one already
 
 ---A dropdown with the addon's own sounds and those of LibSharedMedia; picking one plays it.
@@ -300,6 +334,7 @@ local function OwnOptions()
         ),
     }
     args.appear = Own(AppearOption(5.5, true))
+    args.opacity = OwnOpacity()
     for index, setting in ipairs(M.SOUND_ORDER) do
         args[setting] = SoundOption(setting, 5 + index, true)
     end
@@ -489,6 +524,16 @@ function M:GetOptions()
                 end,
             },
             scale = Slider(L.TRACKER_SCALE, 6, 0.5, 2, 0.05),
+            opacity = Setting({
+                type = "range",
+                name = L.TRACKER_OPACITY,
+                desc = L.TRACKER_OPACITY_DESC,
+                order = 6.2,
+                min = 0.1,
+                max = 1,
+                step = 0.05,
+                isPercent = true,
+            }),
             band = Slider(L.TRACKER_BAND, 7, 0, 1, 0.05),
             x = Slider(L.TRACKER_X, 8, -600, 600, 1),
             y = Slider(L.TRACKER_Y, 9, -400, 400, 1),

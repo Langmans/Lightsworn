@@ -418,7 +418,8 @@ end
 ---@param buff AddonTrackerBuff
 local function Appear(button, shape, buff)
     -- Arcs grow from the character, a ring from its own middle.
-    local group = M:Animation(button, M:Of(buff, "appear"), M.db.profile.appearTime, shape.x, shape.y)
+    local name, opacity = M:Of(buff, "appear"), M:Opacity(buff.key)
+    local group = M:Animation(button, name, M.db.profile.appearTime, shape.x, shape.y, opacity)
     if group then button:AddAuraAssignedAnimation(group) end
 end
 
@@ -550,10 +551,12 @@ end
 ---@param AddSlot fun(variant: AddonTrackerVariant, count: number, draw: fun(button: AddonAuraButton))
 local function BuffSlots(shape, buff, AddSlot)
     local inFill = buff.max and M:Of(buff, "stacks") == M.stacks.fill
+    local opacity = M:Opacity(buff.key)
     for _, variant in ipairs(buff.variants) do
         local key = variant.key
         for count = 1, buff.max or 1 do
             AddSlot(variant, count, function(button)
+                button:SetAlpha(opacity)
                 local parent = button --[[@as Frame]]
                 if count > 1 then
                     local gate = CreateFrame("StatusBar", nil, button)
@@ -578,6 +581,7 @@ local function BuffSlots(shape, buff, AddSlot)
     local any = AnyVariant(buff)
     for count = 2, max do
         AddSlot(any, count, function(button)
+            button:SetAlpha(opacity)
             Flash(button, shape, buff, count, max)
         end)
     end
@@ -598,6 +602,7 @@ local function Shapes(parent)
         local arc, buff = ARCS[placed.place], placed.buff
         local frame = CreateFrame("Frame", nil, parent)
         frame:SetPoint("CENTER", parent, "CENTER")
+        frame:SetAlpha(M:Opacity(buff.key))
         ---@type AddonTrackerShape
         local shape = {
             frame = frame,
@@ -774,6 +779,7 @@ local function Signature()
         parts[#parts + 1] = M:Of(buff, "stacks")
         parts[#parts + 1] = M:Of(buff, "appear")
         parts[#parts + 1] = SharedBar(buff) or M:Of(buff, "fill")
+        parts[#parts + 1] = tostring(M:Opacity(buff.key))
     end
     for _, key in ipairs(M.COLOR_ORDER) do
         parts[#parts + 1] = table.concat(M:Color(key), ",")

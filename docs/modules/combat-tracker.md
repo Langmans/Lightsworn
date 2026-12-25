@@ -60,7 +60,8 @@ Thirty seconds of a fight per build, in the bold crescents:
   a heartbeat, or at once. As long as you like, and one bar can have another one.
 - **A light runs over the piece of a new stack,** of Vengeance, Reckoning, Redoubt, Holy Shield and the Echo.
 - **A swing timer,** when you switch it on: a line along the border of your seal, empty when your weapon hits again.
-- **One bar different:** give a single buff its own look, fill, texture, place for its stacks, animation or sounds.
+- **As see-through as you like,** all of it, or a single bar.
+- **One bar different:** give a single buff its own look, fill, texture, place for its stacks, animation, opacity or sounds.
 - **Vengeance and Reckoning change colour with every stack,** and so does each piece of their rim, in colours you can set.
 - **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.
 - **With ElvUI's look on** the time has ElvUI's font, colours and decimals, the icons its border and crop, and the bands its backdrop colour.

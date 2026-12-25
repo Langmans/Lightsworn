@@ -43,8 +43,9 @@ end
 ---@param seconds number
 ---@param x number the middle it grows from, from that of the frame
 ---@param y number
+---@param opacity number the frame's own, which it fades up to
 ---@return AnimationGroup? nil when the library does not have it
-function M:Animation(frame, name, seconds, x, y)
+function M:Animation(frame, name, seconds, x, y, opacity)
     local found = LibAnimate:GetAnimationInfo(name)
     if not found then return end
     local group = frame:CreateAnimationGroup()
@@ -73,8 +74,8 @@ function M:Animation(frame, name, seconds, x, y)
         end
         -- In every step, for one without any animation would take no time.
         local fade = group:CreateAnimation("Alpha")
-        fade:SetFromAlpha(from.alpha or 1)
-        fade:SetToAlpha(to.alpha or 1)
+        fade:SetFromAlpha((from.alpha or 1) * opacity)
+        fade:SetToAlpha((to.alpha or 1) * opacity)
         Time(fade)
         Time(Move((to.translateX or 0) - (from.translateX or 0), (to.translateY or 0) - (from.translateY or 0)))
         local before, after = from.scale or 1, to.scale or 1

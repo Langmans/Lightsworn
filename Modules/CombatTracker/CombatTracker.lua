@@ -65,6 +65,8 @@ M.defaults = {
         empty = false,
         swing = false,
         scale = 1,
+        opacity = 1,
+        opacities = {}, -- buff -> its own opacity
         x = 0,
         y = 0,
         band = 0.6,
@@ -98,6 +100,14 @@ end
 function M:Of(buff, setting)
     local profile = self.db.profile
     return profile.own[buff.key][setting] or profile[setting]
+end
+
+---How opaque a buff's bar is: its own, or as all of them.
+---@param key string the buff's
+---@return number
+function M:Opacity(key)
+    local profile = self.db.profile
+    return profile.opacities[key] or profile.opacity
 end
 
 ---Puts the tracker where the settings say.
