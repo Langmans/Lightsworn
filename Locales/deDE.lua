@@ -516,3 +516,5 @@ L.PRIORITY_HIDE = "Dessen eigene Symbole ausblenden"
 L.PRIORITY_HIDE_DESC =
     "Seine Symbole erscheinen dann nur hier. Sie kommen zurück, wenn du etwas anderes wählst oder dies ausschaltest. Ein Leuchten auf deinen Aktionstasten bleibt."
 L.PRIORITY_BLIZZARD = "Die Hilfe des Spiels"
+L.PRIORITY_KEYS = "Die Taste zeigen"
+L.PRIORITY_KEYS_DESC = "Die Taste, die ihn wirkt, auf dem großen Symbol: aus deinen Aktionsleisten, auch wenn der Zauber in einem Makro steht."

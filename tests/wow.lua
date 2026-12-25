@@ -543,6 +543,23 @@ function NewClient(opts)
             return client.aurasSecret == true or client.inCombat == true
         end,
     }
+    -- client.actions: slot -> { kind, id, subtype }; client.macros: place or name -> { body, spell }.
+    client.actions, client.macros, client.actionTexts, client.actionPage = {}, {}, {}, 1
+    function GetActionInfo(slot)
+        return unpack(client.actions[slot] or {}, 1, 3)
+    end
+    function GetActionText(slot)
+        return client.actionTexts[slot]
+    end
+    function GetActionBarPage()
+        return client.actionPage
+    end
+    function GetMacroBody(macro)
+        return client.macros[macro] and client.macros[macro].body
+    end
+    function GetMacroSpell(macro)
+        return client.macros[macro] and client.macros[macro].spell
+    end
     -- The game's rotation helper, there with client.assisted; its .spell is the next one.
     C_AssistedCombat = {
         IsAvailable = function()

@@ -90,10 +90,10 @@ local SHORT_KEYS = {
     { "NEQUALS", "N=" },
 }
 
----A bound key's name, short enough for the key's cap.
+---A bound key's name, short enough for a key's cap or an icon.
 ---@param key string? as GetBindingKey gives it
 ---@return string
-local function ShortKey(key)
+function Addon.ShortKey(key)
     key = key or ""
     for _, short in ipairs(SHORT_KEYS) do
         key = key:gsub(short[1], short[2])
@@ -161,11 +161,11 @@ function Addon:ShowHint(wheel, key)
     if wheel then
         local jump = wheel.mode == modes.jump
         inputs = jump and L.HINT_JUMP or L.HINT_WHEEL
-        Animate(jump and "key" or "wheel", jump and ShortKey(GetBindingKey("JUMP")) or nil)
+        Animate(jump and "key" or "wheel", jump and Addon.ShortKey(GetBindingKey("JUMP")) or nil)
         if bound and not wheel.stranger then inputs = L.HINT_OR:format(inputs, GetBindingText(bound)) end
     else
         inputs = GetBindingText(bound --[[@as string]])
-        Animate("key", ShortKey(bound))
+        Animate("key", Addon.ShortKey(bound))
     end
     hint.text:SetText(L.HINT_LINE:format(inputs, Plain(press.spell)))
     hint.icon:SetTexture(C_Spell.GetSpellTexture(press.spell))

@@ -92,7 +92,7 @@ function M:MakePicks()
             local x = (place - (PLACES + 2) / 2) * (self.SMALL + self.GAP)
             box:SetPoint("TOP", self.picksFrame, "CENTER", x, -self.SIZE / 2 - self.GAP)
         end
-        self.picks[place] = { box = box, icon = icon }
+        self.picks[place] = { box = box, icon = icon, key = big and self.KeyText(box, icon) or nil }
     end
 end
 
@@ -107,15 +107,16 @@ function M:DrawPicks(now)
     self:HideTheirs() -- again, as some make their display in the fight
     if not answers then return false end
     for place, pick in ipairs(self.picks) do
-        ---@type AddonPriorityTexture?, number?
-        local texture, readyAt = nil, nil
+        ---@type AddonPriorityTexture?, number?, number?
+        local texture, readyAt, spell = nil, nil, nil
         if place == 1 or self.db.profile.list then
-            texture, readyAt = connected.GetIcon(place)
+            texture, readyAt, spell = connected.GetIcon(place)
         end
         pick.box:SetShown(texture ~= nil)
         if texture then
             pick.icon:SetTexture(texture)
             pick.icon:SetDesaturated(readyAt ~= nil and readyAt - now > LEAD)
+            if pick.key then pick.key:SetText(self:KeyOf(spell) or "") end
         end
     end
     return true
@@ -135,6 +136,8 @@ do
     local textures = {}
     ---@type table<number, number>
     local times = {}
+    ---@type table<number, number>
+    local spells = {}
 
     ---@param _ string the display
     ---@param payload AddonHekiliPick[]
@@ -143,6 +146,7 @@ do
             local pick = payload[place]
             textures[place] = pick and pick.texture or nil
             times[place] = pick and pick.exact_time or nil
+            spells[place] = pick and pick.actionID or nil
         end
     end
 
@@ -164,7 +168,7 @@ do
             return textures[1] ~= nil and hekili ~= nil and hekili.DB.profile.enabled
         end,
         GetIcon = function(place)
-            return textures[place], times[place]
+            return textures[place], times[place], spells[place]
         end,
         Start = function()
             local hekili = Theirs()
@@ -198,16 +202,19 @@ do
         end,
         GetIcon = function(place)
             local maxDps = place == 1 and Theirs()
-            return maxDps and SpellIcon(maxDps.Spell) or nil
+            if maxDps then return SpellIcon(maxDps.Spell), nil, maxDps.Spell end
         end,
     })
 end
 
 -- The game's own helper.
 do
-    ---@return number?
+    ---@return number? texture
+    ---@return nil
+    ---@return number? spell
     local function Icon()
-        return SpellIcon(C_AssistedCombat.GetNextCastSpell(false))
+        local spell = C_AssistedCombat.GetNextCastSpell(false)
+        return SpellIcon(spell), nil, spell
     end
 
     M:RegisterProvider({
@@ -220,7 +227,7 @@ do
             return Icon() ~= nil
         end,
         GetIcon = function(place)
-            return place == 1 and Icon() or nil
+            if place == 1 then return Icon() end
         end,
     })
 end

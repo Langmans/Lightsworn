@@ -710,6 +710,12 @@
 ---@field previewing? boolean
 ---@field fighting? boolean
 ---@field Box fun(parent: Frame, size: number): Frame, Texture
+---@field KeyText fun(box: Frame, icon: Texture): FontString
+---@field KeyOf fun(self: AddonPriority, spell: number?): string?
+---@field UpdateKeys fun(self: AddonPriority)
+---@field ShowKeys fun(self: AddonPriority)
+---@field QueueKeys fun(self: AddonPriority)
+---@field OnMacros fun(self: AddonPriority)
 ---@field RegisterProvider fun(self: AddonPriority, provider: AddonPriorityProvider)
 ---@field Provider fun(self: AddonPriority): AddonPriorityProvider?
 ---@field Connect fun(self: AddonPriority, provider: AddonPriorityProvider?)
@@ -732,7 +738,7 @@
 ---@field OnSpellCast fun(self: AddonPriority, event: string, unit: string, cast: string, spell: number)
 
 ---@class AddonPriorityDB: AceDBObject-3.0
----@field profile { source: string, hideTheirs: boolean, show: string, list: boolean, scale: number, x: number, y: number }
+---@field profile { source: string, hideTheirs: boolean, keys: boolean, show: string, list: boolean, scale: number, x: number, y: number }
 ---@field char { order: string[], off: table<string, boolean> }
 
 ---@alias AddonPriorityTexture string|number
@@ -744,23 +750,33 @@
 ---@field frame? string the global name of its own display, which can be hidden
 ---@field IsAvailable fun(): boolean whether it can be chosen
 ---@field IsReady fun(): boolean whether it has an answer now; without one the own list shows
----@field GetIcon fun(place: number): AddonPriorityTexture?, number? the texture, and when its time is (GetTime)
+---@field GetIcon fun(place: number): AddonPriorityTexture?, number?, number? the texture, when its time is (GetTime), its spell ID for the key
 ---@field Start? fun() when it is chosen
 ---@field Stop? fun() when it no longer is
 
 ---@class AddonPriorityPick
 ---@field box Frame
 ---@field icon Texture
+---@field key? FontString on the big one
 
 ---What Hekili Forever tells its listeners, per place.
 ---@class AddonHekiliPick
 ---@field texture? string|number
 ---@field exact_time? number
+---@field actionID? number
 
 ---@class AddonHekili
 ---@field DB { profile: { enabled: boolean } }
 ---@field RegisterRecommendationListener fun(self: AddonHekili, listener: fun(display: string, payload: AddonHekiliPick[]), display: string): boolean
 ---@field UnregisterRecommendationListener fun(self: AddonHekili, listener: fun(display: string, payload: AddonHekiliPick[]))
+
+---A button of LibActionButton-1.0.
+---@class AddonLibActionButtonButton: Button
+---@field GetAction fun(self: AddonLibActionButtonButton): string, (string|number)?
+---@field GetHotkey fun(self: AddonLibActionButtonButton): string?
+
+---@class AddonLibActionButton
+---@field GetAllButtons fun(self: AddonLibActionButton): table<AddonLibActionButtonButton, boolean>
 
 ---@class AddonMaxDps
 ---@field rotationEnabled? boolean
@@ -780,6 +796,7 @@
 ---@field id number the rank you have
 ---@field front Frame lies on the others' spot, lit when it is ready
 ---@field icon Texture
+---@field key FontString the key that casts it
 ---@field small Frame in the list below
 ---@field smallIcon Texture
 ---@field cooldown AddonPriorityCooldown

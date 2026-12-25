@@ -278,6 +278,9 @@ that is ready. Below it, in small, the whole list with its cooldowns.
 - **Or your own:** move a spell up or down, or leave it out. Per character.
 - **Only what you can cast:** Judgement with a seal on, Exorcism on undead and demons, Hammer of Wrath when the game
   allows it, and nothing you lack the mana for.
+- **The key to press** is on the big icon, an option that is on at first. It comes from the game's own action bars, or
+  from ElvUI's or Bartender's. A spell in a macro counts too: with `/cast [mod:shift] Exorcism; Judgement` on 3,
+  Exorcism shows S3.
 - **Your seal** comes up two seconds before it runs out: the one you cast last.
 - The list is not a simulation: it does not weigh your stacks, your mana or how many enemies there are.
 - **Or let another addon say what is next:** [Hekili Forever](https://github.com/zmsl/hekili),
@@ -370,6 +373,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\Draw.lua` | the arcs and rings, which the game fills; the preview |
 | `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | ElvUI's aura bars; the page in the options |
 | `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
+| `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |
 | `Modules\Priority\Providers.lua` | the other addons that can say what is next, and hiding their icons |
 
 A module is `Addon:NewModule(name)` in a folder under `Modules\`, listed in `Modules\Modules.xml`, with a `title`, a
@@ -390,7 +394,8 @@ if priority then
         IsAvailable = function() return true end, -- whether it can be chosen
         IsReady = function() return MyRotation.enabled end, -- false: Lightsworn's own list shows
         GetIcon = function(place) -- 1 is now, 2 to 4 come after it
-            return MyRotation:Texture(place), MyRotation:ReadyAt(place) -- the time (GetTime) is optional
+            -- The texture; optional: when its time is (GetTime), and its spell ID for the key.
+            return MyRotation:Texture(place), MyRotation:ReadyAt(place), MyRotation:Spell(place)
         end,
         Start = function() end, -- optional, when chosen
         Stop = function() end, -- optional, when no longer

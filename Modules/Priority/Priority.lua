@@ -82,6 +82,7 @@ M.defaults = {
         hideTheirs = true, -- whether that provider's own display goes
         show = Tracker.showModes.target,
         list = true, -- all of them in small below it
+        keys = true, -- the key to press, on the big icon
         scale = 1,
         x = 0,
         y = -230,
@@ -98,7 +99,11 @@ local LEAD = 0.5 -- seconds before a spell is ready that it lights
 local SEAL_LEAD = 2 -- the same before the seal runs out
 local SIZE, SMALL, GAP = 44, 22, 3
 M.SIZE, M.SMALL, M.GAP = SIZE, SMALL, GAP
+local KEY_FONT = 14
 local LEVELS = 3 -- frame levels per icon, as ElvUI's border lies above its box
+
+-- What changes which key casts a spell.
+local BAR_EVENTS = { "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE_BINDINGS" }
 
 ---@type AddonPriorityIcon[]
 M.shown = {}
@@ -185,6 +190,16 @@ function M.Box(parent, size)
     return box, icon
 end
 
+---The text for the key on a big icon.
+---@param box Frame
+---@param icon Texture
+---@return FontString
+function M.KeyText(box, icon)
+    local text = Skin.Text(box, KEY_FONT)
+    text:SetPoint("TOPRIGHT", icon, "TOPRIGHT", 0, -1)
+    return text
+end
+
 ---@param spell AddonPrioritySpell
 ---@return AddonPriorityIcon
 local function MakeIcon(spell)
@@ -199,6 +214,7 @@ local function MakeIcon(spell)
         spell = spell,
         front = front,
         icon = icon,
+        key = M.KeyText(front, icon),
         small = small,
         smallIcon = smallIcon,
         cooldown = cooldown,
@@ -312,6 +328,8 @@ function M:Update()
         icon.small:SetPoint("TOP", self.frame, "CENTER", x, -SIZE / 2 - GAP)
     end
     stale = true
+    self:ShowKeys()
+    self:QueueKeys()
     self:UpdateShown()
 end
 
@@ -378,6 +396,10 @@ function M:OnEnable()
     self.frame:Show()
     self.fighting, self.previewing = InCombatLockdown(), false
     self:RegisterEvent("SPELLS_CHANGED", "QueueUpdate")
+    for _, event in ipairs(BAR_EVENTS) do
+        self:RegisterEvent(event, "QueueKeys")
+    end
+    self:RegisterEvent("UPDATE_MACROS", "OnMacros")
     self:RegisterEvent("PLAYER_TARGET_CHANGED", "OnTarget")
     self:RegisterEvent("PLAYER_REGEN_DISABLED", "OnFight")
     self:RegisterEvent("PLAYER_REGEN_ENABLED", "OnPeace")
@@ -403,6 +425,7 @@ end
 
 function M:OnFight()
     self.fighting, self.previewing = true, false
+    self:QueueKeys() -- some bars show only in a fight
     self:UpdateShown()
 end
 

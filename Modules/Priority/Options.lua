@@ -166,6 +166,13 @@ function M:GetOptions()
                 values = modes,
                 sorting = Tracker.SHOW_MODE_ORDER,
             }),
+            keys = Setting({
+                type = "toggle",
+                name = L.PRIORITY_KEYS,
+                desc = L.PRIORITY_KEYS_DESC,
+                order = 3.5,
+                width = "full",
+            }),
             list = Setting({
                 type = "toggle",
                 name = L.PRIORITY_LIST,

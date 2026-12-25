@@ -518,3 +518,5 @@ L.PRIORITY_HIDE = "Ocultar sus propios iconos"
 L.PRIORITY_HIDE_DESC =
     "Sus iconos se ven entonces solo aquí. Vuelven cuando eliges otro o desactivas esto. El brillo en tus botones de acción se queda."
 L.PRIORITY_BLIZZARD = "La ayuda del propio juego"
+L.PRIORITY_KEYS = "Mostrar la tecla"
+L.PRIORITY_KEYS_DESC = "La tecla que lo lanza, en el icono grande: de tus barras de acción, también si el hechizo está en una macro."

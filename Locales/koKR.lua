@@ -517,3 +517,5 @@ L.PRIORITY_HIDE = "해당 애드온의 아이콘 숨기기"
 L.PRIORITY_HIDE_DESC =
     "아이콘이 여기에만 표시됩니다. 다른 것을 선택하거나 이 설정을 끄면 다시 나타납니다. 행동 단축버튼의 반짝임은 그대로입니다."
 L.PRIORITY_BLIZZARD = "게임 자체 도우미"
+L.PRIORITY_KEYS = "단축키 표시"
+L.PRIORITY_KEYS_DESC = "큰 아이콘에 해당 주문의 단축키를 표시합니다. 행동 단축바에서 읽으며, 주문이 매크로에 있어도 됩니다."
