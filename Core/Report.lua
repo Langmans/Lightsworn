@@ -96,3 +96,43 @@ function Addon:Report(channel, silentOnly)
     end
     if empty then self:Print(L.NOTHING_TO_REPORT) end
 end
+
+---Says only to you who misses what: a line per paladin with what they still have to give, then the players
+---whose buffs the game hides.
+function Addon:PrintMissing()
+    local expected, found = false, false
+    ---@type string[]
+    local hidden = {}
+    ---@type table<string, table<string, string>>
+    local due = {}
+    for _, member in ipairs(self.members) do
+        local unread = false
+        for _, key in ipairs(self.BLESSING_ORDER) do
+            local giver = self.Giver(member, key)
+            local state = self.MemberStatus(member, key, giver)
+            expected = expected or giver ~= nil
+            unread = unread or state == self.status.unknown
+            if giver and state == self.status.missing then
+                due[giver] = due[giver] or {}
+                due[giver][member.name] = key
+                found = true
+            end
+        end
+        if unread then hidden[#hidden + 1] = self.ShortName(member.name) end
+    end
+    if not expected then
+        self:Print(L.NOTHING_TO_REPORT)
+        return
+    end
+    if found then self:Print(L.MISSING_TITLE) end
+    for _, name in ipairs(self.plan:Names()) do
+        for _, line in ipairs(due[name] and self:PartLines({ assign = {}, overrides = due[name] }, name .. ": ") or {}) do
+            self:Print(line)
+        end
+    end
+    if #hidden > 0 then
+        self:Print(L.MISSING_HIDDEN:format(table.concat(hidden, ", ")))
+    elseif not found then
+        self:Print(L.MISSING_NONE)
+    end
+end

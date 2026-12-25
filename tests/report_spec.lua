@@ -39,7 +39,10 @@ describe("the assignments to the chat", function()
 
     it("go to the party, a line per paladin who gives something", function()
         start()
-        assert.are.same({ "Party: everyone", "Party: only those without an addon" }, menu())
+        assert.are.same(
+            { "Party: everyone", "Party: only those without an addon", "Only you see it: who misses what" },
+            menu()
+        )
         client:pick("Party: everyone")
         assert.are.same({}, client.said)
         assert.is_true(client:printedContains("nothing to report"))
@@ -74,12 +77,47 @@ describe("the assignments to the chat", function()
             "Raid: only those without an addon",
             "Raid Warning: everyone",
             "Raid Warning: only those without an addon",
+            "Only you see it: who misses what",
         }, menu())
         client:pick("Raid Warning: everyone")
         assert.are.equal("RAID_WARNING", client.said[1][2])
         client.units.player.leader = false
-        assert.are.equal(2, #menu())
+        assert.are.equal(3, #menu())
         client.instanceGroup = true
         assert.are.equal("Instance: everyone", menu()[1])
+    end)
+
+    it("say only to you who misses what, by who gives it", function()
+        start()
+        Addon:ClearAll()
+        client:slash("missing")
+        assert.is_true(client:printedContains("nothing to report"))
+        Addon:SetBlessing(BO, "WARRIOR", "might")
+        Addon:SetBlessing("Cy Moe", "WARRIOR", "kings")
+        Addon:SetBlessing("Cy Moe", "PALADIN", "kings")
+        Addon:SetOverride(BO, Addon.memberByName["Cy Moe"], "wisdom")
+        client:buff("party3", 20217, 300):buff("party1", 20217, 300):buff("player", 20217, 300):advance(0.5)
+        menu()
+        client.printed = {}
+        client:pick("Only you see it: who misses what")
+        assert.are.equal(3, #client.printed)
+        assert.is_true(client:printedContains("Still missing"))
+        assert.is_true(client:printedContains("Bo Lee: Might to Wyn; Wisdom to Cy"))
+        assert.is_true(client:printedContains("Cy Moe: Kings to Cy"))
+        assert.are.same({}, client.said, "nobody else hears it")
+    end)
+
+    it("say so when nobody misses anything, and whose buffs can't be read", function()
+        start()
+        Addon:ClearAll()
+        Addon:SetBlessing(BO, "WARRIOR", "might")
+        client:buff("party3", 19740, 300):advance(0.5)
+        client:slash("missing")
+        assert.is_true(client:printedContains("Nobody misses a blessing"))
+        client.printed = {}
+        Addon.buffs.Wyn = nil
+        client:slash("missing")
+        assert.is_false(client:printedContains("Nobody misses a blessing"))
+        assert.is_true(client:printedContains("can't be read now: Wyn"))
     end)
 end)

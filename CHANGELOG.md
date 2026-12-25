@@ -19,6 +19,7 @@
   other paladin gives.
 - Options for what Auto-assign hands out: a class's first blessing, the first aura, and blessings it never gives.
 - Click a player's name in the window to choose the blessing they always get, in later groups too.
+- `/lsw missing`, or the last entry under To chat, tells only you who misses which blessing and who gives it.
 - The guide tells of a player's own wish, undo, sharing setups, a class's never and the datatext. On Classic Era it says
   after what they are that blessings for single players are off.
 - Blessings Auto-assign never gives can be set per class too.

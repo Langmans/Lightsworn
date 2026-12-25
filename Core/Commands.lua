@@ -38,6 +38,13 @@ local commands = {
         end,
     },
     {
+        word = "missing",
+        help = L.HELP_MISSING,
+        run = function()
+            Addon:PrintMissing()
+        end,
+    },
+    {
         word = "load",
         usage = L.HELP_NAME,
         help = L.HELP_LOAD,

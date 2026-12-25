@@ -165,6 +165,7 @@
 ---@field PartLines fun(self: Addon, part: AddonPart, start: string): string[]
 ---@field Say fun(self: Addon, line: string, channel: string, target: string?)
 ---@field Report fun(self: Addon, channel: string, silentOnly: boolean)
+---@field PrintMissing fun(self: Addon)
 ---@field News fun(self: Addon, name: string): string[]?
 ---@field HasNews fun(self: Addon): boolean
 ---@field WhisperNews fun(self: Addon)
