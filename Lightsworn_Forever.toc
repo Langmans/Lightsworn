@@ -13,6 +13,8 @@
 
 embeds.xml
 Libs\LibSpecialization\LibSpecialization.lua
+Libs\LibAnimate\LibAnimate.lua
+Libs\LibAnimate\Animations.lua
 Locales\enUS.lua
 Locales\deDE.lua
 Locales\esES.lua

@@ -809,11 +809,11 @@ local function ModulePage(module, order)
             return Off() or Hidden ~= nil and Hidden()
         end
     end
-    args.about = { type = "description", name = module.description, order = -2 }
+    args.about = { type = "description", name = module.description, order = 0 }
     args.enabled = {
         type = "toggle",
         name = L.MODULE_ON,
-        order = -1,
+        order = 0.5,
         width = "full",
         -- In a fight the game lets nothing be set up.
         disabled = InCombatLockdown,

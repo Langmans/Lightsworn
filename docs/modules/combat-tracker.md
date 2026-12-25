@@ -3,7 +3,32 @@
 For paladins on Forever. Arcs left and right of your character, each on a dark band, run out with the time of
 a buff; the pieces along the rim count its stacks. The spell's icon and the time in numbers are at the lower end.
 
+Thirty seconds of a fight per build, in the bold crescents:
+
+<details name="build" open>
+<summary>Retribution</summary>
+
 ![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance goes from yellow to purple in five](../../media/tracker/retribution.svg)
+
+</details>
+<details name="build">
+<summary>Protection</summary>
+
+![Protection in a fight, as a loop: the seal of Righteousness and Holy Strike on the left; on the right Holy Shield loses its four charges and Redoubt its five as you block, and Reckoning gathers four stacks in a ring below](../../media/tracker/protection.svg)
+
+</details>
+<details name="build">
+<summary>Holy</summary>
+
+![Holy in a fight, as a loop: the seal of Wisdom and the Judgement on the left, Infusion of Light on the right each time a heal crits, until the next heal uses it, and Divine Favor in a ring below](../../media/tracker/holy.svg)
+
+</details>
+<details name="build">
+<summary>Shockadin</summary>
+
+![A Shockadin in a fight, as a loop: the seal of Righteousness and Infusion of Light on the left; on the right Vengeance, which changes colour with each of its five stacks, and the Judgement inside it; Divine Favor in a ring below](../../media/tracker/shockadin.svg)
+
+</details>
 
 - **It follows your talents.** Your seal is on the left, in a colour per seal, and the rest falls into place:
 
@@ -22,40 +47,37 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
 - **Or any bar texture of SharedMedia,** cut to the shape of the arc and in the colour of the buff, once one of your
   addons brings that library (ElvUI and Details do). A texture pack is a small addon that registers its own:
   `LibStub("LibSharedMedia-3.0"):Register("statusbar", "My texture", [[Interface\AddOns\MyPack\MyTexture]])`.
-- **Four looks:** calm, with thin crescents and small icons; bold crescents; bold bands with square ends; or upright
-  bars. The dark
-  background fades away inwards or is even, as dark as you like.
+- **Four looks:** see [the four looks](#the-four-looks). The dark background fades away inwards or is even, as dark as you
+  like.
 - **Stacks your way:** pieces along the border while the fill is the time, pieces on top of the fill, or the other way
   round: the fill is the stacks and the border the time. In the texture of the buff: an Echo has that of its seal. The
   stacks you do not have yet can be shown in grey.
 - **Sounds.** In a fight you hear when your seal is about to run out, as many seconds before as you set, and when it
   has. For the other buffs there can be one when it comes, stacks or goes; those are off at first. Five sounds come
   with the addon, and it takes any your addons share through SharedMedia.
+- **A buff comes in with an animation,** one of the 46 of
+  [LibAnimate](https://www.curseforge.com/wow/addons/libanimate): fading and growing at first, or bouncing, sliding,
+  a heartbeat, or at once. As long as you like, and one bar can have another one.
+- **A light runs over the piece of a new stack,** of Vengeance, Reckoning, Redoubt, Holy Shield and the Echo.
 - **A swing timer,** when you switch it on: a line along the border of your seal, empty when your weapon hits again.
-- **One bar different:** give a single buff its own look, fill, texture, place for its stacks or sounds.
+- **One bar different:** give a single buff its own look, fill, texture, place for its stacks, animation or sounds.
 - **Vengeance and Reckoning change colour with every stack,** and so does each piece of their rim, in colours you can set.
 - **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.
-- **With ElvUI's look on** the time has ElvUI's font, the icons its border and crop, and the bands its backdrop colour.
+- **With ElvUI's look on** the time has ElvUI's font, colours and decimals, the icons its border and crop, and the bands its backdrop colour.
 - **Preview** shows an example of everything while you set the place, the scale, the background and how an arc
   runs out: straight down or along the circle.
 - **ElvUI's aura bars** of your own unit frame can leave out what the tracker shows, with every rank, and follow your
   talents in that. The filter lists you have stay as they are; switched off, the bars get theirs back. Per ElvUI profile.
 
-## The other builds
+## The four looks
 
-In the bold crescents, thirty seconds of a fight each.
+The same buffs in each, with the end of an arc enlarged:
 
-**Protection**
+![The four looks with the same buffs, each with the end of an arc enlarged: calm is thin with small icons, crescents are bold and run to a point, bands are bold and end square, bars stand upright and are all as high](../../media/tracker/looks.svg)
 
-![Protection in a fight, as a loop: the seal of Righteousness and Holy Strike on the left; on the right Holy Shield loses its four charges and Redoubt its five as you block, and Reckoning gathers four stacks in a ring below](../../media/tracker/protection.svg)
+## Options
 
-**Holy**
-
-![Holy in a fight, as a loop: the seal of Wisdom and the Judgement on the left, Infusion of Light on the right each time a heal crits, until the next heal uses it, and Divine Favor in a ring below](../../media/tracker/holy.svg)
-
-**Shockadin**
-
-![A Shockadin in a fight, as a loop: the seal of Righteousness and Infusion of Light on the left; on the right Vengeance, which changes colour with each of its five stacks, and the Judgement inside it; Divine Favor in a ring below](../../media/tracker/shockadin.svg)
+![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Look; How the arcs run out; What the arcs are filled with; Time in numbers; Stacks; Show empty stacks; Swing timer; When a buff comes; Seconds it takes; and more](../../media/options/combat-tracker.svg)
 
 ## The textures
 

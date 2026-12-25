@@ -40,7 +40,9 @@ const round = (inner, outer, span) => ({
     },
 });
 const flat = (inner, outer, span) => round(at(inner), at(outer), span);
-const crescent = (inner, outer, tip, reach) => round(through(inner, tip, reach), through(outer, tip, reach), tip);
+// `blunt`: how thick its points stay.
+const crescent = (inner, outer, tip, reach, blunt = 0) =>
+    round(through(inner, tip, reach), through(outer, tip, reach + blunt), tip);
 /** An upright bar, as high as an arc. */
 const bar = (inner, outer, span) => ({
     span,
@@ -48,14 +50,15 @@ const bar = (inner, outer, span) => ({
     find: (x, y) => ({ along: (y / BAR_HALF) * SPAN, across: x, inner, outer }),
 });
 
-// By look, which is also what the art's name ends in. Calm and crescent run to a point, a band is cut off square,
+// By look, which is also what the art's name ends in. Calm and crescent run to a point, but for the rim, whose first
+// and last piece would be too thin to see; a band is cut off square,
 // a bar is upright. `over`: the pieces for the stacks when they lie on the fill; `back`: the dark edge round those.
 export const ARCS = {
     calm: {
         fill: crescent(0.905, 1, SPAN, 1),
         band: crescent(0.89, 1.015, SPAN + 1.5, 1.003),
-        wideBand: crescent(0.89, 1.07, SPAN + 1.5, 1.003),
-        rim: crescent(1.025, 1.057, SPAN + 0.5, 1.003),
+        wideBand: crescent(0.89, 1.085, SPAN + 1.5, 1.003, 0.06),
+        rim: crescent(1.025, 1.07, SPAN + 0.5, 1.018, 0.03),
         over: crescent(0.94, 0.968, SPAN, 1),
         back: crescent(0.93, 0.978, SPAN, 1),
         cut: 0.954,
@@ -64,8 +67,8 @@ export const ARCS = {
     crescent: {
         fill: crescent(0.84, 1, SPAN, 1),
         band: crescent(0.815, 1.025, SPAN + 4, 1.01),
-        wideBand: crescent(0.815, 1.145, SPAN + 4, 1.01),
-        rim: crescent(1.045, 1.12, SPAN + 1, 1.01),
+        wideBand: crescent(0.815, 1.145, SPAN + 4, 1.01, 0.09),
+        rim: crescent(1.045, 1.12, SPAN + 1, 1.025, 0.05),
         over: crescent(0.9, 0.945, SPAN, 1),
         back: crescent(0.888, 0.957, SPAN, 1),
         cut: 0.925,

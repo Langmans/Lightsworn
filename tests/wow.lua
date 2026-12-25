@@ -150,6 +150,7 @@ end
 ---@field inspector boolean? another addon brought LibClassicInspector (Era)
 ---@field elvui boolean? ElvUI is loaded
 ---@field windtools boolean? with ElvUI, its plugin WindTools is loaded
+---@field elvuiNoCooldowns boolean? with ElvUI, its countdowns are switched off
 ---@field ellesmere boolean? EllesmereUI is loaded
 ---@field known number[]? the spell IDs the player knows
 ---@field traits number[]? the spell IDs of the player's talents on Forever
@@ -721,7 +722,7 @@ function NewClient(opts)
         LuaCurveType = { Linear = 0, Step = 1 },
         UnitAuraSoundTrigger = { Added = 0, ApplicationsIncreased = 1, Removed = 2 },
         StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 },
-        StatusBarInterpolation = { Immediate = 0 },
+        StatusBarInterpolation = { Immediate = 0, ExponentialEaseOut = 1 },
         PlayerSwingType = { MainHand = 0, OffHand = 1, Ranged = 2 },
     }
     C_DurationUtil = {
@@ -1082,11 +1083,42 @@ function NewClient(opts)
     function Region:CreateFontString()
         return newRegion({ parent = self, kind = "FontString" })
     end
+    -- client.animated: how many animations were started by the addon.
+    client.animated = 0
     function Region:CreateAnimationGroup()
-        return newRegion()
+        return newRegion({ parent = self, kind = "AnimationGroup", animations = {} })
     end
-    function Region:CreateAnimation()
-        return newRegion()
+    function Region:CreateAnimation(type)
+        local animation = newRegion({ type = type })
+        table.insert(self.animations, animation)
+        return animation
+    end
+    function Region:SetOrigin(...)
+        self.origin = { ... }
+    end
+    function Region:SetOffset(...)
+        self.offset = { ... }
+    end
+    function Region:SetScaleFrom(...)
+        self.scaleFrom = { ... }
+    end
+    function Region:SetScaleTo(...)
+        self.scaleTo = { ... }
+    end
+    function Region:SetFromAlpha(alpha)
+        self.fromAlpha = alpha
+    end
+    function Region:SetToAlpha(alpha)
+        self.toAlpha = alpha
+    end
+    function Region:SetDuration(seconds)
+        self.duration = seconds
+    end
+    function Region:SetSmoothing(smoothing)
+        self.smoothing = smoothing
+    end
+    function Region:Play()
+        client.animated = client.animated + 1
     end
     -- A button's textures and label, made on first ask, as AceGUI's widgets style them.
     for _, getter in ipairs({
@@ -1405,6 +1437,13 @@ function NewClient(opts)
                     end,
                 },
                 CreatedMovers = client.elvMovers,
+                -- Its countdowns: a formatter for each cooldown it was told of, by the group of settings.
+                -- opts.elvuiNoCooldowns: switched off, and then it keeps none.
+                RegisteredCooldowns = {},
+                RegisterCooldown = function(self, cooldown, which)
+                    if opts.elvuiNoCooldowns then return end
+                    self.RegisteredCooldowns[cooldown] = { formatters = { text = { which = which } } }
+                end,
                 CreateMover = function(_, parent, name, text, _, _, postdrag)
                     local mover = CreateFrame("Frame")
                     mover:Hide()

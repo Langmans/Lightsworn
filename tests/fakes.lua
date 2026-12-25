@@ -28,6 +28,7 @@ local DRAWN = {
     SetDurationText = "FontString",
     SetDurationBar = "StatusBar",
     SetApplicationBar = "StatusBar",
+    AddAuraAssignedAnimation = "AnimationGroup",
 }
 
 ---Forever's aura containers (CustomAuraContainerTemplate): client.containers lists them, each with its

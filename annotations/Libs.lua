@@ -19,6 +19,24 @@
 ---@field RegisterCallback fun(owner: table, event: "TALENTS_READY", callback: fun())
 ---@field GetSpecialization fun(self: AddonLibClassicInspector, unit: string): (tree: number?, points: number)
 
+---@class AddonLibAnimateKeyframe
+---@field progress number from 0 to 1
+---@field translateX? number a share of the distance
+---@field translateY? number
+---@field scale? number
+---@field alpha? number
+---@field easing? string|number[] a name, or the two points of a bezier curve
+
+---@class AddonLibAnimateAnimation
+---@field defaultDistance? number
+---@field keyframes AddonLibAnimateKeyframe[]
+
+---LibAnimate, as far as its animations are read.
+---@class AddonLibAnimate
+---@field GetEntranceAnimations fun(self: AddonLibAnimate): string[]
+---@field GetAttentionAnimations fun(self: AddonLibAnimate): string[]
+---@field GetAnimationInfo fun(self: AddonLibAnimate, name: string): AddonLibAnimateAnimation?
+
 ---LibSharedMedia-3.0, which other addons bring: the textures and sounds they share.
 ---@class AddonLibSharedMedia
 ---@field Fetch fun(self: AddonLibSharedMedia, kind: "statusbar"|"sound", name: string, noDefault: boolean): string? its path
@@ -44,12 +62,17 @@
 ---@field media { bordercolor: number[], rgbvaluecolor: number[], backdropfadecolor: number[] }
 ---@field Media { Textures: { PlusButton: string, MinusButton: string } }
 ---@field GetModule fun(self: ElvUIEngine, name: string): ElvUISkins|ElvUIUnitFrames
+---@field RegisterCooldown? fun(self: ElvUIEngine, cooldown: Cooldown, which: string)
+---@field RegisteredCooldowns table<Cooldown, ElvUICooldown>
 ---How many filter groups an aura bar has; nil on a client whose ElvUI filters another way (Era).
 ---@field filterMax? number
 ---@field data { GetCurrentProfile: fun(self: table): string }
 ---@field public private { unitframe: { enable: boolean } }
 ---@field db { unitframe: { units: table<string, { aurabar: { friendlyFilter: { filterLists: table<string, ElvUIFilterGroup> } } }> } }
 ---@field global { unitframe: { aurafilters: table<string, ElvUIFilter> } }
+
+---@class ElvUICooldown
+---@field formatters? { text: NumericRuleFormatter }
 
 ---@class ElvUIFilterGroup
 ---@field enable boolean

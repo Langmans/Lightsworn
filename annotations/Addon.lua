@@ -471,6 +471,7 @@
 ---@field Dark fun(): number[]
 ---@field Border fun(frame: Frame, gold: boolean)
 ---@field Text fun(frame: Frame, size: number?): FontString
+---@field TimeFormatter fun(): NumericRuleFormatter?
 ---@field Crop fun(icon: Texture)
 ---@field CropTo fun(icon: Texture, width: number, height: number)
 ---@field Icon fun(frame: Frame, size: number): Texture
@@ -913,6 +914,9 @@
 ---@field looks table<string, string> the shape of it all: looks.calm is "calm"
 ---@field STACK_ORDER string[]
 ---@field stacks table<string, string> where the stacks are: stacks.rim is "rim"
+---@field NO_ANIMATION string
+---@field AppearNames fun(self: AddonCombatTracker): table<string, string> animation -> its name in the options
+---@field Animation fun(self: AddonCombatTracker, frame: Frame, name: string, seconds: number, x: number, y: number): AnimationGroup?
 ---@field BACK_ORDER string[]
 ---@field backs table<string, string> how the dark background is: backs.faded is "faded"
 ---@field PLACE_ORDER string[]
@@ -958,6 +962,9 @@
 ---@field look string a looks value
 ---@field back string a backs value
 ---@field stacks string a stacks value
+---@field appear string an animation of LibAnimate, or NO_ANIMATION
+---@field appearTime number
+---@field flash boolean a light over the piece of a new stack
 ---@field time boolean the time in numbers
 ---@field empty boolean the stacks you do not have, in grey
 ---@field swing boolean the swing timer along the seal's border
@@ -1015,6 +1022,8 @@
 ---@field side? number -1 left of the character, 1 right
 ---@field radius number
 ---@field buff AddonTrackerBuff
+---@field x number how far its own middle is from that of the whole tracker
+---@field y number
 
 ---@class AddonTrackerBuild: Frame
 ---@field signature string what it was drawn from
@@ -1034,9 +1043,10 @@
 ---@class AddonAuraButton: Frame
 ---@field spell? number whose icon a frame of the preview shows
 ---@field SetIcon fun(self: AddonAuraButton, icon: Texture)
----@field SetDurationText fun(self: AddonAuraButton, text: FontString)
+---@field SetDurationText fun(self: AddonAuraButton, text: FontString, options: { textFormatter: NumericRuleFormatter }?)
 ---@field SetDurationBar fun(self: AddonAuraButton, bar: StatusBar, options: { direction: number })
----@field SetApplicationBar fun(self: AddonAuraButton, bar: StatusBar, options: { minApplications: number, maxApplications: number })
+---@field SetApplicationBar fun(self: AddonAuraButton, bar: StatusBar, options: { minApplications: number, maxApplications: number, interpolation: Enum.StatusBarInterpolation? })
+---@field AddAuraAssignedAnimation fun(self: AddonAuraButton, group: AnimationGroup) plays each time the slot gets a buff
 
 ---@class AddonDB: AceDBObject-3.0
 ---@field profile AddonProfile

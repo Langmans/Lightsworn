@@ -13,6 +13,8 @@ local function Locked()
     return InCombatLockdown() or not M:IsEnabled()
 end
 
+local AS_ALL = "" -- in the dropdowns of one bar: no value of its own
+
 ---What a buff, a variant or a colour is called, its icon first. "vengeance3" is Vengeance, 3.
 ---@param key string
 ---@return string
@@ -67,6 +69,34 @@ local function MediaNames()
     return names
 end
 
+---The dropdown of how a buff comes in, with "at once" on top.
+---@param order number
+---@param own boolean? for one bar: also "as the others"
+---@return table
+local function AppearOption(order, own)
+    local values = M:AppearNames()
+    ---@type string[]
+    local sorting = {}
+    for name in pairs(values) do
+        sorting[#sorting + 1] = name
+    end
+    table.sort(sorting)
+    table.insert(sorting, 1, M.NO_ANIMATION)
+    values[M.NO_ANIMATION] = L.TRACKER_APPEAR_NONE
+    if own then
+        table.insert(sorting, 1, AS_ALL)
+        values[AS_ALL] = L.TRACKER_OWN_NONE
+    end
+    return {
+        type = "select",
+        name = L.TRACKER_APPEAR,
+        desc = L.TRACKER_APPEAR_DESC,
+        order = order,
+        values = values,
+        sorting = sorting,
+    }
+end
+
 ---Leaves the bar textures of LibSharedMedia out of a dropdown of fills while no addon brings that library.
 ---@param option table
 ---@return table
@@ -110,8 +140,6 @@ local function MediaOption()
         values = MediaNames,
     })
 end
-
-local AS_ALL = "" -- in the dropdowns of one bar: no value of its own
 
 ---The buff whose own settings are shown.
 ---@return AddonTrackerBuff?
@@ -271,6 +299,7 @@ local function OwnOptions()
             end
         ),
     }
+    args.appear = Own(AppearOption(5.5, true))
     for index, setting in ipairs(M.SOUND_ORDER) do
         args[setting] = SoundOption(setting, 5 + index, true)
     end
@@ -432,6 +461,9 @@ function M:GetOptions()
                 order = 3.5,
             })),
             media = MediaOption(),
+            appear = Setting(AppearOption(4.7)),
+            appearTime = Slider(L.TRACKER_APPEAR_TIME, 4.75, 0.1, 1.5, 0.05),
+            flash = Setting({ type = "toggle", name = L.TRACKER_FLASH, desc = L.TRACKER_FLASH_DESC, order = 4.8 }),
             time = Setting({ type = "toggle", name = L.TRACKER_TIME, desc = L.TRACKER_TIME_DESC, order = 4 }),
             empty = Setting({ type = "toggle", name = L.TRACKER_EMPTY, desc = L.TRACKER_EMPTY_DESC, order = 4.5 }),
             swing = Setting({ type = "toggle", name = L.TRACKER_SWING, desc = L.TRACKER_SWING_DESC, order = 4.6 }),

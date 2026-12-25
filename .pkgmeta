@@ -106,6 +106,10 @@ externals:
     url: https://github.com/BigWigsMods/LibSpecialization.git
     commit: cb0fbc331b2ad63bc117228ac522ec984f9db0e1
     path: LibSpecialization
+  # Forever only: the animations a buff comes in with in the Combat Tracker.
+  Libs/LibAnimate:
+    url: https://github.com/Xerrion/LibAnimate.git
+    tag: 3.6.2
 
 # Release notes come from this file instead of the commit log.
 manual-changelog:

@@ -82,6 +82,8 @@ local ICON_RADIUS = 0.935 -- in R: the middle of the fill
 local BAR_RADIUS = 150 -- upright bars are all as high as the outer arcs
 local LEVELS = 4 -- frame levels a count needs for itself
 
+local FLASH = 0.5 -- how high the light over a new stack is, in R
+
 local EXAMPLE_LEFT, EXAMPLE_TIME = 0.65, "12" -- in the preview
 
 ---@param shape AddonTrackerShape
@@ -406,7 +408,18 @@ local function IconAndTime(button, shape, buff)
     if buff.timeless or not M.db.profile.time then return end
     local text = Skin.Text(button, look.time)
     text:SetPoint("TOP", below, "BOTTOM", 0, -2)
-    button:SetDurationText(text)
+    local formatter = Skin.TimeFormatter()
+    button:SetDurationText(text, formatter and { textFormatter = formatter })
+end
+
+---Has all that a slot draws come in with an animation. The game plays it whenever the slot gets a buff.
+---@param button AddonAuraButton
+---@param shape AddonTrackerShape
+---@param buff AddonTrackerBuff
+local function Appear(button, shape, buff)
+    -- Arcs grow from the character, a ring from its own middle.
+    local group = M:Animation(button, M:Of(buff, "appear"), M.db.profile.appearTime, shape.x, shape.y)
+    if group then button:AddAuraAssignedAnimation(group) end
 end
 
 ---A line along the border that runs out.
@@ -483,8 +496,55 @@ local function Stack(button, parent, shape, buff, key, count, max)
     Piece(parent, shape, part, count, max, "OVERLAY", color, painted)
 end
 
+---A light that runs over the piece of a stack when the count gets there: a bright copy of it, of which a strip
+---shows on top of a bar the game lets glide to the count. The strip rests below or above the piece. The piece itself
+---does not hang in that bar, which is there one stack too early.
+---@param button AddonAuraButton
+---@param shape AddonTrackerShape
+---@param buff AddonTrackerBuff
+---@param count number
+---@param max number
+local function Flash(button, shape, buff, count, max)
+    local bar = CreateFrame("StatusBar", nil, button)
+    -- Above the pieces that lie over the fill too.
+    bar:SetFrameLevel(button:GetFrameLevel() + (max - count + 1) * LEVELS + LEVELS - 1)
+    local part = PARTS[M:Of(buff, "stacks")] --[[@as string]]
+    local light = Piece(bar, shape, part, count, max, "OVERLAY", LIT)
+    light:SetBlendMode("ADD")
+    local height = FLASH * shape.radius
+    bar:SetPoint("TOPLEFT", light, "TOPLEFT")
+    bar:SetPoint("BOTTOMRIGHT", light, "BOTTOMRIGHT", 0, -height)
+    bar:SetOrientation("VERTICAL")
+    bar:SetStatusBarTexture(WHITE)
+    bar:SetStatusBarColor(1, 1, 1, 0)
+    local strip = bar:CreateMaskTexture()
+    strip:SetTexture(WHITE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    strip:SetSize(light:GetWidth(), height)
+    strip:SetPoint("BOTTOM", bar:GetStatusBarTexture(), "TOP")
+    light:AddMaskTexture(strip)
+    button:SetApplicationBar(bar, {
+        minApplications = count - 1,
+        maxApplications = count,
+        interpolation = Enum.StatusBarInterpolation.ExponentialEaseOut,
+    })
+end
+
+---What all variants of a buff have in common, as one: for a slot that is the same for each.
+---@param buff AddonTrackerBuff
+---@return AddonTrackerVariant
+local function AnyVariant(buff)
+    local spells = {}
+    for _, variant in ipairs(buff.variants) do
+        for _, id in ipairs(variant.spells) do
+            spells[#spells + 1] = id
+        end
+    end
+    return { key = "flash", spells = spells }
+end
+
 ---The slots of one buff, one per count of each variant: the first with the icon, the time and the arc, the
----others with a piece for the count, and an arc of their own when each count has its colour.
+---others with a piece for the count, and an arc of their own when each count has its colour. Then one per count
+---for the light over a new stack; the first stack comes in with the buff.
 ---@param shape AddonTrackerShape
 ---@param buff AddonTrackerBuff
 ---@param AddSlot fun(variant: AddonTrackerVariant, count: number, draw: fun(button: AddonAuraButton))
@@ -509,8 +569,17 @@ local function BuffSlots(shape, buff, AddSlot)
                     IconAndTime(button, shape, buff)
                 end
                 if buff.max then Stack(button, parent, shape, buff, key, count, buff.max) end
+                Appear(button, shape, buff)
             end)
         end
+    end
+    local max = buff.max
+    if not max or not M.db.profile.flash then return end
+    local any = AnyVariant(buff)
+    for count = 2, max do
+        AddSlot(any, count, function(button)
+            Flash(button, shape, buff, count, max)
+        end)
     end
 end
 
@@ -535,6 +604,8 @@ local function Shapes(parent)
             side = arc and arc.side,
             radius = arc and arc.radius or RING_RADIUS,
             buff = buff,
+            x = 0,
+            y = 0,
         }
         if arc then
             frame:SetSize(1, 1)
@@ -545,7 +616,8 @@ local function Shapes(parent)
         else
             ring = ring + 1
             frame:ClearAllPoints()
-            frame:SetPoint("CENTER", parent, "CENTER", (ring - (rings + 1) / 2) * RING_STEP, RING_Y)
+            shape.x, shape.y = (ring - (rings + 1) / 2) * RING_STEP, RING_Y
+            frame:SetPoint("CENTER", parent, "CENTER", shape.x, shape.y)
             frame:SetSize(2 * RING_BOX * RING_RADIUS, 2 * RING_BOX * RING_RADIUS)
         end
         local faded = M.db.profile.back == M.backs.faded
@@ -644,8 +716,20 @@ function Example:SetIcon(icon)
     icon:SetTexture(C_Spell.GetSpellTexture(self.spell))
 end
 
--- The count is as high as it goes.
-function Example:SetApplicationBar() end
+-- The count is as high as it goes. A bar that glides shows it once.
+---@param bar StatusBar
+---@param how table
+function Example:SetApplicationBar(bar, how)
+    if not how.interpolation then return end
+    bar:SetMinMaxValues(how.minApplications, how.maxApplications)
+    bar:SetValue(how.minApplications)
+    bar:SetValue(how.maxApplications, how.interpolation)
+end
+
+---@param group AnimationGroup
+function Example:AddAuraAssignedAnimation(group)
+    group:Play()
+end
 
 ---The preview: the same slots on frames of the addon's own, of each buff the first variant.
 ---@param build AddonTrackerBuild
@@ -655,7 +739,7 @@ local function DrawExample(build)
     for index, placed in ipairs(M.layout) do
         local first = placed.buff.variants[1]
         BuffSlots(shapes[index], placed.buff, function(variant, count, draw)
-            if variant ~= first then return end
+            if variant ~= first and variant.key ~= "flash" then return end
             local button = CreateFrame("Frame", nil, build) --[[@as AddonAuraButton]]
             for name, method in pairs(Example) do
                 button[name] = method
@@ -673,7 +757,14 @@ end
 local function Signature()
     local profile = M.db.profile
     local parts = { profile.style, profile.back }
-    for _, value in ipairs({ profile.time, profile.empty, profile.band, profile.swing }) do
+    for _, value in ipairs({
+        profile.time,
+        profile.empty,
+        profile.band,
+        profile.swing,
+        profile.flash,
+        profile.appearTime,
+    }) do
         parts[#parts + 1] = tostring(value)
     end
     for _, placed in ipairs(M.layout) do
@@ -681,6 +772,7 @@ local function Signature()
         parts[#parts + 1] = buff.key .. "@" .. placed.place
         parts[#parts + 1] = M:Of(buff, "look")
         parts[#parts + 1] = M:Of(buff, "stacks")
+        parts[#parts + 1] = M:Of(buff, "appear")
         parts[#parts + 1] = SharedBar(buff) or M:Of(buff, "fill")
     end
     for _, key in ipairs(M.COLOR_ORDER) do

@@ -161,6 +161,23 @@ function Skin.Text(frame, size)
     return text
 end
 
+-- Never seen: ElvUI keeps the settings of a countdown per cooldown.
+local countdown ---@type Cooldown?
+
+---What writes a time left as ElvUI does under its auras, in its colours and with its decimals. Nil without ElvUI's
+---look or with its countdowns off.
+---@return NumericRuleFormatter?
+function Skin.TimeFormatter()
+    if not E or not E.RegisterCooldown then return end
+    if not countdown then
+        countdown = CreateFrame("Cooldown", nil, UIParent, "CooldownFrameTemplate")
+        countdown:Hide()
+    end
+    if not E.RegisteredCooldowns[countdown] then E:RegisterCooldown(countdown, "auras") end
+    local kept = E.RegisteredCooldowns[countdown]
+    return kept and kept.formatters and kept.formatters.text
+end
+
 ---Cuts an icon's own border off, or as much as ElvUI's "Crop Icons" says.
 ---@param icon Texture
 function Skin.Crop(icon)

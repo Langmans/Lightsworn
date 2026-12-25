@@ -22,5 +22,5 @@
     <Include file="Libs\LibWellFed-1.0\lib.xml"/>
     <Include file="Libs\LibPallyPowerSync-1.0\lib.xml"/>
     <Script file="Libs\LibDurability\LibDurability.lua"/>
-    <!-- LibSpecialization is for Forever only: its .toc names it. -->
+    <!-- LibSpecialization and LibAnimate are for Forever only: its .toc names them. -->
 </Ui>

@@ -274,6 +274,121 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("writes the time as ElvUI does its countdowns, while ElvUI's look and its countdowns are on", function()
+        local function how(opts)
+            return live((login(opts))).player.slots["seal:fury"].given.SetDurationText.how
+        end
+        local given = how({ elvui = true })
+        assert.are.equal("auras", given.textFormatter.which)
+        assert.is_nil(how({ elvui = true, elvuiNoCooldowns = true }))
+        assert.is_nil(how({ elvui = true, saved = { profiles = { Default = { elvui = false } } } }))
+        assert.is_nil(how())
+    end)
+
+    describe("comes in with an animation of LibAnimate", function()
+        ---The steps the game plays on a slot: { type, order, duration, animation }.
+        local function steps(client, key)
+            local group = live(client).player.slots[key].given.AddAuraAssignedAnimation
+            return group and group.region.animations or {}
+        end
+        local function ofType(client, key, type)
+            local found = {}
+            for _, animation in ipairs(steps(client, key)) do
+                if animation.type == type then found[#found + 1] = animation end
+            end
+            return found
+        end
+
+        it("that fades and grows at first, each slot with all it has, a ring from its own middle", function()
+            local client = login({ traits = { UNSEALED, RECKONING, FAVOR } })
+            local grow = ofType(client, "seal:fury", "Scale")
+            assert.are.same({ { 0.3, 0.3 }, { 1, 1 } }, { grow[1].scaleFrom, grow[1].scaleTo })
+            assert.are.same({ "CENTER", 0, 0 }, grow[1].origin)
+            assert.are.equal(0, ofType(client, "seal:fury", "Alpha")[1].fromAlpha)
+            assert.is_truthy(ofType(client, "echo:fury:3", "Scale")[1], "with the pieces it comes with")
+            local ring = ofType(client, "reckoning:reckoning", "Scale")[1].origin
+            local other = ofType(client, "divineFavor:divineFavor", "Scale")[1].origin
+            assert.are.same({ -34, 34 }, { ring[2], other[2] })
+            assert.is_true(ring[3] < -100)
+            assert.are.same({}, client.errors)
+        end)
+
+        it("whose steps end where the buff belongs, in the time you set", function()
+            local client, module = login()
+            set(client, { "appearTime" }, 0.8)
+            local names = options().appear.values
+            assert.are.equal("Bounce in down", names.bounceInDown)
+            assert.is_nil(names.fadeOut)
+            assert.is_truthy(names.heartBeat)
+            for name in pairs(names) do
+                if name ~= module.NO_ANIMATION then
+                    set(client, { "appear" }, name)
+                    local x, y, size, time, alpha = 0, 0, 1, 0, nil
+                    for _, step in ipairs(steps(client, "seal:fury")) do
+                        if step.type == "Translation" then
+                            x, y = x + step.offset[1], y + step.offset[2]
+                        elseif step.type == "Scale" then
+                            size = size * step.scaleTo[1]
+                        else
+                            time, alpha = time + step.duration, step.toAlpha
+                        end
+                    end
+                    for _, off in ipairs({ x, y, size - 1, time - 0.8, alpha - 1 }) do
+                        assert.is_true(math.abs(off) < 0.001, name)
+                    end
+                end
+            end
+            assert.are.same({}, client.errors)
+        end)
+
+        it("eased as near as the game can, and never far away", function()
+            local client = login()
+            local function easing(name)
+                set(client, { "appear" }, name)
+                return steps(client, "seal:fury")[1].smoothing
+            end
+            assert.are.equal("IN_OUT", easing("pulse"))
+            assert.are.equal("OUT", easing("bounceIn"))
+            assert.are.equal("NONE", easing("fadeIn"))
+            set(client, { "appear" }, "bounceInDown")
+            assert.are.same({ 0, 60 }, steps(client, "seal:fury")[1].offset)
+        end)
+
+        it("or not at all, or another one for a bar", function()
+            local client, module = login({ traits = { UNSEALED } })
+            set(client, { "appear" }, module.NO_ANIMATION)
+            assert.are.same({}, steps(client, "seal:fury"))
+            set(client, { "ownBox", "buff" }, "seal")
+            assert.are.equal("", options().ownBox.args.appear.sorting[1])
+            set(client, { "ownBox", "appear" }, "fadeIn")
+            assert.are.equal(1, #steps(client, "seal:fury"))
+            assert.are.same({}, steps(client, "echo:fury"))
+        end)
+    end)
+
+    it("has a light run over the piece of each new stack, from a bar that glides to the count", function()
+        local client = login({ traits = { UNSEALED, VENGEANCE } })
+        local function slots()
+            return live(client).player.slots
+        end
+        local flash = slots()["echo:flash:3"]
+        assert.is_true(flash.spells[1311701] and flash.spells[1328206], "one for all the seals")
+        local bar = flash.given.SetApplicationBar
+        assert.are.same({ minApplications = 2, maxApplications = 3, interpolation = 1 }, bar.how)
+        assert.is_nil(slots()["echo:flash:1"], "the first one comes with the buff")
+        assert.is_nil(slots()["echo:flash:4"])
+        assert.is_nil(slots()["seal:flash:2"])
+        assert.is_truthy(slots()["vengeance:flash:5"])
+        for _, stacks in ipairs({ "over", "fill" }) do
+            set(client, { "stacks" }, stacks)
+            assert.is_truthy(slots()["echo:flash:3"])
+        end
+        set(client, { "flash" }, false)
+        assert.is_nil(slots()["echo:flash:3"])
+        assert.is_truthy(slots()["echo:fury:3"])
+        assert.are.same({}, client.errors)
+    end)
+
     it("has the buff's own texture, greys under a colour per count, or a solid colour", function()
         local client, module = login({ traits = { VENGEANCE, FAVOR } })
         local function painted(from)
@@ -515,6 +630,7 @@ describe("what the game draws", function()
     it("lays the stacks over the fill with a dark edge, above the fill of every count", function()
         local client, module = login({ traits = { VENGEANCE, RECKONING } })
         local drawn = newArt(client)
+        set(client, { "flash" }, false)
         drawn()
         set(client, { "stacks" }, "over")
         local art = drawn()
@@ -540,6 +656,7 @@ describe("what the game draws", function()
     it("turns it round: the stacks are the fill, and the time runs along the border", function()
         local client, module = login({ traits = { UNSEALED, VENGEANCE, RECKONING } })
         local drawn = newArt(client)
+        set(client, { "flash" }, false)
         drawn()
         set(client, { "stacks" }, "fill")
         local art = drawn()
@@ -758,6 +875,7 @@ describe("the preview", function()
         assert.is_true(module.sample.shown)
         assert.is_false(module.build.shown)
         assert.are.equal(containers, #client.containers, "nothing of the game's")
+        assert.is_true(client.animated > 0, "shows how a buff comes in")
         local sample = module.sample
         set(client, { "time" }, false)
         assert.are_not.equal(sample, module.sample)

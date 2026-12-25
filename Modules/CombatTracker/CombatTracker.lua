@@ -34,6 +34,7 @@ M.looks = Addon.SelfKeyed(M.LOOK_ORDER)
 M.STACK_ORDER = { "rim", "over", "fill" }
 M.stacks = Addon.SelfKeyed(M.STACK_ORDER)
 
+M.NO_ANIMATION = "none"
 M.NO_SOUND = "none"
 
 -- The dark background: fading away inwards, or even.
@@ -57,6 +58,9 @@ M.defaults = {
         look = M.looks.calm,
         back = M.backs.faded,
         stacks = M.stacks.rim,
+        appear = "zoomIn", -- how a buff comes in: an animation of LibAnimate, or NO_ANIMATION
+        appearTime = 0.4, -- how many seconds that takes
+        flash = true, -- a light over the piece of a new stack
         time = true,
         empty = false,
         swing = false,
@@ -70,7 +74,7 @@ M.defaults = {
         soundGain = M.NO_SOUND,
         soundStack = M.NO_SOUND,
         soundLost = M.NO_SOUND,
-        own = { ["*"] = {} }, -- buff -> its own look, fill, media, stacks and sounds, in place of those for all
+        own = { ["*"] = {} }, -- buff -> its own look, fill, media, stacks, entrance and sounds, in place of those for all
         colors = {}, -- by colour key, filled by Buffs.lua
     },
     char = { places = {} }, -- buff -> place, filled by Buffs.lua
@@ -89,7 +93,7 @@ end
 
 ---A setting for one buff: its own, or the one for all.
 ---@param buff AddonTrackerBuff
----@param setting string look, fill, media, stacks or one of SOUND_ORDER
+---@param setting string look, fill, media, stacks, appear or one of SOUND_ORDER
 ---@return string
 function M:Of(buff, setting)
     local profile = self.db.profile
