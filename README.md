@@ -72,6 +72,11 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   with just your blessing, and the bar no wider than that needs. The window keeps showing everything.
 - **Flask and food on it:** an option adds two squares after the classes, in the colour of how the group does. The
   mouse on one says who hasn't any, a click tells the group. They show in a raid, or always, as *Flasks and food* says.
+- **A letter to the other paladins:** the option *Whisper what is missing* adds a letter in that last row while other
+  paladins are in the group. It is red while they still have a blessing to give. A click whispers each of them their own
+  part of what is missing: "Might to Warrior" where a greater blessing does it, the player's name for a single one. Who
+  has no addon is told the first time why they get it. The same paladin hears it again after fifteen seconds at the
+  earliest. The mouse on it shows what it will say, and a right-click tells only you.
 - **Yourself:** the bar's first row is the aura assigned to you and Righteous Fury with its time left.
   Red is off: click to cast. Right-click takes Righteous Fury off; it is yellow when it is on while
   you don't tank. It counts as missing only while you tank, always, or never, as the options say. You

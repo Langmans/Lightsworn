@@ -187,6 +187,13 @@ local function BarOptions()
     local show = {
         bar = Choice(Addon.BAR_MODE_ORDER, "BAR_MODE", { name = L.BAR_MODE, order = 1 }),
         barMine = Setting({ type = "toggle", name = L.BAR_MINE, desc = L.BAR_MINE_DESC, order = 2.4, width = "double" }),
+        barLetter = Setting({
+            type = "toggle",
+            name = L.LETTER,
+            desc = L.LETTER_DESC,
+            order = 2.45,
+            width = "double",
+        }),
         barGrow = Choice(
             Addon.GROW_MODE_ORDER,
             "GROW_MODE",

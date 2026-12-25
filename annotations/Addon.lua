@@ -166,6 +166,9 @@
 ---@field Say fun(self: Addon, line: string, channel: string, target: string?)
 ---@field Report fun(self: Addon, channel: string, silentOnly: boolean)
 ---@field PrintMissing fun(self: Addon)
+---@field OthersMissing fun(self: Addon): string, boolean
+---@field RemindOthers fun(self: Addon)
+---@field ShowLetterTooltip fun(self: Addon, owner: Frame)
 ---@field News fun(self: Addon, name: string): string[]?
 ---@field HasNews fun(self: Addon): boolean
 ---@field WhisperNews fun(self: Addon)
@@ -569,6 +572,7 @@
 ---@field blessesStranger? boolean the key blesses somebody outside the group
 ---@field own AddonOwnRow
 ---@field supplies table<string, AddonSquare> flask and food, after the classes
+---@field letter AddonSquare to the other paladins, after those
 ---@field rows AddonRowFrame[]
 ---@field count number rows laid out
 ---@field side? string "TOP" or "BOTTOM": where your own row is, as laid out
@@ -634,6 +638,7 @@
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
 ---@field barMine boolean only your own blessings on the bar
+---@field barLetter boolean the bar has a letter that whispers the other paladins what is missing
 ---@field barStyle string an Addon.barStyles value
 ---@field barAlpha number how solid the translucent background is
 ---@field barGrow string an Addon.growModes value

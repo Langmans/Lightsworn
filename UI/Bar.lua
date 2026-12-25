@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- The bar: your own aura and Righteous Fury, and next to them the matrix as small squares that cast,
 -- whole or only what you give. It grows up or down from your own row, away from the edge it is near.
--- After the classes, if you want, how the group does for flasks and food.
+-- After the classes, if you want, how the group does for flasks and food, and a letter to the other paladins.
 -- Left-click on a square of yours gives the class its blessing, right-click the one player who needs
 -- it most; a key does the most urgent thing. The game allows no change to a casting button in combat,
 -- so then only colours and texts follow.
@@ -264,6 +264,30 @@ local function NewSupplies(bar)
     return squares
 end
 
+---The letter: it whispers the other paladins what they still have to give, or tells only you.
+---@param bar Frame
+---@return AddonSquare
+local function NewLetter(bar)
+    local square ---@type AddonSquare
+    square = NewSquare(bar, function()
+        Addon:ShowLetterTooltip(square.frame)
+    end, true)
+    square.icon:SetTexture(Addon.ICONS.letter)
+    Skin.Border(square.frame, false)
+    square.frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    ---@param _ Frame
+    ---@param button string
+    square.frame:SetScript("OnClick", function(_, button)
+        if button == "RightButton" then
+            Addon:PrintMissing()
+        else
+            Addon:RemindOthers()
+        end
+    end)
+    square.frame:Hide()
+    return square
+end
+
 ---The symbols you carry beside their icon, the number red when it is few; nothing when you use none.
 ---@return string
 local function SymbolText()
@@ -446,6 +470,7 @@ local function Colour(bar)
             Paint(square, gap and gap.status or status.none, true)
         end
     end
+    if bar.letter.frame:IsShown() then Paint(bar.letter, Addon:OthersMissing()) end
     for index = 1, bar.count do
         local row = bar.rows[index]
         -- Gone when the class left during combat.
@@ -508,24 +533,46 @@ local function LayOutSocial(square, width, height)
     Skin.Border(frame, casts)
 end
 
----Puts the squares for flasks and food after the classes, where the settings want them.
+---Whether the letter shows: the settings want it, and there is another paladin to write to.
+---@return boolean
+local function WantsLetter()
+    if not Addon.db.profile.barLetter then return false end
+    for _, name in ipairs(Addon.plan:Names()) do
+        if name ~= Addon.player and Addon.memberByName[name] then return true end
+    end
+    return false
+end
+
+---Puts a square in the row after the classes, or hides it.
+---@param bar AddonBar
+---@param square AddonSquare
+---@param before number how many squares are in that row already
+---@param shown boolean
+---@param width number
+---@param height number
+---@return number squares how many are in it now
+local function PutLast(bar, square, before, shown, width, height)
+    ResizeSquare(square, width, height)
+    square.frame:SetShown(shown)
+    if not shown then return before end
+    square.frame:ClearAllPoints()
+    local x, y = PAD + before * (width + GAP), PAD + (1 + bar.count) * (height + GAP)
+    square.frame:SetPoint(bar.side .. "LEFT", x, bar.side == "BOTTOM" and y or -y)
+    return before + 1
+end
+
+---Puts the squares for flasks and food and the letter after the classes, where the settings want them.
 ---@param bar AddonBar
 ---@param width number
 ---@param height number
----@param inward number
----@return number rows they take
-local function LayOutSupplies(bar, width, height, inward)
-    ---@type boolean
-    local shown = Addon:SuppliesOnBar()
-    for index, key in ipairs(SUPPLIES) do
-        local square = bar.supplies[key]
-        ResizeSquare(square, width, height)
-        square.frame:ClearAllPoints()
-        local x, y = PAD + (index - 1) * (width + GAP), PAD + (1 + bar.count) * (height + GAP)
-        square.frame:SetPoint(bar.side .. "LEFT", x, inward * y)
-        square.frame:SetShown(shown)
+---@return number squares how many show
+local function LayOutLast(bar, width, height)
+    local count = 0
+    local supplies = Addon:SuppliesOnBar() --[[@as boolean]]
+    for _, key in ipairs(SUPPLIES) do
+        count = PutLast(bar, bar.supplies[key], count, supplies, width, height)
     end
-    return shown and 1 or 0
+    return PutLast(bar, bar.letter, count, WantsLetter(), width, height)
 end
 
 ---How wide the bar has to be. What comes and goes in your own row has its room all the time, or the squares
@@ -630,10 +677,11 @@ local function LayOut(bar)
     for index = bar.count + 1, #bar.rows do
         bar.rows[index].frame:Hide()
     end
-    local supplies = LayOutSupplies(bar, width, height, inward)
-    -- The two squares for flasks and food are as wide as a class with one blessing.
-    widest = math.max(widest, supplies)
-    bar.frame:SetSize(WidthFor(bar, widest, width), 2 * PAD - GAP + (1 + bar.count + supplies) * stepY)
+    local last = LayOutLast(bar, width, height)
+    -- Two squares are as wide as a class with one blessing.
+    widest = math.max(widest, last - 1)
+    local lines = 1 + bar.count + (last > 0 and 1 or 0)
+    bar.frame:SetSize(WidthFor(bar, widest, width), 2 * PAD - GAP + lines * stepY)
 
     local spell = urgent and urgent.frame:GetAttribute("spell1") --[[@as string?]]
     -- With nothing for the group, the key blesses who the square for outside the group offers.
@@ -956,6 +1004,7 @@ function Addon:SetupBar()
         bless = bless,
         own = NewOwnRow(frame),
         supplies = NewSupplies(frame),
+        letter = NewLetter(frame),
         rows = {},
         count = 0,
         placed = false,

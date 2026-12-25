@@ -121,3 +121,105 @@ describe("the assignments to the chat", function()
         assert.is_true(client:printedContains("can't be read now: Wyn"))
     end)
 end)
+
+describe("the bar's letter", function()
+    local client, Addon, letter
+
+    before_each(function()
+        client = NewClient():login():slash("bar always")
+        Addon = client.Addon
+        Addon.db.profile.barLetter = true
+        -- Their buffs are kept on them, so each test has its own.
+        client
+            :group({
+                { name = "Bo", surname = "Lee", class = "PALADIN" },
+                { name = "Cy", surname = "Moe", class = "PALADIN" },
+                { name = "Wyn", class = "WARRIOR" },
+                { name = "Wes", class = "WARRIOR" },
+            })
+            :receive("Cy Moe", "SELF 607010nnnnnn@nnnnnnnnn")
+            :advance(16)
+        Addon:ClearAll()
+        Addon:SetBlessing(BO, "WARRIOR", "might")
+        Addon:SetBlessing("Cy Moe", "WARRIOR", "kings")
+        Addon:SetBlessing(client.Addon.player, "WARRIOR", "wisdom")
+        client:buff("party4", 20217, 300):advance(0.5)
+        client.said = {}
+        letter = Addon.bar.letter
+    end)
+
+    it("whispers each paladin what is missing, by class where a greater blessing does it", function()
+        assert.is_true(letter.frame.shown)
+        assert.are.same(Addon.STATUS_COLORS.missing, letter.fill.color)
+        client:run(letter.frame, "OnClick", "LeftButton")
+        assert.are.same({
+            {
+                "[Lightsworn] I don't see PallyPower on you, so you can't see this yourself. Still missing: Might to Warrior",
+                "WHISPER",
+                BO,
+            },
+            { "[Lightsworn] Still missing: Kings to Wyn", "WHISPER", "Cy Moe" },
+        }, client.said, "not to yourself")
+    end)
+
+    it("says it once, and again after a while", function()
+        client:run(letter.frame, "OnClick", "LeftButton")
+        client:run(letter.frame, "OnClick", "LeftButton")
+        assert.are.equal(2, #client.said)
+        assert.is_true(letter.icon.vertexColor[1] < 1, "dark")
+        client:advance(16)
+        assert.are.equal(1, letter.icon.vertexColor[1])
+        client:run(letter.frame, "OnClick", "LeftButton")
+        assert.are.equal(4, #client.said)
+        assert.are.equal("[Lightsworn] Still missing: Might to Warrior", client.said[3][1], "explained once")
+    end)
+
+    it("shows what it will say, and tells only you with the right button", function()
+        client:run(letter.frame, "OnEnter")
+        local text = {}
+        for _, line in ipairs(client.tooltipLines) do
+            text[#text + 1] = line[1]
+        end
+        text = table.concat(text, "|")
+        assert.is_truthy(text:find("Bo Lee: Might to Warrior|Cy Moe: Kings to Wyn", 1, true), text)
+        client.printed = {}
+        client:run(letter.frame, "OnClick", "RightButton")
+        assert.are.same({}, client.said)
+        assert.is_true(client:printedContains("Bo Lee: Might to Warrior"))
+    end)
+
+    it("is green with nothing to say, grey when buffs can't be read, and keeps quiet", function()
+        client:buff("party3", 20217, 300)
+        client:buff("party3", 19740, 300):buff("party4", 19740, 300):advance(0.5)
+        assert.are.same(Addon.STATUS_COLORS.good, letter.fill.color)
+        client:run(letter.frame, "OnEnter")
+        client:run(letter.frame, "OnClick", "LeftButton")
+        assert.are.same({}, client.said)
+        Addon.buffs.Wyn = nil
+        Addon:UpdateBar()
+        assert.are.same(Addon.STATUS_COLORS.unknown, letter.fill.color)
+    end)
+
+    it("skips who is offline, and waits while the chat is closed", function()
+        client.chatLocked = true
+        client:run(letter.frame, "OnClick", "LeftButton")
+        assert.are.same({}, client.said)
+        client.chatLocked = false
+        Addon.memberByName[BO].online = false
+        client:run(letter.frame, "OnClick", "LeftButton")
+        assert.are.equal(1, #client.said)
+        assert.are.equal("Cy Moe", client.said[1][3])
+    end)
+
+    it("shows only where the options want it and there is another paladin", function()
+        local height = Addon.bar.frame.height
+        Addon.db.profile.barLetter = false
+        Addon:ApplySettings()
+        assert.is_false(letter.frame.shown)
+        assert.are.equal(height - 20, Addon.bar.frame.height)
+        Addon.db.profile.barLetter = true
+        client:group({ { name = "Wyn", class = "WARRIOR" } }):advance(1)
+        assert.is_false(letter.frame.shown)
+        assert.are.same({}, client.errors)
+    end)
+end)

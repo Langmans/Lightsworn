@@ -38,6 +38,7 @@ Addon.ICONS = {
     key = "Interface\\Icons\\INV_Misc_Key_03",
     chat = "Interface\\Icons\\INV_Misc_Note_01",
     place = "Interface\\Icons\\INV_Misc_Map_01",
+    letter = "Interface\\Icons\\INV_Letter_15",
 }
 
 local CLASS_ICONS = "Interface\\TargetingFrame\\UI-Classes-Circles"

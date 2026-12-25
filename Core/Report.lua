@@ -8,6 +8,7 @@ local Addon = ns
 local L = Addon.L
 
 local MAX_LENGTH = 255 -- bytes in a chat line
+local REMIND_AGAIN = 15 -- seconds before a paladin is whispered again what is missing
 
 -- The chat lines being made.
 ---@type string[]
@@ -97,37 +98,89 @@ function Addon:Report(channel, silentOnly)
     if empty then self:Print(L.NOTHING_TO_REPORT) end
 end
 
+-- What every paladin still has to give, and whose buffs the game hides. Used again by the next look.
+---@type table<string, AddonPart>
+local due = {}
+---@type string[]
+local hidden = {}
+-- When each paladin was last whispered what is missing.
+---@type table<string, number>
+local reminded = {}
+
+---Names a class in place of its players where two or more miss what the paladin gives that class: one
+---greater blessing does them all. Pets take only the plain one.
+---@param name string the paladin
+---@param part AddonPart
+local function ByClass(name, part)
+    for class, key in pairs(Addon.plan.paladins[name].assign) do
+        local count = 0
+        for _, member in ipairs(Addon.members) do
+            if member.class == class and part.overrides[member.name] == key then count = count + 1 end
+        end
+        if count > 1 and class ~= Addon.PET then
+            part.assign[class] = key
+            for _, member in ipairs(Addon.members) do
+                if member.class == class and part.overrides[member.name] == key then
+                    part.overrides[member.name] = nil
+                end
+            end
+        end
+    end
+end
+
+---Looks who misses what.
+---@return boolean expected whether anybody should have a blessing at all
+local function FindMissing()
+    local expected = false
+    wipe(hidden)
+    for _, part in pairs(due) do
+        wipe(part.assign)
+        wipe(part.overrides)
+    end
+    for _, member in ipairs(Addon.members) do
+        local unread = false
+        for _, key in ipairs(Addon.BLESSING_ORDER) do
+            local giver = Addon.Giver(member, key)
+            local state = Addon.MemberStatus(member, key, giver)
+            expected = expected or giver ~= nil
+            unread = unread or state == Addon.status.unknown
+            if giver and state == Addon.status.missing then
+                due[giver] = due[giver] or { assign = {}, overrides = {} }
+                due[giver].overrides[member.name] = key
+            end
+        end
+        if unread then hidden[#hidden + 1] = Addon.ShortName(member.name) end
+    end
+    for name, part in pairs(due) do
+        if next(part.overrides) then ByClass(name, part) end
+    end
+    return expected
+end
+
+---What a paladin still has to give, as FindMissing saw it; nil for nothing.
+---@param name string
+---@return AddonPart?
+local function DueOf(name)
+    local part = due[name]
+    return part and (next(part.assign) or next(part.overrides)) and part or nil
+end
+
 ---Says only to you who misses what: a line per paladin with what they still have to give, then the players
 ---whose buffs the game hides.
 function Addon:PrintMissing()
-    local expected, found = false, false
-    ---@type string[]
-    local hidden = {}
-    ---@type table<string, table<string, string>>
-    local due = {}
-    for _, member in ipairs(self.members) do
-        local unread = false
-        for _, key in ipairs(self.BLESSING_ORDER) do
-            local giver = self.Giver(member, key)
-            local state = self.MemberStatus(member, key, giver)
-            expected = expected or giver ~= nil
-            unread = unread or state == self.status.unknown
-            if giver and state == self.status.missing then
-                due[giver] = due[giver] or {}
-                due[giver][member.name] = key
-                found = true
-            end
-        end
-        if unread then hidden[#hidden + 1] = self.ShortName(member.name) end
-    end
-    if not expected then
+    if not FindMissing() then
         self:Print(L.NOTHING_TO_REPORT)
         return
     end
-    if found then self:Print(L.MISSING_TITLE) end
+    local found = false
     for _, name in ipairs(self.plan:Names()) do
-        for _, line in ipairs(due[name] and self:PartLines({ assign = {}, overrides = due[name] }, name .. ": ") or {}) do
-            self:Print(line)
+        local part = DueOf(name)
+        if part then
+            if not found then self:Print(L.MISSING_TITLE) end
+            found = true
+            for _, line in ipairs(self:PartLines(part, name .. ": ")) do
+                self:Print(line)
+            end
         end
     end
     if #hidden > 0 then
@@ -135,4 +188,77 @@ function Addon:PrintMissing()
     elseif not found then
         self:Print(L.MISSING_NONE)
     end
+end
+
+---What another paladin who is online still has to give; nil for nothing.
+---@param name string
+---@return AddonPart?
+local function OthersDue(name)
+    local member = Addon.memberByName[name]
+    return name ~= Addon.player and member and member.online and DueOf(name) or nil
+end
+
+---Whether a paladin was whispered what is missing only just now.
+---@param name string
+---@return boolean
+local function JustReminded(name)
+    return reminded[name] ~= nil and GetTime() - reminded[name] < REMIND_AGAIN
+end
+
+---How the group does for the blessings of the other paladins.
+---@return string state an Addon.status
+---@return boolean ready whether there is somebody to whisper now
+function Addon:OthersMissing()
+    FindMissing()
+    local state = #hidden > 0 and self.status.unknown or self.status.good
+    local ready = false
+    for _, name in ipairs(self.plan:Names()) do
+        if OthersDue(name) then
+            state = self.status.missing
+            ready = ready or not JustReminded(name)
+        end
+    end
+    return state, ready and not self.ChatClosed()
+end
+
+---Whispers every other paladin what they still have to give, each at most once in a while. Who has no addon
+---is told so the first time: they wonder where it comes from.
+function Addon:RemindOthers()
+    if self.ChatClosed() then return end
+    FindMissing()
+    for _, name in ipairs(self.plan:Names()) do
+        local part = OthersDue(name)
+        if part and not JustReminded(name) then
+            local start = L.MISSING_START
+            if not reminded[name] and not self.plan.paladins[name].heard then start = L.MISSING_START_SILENT end
+            reminded[name] = GetTime()
+            for _, line in ipairs(self:PartLines(part, start:format(self.NAME))) do
+                self:Say(line, "WHISPER", name)
+            end
+            self:Soon("UpdateBar", REMIND_AGAIN + 0.1)
+        end
+    end
+    self:UpdateBar()
+end
+
+---The tooltip of the bar's letter: what a click whispers to whom.
+---@param owner Frame
+function Addon:ShowLetterTooltip(owner)
+    FindMissing()
+    self.OpenTooltip(owner, L.LETTER)
+    local found = false
+    for _, name in ipairs(self.plan:Names()) do
+        local part = OthersDue(name)
+        for _, line in ipairs(part and self:PartLines(part, name .. ": ") or {}) do
+            GameTooltip:AddLine(line, 1, 1, 1, true)
+            found = true
+        end
+    end
+    if #hidden > 0 then
+        GameTooltip:AddLine(L.MISSING_HIDDEN:format(table.concat(hidden, ", ")), 0.6, 0.6, 0.6, true)
+    elseif not found then
+        GameTooltip:AddLine(L.LETTER_NONE, 1, 1, 1, true)
+    end
+    self.AddHint(L.LETTER_HINT)
+    GameTooltip:Show()
 end
