@@ -51,6 +51,7 @@ M.defaults = {
         look = M.looks.calm,
         back = M.backs.faded,
         time = true,
+        empty = false,
         scale = 1,
         x = 0,
         y = 0,

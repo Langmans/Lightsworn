@@ -341,13 +341,13 @@ local function Shapes(parent)
             frame:SetSize(2 * RING_BOX * RING_RADIUS, 2 * RING_BOX * RING_RADIUS)
         end
         local faded = M.db.profile.back == M.backs.faded
+        local empty = M.db.profile.empty and buff.max or 0 -- the pieces to show before there is a stack
         local column = faded and COLUMN.faded or COLUMN.band
-        if buff.max then column = faded and COLUMN.wideFaded or COLUMN.wideBand end
+        if empty > 0 then column = faded and COLUMN.wideFaded or COLUMN.wideBand end
         local band = Whole(frame, shape, column, "BACKGROUND", Skin.Dark())
         band:SetAlpha(M.db.profile.band)
-        local max = buff.max or 0
-        for piece = 1, max do
-            RimPiece(frame, shape, piece, max, "BORDER", GREY):SetAlpha(GREY_ALPHA)
+        for piece = 1, empty do
+            RimPiece(frame, shape, piece, empty, "BORDER", GREY):SetAlpha(GREY_ALPHA)
         end
         shapes[index] = shape
     end
@@ -453,8 +453,10 @@ end
 ---@return string
 local function Signature()
     local profile = M.db.profile
-    local parts =
-        { profile.style, profile.fill, profile.look, profile.back, tostring(profile.time), tostring(profile.band) }
+    local parts = { profile.style, profile.fill, profile.look, profile.back }
+    for _, value in ipairs({ profile.time, profile.empty, profile.band }) do
+        parts[#parts + 1] = tostring(value)
+    end
     for _, placed in ipairs(M.layout) do
         parts[#parts + 1] = placed.buff.key .. "@" .. placed.place
     end

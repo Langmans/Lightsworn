@@ -182,6 +182,7 @@ function M:GetOptions()
                 order = 3.5,
             }),
             time = Setting({ type = "toggle", name = L.TRACKER_TIME, desc = L.TRACKER_TIME_DESC, order = 4 }),
+            empty = Setting({ type = "toggle", name = L.TRACKER_EMPTY, desc = L.TRACKER_EMPTY_DESC, order = 4.5 }),
             auraBars = {
                 type = "toggle",
                 name = L.TRACKER_BARS,

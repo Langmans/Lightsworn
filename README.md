@@ -243,7 +243,8 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
   for Wisdom. Or a solid colour per buff, which you can set.
 - **Three looks:** calm, with thin crescents and small icons; bold crescents; or bold bands with square ends. The dark
   background fades away inwards or is even, as dark as you like.
-- **Stacks are pieces along the rim,** in the texture of the buff: an Echo has those of its seal.
+- **Stacks are pieces along the rim,** in the texture of the buff: an Echo has those of its seal. The
+  stacks you do not have yet can be shown in grey.
 - **Vengeance and Reckoning change colour with every stack,** and so does each piece of their rim, in colours you can set.
 - **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.
 - **With ElvUI's look on** the time has ElvUI's font, the icons its border and crop, and the bands its backdrop colour.

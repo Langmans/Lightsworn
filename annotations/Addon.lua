@@ -743,6 +743,7 @@
 ---@field look string a looks value
 ---@field back string a backs value
 ---@field time boolean the time in numbers
+---@field empty boolean the stacks you do not have, in grey
 ---@field scale number
 ---@field x number from the middle of the screen
 ---@field y number

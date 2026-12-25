@@ -387,6 +387,25 @@ describe("what the game draws", function()
         end
     end)
 
+    it("shows only the stacks you have, or the empty ones too, with room for them in the background", function()
+        local client = login({ traits = { VENGEANCE } })
+        local drawn = newArt(client)
+        ---How many empty pieces there are, and how many backgrounds with room for a rim.
+        local function counted()
+            local empty, wide = 0, 0
+            for _, texture in ipairs(drawn()["tracker-arcs-calm"]) do
+                if texture.alpha == 0.45 then empty = empty + 1 end
+                local column = math.min(texture.crop[1], texture.crop[2]) * 8
+                if texture.alpha == 0.6 and column == 7 then wide = wide + 1 end
+            end
+            return empty, wide
+        end
+        assert.are.same({ 0, 0 }, { counted() })
+        set(client, { "empty" }, true)
+        assert.are.same({ 5, 1 }, { counted() })
+        assert.are.same({}, client.errors)
+    end)
+
     it("has a background that fades inwards, or an even one", function()
         local client = login()
         local drawn = newArt(client)
