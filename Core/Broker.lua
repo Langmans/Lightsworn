@@ -30,6 +30,10 @@ function Addon:UpdateBroker()
         end
     end
     local text = self.NAME
+    if not self:Blesses() then
+        broker.text = text
+        return
+    end
     if missing > 0 then
         text = MISSING:format(L.BROKER_MISSING:format(missing))
     elseif have > 0 then
@@ -83,7 +87,7 @@ function Addon:SetupBroker()
         ---@param tooltip GameTooltip
         OnTooltipShow = function(tooltip)
             tooltip:AddLine(self.NAME)
-            AddMissing(tooltip)
+            if self:Blesses() then AddMissing(tooltip) end
             tooltip:AddLine(L.BROKER_HINT, 0.6, 0.6, 0.6)
         end,
     }) --[[@as LibDataBroker.DataDisplay]]

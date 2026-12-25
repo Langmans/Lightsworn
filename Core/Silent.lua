@@ -262,7 +262,7 @@ end
 ---else's change only makes yours wait longer: of several assistants, who hands out tells.
 ---@param byGroup boolean? changed by somebody else's message
 function Addon:DelayWhisper(byGroup)
-    if not self.db.profile.autoWhisper or (byGroup and not whisperAt) then return end
+    if not self.db.profile.autoWhisper or not self:Blesses() or (byGroup and not whisperAt) then return end
     whisperAt = GetTime() + self.db.profile.whisperDelay
     self:CountDown()
 end
@@ -275,7 +275,7 @@ end
 
 ---Counts down to the whisper, which waits while the chat is closed.
 function Addon:CountDown()
-    if not self.db.profile.autoWhisper then whisperAt = nil end
+    if not self.db.profile.autoWhisper or not self:Blesses() then whisperAt = nil end
     if whisperAt and whisperAt - GetTime() <= MOMENT and not self.ChatClosed() then self:WhisperNews() end
     self:UpdateWhisperButton()
     if not whisperAt then return end

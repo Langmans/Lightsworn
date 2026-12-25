@@ -6,8 +6,9 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
----Every command with the line help says about it, in help's order. `usage`: what may follow the word.
----@type { word: string, usage?: string, help: string, run: fun(argument: string) }[]
+---Every command with the line help says about it, in help's order. `usage`: what may follow the word; `blesses`: it is
+---about the blessings, which can be off.
+---@type { word: string, usage?: string, blesses?: boolean, help: string, run: fun(argument: string) }[]
 local commands = {
     {
         word = "",
@@ -18,6 +19,7 @@ local commands = {
     },
     {
         word = "auto",
+        blesses = true,
         help = L.HELP_AUTO,
         run = function()
             Addon:AutoAssignAll()
@@ -25,6 +27,7 @@ local commands = {
     },
     {
         word = "clear",
+        blesses = true,
         help = L.HELP_CLEAR,
         run = function()
             Addon:ClearAll()
@@ -32,6 +35,7 @@ local commands = {
     },
     {
         word = "undo",
+        blesses = true,
         help = L.HELP_UNDO,
         run = function()
             Addon:Undo()
@@ -39,6 +43,7 @@ local commands = {
     },
     {
         word = "missing",
+        blesses = true,
         help = L.HELP_MISSING,
         run = function()
             Addon:PrintMissing()
@@ -46,6 +51,7 @@ local commands = {
     },
     {
         word = "whisper",
+        blesses = true,
         help = L.HELP_WHISPER,
         run = function()
             Addon:WhisperMissing()
@@ -53,6 +59,7 @@ local commands = {
     },
     {
         word = "load",
+        blesses = true,
         usage = L.HELP_NAME,
         help = L.HELP_LOAD,
         run = function(argument)
@@ -65,6 +72,7 @@ local commands = {
     },
     {
         word = "save",
+        blesses = true,
         usage = L.HELP_NAME,
         help = L.HELP_SAVE,
         run = function(argument)
@@ -77,6 +85,7 @@ local commands = {
     },
     {
         word = "bar",
+        blesses = true,
         usage = table.concat(Addon.BAR_MODE_ORDER, "||"),
         help = L.HELP_BAR,
         ---@param argument string
@@ -92,6 +101,7 @@ local commands = {
     },
     {
         word = "lock",
+        blesses = true,
         help = L.HELP_LOCK,
         run = function()
             Addon.db.profile.barLocked = true
@@ -100,6 +110,7 @@ local commands = {
     },
     {
         word = "unlock",
+        blesses = true,
         help = L.HELP_UNLOCK,
         run = function()
             Addon.db.profile.barLocked = false
@@ -149,13 +160,22 @@ function Addon:ShowHelp()
     end
 end
 
+---Says that the blessings are off, and where to switch them on.
+function Addon:TellOff()
+    self:Print(L.BLESSINGS_OFF:format(L.MODULES))
+end
+
 ---@param input string
 function Addon:OnSlash(input)
     -- A name that is nothing but the bars the game reads as a code is none.
     local word, argument = input:gsub("|", ""):match("^%s*(%S*)%s*(.-)%s*$")
     for _, command in ipairs(commands) do
         if command.word == (word or ""):lower() then
-            command.run(argument or "")
+            if command.blesses and not self:Blesses() then
+                self:TellOff()
+            else
+                command.run(argument or "")
+            end
             return
         end
     end

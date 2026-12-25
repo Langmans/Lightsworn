@@ -490,7 +490,11 @@ L.ELLESMERE = "EllesmereUI 모양"
 L.ELLESMERE_DESC = "창, 바, 알림에 EllesmereUI의 글꼴과 테두리를 씁니다. 끄면 애드온 자체의 단순한 모양입니다. ElvUI 모양이 켜져 있으면 그쪽이 우선입니다."
 L.MINIMAP = "미니맵 버튼"
 L.MODULES = "모듈"
-L.GUIDE_MODULES = "축복은 일부일 뿐입니다. 다른 기능은 다음과 같으며, 설정의 |cffffd200%s|r에서 각각 켜고 끄고 설정할 수 있습니다."
+L.GUIDE_MODULES = "애드온은 다음 부분으로 이루어져 있으며, 설정의 |cffffd200%s|r에서 각각 켜고 끄고 설정할 수 있습니다."
+L.BLESSINGS = "축복"
+L.BLESSINGS_DESC = "누가 어느 직업에 어떤 축복을 주는지 창과 시전 바에 보여 주며 PallyPower와 함께 작동합니다. 끄면 알림과 다른 성기사에게 보내는 메시지까지 모두 사라집니다."
+L.BLESSINGS_OFF = "축복 기능이 꺼져 있습니다. 설정의 %s에서 켜세요."
+L.NEEDS_BLESSINGS = "대기 중: %s의 바와 단축키로 시전하는데, 지금 꺼져 있습니다."
 L.MODULE_ON = "사용"
 
 -- The Combat Tracker module.

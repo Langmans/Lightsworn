@@ -489,7 +489,11 @@ L.ELLESMERE = "Apparence d'EllesmereUI"
 L.ELLESMERE_DESC = "Sa police et ses bordures pour la fenêtre, la barre et les messages. Désactivé : l'apparence simple de l'addon. Avec l'apparence d'ElvUI activée, celle-ci passe d'abord."
 L.MINIMAP = "Bouton de la minicarte"
 L.MODULES = "Modules"
-L.GUIDE_MODULES = "Les bénédictions sont une partie. Voici les autres ; chacune a son interrupteur et ses options sous |cffffd200%s|r dans les options."
+L.GUIDE_MODULES = "Voici les parties de l'addon ; chacune a son interrupteur et ses options sous |cffffd200%s|r dans les options."
+L.BLESSINGS = "Bénédictions"
+L.BLESSINGS_DESC = "Qui donne quelle bénédiction à quelle classe, dans une fenêtre et sur une barre qui lance les sorts, avec PallyPower. Désactivé, tout cela disparaît, y compris les alertes et les messages aux autres paladins."
+L.BLESSINGS_OFF = "Les bénédictions sont désactivées. Activez-les dans les options, sous %s."
+L.NEEDS_BLESSINGS = "En attente : ce module se sert de la barre et de la touche de %s, qui est désactivé."
 L.MODULE_ON = "Activé"
 
 -- The Combat Tracker module.

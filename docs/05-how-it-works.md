@@ -1,7 +1,10 @@
 # How it works
 
-The addon has two halves. The **core** hands out the blessings; the **modules** do the rest, such as the Combat Tracker, and
+The addon has two halves. The **core** can hand out the blessings; the **modules** do the rest, such as the Combat Tracker, and
 each stands on its own.
+
+The switch of the blessings is a module as well, *Blessings*: it only answers `Addon:Blesses()`, and the core asks that
+before it shows, casts, says or hears anything about them.
 
 The core turns around three tables: the **plan** (who gives what), the **members** with their
 **buffs**, and the **coverage** computed from them. A change in the first two asks for a refresh; a
@@ -40,6 +43,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `UI\Matrix.lua`, `UI\Bar.lua` | the window; the bar and the key |
 | `UI\Tutorial.lua`, `UI\Guide.lua` | the tour that points at what to click; the pages to read |
 | `Modules\Symbols\` | the Symbols of Kings: whether there are few, the way to a vendor, buying them |
+| `Modules\Blessings\Blessings.lua` | the switch of the blessings |
 | `Modules\GroupCheck\GroupCheck.lua` | the module: when it looks, its toast and options |
 | `Modules\GroupCheck\Others.lua`, `Supplies.lua` | who misses other classes' buffs, a flask or food; which flask and food is worth it |
 | `Modules\GroupCheck\BossMods.lua` | who in a raid has BigWigs or DBM: asking them, hearing their versions |
@@ -60,7 +64,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 A module is `Addon:NewModule(name)` in a folder under `Modules\`, listed in `Modules\Modules.xml`, or for Forever
 alone in `Modules\Modules_Forever.xml`, with a `title`, a
 `description`, `defaults` for a namespace of its own in the saved data (`module.db`) and `GetOptions()`;
-`paladinOnly` leaves it out for other classes. The core starts and stops it. A module uses the core, never the
+`paladinOnly` leaves it out for other classes, and `needsBlessings` says it waits while those are off. The core starts and stops it. A module uses the core, never the
 other way round, nor another module: what the rest wants to know from one it asks the addon object. The module puts
 its functions for that in `module.answers`, and `Core\Modules.lua` holds the answer without it. `node tools/arcs.mjs` draws the
 tracker's textures.

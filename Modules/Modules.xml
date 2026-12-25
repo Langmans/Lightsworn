@@ -1,5 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-    <!-- The modules every client has, one line each; each folder loads its own files. None needs another. -->
+    <!-- The modules every client has, one line each; each folder loads its own files. None needs
+         another, but for the two that cast with the bar and the key of the blessings (needsBlessings). -->
+    <Include file="Blessings\Blessings.xml"/>
     <Include file="GroupCheck\GroupCheck.xml"/>
     <Include file="PassersBy\PassersBy.xml"/>
     <Include file="CastKey\CastKey.xml"/>

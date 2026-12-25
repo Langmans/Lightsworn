@@ -40,7 +40,7 @@ end
 ---Sends a text to the group, if there is one.
 ---@param text string
 function Addon:Send(text)
-    local channel = self.Channel()
+    local channel = self:Blesses() and self.Channel()
     if not channel then return end
     if self.ChatClosed() then
         waiting[#waiting + 1] = text
@@ -143,7 +143,9 @@ end
 ---@param _channel string
 ---@param sender string
 function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
-    if prefix ~= Wire.PREFIX or not self.Readable(text) or not self.Readable(sender) then return end
+    if prefix ~= Wire.PREFIX or not self:Blesses() or not self.Readable(text) or not self.Readable(sender) then
+        return
+    end
     local name = self.SenderName(sender)
     if name == self.player then return end
     local line = sender .. ": " .. text

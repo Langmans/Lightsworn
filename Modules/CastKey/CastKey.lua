@@ -16,6 +16,7 @@ Addon.borrowModes = Addon.SelfKeyed(Addon.BORROW_MODE_ORDER)
 local M = Addon:NewModule("CastKey")
 M.title, M.description = L.CAST_KEY, L.CAST_KEY_DESC
 M.paladinOnly = true
+M.needsBlessings = true
 M.defaults = {
     profile = {
         borrow = Addon.borrowModes.never,

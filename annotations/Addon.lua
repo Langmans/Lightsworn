@@ -230,6 +230,8 @@
 ---@field SUPPLY_MODE_ORDER string[]
 ---@field supplyModes table<string, string>
 ---@field FlawOf fun(aura: AuraData, unit: string): string? from Modules\GroupCheck, as are the gaps
+---@field Blesses fun(self: Addon): boolean? whether the blessings are on
+---@field TellOff fun(self: Addon)
 ---@field SuppliesOnBar fun(self: Addon): boolean?
 ---@field ModuleChoice fun(module: AddonModule, modes: string[], prefix: string, option: table): table
 ---@field ModeTexts fun(modes: string[], prefix: string): table<string, string>
@@ -705,6 +707,7 @@
 ---@field title string on its switch and its options page
 ---@field description string the tooltip of both
 ---@field paladinOnly? boolean nothing for any other class
+---@field needsBlessings? boolean casts with their bar or key, so it waits while they are off
 ---@field moved? string[] settings that were the addon's own
 ---@field answers? table<string, function> what it answers for the rest while it is on (Core\Modules.lua)
 ---@field StartAnswering fun(self: AddonModule)

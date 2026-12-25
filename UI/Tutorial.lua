@@ -149,6 +149,10 @@ end
 
 ---Starts the tour without asking.
 function Addon:StartTutorial()
+    if not self:Blesses() then
+        self:TellOff()
+        return
+    end
     self.db.global.toured = true
     self.tour:Start(steps.class)
 end

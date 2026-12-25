@@ -489,7 +489,11 @@ L.ELLESMERE = "Aussehen von EllesmereUI"
 L.ELLESMERE_DESC = "Seine Schrift und seine Rahmen für das Fenster, die Leiste und die Meldungen. Aus: das eigene schlichte Aussehen des Addons. Mit dem Aussehen von ElvUI an hat dieses Vorrang."
 L.MINIMAP = "Minikartensymbol"
 L.MODULES = "Module"
-L.GUIDE_MODULES = "Die Segen sind ein Teil. Das sind die anderen; jeder hat in den Optionen unter |cffffd200%s|r einen eigenen Schalter und eigene Einstellungen."
+L.GUIDE_MODULES = "Das sind die Teile des Addons; jeder hat in den Optionen unter |cffffd200%s|r einen eigenen Schalter und eigene Einstellungen."
+L.BLESSINGS = "Segen"
+L.BLESSINGS_DESC = "Wer welcher Klasse welchen Segen gibt, in einem Fenster und auf einer Leiste, die wirkt, zusammen mit PallyPower. Ausgeschaltet ist das alles weg, auch die Hinweise und die Nachrichten an andere Paladine."
+L.BLESSINGS_OFF = "Die Segen sind ausgeschaltet. Schalte sie in den Optionen unter %s ein."
+L.NEEDS_BLESSINGS = "Wartet: Es wirkt mit der Leiste und der Taste von %s, und das ist ausgeschaltet."
 L.MODULE_ON = "Eingeschaltet"
 
 -- The Combat Tracker module.

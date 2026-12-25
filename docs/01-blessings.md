@@ -3,6 +3,10 @@
 What Lightsworn does in a group. For your own seal and procs in a fight there is the
 [Combat Tracker](modules/combat-tracker.md); the [README](../README.md#modules) lists all modules.
 
+The blessings are a module too: switched off, the window, the bar, its key and their toasts are gone, and Lightsworn
+tells the group nothing and hears nothing. The Combat Tracker goes on, also beside PallyPower. In a group the window
+then shows what the [Group check](modules/group-check.md) finds.
+
 - **The window** (`/lightsworn`): a row per class, a column per blessing. A cell shows the paladin
   who gives it, how many have it (`4/5`) or when the first runs out (`12m`), in green, yellow or red.
 - **Assign** by clicking a cell, by dragging a paladin onto it, or with the mouse wheel. When a

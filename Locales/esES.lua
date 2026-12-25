@@ -491,7 +491,11 @@ L.ELLESMERE = "Aspecto de EllesmereUI"
 L.ELLESMERE_DESC = "Su fuente y sus bordes para la ventana, la barra y los avisos. Desactivado: el aspecto sencillo propio del addon. Con el aspecto de ElvUI activado, ese va primero."
 L.MINIMAP = "Botón del minimapa"
 L.MODULES = "Módulos"
-L.GUIDE_MODULES = "Las bendiciones son una parte. Estas son las demás; cada una tiene su interruptor y sus opciones en |cffffd200%s|r, dentro de las opciones."
+L.GUIDE_MODULES = "Estas son las partes del addon; cada una tiene su interruptor y sus opciones en |cffffd200%s|r, dentro de las opciones."
+L.BLESSINGS = "Bendiciones"
+L.BLESSINGS_DESC = "Quién da qué bendición a qué clase, en una ventana y en una barra que lanza los hechizos, junto con PallyPower. Desactivado, todo eso desaparece, también los avisos y los mensajes a otros paladines."
+L.BLESSINGS_OFF = "Las bendiciones están desactivadas. Actívalas en las opciones, en %s."
+L.NEEDS_BLESSINGS = "En espera: usa la barra y la tecla de %s, que está desactivado."
 L.MODULE_ON = "Activado"
 
 -- The Combat Tracker module.

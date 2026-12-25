@@ -26,6 +26,26 @@ local PROFILE_OPTIONS = {
 
 local AUTO = "auto" -- a dropdown's entry for what Auto-assign would put first itself
 
+-- What the first page and that of the reminders have for the blessings alone.
+local BLESSING_GENERAL = {
+    "freeMode",
+    "single",
+    "answer",
+    "tellChanges",
+    "tellDelay",
+    "autoWhisper",
+    "whisperDelay",
+}
+local BLESSING_TOASTS = {
+    "desc",
+    "remindAura",
+    "remindFury",
+    "remindBless",
+    "remindTanks",
+    "remindDoubled",
+    "remindSalvation",
+}
+
 -- The options' own window: the size it opens at and the least it can be dragged to. AceGUI's
 -- frames are shared between addons, so its own least size comes back when the window closes.
 local WINDOW_WIDTH, WINDOW_HEIGHT = 640, 480
@@ -47,6 +67,25 @@ end
 ---@return boolean
 local function NoPaladin()
     return not Addon.IsPaladin()
+end
+
+---Whether the blessings are off: hides what is only about them.
+---@return boolean
+local function NoBlessings()
+    return not Addon:Blesses()
+end
+
+---Hides options, whatever else hides them, while the blessings are off.
+---@param args table<string, table>
+---@param keys string[]
+local function WithBlessings(args, keys)
+    for _, key in ipairs(keys) do
+        local Hidden = args[key].hidden --[[@as (fun(): boolean)?]]
+        ---@return boolean
+        args[key].hidden = function()
+            return NoBlessings() or Hidden ~= nil and Hidden()
+        end
+    end
 end
 
 ---A setting bound to the profile field of its own key.
@@ -809,7 +848,20 @@ local function ModulePage(module, order)
             return Off() or Hidden ~= nil and Hidden()
         end
     end
-    args.about = { type = "description", name = module.description, order = 0 }
+    ---Whether it waits for the blessings, whose bar and key it casts with.
+    ---@return boolean
+    local function Waits()
+        return module.needsBlessings == true and NoBlessings()
+    end
+    args.about = {
+        type = "description",
+        order = 0,
+        ---@return string
+        name = function()
+            if not Waits() then return module.description end
+            return module.description .. "\n\n|cffff8040" .. L.NEEDS_BLESSINGS:format(L.BLESSINGS) .. "|r"
+        end,
+    }
     args.enabled = {
         type = "toggle",
         name = L.MODULE_ON,
@@ -830,7 +882,7 @@ local function ModulePage(module, order)
     page.type, page.desc, page.order = "group", module.description, order
     ---@return string
     page.name = function()
-        return Off() and ("|cff808080%s|r"):format(module.title) or module.title
+        return (Off() or Waits()) and ("|cff808080%s|r"):format(module.title) or module.title
     end
     return page
 end
@@ -850,7 +902,7 @@ end
 function Addon.GetOptionsTable()
     local about = LibStub("LibAboutPanel-2.0"):AboutOptionsTable(addonName)
     about.order = 101
-    local args = {
+    local pages = {
         general = GeneralOptions(),
         bar = BarOptions(),
         remind = RemindOptions(),
@@ -859,7 +911,10 @@ function Addon.GetOptionsTable()
         profiles = ProfileOptions(),
         about = about,
     }
-    return { type = "group", name = addonName, childGroups = "tab", args = args }
+    WithBlessings(pages, { "bar", "auto" })
+    WithBlessings(pages.general.args, BLESSING_GENERAL)
+    WithBlessings(pages.remind.args, BLESSING_TOASTS)
+    return { type = "group", name = addonName, childGroups = "tab", args = pages }
 end
 
 function Addon:SetupOptions()

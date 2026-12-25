@@ -565,7 +565,13 @@ L.ELLESMERE_DESC = "Its font and its borders for the window, the bar and the toa
 L.MINIMAP = "Minimap button"
 L.MODULES = "Modules"
 -- The guide's page about them. %s is the name of their page in the options.
-L.GUIDE_MODULES = "The blessings are one part. These are the others; each has a switch and options of its own under |cffffd200%s|r in the options."
+L.GUIDE_MODULES = "These are the parts of the addon; each has a switch and options of its own under |cffffd200%s|r in the options."
+L.BLESSINGS = "Blessings"
+L.BLESSINGS_DESC = "Who gives which blessing to which class, in a window and on a bar that casts, together with PallyPower. Off, all of that is gone, the toasts and the messages to other paladins too."
+-- A line in the chat; %s is the name of the Modules page.
+L.BLESSINGS_OFF = "The blessings are switched off. Switch them on in the options, under %s."
+-- On the page of a module that needs them; %s is L.BLESSINGS.
+L.NEEDS_BLESSINGS = "Waits: it casts with the bar and the key of %s, which is off."
 L.MODULE_ON = "Switched on"
 
 -- The Combat Tracker module.

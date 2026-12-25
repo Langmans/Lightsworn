@@ -280,6 +280,7 @@ function Addon:Remind()
     local busy = IsBusy()
     local inTown = not busy and IsResting()
     local afield = self:Afield() and self.me ~= nil
+    local blesses, profile = self:Blesses(), self.db.profile
     for _, reminder in ipairs(reminders) do
         local awake = afield
         if reminder.forGroup then
@@ -288,7 +289,8 @@ function Addon:Remind()
             awake = inTown
         end
         local setting, On = reminder.setting, reminder.On
-        if not awake or setting and not self.db.profile[setting] or On and not On() then
+        -- With a setting in the profile it is one of the blessings' own; a module's has none.
+        if not awake or setting and not (blesses and profile[setting]) or On and not On() then
             toasts:Drop(reminder.key)
         elseif not reminder.Due() then
             reminder.solved = true

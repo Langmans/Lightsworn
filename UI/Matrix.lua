@@ -585,12 +585,47 @@ local function FillOthers(window, y, perLine)
     return y - ROW_HEIGHT - GAP
 end
 
+-- The buttons for the blessings; the others at the bottom show when there is something to say.
+local BLESSING_BUTTONS = { "auto", "clear", "setups" }
+
+---Puts the parts for the blessings in the window, or leaves it to the rest of what the group misses.
+---@param window AddonWindow
+---@param on boolean
+local function ShowBlessings(window, on)
+    if window.blesses == on then return end
+    window.blesses = on
+    local buttons = window.buttons
+    for _, key in ipairs(BLESSING_BUTTONS) do
+        buttons[key]:SetShown(on)
+    end
+    buttons.options:ClearAllPoints()
+    if on then
+        buttons.options:SetPoint("LEFT", buttons.setups, "RIGHT", 4, 0)
+        return
+    end
+    buttons.options:SetPoint("BOTTOMLEFT", PAD, PAD)
+    buttons.chat:Hide()
+    buttons.whisper:Hide()
+    window.empty:Hide()
+    HideFrom(window.chips, 1)
+    HideFrom(window.rows, 1)
+    for _, header in ipairs(window.headers) do
+        header.frame:Hide()
+    end
+end
+
 ---Redraws the window when it is open.
 function Addon:UpdateMatrix()
     local window = self.window
     if not window.frame:IsShown() then return end
     local columns, names = self.coverage.columns, self.plan:Names()
     local width = 2 * PAD + LABEL_WIDTH + #columns * (CELL_WIDTH + GAP)
+    local blesses = self:Blesses() == true
+    ShowBlessings(window, blesses)
+    if not blesses then
+        window.frame:SetSize(width, -FillOthers(window, -TITLE, #columns) + 2 * PAD + BUTTON_HEIGHT)
+        return
+    end
     local perLine = math.floor((width - 2 * PAD) / (CHIP_WIDTH + GAP))
     for index, name in ipairs(names) do
         FillChip(window, index, name, perLine)
@@ -624,7 +659,7 @@ end
 ---Shows the whisper button while there is something to say, with the seconds until it goes by itself.
 function Addon:UpdateWhisperButton()
     local button, left = self.window.buttons.whisper, self.WhisperIn()
-    button:SetShown(self:HasNews())
+    button:SetShown(self:Blesses() == true and self:HasNews())
     button:SetText(left and L.WHISPER_IN:format(left) or L.WHISPER)
 end
 
@@ -786,10 +821,14 @@ function Addon:SetupMatrix()
     self:PlaceWindow()
 end
 
----Opens the window, or closes it when open.
+---Opens the window, or closes it when open; the options when there is nothing to see in it.
 function Addon:ToggleWindow()
-    local frame = self.window.frame
+    local frame, blesses = self.window.frame, self:Blesses()
+    if not blesses and not frame:IsShown() and #self:Gaps() == 0 then
+        self:OpenOptions()
+        return
+    end
     frame:SetShown(not frame:IsShown())
     self:UpdateMatrix()
-    if frame:IsShown() then self:OfferTutorial() end
+    if blesses and frame:IsShown() then self:OfferTutorial() end
 end

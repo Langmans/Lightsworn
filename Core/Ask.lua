@@ -37,7 +37,7 @@ end
 function Addon:OnChat(event, text, sender)
     if not self.Readable(text) or not self.Readable(sender) then return end
     if event == "CHAT_MSG_WHISPER" and self:HearStop(text, sender) then return end
-    if not self.db.profile.answer then return end
+    if not self.db.profile.answer or not self:Blesses() then return end
     if strtrim(text):lower() ~= COMMAND or self.ChatClosed() then return end
     local name = self.SenderName(sender)
     if not name or name == self.player or self.memberByName[name].class ~= "PALADIN" then return end

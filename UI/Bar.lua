@@ -826,14 +826,16 @@ end
 ---@return boolean
 function Addon:BarInUse()
     local mode = self.db.profile.bar
-    return self.me ~= nil and (mode == barModes.always or mode == barModes.group and IsInGroup())
+    return self.me ~= nil
+        and self:Blesses() == true
+        and (mode == barModes.always or mode == barModes.group and IsInGroup())
 end
 
 ---Whether the bar should show. Hidden outside a group, it still comes up for who gave you something.
 ---@return boolean
 function Addon:BarWanted()
     if self.bar.touring or self:BarInUse() then return true end
-    if self.db.profile.bar == barModes.never or not self.me then return false end
+    if self.db.profile.bar == barModes.never or not self.me or not self:Blesses() then return false end
     return self.stranger ~= nil and self.stranger.till ~= nil
 end
 
@@ -845,8 +847,22 @@ function Addon:TourBar(on)
     self:Refresh()
 end
 
+---Without the blessings: nothing on the bar, and nothing for the keys to cast.
+---@param bar AddonBar
+local function PutAway(bar)
+    if InCombatLockdown() then return end
+    bar.frame:Hide()
+    Addon.stranger, bar.blessesStranger = nil, false
+    SetCast(bar.bless, "", nil, nil)
+    Addon:BorrowKeys(nil, nil)
+end
+
 function Addon:UpdateBar()
     local bar = self.bar
+    if not self:Blesses() then
+        PutAway(bar)
+        return
+    end
     if not InCombatLockdown() then
         if bar.moverStale then
             bar.moverStale = false

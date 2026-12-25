@@ -73,7 +73,7 @@ describe("the options", function()
         for _, path in ipairs(ours) do
             assert.is_true(at(path).hidden(), path[#path])
         end
-        assert.is_nil(at({ "remind", "remindTanks" }).hidden)
+        assert.is_false(at({ "remind", "remindTanks" }).hidden())
         assert.are.same({}, client.errors)
     end)
 

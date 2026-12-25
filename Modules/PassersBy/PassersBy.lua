@@ -20,6 +20,7 @@ local socialModes = Addon.socialModes
 local M = Addon:NewModule("PassersBy")
 M.title, M.description = L.PASSERS_BY, L.PASSERS_BY_DESC
 M.paladinOnly = true
+M.needsBlessings = true
 M.defaults = { profile = { social = socialModes.target, crowd = 20 } }
 M.moved = { "social", "crowd" }
 M.answers = {}

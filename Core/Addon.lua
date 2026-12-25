@@ -194,7 +194,6 @@ function Addon:OnEnable()
     -- What the bar could not do in combat.
     self:RegisterEvent("PLAYER_REGEN_ENABLED", "QueueRefresh")
     self:ReadRoster()
-    self:AskRival()
     C_Timer.NewTicker(TICK, function()
         self:ReadStates()
         self:FindSilent()

@@ -117,7 +117,7 @@ describe("a module", function()
             client:combat(true)
             client:combat(false)
             client:advance(1)
-            assert.is_true(client.Addon.bar.frame:IsShown())
+            assert.is_false(client.Addon.bar.frame:IsShown())
             assert.are.same({}, client.Addon:Gaps())
             assert.are.same({}, client.errors)
         end

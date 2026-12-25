@@ -6,7 +6,8 @@ A paladin's addon for WoW: Forever and Classic Era, in three parts:
 - **In a fight** (Forever): your seal, procs and stacks as arcs around your character, and what to press next.
 - **For the raid, whatever class you play:** who has no flask, food, boss mod or whole gear.
 
-Use what you like: each part beside the blessings is a module with a switch of its own.
+Use what you like: each part is a module with a switch of its own. Only want the Combat Tracker? Switch *Blessings* off,
+and PallyPower can stay.
 
 ## In a fight
 
@@ -39,13 +40,14 @@ protocol, so you see the assignments of PallyPower and Benediction users and the
 
 ## Modules
 
-All of them, on the *Modules* page of the options. Off, a module does nothing at all. None needs another; where two work
-together, only the option that joins them is grey while the other is off.
+All of them, on the *Modules* page of the options. Off, a module does nothing at all. Only Passers-by and Cast key
+need another, the blessings: they cast with their bar and key.
 
 | Module | For whom | What it does |
 |---|---|---|
 | [Combat Tracker](docs/modules/combat-tracker.md) | paladins, Forever | your seal, procs and stacks as arcs around your character |
 | [What to press next](docs/modules/what-to-press-next.md) | paladins, Forever, off at first | the next spell of your rotation |
+| [Blessings](docs/01-blessings.md) | every class | who gives which blessing, a bar that casts, PallyPower |
 | [Group check](docs/modules/group-check.md) | every class | who misses other classes' buffs, a flask or food, a boss mod or whole gear |
 | [Passers-by](docs/modules/passers-by.md) | paladins | blessings for who isn't in your group |
 | [Cast key and hint](docs/modules/cast-key.md) | paladins | the scroll wheel or the jump key casts; a hint says what the next press casts |

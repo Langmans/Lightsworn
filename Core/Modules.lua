@@ -17,6 +17,8 @@ local NO_GAPS = {}
 -- What the rest asks, as it is without the module: name -> function.
 ---@type table<string, function>
 local unanswered = {
+    -- Modules\Blessings
+    Blesses = Nothing,
     -- Modules\Symbols
     Symbols = Nothing,
     SymbolsLow = Nothing,

@@ -15,6 +15,8 @@
   with ElvUI's look the time is written as ElvUI writes its countdowns.
 - More modules, on both clients: Group check, Passers-by, Cast key and hint, and Symbols of Kings, with their
   switches and options in a list on one page. Settings you had move along. Not a paladin? Then Group check is the one there is.
+- The blessings are a module too, on at first. Off, the window, the bar, the toasts and the messages to other paladins
+  are gone, and the rest goes on.
 - What to press next, a module on Forever, off at first: the first spell of your rotation that is ready, in the
   order of your build or your own. Hekili Forever, MaxDps or the game's own helper can say it instead, with their own
   icons hidden. The key to press is on the icon, also for a spell in a macro.
