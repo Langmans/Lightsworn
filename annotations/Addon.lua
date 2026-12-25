@@ -436,6 +436,8 @@
 ---@field Grip fun(handle: Frame): Texture[]
 ---@field Panel fun(frame: Frame, alpha: number?)
 ---@field Box fun(frame: Frame)
+---@field ClosedBox fun(frame: Frame)
+---@field Dark fun(): number[]
 ---@field Border fun(frame: Frame, gold: boolean)
 ---@field Text fun(frame: Frame, size: number?): FontString
 ---@field Crop fun(icon: Texture)

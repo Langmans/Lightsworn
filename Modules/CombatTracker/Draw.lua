@@ -12,11 +12,11 @@ local _, ns = ...
 local Addon = ns
 local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 
-local ART = Addon.Skin.ART
+local Skin = Addon.Skin
+local ART = Skin.ART
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local GREY = { 0.3, 0.3, 0.3 }
 local LIT = { 1, 1, 1 }
-local BLACK = { 0, 0, 0 }
 
 -- tools/arcs.mjs draws the art, in R, the outer edge of an arc or a ring. A sheet has a drawing per
 -- column: the fill, the dark band, and the band with room for the rim.
@@ -39,6 +39,7 @@ local ARCS = {
 local RING_RADIUS, RING_STEP, RING_Y = 24, 68, -165
 local ICON_SIZE = 24 -- at the lower end of an arc
 local ICON_RADIUS = 0.935 -- in R: the middle of the fill
+local TIME_SIZE = 12 -- the font's
 local LEVELS = 4 -- frame levels a count needs for itself
 
 local EXAMPLE_LEFT, EXAMPLE_TIME = 0.65, "12" -- in the preview
@@ -191,23 +192,25 @@ end
 ---@param shape AddonTrackerShape
 ---@param buff AddonTrackerBuff
 local function IconAndTime(button, shape, buff)
-    local icon = button:CreateTexture(nil, "OVERLAY")
-    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    local below = icon --[[@as Region]]
+    local box = CreateFrame("Frame", nil, button, "BackdropTemplate")
+    local below, size = box, ICON_SIZE
     if shape.side then
         local radius = ICON_RADIUS * shape.radius
         -- Past the end of the band by half the icon's diagonal, so its corner stays off the arc.
         local angle = math.rad(SPAN + 1) + 0.71 * ICON_SIZE / radius
-        icon:SetSize(ICON_SIZE, ICON_SIZE)
-        icon:SetPoint("CENTER", shape.frame, "CENTER", shape.side * math.cos(angle) * radius, -math.sin(angle) * radius)
+        box:SetPoint("CENTER", shape.frame, "CENTER", shape.side * math.cos(angle) * radius, -math.sin(angle) * radius)
     else
-        icon:SetSize(shape.radius, shape.radius)
-        icon:SetPoint("CENTER", shape.frame, "CENTER")
-        below = shape.frame
+        box:SetPoint("CENTER", shape.frame, "CENTER")
+        below, size = shape.frame, shape.radius
     end
+    box:SetSize(size, size)
+    Skin.ClosedBox(box)
+    -- Within the box's border of a pixel.
+    local icon = Skin.Icon(box, size - 2)
+    icon:SetPoint("CENTER")
     button:SetIcon(icon)
     if buff.timeless or not M.db.profile.time then return end
-    local text = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    local text = Skin.Text(button, TIME_SIZE)
     text:SetPoint("TOP", below, "BOTTOM", 0, -2)
     button:SetDurationText(text)
 end
@@ -276,7 +279,7 @@ local function Shapes(parent)
             frame:SetPoint("CENTER", parent, "CENTER", (ring - (rings + 1) / 2) * RING_STEP, RING_Y)
             frame:SetSize(2 * RING_BOX * RING_RADIUS, 2 * RING_BOX * RING_RADIUS)
         end
-        local band = Whole(frame, shape, buff.max and COLUMN.wideBand or COLUMN.band, "BACKGROUND", BLACK)
+        local band = Whole(frame, shape, buff.max and COLUMN.wideBand or COLUMN.band, "BACKGROUND", Skin.Dark())
         band:SetAlpha(M.db.profile.band)
         local max = buff.max or 0
         for piece = 1, max do

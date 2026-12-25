@@ -24,7 +24,7 @@
 
 ---ElvUI's Toolkit puts these on every frame, texture and font string.
 ---@class ElvUIFrame: Frame
----@field SetTemplate fun(self: ElvUIFrame, template: "Default"|"Transparent"|"NoBackdrop"?)
+---@field SetTemplate fun(self: ElvUIFrame, template: "Default"|"Transparent"|"NoBackdrop"?, glossTex: boolean?, ignoreUpdates: boolean?)
 ---@field customBackdropAlpha? number instead of the template's
 
 ---@class ElvUITexture: Texture
@@ -35,7 +35,7 @@
 
 ---ElvUI's engine (E), ElvUI[1].
 ---@class ElvUIEngine
----@field media { bordercolor: number[], rgbvaluecolor: number[] }
+---@field media { bordercolor: number[], rgbvaluecolor: number[], backdropfadecolor: number[] }
 ---@field Media { Textures: { PlusButton: string, MinusButton: string } }
 ---@field GetModule fun(self: ElvUIEngine, name: string): ElvUISkins|ElvUIUnitFrames
 ---How many filter groups an aura bar has; nil on a client whose ElvUI filters another way (Era).

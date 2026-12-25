@@ -241,6 +241,7 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
   the character. Per character. Divine Shield, Divine Protection and Templar's Bulwark show once you give them a place.
 - **Vengeance and Reckoning change colour with every stack.** All colours can be set.
 - **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.
+- **With ElvUI's look on** the time has ElvUI's font, the icons its border and crop, and the bands its backdrop colour.
 - **Preview** shows an example of everything while you set the place, the scale, the background and how an arc
   runs out: straight down or along the circle.
 - **ElvUI's aura bars** of your own unit frame can leave out what the tracker shows, with every rank, and follow your

@@ -109,6 +109,26 @@ function Skin.Box(frame)
     box:SetBackdropBorderColor(0, 0, 0, 1)
 end
 
+---The background of a box in an aura button, which the game closes to addons once it is made: so ElvUI is told
+---to leave it alone when its colours change, and EllesmereUI's border, which follows the UI scale, stays out.
+---@param frame Frame
+function Skin.ClosedBox(frame)
+    if E then
+        (frame --[[@as ElvUIFrame]]):SetTemplate("Default", nil, true)
+        return
+    end
+    local box = frame --[[@as BackdropTemplate]]
+    box:SetBackdrop(BACKDROP)
+    box:SetBackdropColor(0.12, 0.12, 0.12, 0.9)
+    box:SetBackdropBorderColor(0, 0, 0, 1)
+end
+
+---The colour of a dark background that is a drawing instead of a box: ElvUI's own, or black.
+---@return number[]
+function Skin.Dark()
+    return E and E.media.backdropfadecolor or BLACK
+end
+
 ---A box's border: gold for one that stands out, else the look's own.
 ---@param frame Frame
 ---@param gold boolean

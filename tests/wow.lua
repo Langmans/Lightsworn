@@ -922,8 +922,11 @@ function NewClient(opts)
         fields.events, fields.scripts, fields.hooks, fields.attributes, fields.points = {}, {}, {}, {}, {}
         return setmetatable(fields, Region)
     end
+    client.textures = {}
     function Region:CreateTexture()
-        return newRegion({ parent = self, kind = "Texture" })
+        local texture = newRegion({ parent = self, kind = "Texture" })
+        client.textures[#client.textures + 1] = texture
+        return texture
     end
     Region.CreateMaskTexture = Region.CreateTexture
     function Region:CreateFontString()
@@ -960,8 +963,8 @@ function NewClient(opts)
     end
     -- ElvUI's toolkit, on every frame once it is loaded.
     if opts.elvui then
-        function Region:SetTemplate(template)
-            self.elvTemplate = template or "Default"
+        function Region:SetTemplate(template, _, ignoreUpdates)
+            self.elvTemplate, self.elvIgnoresUpdates = template or "Default", ignoreUpdates
         end
         function Region:FontTemplate(_, size)
             self.elvFont = size
@@ -1260,7 +1263,11 @@ function NewClient(opts)
                     unitframe = { units = { player = { aurabar = { friendlyFilter = { filterLists = lists } } } } },
                 },
                 private = { unitframe = { enable = true }, WT = { skins = { enable = true, shadow = true } } },
-                media = { bordercolor = { 0.1, 0.1, 0.1 }, rgbvaluecolor = { 0.2, 0.6, 0.9 } },
+                media = {
+                    bordercolor = { 0.1, 0.1, 0.1 },
+                    rgbvaluecolor = { 0.2, 0.6, 0.9 },
+                    backdropfadecolor = { 0.06, 0.07, 0.08, 0.8 },
+                },
                 Media = { Textures = { PlusButton = "elvui-plus", MinusButton = "elvui-minus" } },
                 GetModule = function(_, name)
                     return assert(({ Skins = skins, UnitFrames = unitFrames })[name])

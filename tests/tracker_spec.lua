@@ -247,6 +247,32 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("has ElvUI's look with ElvUI: the font, a bordered and cropped icon, the backdrop's colour", function()
+        local client = login({ elvui = true })
+        local function look()
+            local given = live(client).player.slots["seal:fury"].given
+            local icon = given.SetIcon.region
+            local bands = {}
+            for _, texture in ipairs(client.textures) do
+                if texture.alpha == 0.7 then bands[#bands + 1] = texture.vertexColor end
+            end
+            return icon, given.SetDurationText.region, bands[1]
+        end
+        local icon, text, band = look()
+        assert.is_true(icon.elvCrop)
+        assert.are.equal("Default", icon.parent.elvTemplate)
+        assert.is_true(icon.parent.elvIgnoresUpdates, "the game closes it once the slot is made")
+        assert.is_truthy(text.elvFont)
+        assert.are.same({ 0.06, 0.07, 0.08 }, band)
+
+        client = login()
+        icon, text, band = look()
+        assert.is_table(icon.parent.backdrop)
+        assert.is_nil(rawget(text, "elvFont"))
+        assert.are.same({ 0, 0, 0 }, band)
+        assert.are.same({}, client.errors)
+    end)
+
     it("leaves the time out when you want none", function()
         local client = login()
         set(client, { "time" }, false)
