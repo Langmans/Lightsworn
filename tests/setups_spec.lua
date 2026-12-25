@@ -161,6 +161,66 @@ describe("a setup", function()
         assert.is_true(client.popup.info.maxLetters >= #long)
     end)
 
+    describe("as text", function()
+        local function copy(name)
+            openMenu()
+            client:pick("Copy as text", name)
+            return client.popup.box.text
+        end
+        local function paste(text)
+            openMenu()
+            client:pick("Paste a text...")
+            assert.are.equal("", client.popup.box.text)
+            client:answer(text)
+        end
+
+        it("goes to another account and back whole, through the window's button", function()
+            plan()
+            Addon:SaveSetup("Raid; 100%, a=b")
+            local saved = CopyTable(Addon.db.global.setups["Raid; 100%, a=b"])
+            local text = copy("Raid; 100%, a=b")
+            assert.are.equal(0, client.popup.info.maxLetters, "however long")
+            assert.is_nil(text:find("|", 1, true))
+            client:answer(nil, true)
+            assert.are.equal(1, #Addon:SetupNames(), "copying saves nothing")
+            start()
+            paste("  " .. text .. "\n")
+            assert.is_true(client:printedContains("Setup saved: Raid; 100%, a=b"))
+            assert.are.same(saved, Addon.db.global.setups["Raid; 100%, a=b"])
+            assert.are.same({}, client.errors)
+        end)
+
+        it("never takes the place of one that is there", function()
+            plan()
+            Addon:SaveSetup("Raid")
+            local text = copy("Raid")
+            paste(text)
+            paste(text)
+            assert.are.same({ "Raid", "Raid (2)", "Raid (3)" }, Addon:SetupNames())
+        end)
+
+        it("is refused when it is something else, or not all of it", function()
+            plan()
+            Addon:SaveSetup("Raid")
+            local text = copy("Raid")
+            local wrong = { "", "hello", text:sub(1, -6), text:sub(5), "SETUP1;Raid;end;", "SETUP1; ;Bo;;;;end;" }
+            for _, one in ipairs(wrong) do
+                client.printed = {}
+                paste(one)
+                assert.is_true(client:printedContains("not a whole setup"), one)
+            end
+            assert.are.equal(1, #Addon:SetupNames())
+        end)
+
+        it("leaves out what this client doesn't know", function()
+            paste("SETUP1;Odd;Bo Lee;moonkin;WARRIOR=might,MONK=kings,ROGUE=luck,MAGE;Wyn Far=wisdom,Ann=luck;end;")
+            assert.are.same(
+                { ["Bo Lee"] = { assign = { WARRIOR = "might" }, overrides = { ["Wyn Far"] = "wisdom" } } },
+                Addon.db.global.setups.Odd
+            )
+        end)
+    end)
+
     describe("undone", function()
         local before
         before_each(function()
@@ -169,7 +229,7 @@ describe("a setup", function()
         end)
 
         it("puts back what Auto-assign took, and again what it gave", function()
-            assert.are.same({ "Setups", "Save as..." }, openMenu(), "nothing to undo")
+            assert.are.same({ "Setups", "Save as...", "Paste a text..." }, openMenu(), "nothing to undo")
             client:run(Addon.window.buttons.auto, "OnClick")
             local after = { part(ME), part(BO) }
             assert.are_not.same(before, after)
@@ -221,7 +281,7 @@ describe("a setup", function()
         it("is over in another group", function()
             client:slash("clear")
             client:group({})
-            assert.are.same({ "Setups", "Save as..." }, openMenu())
+            assert.are.same({ "Setups", "Save as...", "Paste a text..." }, openMenu())
         end)
 
         it("gives the only paladin their own choices back too", function()
@@ -239,7 +299,7 @@ describe("a setup", function()
     for name, era in pairs({ Forever = false, Era = true }) do
         it("is saved, renamed and deleted from the window's button: " .. name, function()
             start({ era = era })
-            assert.are.same({ "Setups", "Save as..." }, openMenu())
+            assert.are.same({ "Setups", "Save as...", "Paste a text..." }, openMenu())
             client:pick("Save as...")
             assert.are.equal("", client.popup.box.text)
             client:answer("")
@@ -248,7 +308,10 @@ describe("a setup", function()
             client:pick("Save as...")
             client:answer("Raid")
             assert.is_false(client.popup.shown)
-            assert.are.same({ "Setups", "Raid", "Save as...", "Rename", "Delete" }, openMenu())
+            assert.are.same(
+                { "Setups", "Raid", "Save as...", "Paste a text...", "Copy as text", "Rename", "Delete" },
+                openMenu()
+            )
             client:pick("Save as...")
             assert.are.equal("Raid", client.popup.box.text, "the last one used, to save over")
             client:answer("Boss", true)

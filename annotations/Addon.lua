@@ -153,6 +153,9 @@
 ---@field Snapshot fun(self: Addon): AddonSnapshot
 ---@field KeepUndo fun(self: Addon, before: AddonSnapshot, label: string)
 ---@field Undo fun(self: Addon)
+---@field SetupText AddonSetupText
+---@field SetupAsText fun(self: Addon, name: string): string
+---@field AddSetupText fun(self: Addon, text: string)
 ---@field lastSetup? string the setup saved, loaded or renamed last
 ---@field TELL_MODE_ORDER string[]
 ---@field tellModes table<string, string>
@@ -291,6 +294,10 @@
 ---@field assign table<string, string> class -> blessing
 ---@field overrides table<string, string> player -> blessing
 ---@field aura? string the one held
+
+---@class AddonSetupText
+---@field Write fun(name: string, parts: table<string, AddonPart>): string
+---@field Read fun(text: string): string?, table<string, AddonPart>
 
 ---The plan at one moment: paladin -> their part, and what you had chosen yourself.
 ---@class AddonSnapshot

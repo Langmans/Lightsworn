@@ -11,6 +11,7 @@ local MAX_NAME = 255 -- what the slash command can carry
 -- The popups, by the names the game knows them by.
 local PREFIX = Addon.NAME:upper()
 local SAVE, RENAME, DELETE = PREFIX .. "_SAVE_SETUP", PREFIX .. "_RENAME_SETUP", PREFIX .. "_DELETE_SETUP"
+local COPY, PASTE = PREFIX .. "_COPY_SETUP", PREFIX .. "_PASTE_SETUP"
 
 ---A popup's edit box: a method of it, or a field on an older client.
 ---@param dialog AddonDialog
@@ -71,6 +72,24 @@ StaticPopupDialogs[RENAME] = NameDialog(L.SETUP_RENAME_TEXT, function(name, old)
     Addon:RenameSetup(old, name)
 end)
 
+---A popup for a setup's text, which may be of any length. Its data is what the box starts with.
+---@param text string
+---@param Accept fun(text: string)
+---@return table
+local function TextDialog(text, Accept)
+    local dialog = NameDialog(text, Accept)
+    dialog.maxLetters = 0
+    dialog.editBoxWidth = 350
+    return dialog
+end
+
+StaticPopupDialogs[COPY] = TextDialog(L.SETUP_COPY_TEXT, function() end)
+StaticPopupDialogs[COPY].button1, StaticPopupDialogs[COPY].button2 = CLOSE, nil
+
+StaticPopupDialogs[PASTE] = TextDialog(L.SETUP_PASTE_TEXT, function(text)
+    Addon:AddSetupText(text)
+end)
+
 StaticPopupDialogs[DELETE] = {
     text = L.SETUP_DELETE_TEXT,
     button1 = YES,
@@ -120,7 +139,16 @@ function Addon:OpenSetupMenu(button)
         root:CreateButton(L.SETUP_SAVE, function()
             StaticPopup_Show(SAVE)
         end)
+        root:CreateButton(L.SETUP_PASTE, function()
+            StaticPopup_Show(PASTE, nil, nil, "")
+        end)
         if #names == 0 then return end
+        local copies = root:CreateButton(L.SETUP_COPY)
+        for _, name in ipairs(names) do
+            copies:CreateButton(name, function()
+                StaticPopup_Show(COPY, name, nil, self:SetupAsText(name))
+            end)
+        end
         AddSubmenu(root, L.SETUP_RENAME, names, RENAME)
         AddSubmenu(root, L.SETUP_DELETE, names, DELETE)
     end)

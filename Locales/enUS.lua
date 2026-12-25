@@ -24,6 +24,10 @@ L.UNDO_TIP = "You can undo it under Setups."
 L.SETUP_SAVE_TEXT = "Save who gives what as:\n(a setup with that name is replaced)"
 L.SETUP_RENAME_TEXT = "Another name for %s:"
 L.SETUP_DELETE_TEXT = "Delete the setup %s?"
+L.SETUP_COPY = "Copy as text"
+L.SETUP_PASTE = "Paste a text..."
+L.SETUP_COPY_TEXT = "The setup %s as text. Press Ctrl+C to copy it:"
+L.SETUP_PASTE_TEXT = "Paste the text of a setup here with Ctrl+V:"
 L.OPTIONS = "Options"
 -- The button that is there when a paladin without an addon has something new to hear; its tooltip shows
 -- the texts, then this line.
@@ -134,6 +138,7 @@ L.REDONE = "Done again: %s"
 L.UNDO_NOTHING = "Nothing to undo."
 L.SETUP_UNKNOWN = "There is no setup named %s."
 L.SETUP_TAKEN = "There is a setup named %s already."
+L.SETUP_NO_TEXT = "That is not a whole setup. Copy all of its text."
 -- After loading one, %s is a paladin, or several. The first two are followed by what stays undone, like
 -- "Might to Warrior; Devotion Aura".
 L.SETUP_CANT = "%s can't give: "

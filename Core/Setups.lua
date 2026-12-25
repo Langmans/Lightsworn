@@ -106,6 +106,31 @@ function Addon:DeleteSetup(name)
     if self.lastSetup == name then self.lastSetup = nil end
 end
 
+---A setup as text, to copy.
+---@param name string
+---@return string
+function Addon:SetupAsText(name)
+    return self.SetupText.Write(name, Setups()[name])
+end
+
+---Saves a setup that came as text, beside one that has its name.
+---@param text string
+function Addon:AddSetupText(text)
+    local typed, parts = self.SetupText.Read(text)
+    local wanted = Clean(typed or "")
+    if wanted == "" then
+        self:Print(L.SETUP_NO_TEXT)
+        return
+    end
+    local name, count = wanted, 1
+    while Find(name) do
+        count = count + 1
+        name = ("%s (%d)"):format(wanted, count)
+    end
+    Setups()[name] = parts
+    self:Print(L.SETUP_SAVED:format(name))
+end
+
 ---@param spell AddonKnown?
 ---@return number
 local function Worth(spell)

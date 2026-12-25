@@ -19,6 +19,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **What one player always gets:** fold a class out and click a player's name, for the warrior who wants Wisdom or
   the druid who asks for Kings. It is remembered by name, in every later group: Auto-assign gives it, and so does your
   row where it fills itself in, from the paladin whose blessing that player misses least. Its icon is at their name.
+- **Share a setup:** Setups > "Copy as text" gives a text for another account or paladin, over Discord for one; with
+  "Paste a text..." they have the setup too. One with the same name stays.
 - **In your own bar:** ElvUI's datatexts, Titan Panel and other LibDataBroker displays can show how many blessings are
   missing, or that all are there. The tooltip, also the minimap button's, names which class misses what and who gives it.
 - **Undo:** the first entry under Setups takes back your last Auto-assign, Clear or loaded setup, with the blessings
@@ -372,7 +374,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Edit.lua` | changes made here: checked, made, sent |
 | `Core\Report.lua` | the plan in words, for the chat |
 | `Core\Solo.lua` | your own row filled in by itself, but for your own choices: as the only paladin, and in a group the game made |
-| `Core\Setups.lua`, `UI\SetupMenu.lua` | named setups: saving, loading, their menu |
+| `Core\Setups.lua`, `SetupText.lua`, `UI\SetupMenu.lua` | named setups: saving, loading, as text, their menu |
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
 | `Core\Changes.lua` | the line in your chat when somebody else changed the assignments |
 | `Core\Ask.lua` | the answer to `!bless` |
