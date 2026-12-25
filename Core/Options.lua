@@ -537,7 +537,7 @@ local function GeneralOptions()
             }),
             whisperDelay = Setting({
                 type = "range",
-                name = L.TELL_DELAY,
+                name = L.WHISPER_DELAY,
                 desc = L.TELL_DELAY_DESC,
                 order = 3.17,
                 min = 5,

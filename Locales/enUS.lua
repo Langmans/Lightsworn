@@ -312,7 +312,8 @@ L.FREE_ASSIGN_DESC =
     "When anyone in the group may change your assignments, not only its leader and assistants. In a party: not in a raid, nor in a group the game made."
 L.TELL_CHANGES = "Say changes in the chat"
 L.TELL_CHANGES_DESC = "A line in your own chat when somebody else changed the assignments, with what is new. Nobody else sees it."
-L.TELL_DELAY = "Wait (seconds)"
+L.TELL_DELAY = "Chat after (seconds)"
+L.WHISPER_DELAY = "Whisper after (seconds)"
 L.TELL_DELAY_DESC = "How long nothing has to change before this goes out, so that a round of changes makes one message."
 L.AUTO_WHISPER = "Whisper who has no addon"
 L.AUTO_WHISPER_DESC =

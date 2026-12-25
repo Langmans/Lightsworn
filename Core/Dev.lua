@@ -193,6 +193,7 @@ function Addon:DevOptions()
                 type = "execute",
                 name = "Forget the screenshots taken",
                 order = 2,
+                width = 1.5,
                 func = function()
                     wipe(Dev().shots)
                 end,

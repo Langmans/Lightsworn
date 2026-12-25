@@ -323,6 +323,12 @@ describe("the options", function()
         assert.are.equal("To the left", show.barGrowSide.values.left)
     end)
 
+    it("each wait says what it is for", function()
+        NewClient():login()
+        assert.are.equal("Chat after (seconds)", at({ "general", "tellDelay" }).name)
+        assert.are.equal("Whisper after (seconds)", at({ "general", "whisperDelay" }).name)
+    end)
+
     it("free assign is told to the group", function()
         local client = NewClient():login():group({ { name = "Bo", surname = "Lee", class = "PALADIN" } })
         client:takeSent()
