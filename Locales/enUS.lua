@@ -116,6 +116,8 @@ L.NO_ADDON_DESC = "No paladin addon answers for them. What they can give is gues
 L.BAR_HANDLE = "Click: open the window. Right-click: options. Drag: move the bar."
 L.BAR_HANDLE_ELVUI = "Click: move the bar with ElvUI's mover, or stop. Right-click: options."
 L.BROKER_HINT = "Click: open the window. Right-click: options."
+L.BROKER_MISSING = "%d missing"
+L.BROKER_GOOD = "All blessed"
 -- The key in the game's Key Bindings.
 L.BINDING_BLESS = "Cast what is needed most"
 L.KEY_DESC = "Click, then press a key; Escape takes it off. The same as in the game's Key Bindings."

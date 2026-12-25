@@ -221,5 +221,6 @@ function Addon:Refresh()
     self:SendMessage(self.messages.coverageChanged)
     self:UpdateMatrix()
     self:UpdateBar()
+    self:UpdateBroker()
     self:Remind()
 end

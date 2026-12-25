@@ -190,6 +190,7 @@
 ---@field AutoAssignAll fun(self: Addon)
 ---@field ClearAll fun(self: Addon)
 ---@field SetupBroker fun(self: Addon)
+---@field UpdateBroker fun(self: Addon)
 ---@field Launch fun(self: Addon, button: string)
 ---@field ApplyMinimapButton fun(self: Addon)
 ---@field SetupCommands fun(self: Addon)

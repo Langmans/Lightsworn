@@ -19,6 +19,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **What one player always gets:** fold a class out and click a player's name, for the warrior who wants Wisdom or
   the druid who asks for Kings. It is remembered by name, in every later group: Auto-assign gives it, and so does your
   row where it fills itself in, from the paladin whose blessing that player misses least. Its icon is at their name.
+- **In your own bar:** ElvUI's datatexts, Titan Panel and other LibDataBroker displays can show how many blessings are
+  missing, or that all are there. The tooltip, also the minimap button's, names which class misses what and who gives it.
 - **Undo:** the first entry under Setups takes back your last Auto-assign, Clear or loaded setup, with the blessings
   and auras as they were; once more does it again. Also as `/lightsworn undo`, until you join or leave a group.
 - **The only paladin of a group** needs no click at all: every class gets its best by itself, and your
