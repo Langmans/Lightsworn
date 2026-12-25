@@ -1,7 +1,10 @@
 # Lightsworn
 
-Paladin blessings by **coverage**: which class has which blessing, from whom, and who still misses
-it. For WoW: Forever and Classic Era. It speaks PallyPower's protocol, so it shares a group with
+A paladin's addon for WoW: Forever and Classic Era. At its heart are the blessings, by **coverage**: which class has
+which blessing, from whom, and who still misses it. Around them are modules you switch on or off: a tracker for your
+seal and procs, what to press next, a check of the whole group, and more.
+
+It speaks PallyPower's protocol, so it shares a group with
 PallyPower and Benediction users: you see their assignments and they see yours.
 
 > [!NOTE]

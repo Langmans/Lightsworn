@@ -1,12 +1,12 @@
 ## Interface: 16001
 ## Title: Lightsworn
 ## Category: Paladin
-## Notes: Paladin blessings by coverage: which class has which blessing, from whom, and who still misses it. Works together with PallyPower.
+## Notes: For paladins: who has which blessing and who still misses it, together with PallyPower. With reminders, a combat tracker, what to press next, and more, each on or off.
 ## Author: Langmans
 ## Version: @project-version@
 ## SavedVariables: LightswornDB
 ## OptionalDeps: Ace3, LibStub, LibButtonGlow-1.0, LibDBIcon-1.0, LibDurability, LibSharedMedia-3.0, LibSpecialization, ElvUI, EllesmereUI, WoWUnit, _DebugLog
-## IconTexture: Interface\Icons\Spell_Holy_GreaterBlessingofKings
+## IconTexture: Interface\Icons\Spell_Holy_HolyGuidance
 ## X-License: MIT
 ## X-Website: https://github.com/Langmans/Lightsworn
 ## X-Recommended-Addons: Soakbar, Chugalug, BattleCry
