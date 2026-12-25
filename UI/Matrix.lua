@@ -752,10 +752,10 @@ function Addon:SetupMatrix()
     window.othersLabel = Skin.Text(frame)
     window.othersLabel:SetText(L.OTHERS_LABEL)
 
-    local auto = AddButton(window, "auto", L.AUTO, L.AUTO_TIP, nil, function()
+    local auto = AddButton(window, "auto", L.AUTO, L.AUTO_TIP .. " " .. L.UNDO_TIP, nil, function()
         self:AutoAssignAll()
     end)
-    local clear = AddButton(window, "clear", L.CLEAR, L.CLEAR_TIP, auto, function()
+    local clear = AddButton(window, "clear", L.CLEAR, L.CLEAR_TIP .. " " .. L.UNDO_TIP, auto, function()
         self:ClearAll()
     end)
     local setups ---@type Button

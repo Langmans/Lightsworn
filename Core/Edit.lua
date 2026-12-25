@@ -200,6 +200,7 @@ function Addon:AutoAssignAll()
         self:Print(L.NOTHING_TO_ASSIGN)
         return
     end
+    local before = self:Snapshot()
     local overrides = self.AutoAssign.Overrides(self.plan, rows, self.members)
     local auras = self.AutoAssign.Auras(self.plan, self.GroupOf, CanEdit)
     if not self.AutoAssign.wishes.aura and self:IsOnlyPaladin() then
@@ -210,13 +211,16 @@ function Addon:AutoAssignAll()
     end
     self:ForgetPicks()
     self:PlanChanged()
+    self:KeepUndo(before, L.AUTO)
     self.tour:Did(self.tourSteps.auto)
 end
 
 ---Takes away every assignment of the paladins you may change.
 function Addon:ClearAll()
+    local before = self:Snapshot()
     for _, name in ipairs(self.plan:Names()) do
         if self:CanEdit(name) then self:SetPart(name, {}, {}, nil) end
     end
     self:PlanChanged()
+    self:KeepUndo(before, L.CLEAR)
 end

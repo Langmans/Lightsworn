@@ -31,6 +31,13 @@ local commands = {
         end,
     },
     {
+        word = "undo",
+        help = L.HELP_UNDO,
+        run = function()
+            Addon:Undo()
+        end,
+    },
+    {
         word = "load",
         usage = L.HELP_NAME,
         help = L.HELP_LOAD,

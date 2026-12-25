@@ -166,6 +166,8 @@ function Addon:ReadRoster()
 
     local was = inGroup
     inGroup = IsInGroup()
+    -- What was done in another group is not for this one.
+    if inGroup ~= was then self.undo = nil end
     local freed = self:UpdateFree()
     if inGroup and not was then
         self.NoteJoined()

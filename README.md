@@ -19,6 +19,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **What one player always gets:** fold a class out and click a player's name, for the warrior who wants Wisdom or
   the druid who asks for Kings. It is remembered by name, in every later group: Auto-assign gives it, and so does your
   row where it fills itself in, from the paladin whose blessing that player misses least. Its icon is at their name.
+- **Undo:** the first entry under Setups takes back your last Auto-assign, Clear or loaded setup, with the blessings
+  and auras as they were; once more does it again. Also as `/lightsworn undo`, until you join or leave a group.
 - **The only paladin of a group** needs no click at all: every class gets its best by itself, and your
   aura is the one that is on. What you choose yourself there stays, in the next group too; what you empty
   stays empty until you leave. Auto-assign starts over. The options can switch it off.
@@ -324,6 +326,7 @@ PallyBuffs, HolyOrders and Dalorrian's Blessings & Buffs.
 | (nothing) | opens or closes the window |
 | `auto` | hands out the blessings and auras |
 | `clear` | takes away every assignment |
+| `undo` | takes back the last `auto`, `clear` or `load`, or does it again |
 | `load <name>` | puts a setup back |
 | `save <name>` | saves who gives what as a setup |
 | `bar always\|group\|never` | when the bar shows |

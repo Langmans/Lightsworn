@@ -52,6 +52,21 @@ local function Find(typed)
     return nil
 end
 
+---Who gives what now.
+---@return table<string, AddonPart>
+local function Parts()
+    ---@type table<string, AddonPart>
+    local parts = {}
+    for name, paladin in pairs(Addon.plan.paladins) do
+        parts[name] = {
+            assign = CopyTable(paladin.assign),
+            overrides = CopyTable(paladin.overrides),
+            aura = paladin.aura,
+        }
+    end
+    return parts
+end
+
 ---Saves who gives what now, over a setup with that name.
 ---@param typed string
 function Addon:SaveSetup(typed)
@@ -61,15 +76,7 @@ function Addon:SaveSetup(typed)
         self:Print(L.NO_PALADINS)
         return
     end
-    ---@type table<string, AddonPart>
-    local parts = {}
-    for paladinName, paladin in pairs(self.plan.paladins) do
-        parts[paladinName] = {
-            assign = CopyTable(paladin.assign),
-            overrides = CopyTable(paladin.overrides),
-            aura = paladin.aura,
-        }
-    end
+    local parts = Parts()
     local old = Find(name)
     if old then Setups()[old] = nil end
     Setups()[name] = parts
@@ -183,6 +190,62 @@ local function Give(name, part)
     PrintPart(rest, L.SETUP_CANT:format(name))
 end
 
+---@param one table<string, string>
+---@param other table<string, string>
+---@return boolean
+local function IsSame(one, other)
+    for target, key in pairs(one) do
+        if other[target] ~= key then return false end
+    end
+    for target in pairs(other) do
+        if not one[target] then return false end
+    end
+    return true
+end
+
+---The plan as it is, to go back to.
+---@return AddonSnapshot
+function Addon:Snapshot()
+    return { parts = Parts(), picks = CopyTable(self.db.char.picks) }
+end
+
+---Makes what was just done one to undo, if it changed anything.
+---@param before AddonSnapshot
+---@param label string what was done
+function Addon:KeepUndo(before, label)
+    for name, part in pairs(before.parts) do
+        local now = self.plan.paladins[name]
+        if
+            now.aura ~= part.aura
+            or not IsSame(now.assign, part.assign)
+            or not IsSame(now.overrides, part.overrides)
+        then
+            self.undo = { before = before, label = label, redo = false }
+            return
+        end
+    end
+end
+
+---Goes back to before the last Auto-assign, Clear or setup, for the paladins still here whom you may change.
+---The next time it does that again.
+function Addon:Undo()
+    local undo = self.undo
+    if not undo then
+        self:Print(L.UNDO_NOTHING)
+        return
+    end
+    local now = self:Snapshot()
+    self:Print((undo.redo and L.REDONE or L.UNDONE):format(undo.label))
+    for _, name in ipairs(self.plan:Names()) do
+        local part = undo.before.parts[name]
+        if part and self:CanEdit(name) then Give(name, part) end
+    end
+    self:PlanChanged()
+    -- What you had chosen yourself, which going back would count as chosen now.
+    self.db.char.picks = undo.before.picks
+    undo.before, undo.redo = now, not undo.redo
+end
+
 ---Puts a setup back, for the paladins you may change. Who gets no part gives nothing any more.
 ---@param typed string
 function Addon:LoadSetup(typed)
@@ -213,6 +276,7 @@ function Addon:LoadSetup(typed)
     end
     table.sort(left)
     HandOut(parts, free, left, given)
+    local before = self:Snapshot()
 
     self:Print(L.SETUP_LOADED:format(name))
     for _, paladin in ipairs(self.plan:Names()) do
@@ -227,4 +291,5 @@ function Addon:LoadSetup(typed)
     end
     self.lastSetup = name
     self:PlanChanged()
+    self:KeepUndo(before, name)
 end

@@ -104,6 +104,13 @@ function Addon:OpenSetupMenu(button)
     local names = self:SetupNames()
     MenuUtil.CreateContextMenu(button, function(_, root)
         root:CreateTitle(L.SETUPS)
+        local undo = self.undo
+        if undo then
+            root:CreateButton((undo.redo and L.REDO or L.UNDO):format(undo.label), function()
+                self:Undo()
+            end)
+            root:CreateDivider()
+        end
         for _, name in ipairs(names) do
             root:CreateButton(name, function()
                 self:LoadSetup(name)
