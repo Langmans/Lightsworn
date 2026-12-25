@@ -5,7 +5,6 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 local M = Addon:GetModule("Priority") --[[@as AddonPriority]]
-local Tracker = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 local L = Addon.L
 
 ---@param option table
@@ -87,7 +86,7 @@ end
 function M:GetOptions()
     ---@type table<string, string>
     local modes = {}
-    for _, mode in ipairs(Tracker.SHOW_MODE_ORDER) do
+    for _, mode in ipairs(Addon.SHOW_MODE_ORDER) do
         modes[mode] = L["TRACKER_SHOW_" .. mode:upper()]
     end
     local source = Setting({
@@ -164,7 +163,7 @@ function M:GetOptions()
                 order = 2,
                 width = "double",
                 values = modes,
-                sorting = Tracker.SHOW_MODE_ORDER,
+                sorting = Addon.SHOW_MODE_ORDER,
             }),
             keys = Setting({
                 type = "toggle",

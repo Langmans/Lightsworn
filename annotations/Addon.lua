@@ -68,6 +68,12 @@
 ---@field FollowRole fun(self: Addon, specs: AddonLibSpecialization)
 ---@field messages { planChanged: string, coverageChanged: string } public AceEvent messages
 ---@field Soon fun(self: Addon, method: string, delay: number)
+---@field SHOW_MODE_ORDER string[]
+---@field showModes table<string, string> when a module's icons show: showModes.combat is "combat"
+---@field ShowsNow fun(mode: string, fighting: boolean?): boolean
+---@field SEALS AddonTrackerVariant[]
+---@field sealBySpell table<number, AddonTrackerVariant> the seal of every rank's spell ID
+---@field SEAL_LASTS number
 ---@field orderedModules AddonModule[] AceAddon's list, in the order they were made
 ---@field SetupModules fun(self: Addon)
 ---@field IsModuleUsable fun(module: AddonModule): boolean
@@ -113,10 +119,12 @@
 ---@field ReadStates fun(self: Addon)
 ---@field CanPayGreater fun(self: Addon): boolean
 ---@field UsesSymbols fun(self: Addon): boolean
----@field Symbols fun(self: Addon): number?
----@field SymbolsLow fun(self: Addon): boolean
+---@field Symbols fun(self: Addon): number? how many you carry; from Modules\Symbols
+---@field SymbolsLow fun(self: Addon): boolean? from Modules\Symbols
 ---@field SYMBOL_VENDORS AddonVendor[]
----@field GoToSymbols fun(self: Addon)
+---@field GoToSymbols fun(self: Addon) from Modules\Symbols
+---@field AddReminder fun(self: Addon, reminder: AddonReminder)
+---@field ApplySettings fun(self: Addon)
 ---@field IsOnlyPaladin fun(self: Addon): boolean
 ---@field FillPart fun(self: Addon)
 ---@field FillShared fun(self: Addon)
@@ -337,6 +345,7 @@
 ---@class AddonReminder
 ---@field key string its toast's
 ---@field setting? string its switch in the profile
+---@field On? fun(): boolean a module's own switch
 ---@field Due fun(): boolean
 ---@field Fill fun(toast: LibCheersToast) gives the toast its title, text and icon
 ---@field inTown? boolean it comes in a town or inn, the others outside
@@ -654,10 +663,6 @@
 ---@field remindSalvation boolean a toast for tanks with Salvation, on Classic Era
 ---@field remindDoubled boolean a toast when another paladin runs the aura you do
 ---@field pullMinutes number what a buff must have left at a ready check; 0 for no more than usual
----@field remindSymbols boolean
----@field symbolsLow number fewer Symbols of Kings than this is few
----@field buySymbols boolean
----@field symbolsTo number how many to carry after a vendor
 ---@field toast LibCheersSettings
 ---@field modules table<string, boolean> false for a module that is switched off
 
@@ -685,10 +690,24 @@
 ---@field title string on its switch and its options page
 ---@field description string the tooltip of both
 ---@field paladinOnly? boolean nothing for any other class
+---@field moved? string[] settings that were the addon's own
+---@field answers? table<string, function> what it answers for the rest while it is on (Core\Modules.lua)
+---@field StartAnswering fun(self: AddonModule)
+---@field StopAnswering fun(self: AddonModule)
 ---@field defaults AceDB.Schema
 ---@field db AceDBObject-3.0 its own namespace in the saved data, set before its OnInitialize
 ---@field GetOptions fun(self: AddonModule): table an AceConfig group's args; the core adds the rest
 ---@field QueueUpdate fun(self: AddonModule) brings it in line with its settings, a little later
+
+---What AceDB saves.
+---@class AddonSaved
+---@field profiles? table<string, table<string, GameValue>>
+---@field namespaces? table<string, AddonSaved>
+
+---The Symbols of Kings (Modules\Symbols).
+---@class AddonSymbols: AddonModule
+---@field db { profile: { remindSymbols: boolean, symbolsLow: number, buySymbols: boolean, symbolsTo: number } }
+---@field OnMerchant fun(self: AddonSymbols)
 
 ---What to press next (Modules\Priority).
 ---@class AddonPriority: AddonModule
@@ -805,15 +824,10 @@
 ---The Combat Tracker (Modules\CombatTracker).
 ---@class AddonCombatTracker: AddonModule
 ---@field db AddonTrackerDB
----@field SHOW_MODE_ORDER string[]
----@field showModes table<string, string> when it shows: showModes.combat is "combat"
 ---@field STYLE_ORDER string[]
 ---@field styles table<string, string> how an arc runs out: styles.round is "round"
 ---@field FILL_ORDER string[]
 ---@field SharedMedia fun(self: AddonCombatTracker): AddonLibSharedMedia?
----@field SEALS table<number, AddonTrackerVariant> the seal of every rank's spell ID
----@field SEAL_LASTS number
----@field ShowsNow fun(mode: string, fighting: boolean?): boolean
 ---@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): string
 ---@field NO_SOUND string
 ---@field SOUND_ORDER string[] the settings of the sounds

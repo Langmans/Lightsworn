@@ -7,23 +7,13 @@ local _, ns = ...
 local Addon = ns
 local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 
-local SEALS = {
-    { key = "righteousness", spells = { 20154, 21084, 20287, 20288, 20289, 20290, 20291, 20292, 20293 } },
-    { key = "crusader", spells = { 21082, 20162, 20305, 20306, 20307, 20308 } },
-    { key = "command", spells = { 20375, 20915, 20918, 20919, 20920 } },
-    { key = "fury", spells = { 1311649, 1311656, 20163, 20419, 20421, 20422, 20423 } },
-    { key = "light", spells = { 20165, 20347, 20348, 20349 } },
-    { key = "wisdom", spells = { 20166, 20356, 20357 } },
-    { key = "justice", spells = { 20164 } },
-}
-
 -- The buffs, in the order in which they pick a place for themselves (`auto`, the first that is free).
 -- `needs`: the talents or spells of which you have one, or it has nothing to show. `max`: how often it
 -- stacks. `steps`: every count has a colour of its own. `timeless`: it lasts until it is used. `onTarget`:
 -- your debuff on the target. An Echo and a Judgement have the colour of their seal.
 ---@type AddonTrackerBuff[]
 M.buffs = {
-    { key = "seal", auto = { "leftOuter" }, variants = SEALS },
+    { key = "seal", auto = { "leftOuter" }, variants = Addon.SEALS },
     {
         key = "echo", -- the seal Unsealed Wrath keeps
         needs = { 1310735 },

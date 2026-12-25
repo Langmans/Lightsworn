@@ -405,7 +405,11 @@ function M:GetOptions()
                     self:SetPreview(on)
                 end,
             },
-            show = Choice(self.SHOW_MODE_ORDER, "TRACKER_SHOW", { name = L.TRACKER_SHOW, order = 2, width = "double" }),
+            show = Choice(
+                Addon.SHOW_MODE_ORDER,
+                "TRACKER_SHOW",
+                { name = L.TRACKER_SHOW, order = 2, width = "double" }
+            ),
             style = Choice(self.STYLE_ORDER, "TRACKER_STYLE", {
                 name = L.TRACKER_STYLE,
                 order = 3,

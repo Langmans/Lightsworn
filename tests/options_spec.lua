@@ -42,7 +42,8 @@ describe("the options", function()
 
     it("are pages in the game's settings", function()
         local client = NewClient():login()
-        local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Combat Tracker", "What to press next" }
+        local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Symbols of Kings" }
+        names[#names + 1], names[#names + 2] = "Combat Tracker", "What to press next"
         names[#names + 1] = "Profiles"
         for index, name in ipairs(names) do
             assert.are.equal(name, client.pageNames[index])
@@ -59,7 +60,6 @@ describe("the options", function()
             { "remind", "remindAura" },
             { "remind", "remindFury" },
             { "remind", "remindBless" },
-            { "remind", "symbolsBox" },
         }
         NewClient():login()
         for _, path in ipairs(ours) do

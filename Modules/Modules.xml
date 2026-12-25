@@ -1,6 +1,4 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-    <!-- One line per module; each module folder loads its own files. -->
-    <Include file="CombatTracker\CombatTracker.xml"/>
-    <!-- Uses the Combat Tracker's seals and ways of showing. -->
-    <Include file="Priority\Priority.xml"/>
+    <!-- The modules every client has, one line each; each folder loads its own files. None needs another. -->
+    <Include file="Symbols\Symbols.xml"/>
 </Ui>

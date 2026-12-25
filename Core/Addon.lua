@@ -155,10 +155,6 @@ local DEFAULTS = {
         remindSalvation = true,
         remindDoubled = true,
         pullMinutes = 10,
-        remindSymbols = true,
-        symbolsLow = 20,
-        buySymbols = false,
-        symbolsTo = 40,
         toast = {},
         -- Module name -> false for those switched off.
         modules = { Priority = false },

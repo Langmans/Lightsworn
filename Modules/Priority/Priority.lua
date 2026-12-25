@@ -8,7 +8,6 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 local L, Skin = Addon.L, Addon.Skin
-local Tracker = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 
 ---@type AddonPriority
 local M = Addon:NewModule("Priority")
@@ -80,7 +79,7 @@ M.defaults = {
     profile = {
         source = "own", -- who says what is next: this list, or a provider's key (Providers.lua)
         hideTheirs = true, -- whether that provider's own display goes
-        show = Tracker.showModes.target,
+        show = Addon.showModes.target,
         list = true, -- all of them in small below it
         keys = true, -- the key to press, on the big icon
         scale = 1,
@@ -146,7 +145,7 @@ local function Seal()
     local last = lastSeal and Known(lastSeal.spells)
     if last then return last end
     for _, key in ipairs(FIRST_SEALS[M:Build()] or FIRST_SEALS.other) do
-        for _, variant in ipairs(Tracker.buffs[1].variants) do
+        for _, variant in ipairs(Addon.SEALS) do
             local id = variant.key == key and Known(variant.spells)
             if id then return id end
         end
@@ -165,7 +164,7 @@ end
 local function ReadSeal()
     if C_Secrets.ShouldAurasBeSecret() then return end
     local ends = 0
-    for _, variant in ipairs(Tracker.buffs[1].variants) do
+    for _, variant in ipairs(Addon.SEALS) do
         local name = C_Spell.GetSpellName(variant.spells[1])
         local aura = name and C_UnitAuras.GetAuraDataBySpellName("player", name, "HELPFUL")
         if aura then
@@ -275,7 +274,7 @@ end
 
 ---Shows it when the settings say, and only then looks at the spells.
 function M:UpdateShown()
-    local on = self.previewing or Tracker.ShowsNow(self.db.profile.show, self.fighting)
+    local on = self.previewing or Addon.ShowsNow(self.db.profile.show, self.fighting)
     self.frame:SetAlpha(on and 1 or 0)
     self:HideTheirs() -- what the game locked in the fight
     local looking = on and not self.previewing
@@ -447,9 +446,9 @@ end
 ---@param _cast string
 ---@param spell number
 function M:OnSpellCast(_, unit, _cast, spell)
-    local seal = unit == "player" and Addon.Readable(spell) and Tracker.SEALS[spell]
+    local seal = unit == "player" and Addon.Readable(spell) and Addon.sealBySpell[spell]
     if not seal then return end
-    sealEnds = GetTime() + Tracker.SEAL_LASTS
+    sealEnds = GetTime() + Addon.SEAL_LASTS
     if seal ~= lastSeal then
         lastSeal = seal
         self:Update()

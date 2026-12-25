@@ -1455,7 +1455,10 @@ function NewClient(opts)
         -- What drives Blizzard frames this client has not gets a stand-in (tests/fakes.lua).
         local fake = file:gsub("^%./", ""):match("^Libs/([^/]+)/")
         fake = FAKE_LIBS[fake or ""]
-        if not fake then
+        -- opts.without: the folder of a module that is not there at all.
+        if file:gsub("^%./", ""):match("^Modules/([^/]+)/") == opts.without and opts.without then
+            fake = nil
+        elseif not fake then
             Chunk(file, opts.dev == true)(addonName, ns)
         elseif not LibStub:GetLibrary(fake.name, true) then
             fake.make(client, LibStub:NewLibrary(fake.name, 1))

@@ -1,17 +1,18 @@
 -- The Symbols of Kings: their number on the bar, the toast when there are few, and buying them
--- (Core/Symbols.lua).
+-- (Modules/Symbols).
 
 local SYMBOL, WATER = 21177, 8766
 local MIGHT, GREATER_MIGHT = 19740, 25782
 
 describe("the Symbols of Kings", function()
-    local client, Addon, engine
+    local client, Addon, engine, settings
 
     local function start(opts)
         opts = opts or {}
         opts.known = opts.known or { MIGHT, GREATER_MIGHT }
         client = NewClient(opts):login()
         Addon = client.Addon
+        settings = Addon:GetModule("Symbols").db.profile
         engine = LibStub("LibCheers-1.0").engine
         client:slash("bar always"):advance(0.5)
     end
@@ -78,7 +79,7 @@ describe("the Symbols of Kings", function()
         client:fire("SPELLS_CHANGED"):advance(0.5)
         assert.is_truthy(Addon:CastFor("might", member, true))
         assert.are.equal("", Addon.bar.own.symbols.text)
-        Addon.db.profile.buySymbols, client.resting = true, true
+        settings.buySymbols, client.resting = true, true
         client:shop({ { id = SYMBOL, price = 3000 } })
         assert.are.same({}, client.bought)
         assert.is_nil(up())
@@ -96,9 +97,41 @@ describe("the Symbols of Kings", function()
         carry(20)
         assert.is_nil(up())
         finish()
-        Addon.db.profile.symbolsLow = 30
+        settings.symbolsLow = 30
         client:advance(65)
         assert.are.equal("Symbols of Kings: 20", up().title)
+    end)
+
+    it("turn red at the number you set", function()
+        carry(45)
+        local page = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.Symbols
+        page.args.symbolsLow.set({ "symbolsLow" }, 50)
+        client:advance(0.5)
+        assert.is_truthy(Addon.bar.own.symbols.text:find("|cffff4d4d45|r", 1, true))
+    end)
+
+    it("are nowhere with the module off, but greater blessings still need them", function()
+        settings.buySymbols = true
+        client.resting = true
+        carry(3)
+        assert.is_table(up())
+        Addon:SetModuleOn("Symbols", false)
+        client:advance(1)
+        assert.is_nil(up())
+        assert.are.equal("", Addon.bar.own.symbols.text)
+        assert.is_nil(tooltip():find("Symbols", 1, true))
+        client:run(Addon.bar.own.rest, "OnClick", "LeftButton")
+        assert.is_nil(client.wentTo)
+        client:shop({ { id = SYMBOL, price = 3000 } })
+        assert.are.same({}, client.bought)
+        carry(0)
+        assert.is_nil(Addon:CastFor("might", { level = 60 }, true))
+        carry(1)
+        assert.is_truthy(Addon:CastFor("might", { level = 60 }, true))
+        Addon:SetModuleOn("Symbols", true)
+        client:advance(1)
+        assert.is_truthy(Addon.bar.own.symbols.text:find("1", 1, true))
+        assert.are.same({}, client.errors)
     end)
 
     it("bring it not in a flight, dead, or switched off, and not every five minutes", function()
@@ -111,10 +144,10 @@ describe("the Symbols of Kings", function()
         client:advance(6)
         assert.is_nil(up())
         client.units.player.dead = nil
-        Addon.db.profile.remindSymbols = false
+        settings.remindSymbols = false
         client:advance(6)
         assert.is_nil(up())
-        Addon.db.profile.remindSymbols = true
+        settings.remindSymbols = true
         client:advance(6)
         assert.is_table(up())
         finish()
@@ -180,7 +213,7 @@ describe("the Symbols of Kings", function()
         describe("at a vendor: " .. name, function()
             before_each(function()
                 start({ era = era })
-                Addon.db.profile.buySymbols = true
+                settings.buySymbols = true
                 carry(5)
             end)
 
@@ -192,10 +225,10 @@ describe("the Symbols of Kings", function()
             end)
 
             it("are not bought unless you asked, nor with enough of them", function()
-                Addon.db.profile.buySymbols = false
+                settings.buySymbols = false
                 client:shop({ { id = SYMBOL, price = 3000 } })
                 assert.are.same({}, client.bought)
-                Addon.db.profile.buySymbols = true
+                settings.buySymbols = true
                 carry(40)
                 client:shop({ { id = SYMBOL, price = 3000 } })
                 assert.are.same({}, client.bought)

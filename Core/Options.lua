@@ -406,30 +406,7 @@ local function BarOptions()
     }
 end
 
----@return table
-local function SymbolOptions()
-    local args = {
-        remindSymbols = Setting({
-            type = "toggle",
-            name = L.REMIND_SYMBOLS,
-            desc = L.REMIND_SYMBOLS_DESC,
-            order = 1,
-        }),
-        symbolsLow = Setting({ type = "range", name = L.SYMBOLS_LOW, order = 2, min = 1, max = 100, step = 1 }),
-        buySymbols = Setting({
-            type = "toggle",
-            name = L.BUY_SYMBOLS,
-            desc = L.BUY_SYMBOLS_DESC,
-            order = 3,
-        }),
-        symbolsTo = Setting({ type = "range", name = L.SYMBOLS_TO, order = 4, min = 1, max = 200, step = 1 }),
-    }
-    local box = Box(L.SYMBOLS_BOX, 30, args)
-    box.hidden = NoPaladin
-    return box
-end
-
----The page of the toasts, with that of the Symbols of Kings.
+---The page of the toasts.
 ---@return table
 local function RemindOptions()
     local toasts = Addon.toasts
@@ -512,7 +489,6 @@ local function RemindOptions()
             end,
         },
         lookOptions = lookOptions,
-        symbolsBox = SymbolOptions(),
     }
     return { type = "group", name = L.REMINDERS, order = 3, args = args }
 end
@@ -863,7 +839,7 @@ local function ProfileOptions()
     return { type = "group", name = shared.name, desc = shared.desc, handler = shared.handler, order = 100, args = args }
 end
 
----The modules this character can use, in the order of Modules.xml.
+---The modules this character can use, in the order they load.
 ---@return AddonModule[]
 local function UsableModules()
     ---@type AddonModule[]
@@ -898,7 +874,8 @@ local function ModuleSwitch(module, order)
     }
 end
 
----Adds the modules: a switch each on the general page, and a page of their own, grey while they are off.
+---Adds the modules: a switch each on the general page, and a page of their own while they are on. The game's own
+---settings list every page once, so there it stays, grey.
 ---@param args table<string, table> the pages
 local function AddModules(args)
     ---@type table<string, table>
@@ -908,9 +885,11 @@ local function AddModules(args)
         switches[name] = ModuleSwitch(module, order)
         local page = module:GetOptions()
         page.type, page.name, page.desc, page.order = "group", module.title, module.description, 10 + order
-        page.disabled = function()
+        ---@return boolean
+        local function Off()
             return not Addon:IsModuleOn(name)
         end
+        page.disabled, page.hidden = Off, Off
         args[name] = page
     end
     if next(switches) then args.general.args.modulesBox = Box(L.MODULES, 5, switches) end

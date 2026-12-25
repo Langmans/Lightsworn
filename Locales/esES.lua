@@ -353,6 +353,8 @@ L.REMIND_TANKS_HINT = "Clic: susurrarles."
 L.TANK_OFF = "[%s] Tu Furia justa no está activa."
 L.TANK_LOW = "[%s] Tu Furia justa se acaba: %s"
 L.SYMBOLS_BOX = "Símbolos de Reyes"
+L.SYMBOLS_MODULE_DESC =
+    "Cuántos llevas, en la barra y en un aviso cuando quedan pocos, y comprarlos a un vendedor."
 L.REMIND_SYMBOLS = "Avisar cuando tenga pocos"
 L.REMIND_SYMBOLS_DESC = "Un aviso en una ciudad o posada. En la barra el número se pone rojo en todas partes."
 L.SYMBOLS_LOW = "Pocos son menos de"

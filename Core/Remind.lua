@@ -1,8 +1,7 @@
 local _, ns = ...
 
 -- Toasts (LibCheers) for what is yours to cast and is missing or runs out: your aura, Righteous Fury,
--- your blessings; for what you need to buy, the Symbols of Kings; and at a ready check, whatever your
--- class, for other paladins who tank without Righteous Fury and for who misses what isn't a blessing. A
+-- your blessings; and at a ready check, whatever your class, for other paladins who tank without Righteous Fury and for who misses what isn't a blessing. A
 -- toast says it and names the key; casting stays yours. Looked at on every refresh, so it makes no tables
 -- until there is something to say.
 
@@ -13,7 +12,6 @@ local L = Addon.L
 local PREFIX = "remind:" -- of the toasts' keys
 local AGAIN = 300 -- seconds until a toast for the same thing comes again
 local AGAIN_SOLVED = 60 -- the same once it was solved in between: people come and go
-local AGAIN_TOWN = 1800 -- the same for what you buy in a town: not while you are there anyway
 local LOW = 60 -- seconds left at which a blessing is worth casting again
 
 -- The toasts, with the settings kept in the profile.
@@ -268,27 +266,13 @@ local reminders = {
             end
         end,
     },
-    {
-        key = PREFIX .. "symbols",
-        setting = "remindSymbols",
-        solved = true,
-        again = AGAIN_TOWN,
-        inTown = true,
-        Due = function()
-            return Addon:SymbolsLow()
-        end,
-        ---@param toast LibCheersToast
-        Fill = function(toast)
-            local me = Addon.me --[[@as AddonPaladin]]
-            toast.title = L.SYMBOLS:format(me.symbols)
-            toast.icon = C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS)
-            toast.text, toast.hint = L.SYMBOLS_WHERE, L.SYMBOLS_HINT
-            toast.OnClick = function()
-                Addon:GoToSymbols()
-            end
-        end,
-    },
 }
+
+---Adds a module's toast.
+---@param reminder AddonReminder
+function Addon:AddReminder(reminder)
+    reminders[#reminders + 1] = reminder
+end
 
 -- What the game calls the click on the key's button.
 Addon.BLESS_COMMAND = "CLICK " .. Addon.Global("Bless") .. ":LeftButton"
@@ -337,7 +321,8 @@ function Addon:Remind()
         elseif reminder.inTown then
             awake = inTown
         end
-        if not awake or reminder.setting and not self.db.profile[reminder.setting] then
+        local setting, On = reminder.setting, reminder.On
+        if not awake or setting and not self.db.profile[setting] or On and not On() then
             toasts:Drop(reminder.key)
         elseif not reminder.Due() then
             reminder.solved = true

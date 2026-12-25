@@ -423,6 +423,8 @@ L.TANK_LOW = "[%s] Your Righteous Fury runs out: %s"
 -- The box about the Symbols of Kings, the toast's second line, and the chat line when a vendor opens: a
 -- number, then what they cost.
 L.SYMBOLS_BOX = "Symbols of Kings"
+L.SYMBOLS_MODULE_DESC =
+    "How many you carry, on the bar and in a toast when there are few, and buying them at a vendor."
 L.REMIND_SYMBOLS = "Say when I have few"
 L.REMIND_SYMBOLS_DESC = "A toast in a town or inn. On the bar the number turns red everywhere."
 L.SYMBOLS_LOW = "Few is fewer than"

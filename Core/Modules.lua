@@ -4,12 +4,54 @@ local _, ns = ...
 -- Modules). The core owns the switch, profile.modules[name]; a module never enables or disables itself.
 -- A module's OnDisable undoes its OnEnable: a profile change stops every module and starts those the new
 -- profile has on.
+-- A module may use the core, never the other way round, nor another module: what the rest wants to know from
+-- one it asks the addon object, which has an answer of its own while no module gives a better one.
 
 ---@type Addon
 local Addon = ns
 
+local function Nothing() end
+
+-- What the rest asks, as it is without the module: name -> function.
+---@type table<string, function>
+local unanswered = {
+    Symbols = Nothing,
+    SymbolsLow = Nothing,
+    GoToSymbols = Nothing,
+}
+for name, answer in pairs(unanswered) do
+    Addon[name] = answer
+end
+
 -- Every module can register events and messages.
 Addon:SetDefaultModuleLibraries("AceEvent-3.0")
+
+---What every module starts from.
+---@type AddonModule
+local prototype = {}
+Addon:SetDefaultModulePrototype(prototype)
+
+---Has the module answer what is in its `answers`.
+function prototype:StartAnswering()
+    for name, answer in pairs(self.answers) do
+        assert(unanswered[name], name)
+        Addon[name] = answer
+    end
+    Addon:QueueRefresh()
+end
+
+---Leaves those questions to the addon again.
+function prototype:StopAnswering()
+    for name in pairs(self.answers) do
+        Addon[name] = unanswered[name]
+    end
+    Addon:QueueRefresh()
+end
+
+---A setting changed. For a module that draws nothing itself: what shows it does it again.
+function prototype:QueueUpdate()
+    Addon:ApplySettings()
+end
 
 -- Waits for the end of a fight in which the profile changed.
 ---@type AceEvent-3.0
@@ -65,10 +107,30 @@ function Addon.ModuleSetting(module, option)
     return option
 end
 
+---Moves the settings in a module's `moved` from the addon's own profiles, all of them, to the module's.
+---@param module AddonModule
+local function TakeOver(module)
+    local saved = Addon.db.sv --[[@as AddonSaved]]
+    for profile, old in pairs(saved.profiles or {}) do
+        for _, key in ipairs(module.moved or {}) do
+            if old[key] ~= nil then
+                local name = module:GetName()
+                saved.namespaces = saved.namespaces or {}
+                saved.namespaces[name] = saved.namespaces[name] or {}
+                local own = saved.namespaces[name]
+                own.profiles = own.profiles or {}
+                own.profiles[profile] = own.profiles[profile] or {}
+                own.profiles[profile][key], old[key] = old[key], nil
+            end
+        end
+    end
+end
+
 ---Gives every module its saved settings and its switch, before AceAddon starts those that are on.
 function Addon:SetupModules()
     for _, module in ipairs(self.orderedModules) do
         local name = module:GetName()
+        TakeOver(module)
         module.db = self.db:RegisterNamespace(name, module.defaults)
         module:SetEnabledState(self:IsModuleOn(name))
     end

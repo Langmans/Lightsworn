@@ -22,6 +22,7 @@ Core\Core.xml
 Data\Forever\SymbolVendors.lua
 UI\UI.xml
 Modules\Modules.xml
+Modules\Modules_Forever.xml
 #@debug@
 Core\Dev.lua
 InGame\Tests.lua
