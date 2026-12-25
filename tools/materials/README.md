@@ -1,0 +1,40 @@
+# Materials for the Combat Tracker
+
+A straight painted texture per buff, meant to be bent round the Combat Tracker's arcs and rings. The addon does not use
+them yet: these are the sources.
+
+Each one follows the mood of the buff's own icon: Righteousness is steel and lightning, Crusader is sunfire. The prompts
+are in [`../materials.mjs`](../materials.mjs), a line per buff plus the text they share.
+
+## Painting them again
+
+They were painted on a computer at home with [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) (Apache 2.0)
+through [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), about 13 seconds each on an RTX 3070 with
+8 GB. No art from the game or from another addon went in.
+
+One folder holds:
+
+| Path | From |
+|---|---|
+| `bin/` | the Windows CUDA zip and the `cudart` zip of a stable-diffusion.cpp release (used: `master-1307-0a45f1e`) |
+| `models/z_image_turbo-Q4_K.gguf` | `leejet/Z-Image-Turbo-GGUF` on Hugging Face |
+| `models/Qwen3-4B-Q4_K_M.gguf` | `Qwen/Qwen3-4B-GGUF` |
+| `models/ae.safetensors` | `Comfy-Org/Z-Image-Turbo`, its VAE |
+
+```
+node tools/materials.mjs <that folder>                    all of them
+node tools/materials.mjs <that folder> --seed=2 wisdom    another try at one
+node tools/bend.mjs preview.png wisdom crusader           how they look as an arc and a ring
+```
+
+Both need ImageMagick 7's `magick` on the PATH.
+
+## What makes a good one
+
+An arc is only some 20 pixels thick on the screen, so only large shapes and contrast survive.
+
+- The middle 300 of the 512 pixels in height are used, squeezed into the arc: that keeps the darker edges.
+- "Bright along the horizontal middle" suits fire and water, but bleaches pale materials into a white bar. Those are
+  marked `even` and go without it.
+- Too dark disappears against the arc's own dark band.
+- The left and right edges match, painted that way (`--circularx`).
