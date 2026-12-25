@@ -179,6 +179,10 @@
 ---@field TellPart fun(self: Addon, name: string, target: string)
 ---@field OnChat fun(self: Addon, event: string, text: string, sender: string)
 ---@field SetupAsk fun(self: Addon)
+---@field IsQuiet fun(name: string): boolean
+---@field SetQuiet fun(name: string, quiet: boolean)
+---@field OfferStop fun(self: Addon, name: string)
+---@field HearStop fun(self: Addon, text: string, sender: string): boolean
 ---@field FREE_MODE_ORDER string[]
 ---@field freeModes table<string, string>
 ---@field UpdateFree fun(self: Addon): boolean
@@ -1032,3 +1036,4 @@
 ---@field toured? boolean the tutorial has been offered
 ---@field dev? AddonDevData
 ---@field setups table<string, table<string, AddonPart>>
+---@field quiet table<string, boolean> who wants no whispers

@@ -24,6 +24,7 @@
     <Script file="SetupText.lua"/>
     <Script file="Setups.lua"/>
     <Script file="Silent.lua"/>
+    <Script file="Quiet.lua"/>
     <Script file="Ask.lua"/>
     <Script file="Rivals.lua"/>
     <Script file="Broker.lua"/>

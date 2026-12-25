@@ -13,6 +13,7 @@ describe("at a ready check", function()
         opts.known = opts.known or { MIGHT, DEVOTION, FURY }
         client = NewClient(opts):login()
         Addon = client.Addon
+        Addon.OfferStop = function() end -- has its own specs
         engine = LibStub("LibCheers-1.0").engine
         Addon.db.profile.soloAssign = false
         client:slash("bar always"):advance(0.5)

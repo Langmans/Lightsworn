@@ -131,7 +131,7 @@ local DEFAULTS = {
         modules = { Priority = false },
     },
     char = { assign = {}, overrides = {}, picks = { assign = {}, players = {}, lent = {} }, beside = {} },
-    global = { setups = {} },
+    global = { setups = {}, quiet = {} },
 }
 
 local ROSTER_DELAY = 0.2 -- seconds to gather a burst of roster events into one read

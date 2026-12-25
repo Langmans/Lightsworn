@@ -53,6 +53,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **!bless:** a paladin of the group who says this, in a whisper to you or in the group's chat, gets
   their part whispered back. In the group's chat one of you answers: of the paladins with an addon the
   leader, else an assistant, else the first by name. The options can switch it off.
+- **!stop:** who whispers you this gets no more whispers from your Lightsworn, today or later; the first one of a session
+  says so. Your chat tells who did, and the General page has a list to end it. They still get an answer to !bless.
 - **To chat:** tells the party or raid who gives what, a line per paladin, of everyone or only of those
   without an addon. A raid's leader and assistants can make it a raid warning.
 - **Who misses what:** `/lightsworn missing`, or the last entry under To chat, says it in your own chat only: a line per
@@ -75,7 +77,7 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **A letter to the other paladins:** the option *Whisper what is missing* adds a letter in that last row while other
   paladins are in the group. It is red while they still have a blessing to give. A click whispers each of them their own
   part of what is missing: "Might to Warrior" where a greater blessing does it, the player's name for a single one. Who
-  has no addon is told the first time why they get it. The same paladin hears it again after fifteen seconds at the
+  has no addon is told the first time why they get it. The same paladin hears it again after a minute at the
   earliest. The mouse on it shows what it will say, and a right-click tells only you.
 - **Yourself:** the bar's first row is the aura assigned to you and Righteous Fury with its time left.
   Red is off: click to cast. Right-click takes Righteous Fury off; it is yellow when it is on while
@@ -387,6 +389,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
 | `Core\Changes.lua` | the line in your chat when somebody else changed the assignments |
 | `Core\Ask.lua` | the answer to `!bless` |
+| `Core\Quiet.lua` | who whispered `!stop`: no more whispers for them |
 | `Core\Rivals.lua` | another paladin addon that is on: which one to keep |
 | `Core\Sight.lua` | who was out of sight: the others go first |
 | `Core\ReadyCheck.lua` | a ready check: what must last longer, tanks without Righteous Fury |

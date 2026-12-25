@@ -433,6 +433,42 @@ local function LookOption(key, global, order)
     return option
 end
 
+---@return table<string, boolean>
+local function Quiet()
+    return Addon.db.global.quiet
+end
+
+---Who wants no whispers; picking one ends that.
+---@return table
+local function QuietOption()
+    return {
+        type = "select",
+        name = L.QUIET,
+        desc = L.QUIET_DESC,
+        order = 3.05,
+        width = "double",
+        ---@return boolean
+        hidden = function()
+            return next(Quiet()) == nil
+        end,
+        ---@return table<string, string>
+        values = function()
+            ---@type table<string, string>
+            local values = {}
+            for player in pairs(Quiet()) do
+                values[player] = player
+            end
+            return values
+        end,
+        get = function() end,
+        ---@param _ table AceConfig's info
+        ---@param player string
+        set = function(_, player)
+            Addon.SetQuiet(player, false)
+        end,
+    }
+end
+
 ---@return table
 local function GeneralOptions()
     return {
@@ -472,6 +508,7 @@ local function GeneralOptions()
                 width = "full",
                 hidden = NoPaladin,
             }),
+            quiet = QuietOption(),
             tellChanges = Choice(Addon.TELL_MODE_ORDER, "TELL_MODE", {
                 name = L.TELL_CHANGES,
                 desc = L.TELL_CHANGES_DESC,

@@ -8,7 +8,7 @@ local Addon = ns
 local L = Addon.L
 
 local MAX_LENGTH = 255 -- bytes in a chat line
-local REMIND_AGAIN = 15 -- seconds before a paladin is whispered again what is missing
+local REMIND_AGAIN = 60 -- seconds before a paladin is whispered again what is missing
 
 -- The chat lines being made.
 ---@type string[]
@@ -198,11 +198,11 @@ local function OthersDue(name)
     return name ~= Addon.player and member and member.online and DueOf(name) or nil
 end
 
----Whether a paladin was whispered what is missing only just now.
+---Whether a paladin can be whispered what is missing: they don't mind, and it was not only just now.
 ---@param name string
 ---@return boolean
-local function JustReminded(name)
-    return reminded[name] ~= nil and GetTime() - reminded[name] < REMIND_AGAIN
+local function MayRemind(name)
+    return not Addon.IsQuiet(name) and (not reminded[name] or GetTime() - reminded[name] >= REMIND_AGAIN)
 end
 
 ---How the group does for the blessings of the other paladins.
@@ -215,7 +215,7 @@ function Addon:OthersMissing()
     for _, name in ipairs(self.plan:Names()) do
         if OthersDue(name) then
             state = self.status.missing
-            ready = ready or not JustReminded(name)
+            ready = ready or MayRemind(name)
         end
     end
     return state, ready and not self.ChatClosed()
@@ -228,13 +228,14 @@ function Addon:RemindOthers()
     FindMissing()
     for _, name in ipairs(self.plan:Names()) do
         local part = OthersDue(name)
-        if part and not JustReminded(name) then
+        if part and MayRemind(name) then
             local start = L.MISSING_START
             if not reminded[name] and not self.plan.paladins[name].heard then start = L.MISSING_START_SILENT end
             reminded[name] = GetTime()
             for _, line in ipairs(self:PartLines(part, start:format(self.NAME))) do
                 self:Say(line, "WHISPER", name)
             end
+            self:OfferStop(name)
             self:Soon("UpdateBar", REMIND_AGAIN + 0.1)
         end
     end
@@ -246,14 +247,19 @@ end
 function Addon:ShowLetterTooltip(owner)
     FindMissing()
     self.OpenTooltip(owner, L.LETTER)
-    local found = false
+    local found, quiet = false, false
     for _, name in ipairs(self.plan:Names()) do
         local part = OthersDue(name)
-        for _, line in ipairs(part and self:PartLines(part, name .. ": ") or {}) do
-            GameTooltip:AddLine(line, 1, 1, 1, true)
+        if part then
+            local light = self.IsQuiet(name) and 0.6 or 1
+            quiet = quiet or light < 1
+            for _, line in ipairs(self:PartLines(part, name .. ": ")) do
+                GameTooltip:AddLine(line, light, light, light, true)
+            end
             found = true
         end
     end
+    if quiet then GameTooltip:AddLine(L.LETTER_QUIET, 0.6, 0.6, 0.6, true) end
     if #hidden > 0 then
         GameTooltip:AddLine(L.MISSING_HIDDEN:format(table.concat(hidden, ", ")), 0.6, 0.6, 0.6, true)
     elseif not found then

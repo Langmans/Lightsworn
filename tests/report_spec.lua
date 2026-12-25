@@ -128,6 +128,7 @@ describe("the bar's letter", function()
     before_each(function()
         client = NewClient():login():slash("bar always")
         Addon = client.Addon
+        Addon.OfferStop = function() end -- has its own specs
         Addon.db.profile.barLetter = true
         -- Their buffs are kept on them, so each test has its own.
         client
@@ -167,7 +168,7 @@ describe("the bar's letter", function()
         client:run(letter.frame, "OnClick", "LeftButton")
         assert.are.equal(2, #client.said)
         assert.is_true(letter.icon.vertexColor[1] < 1, "dark")
-        client:advance(16)
+        client:advance(61)
         assert.are.equal(1, letter.icon.vertexColor[1])
         client:run(letter.frame, "OnClick", "LeftButton")
         assert.are.equal(4, #client.said)

@@ -164,7 +164,7 @@ end
 ---@return string[]?
 function Addon:News(name)
     local member = self.memberByName[name]
-    if not member or not member.online or self.ChatClosed() then return nil end
+    if not member or not member.online or self.IsQuiet(name) or self.ChatClosed() then return nil end
     if self.plan.paladins[name].heard or not self:CanEdit(name) then return nil end
     local part = Part(name)
     if #part == 0 or table.concat(part, "\n") == told[name] then return nil end
@@ -183,7 +183,10 @@ end
 function Addon:WhisperNews()
     whisperAt = nil
     for _, name in ipairs(self.plan:Names()) do
-        if self:News(name) then self:TellPart(name, name) end
+        if self:News(name) then
+            self:TellPart(name, name)
+            self:OfferStop(name)
+        end
     end
 end
 

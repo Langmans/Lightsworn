@@ -25,6 +25,7 @@ local function start(opts, fields)
     local client = NewClient(opts):login()
     client:group({ bo(fields), war("Wyn"), { name = "Pim", class = "PRIEST" } })
     wait(client)
+    client.Addon.OfferStop = function() end -- has its own specs
     return client, client.Addon
 end
 

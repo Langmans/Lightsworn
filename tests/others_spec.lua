@@ -12,6 +12,7 @@ describe("what other classes give", function()
     local function start(members, opts)
         client = NewClient(opts):login()
         Addon = client.Addon
+        Addon.OfferStop = function() end -- has its own specs
         engine = LibStub("LibCheers-1.0").engine
         Addon:GetModule("GroupCheck").db.profile.others = true
         Addon.db.profile.remindBless = false

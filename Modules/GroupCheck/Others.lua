@@ -129,7 +129,7 @@ end
 ---@return boolean
 function Addon:CanTellGap(gap)
     if #gap.missing == 0 or Addon.ChatClosed() then return false end
-    if gap.giver then return gap.giver ~= Addon.player end
+    if gap.giver then return gap.giver ~= Addon.player and not Addon.IsQuiet(gap.giver) end
     return Addon.Channel() ~= nil
 end
 
@@ -139,4 +139,5 @@ function Addon:TellGap(gap)
     if not Addon:CanTellGap(gap) then return end
     local line = L.GAP_WHISPER:format(Addon.NAME, Addon.OtherName(gap.key), Addon.SomeNames(gap.missing))
     Addon:Say(line, gap.giver and "WHISPER" or Addon.Channel() --[[@as string]], gap.giver)
+    if gap.giver then Addon:OfferStop(gap.giver) end
 end

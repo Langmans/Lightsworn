@@ -98,10 +98,11 @@ function Addon:WhisperTanks()
     if self.ChatClosed() then return end
     for _, member in ipairs(self.members) do
         local expires = self:TankWithoutFury(member)
-        if expires then
+        if expires and not self.IsQuiet(member.name) then
             local line = expires > 0 and L.TANK_LOW:format(self.NAME, self.TimeLeft(expires))
                 or L.TANK_OFF:format(self.NAME)
             self:Say(line, "WHISPER", member.name)
+            self:OfferStop(member.name)
         end
     end
 end
