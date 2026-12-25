@@ -123,6 +123,7 @@
 ---@field SymbolsLow fun(self: Addon): boolean? from Modules\Symbols
 ---@field SYMBOL_VENDORS AddonVendor[]
 ---@field GoToSymbols fun(self: Addon) from Modules\Symbols
+---@field ReadAllBuffs fun(self: Addon)
 ---@field AddReminder fun(self: Addon, reminder: AddonReminder)
 ---@field ApplySettings fun(self: Addon)
 ---@field IsOnlyPaladin fun(self: Addon): boolean
@@ -212,21 +213,12 @@
 ---@field SomeNames fun(names: string[]): string
 ---@field SUPPLY_MODE_ORDER string[]
 ---@field supplyModes table<string, string>
----@field FlawOf fun(aura: AuraData, unit: string): string?
----@field SupplyText fun(aura: AuraData): string
+---@field FlawOf fun(aura: AuraData, unit: string): string? from Modules\GroupCheck, as are the gaps
+---@field SuppliesOnBar fun(self: Addon): boolean?
+---@field ModeTexts fun(modes: string[], prefix: string): table<string, string>
+---@field SupplyText fun(aura: AuraData): string?
 ---@field BOSS_MOD_ORDER string[]
----@field WantsBossMods fun(self: Addon): boolean
----@field BossModOf fun(name: string): (string?, table<string, number>?)
----@field AskBossMods fun(self: Addon, again: boolean?)
----@field HearBossMod fun(self: Addon, prefix: string, text: string, sender: string)
----@field ForgetBossMods fun()
----@field SetupBossMods fun()
 ---@field InOwnRaid fun(): boolean
----@field WantsRepairs fun(self: Addon): boolean
----@field RepairsOf fun(name: string): (string?, table<string, number>?)
----@field AskRepairs fun(self: Addon)
----@field ForgetRepairs fun()
----@field SetupRepairs fun(self: Addon)
 ---@field CanTellGapfun(self: Addon, gap: AddonGap): boolean
 ---@field TellGap fun(self: Addon, gap: AddonGap)
 ---@field AtReadyCheck fun(): boolean
@@ -616,17 +608,10 @@
 ---@field whisperDelay number seconds without a change before they are
 ---@field soloAssign boolean the only paladin of a group is assigned everything by itself
 ---@field wishes AddonWishes
----@field others boolean what other classes give shows too
----@field supplies string an Addon.supplyModes value: when who has no flask or food shows
----@field foodBehind number how many levels below somebody's own their food may be
----@field bossMods boolean who has no boss mod in a raid shows too
----@field repairs boolean whose gear needs repairs in a raid shows too
----@field repairBelow number under how many percent of durability
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
 ---@field barLocked boolean
 ---@field barMine boolean only your own blessings on the bar
----@field barSupplies boolean a row on the bar for who has a flask and has eaten
 ---@field barStyle string an Addon.barStyles value
 ---@field barAlpha number how solid the translucent background is
 ---@field barGrow string an Addon.growModes value
@@ -703,6 +688,35 @@
 ---@class AddonSaved
 ---@field profiles? table<string, table<string, GameValue>>
 ---@field namespaces? table<string, AddonSaved>
+
+---The settings of Modules\GroupCheck.
+---@class AddonGroupCheckProfile
+---@field others boolean what other classes give shows too
+---@field supplies string an Addon.supplyModes value: when who has no flask or food shows
+---@field foodBehind number how many levels below somebody's own their food may be
+---@field barSupplies boolean who has a flask and has eaten is on the bar as well
+---@field bossMods boolean who has no boss mod in a raid shows too
+---@field repairs boolean whose gear needs repairs in a raid shows too
+---@field repairBelow number under how many percent of durability
+
+---What the group lacks apart from the blessings (Modules\GroupCheck).
+---@class AddonGroupCheck: AddonModule
+---@field db { profile: AddonGroupCheckProfile }
+---@field answers table<string, function>
+---@field ticker FunctionContainer
+---@field Forget fun(self: AddonGroupCheck)
+---@field WantsBossMods fun(self: AddonGroupCheck): boolean
+---@field BossModOf fun(name: string): (string?, table<string, number>?)
+---@field AskBossMods fun(self: AddonGroupCheck, again: boolean?)
+---@field HearBossMod fun(self: AddonGroupCheck, _: string, prefix: string, text: string, _channel: string, sender: string)
+---@field ForgetBossMods fun()
+---@field StartBossMods fun()
+---@field WantsRepairs fun(self: AddonGroupCheck): boolean
+---@field RepairsOf fun(name: string): (string?, table<string, number>?)
+---@field AskRepairs fun(self: AddonGroupCheck)
+---@field ForgetRepairs fun()
+---@field StartRepairs fun(self: AddonGroupCheck)
+---@field StopRepairs fun(self: AddonGroupCheck)
 
 ---The Symbols of Kings (Modules\Symbols).
 ---@class AddonSymbols: AddonModule

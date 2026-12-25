@@ -84,11 +84,7 @@ end
 ---The page; the core adds its type, name and place.
 ---@return table
 function M:GetOptions()
-    ---@type table<string, string>
-    local modes = {}
-    for _, mode in ipairs(Addon.SHOW_MODE_ORDER) do
-        modes[mode] = L["TRACKER_SHOW_" .. mode:upper()]
-    end
+    local modes = Addon.ModeTexts(Addon.SHOW_MODE_ORDER, "TRACKER_SHOW")
     local source = Setting({
         type = "select",
         name = L.PRIORITY_SOURCE,

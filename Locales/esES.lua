@@ -355,6 +355,9 @@ L.TANK_LOW = "[%s] Tu Furia justa se acaba: %s"
 L.SYMBOLS_BOX = "Símbolos de Reyes"
 L.SYMBOLS_MODULE_DESC =
     "Cuántos llevas, en la barra y en un aviso cuando quedan pocos, y comprarlos a un vendedor."
+L.GROUP_CHECK = "Revisión del grupo"
+L.GROUP_CHECK_DESC =
+    "Lo que le falta al grupo aparte de las bendiciones: beneficios de otras clases, frascos y comida, addons de jefes, equipo sin desgaste. Bajo las filas de la ventana y, en una comprobación de grupo, en un aviso."
 L.REMIND_SYMBOLS = "Avisar cuando tenga pocos"
 L.REMIND_SYMBOLS_DESC = "Un aviso en una ciudad o posada. En la barra el número se pone rojo en todas partes."
 L.SYMBOLS_LOW = "Pocos son menos de"

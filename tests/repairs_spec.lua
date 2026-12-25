@@ -8,8 +8,8 @@ describe("repairs", function()
     local function start(opts)
         client = NewClient(opts):login()
         Addon = client.Addon
-        local profile = Addon.db.profile
-        profile.others, profile.supplies, profile.bossMods = false, "never", false
+        local own, profile = Addon:GetModule("GroupCheck").db.profile, Addon.db.profile
+        own.others, own.supplies, own.bossMods = false, "never", false
         profile.remindBless, profile.remindAura = false, false
         client:slash("")
         window = Addon.window
@@ -98,11 +98,11 @@ describe("repairs", function()
         raid()
         hear("Wyn", 45)
         assert.are.equal(0, #box().gap.missing)
-        Addon.db.profile.repairBelow = 50
+        Addon:GetModule("GroupCheck").db.profile.repairBelow = 50
         Addon:ApplySettings()
         client:advance(1)
         assert.are.same({ "Wyn (45%)" }, box().gap.missing)
-        Addon.db.profile.repairs = false
+        Addon:GetModule("GroupCheck").db.profile.repairs = false
         Addon:ApplySettings()
         client:advance(1)
         assert.is_nil(box())
@@ -142,6 +142,23 @@ describe("repairs", function()
         client:advance(6)
         assert.is_nil(box())
         assert.are.equal(0, asked())
+    end)
+
+    it("goes with the rest of the group check when that is off, and comes back with it", function()
+        start()
+        raid()
+        hear("Wyn", 12)
+        assert.is_truthy(box())
+        Addon:SetModuleOn("GroupCheck", false)
+        client:advance(1)
+        assert.is_nil(box())
+        assert.are.same({}, Addon:Gaps())
+        hear("Wyn", 12)
+        Addon:SetModuleOn("GroupCheck", true)
+        client:advance(1)
+        local gap = Addon:GapOf("repairs")
+        assert.are.equal(0, #gap.missing, "nothing is heard while it is off")
+        assert.are.same({}, client.errors)
     end)
 
     it("is in a ready check's toast", function()

@@ -172,9 +172,6 @@ function Addon:ReadRoster()
         self:Soon("Greet", JOIN_DELAY)
     elseif inGroup and freed then
         self:SendStatus()
-    elseif was and not inGroup then
-        self.ForgetBossMods()
-        self.ForgetRepairs()
     end
 end
 

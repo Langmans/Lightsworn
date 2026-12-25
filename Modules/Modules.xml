@@ -1,4 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <!-- The modules every client has, one line each; each folder loads its own files. None needs another. -->
+    <Include file="GroupCheck\GroupCheck.xml"/>
     <Include file="Symbols\Symbols.xml"/>
 </Ui>

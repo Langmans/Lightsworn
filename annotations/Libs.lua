@@ -10,6 +10,7 @@
 
 ---@class AddonLibDurability
 ---@field Register fun(self: AddonLibDurability, owner: table, callback: fun(percent: number, broken: number, sender: string, channel: string?))
+---@field Unregister fun(self: AddonLibDurability, owner: table)
 ---@field RequestDurability fun(self: AddonLibDurability, channel: string?)
 ---@field GetDurability fun(): (percent: number, broken: number) your own
 

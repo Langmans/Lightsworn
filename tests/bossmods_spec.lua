@@ -9,7 +9,10 @@ describe("boss mods", function()
     local function start(opts)
         client = NewClient(opts):login()
         Addon = client.Addon
-        Addon.db.profile.others, Addon.db.profile.supplies, Addon.db.profile.repairs = false, "never", false
+        Addon:GetModule("GroupCheck").db.profile.others, Addon:GetModule("GroupCheck").db.profile.supplies, Addon:GetModule(
+            "GroupCheck"
+        ).db.profile.repairs =
+            false, "never", false
         Addon.db.profile.remindBless, Addon.db.profile.remindAura = false, false
         client:slash("")
         window = Addon.window
@@ -181,7 +184,7 @@ describe("boss mods", function()
         client.instance = nil
         client:advance(6)
         assert.is_table(box())
-        Addon.db.profile.bossMods = false
+        Addon:GetModule("GroupCheck").db.profile.bossMods = false
         Addon:ApplySettings()
         client:advance(1)
         assert.is_nil(box())

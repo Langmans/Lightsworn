@@ -28,21 +28,25 @@ end
 describe("the options", function()
     it("say what food the levels below your own come down to, unless flasks and food never show", function()
         local client = NewClient():login()
-        local path = { "general", "foodBehind" }
+        local path = { "GroupCheck", "foodBehind" }
         local option = at(path)
         assert.are.equal(25, get(path))
         assert.truthy(option.desc():find("at your level, 60, that is food of level 35 and up", 1, true))
         set(path, 60)
         assert.truthy(option.desc():find("food of level 1 and up", 1, true))
-        local onBar = at({ "bar", "showBox", "barSupplies" })
+        local onBar = at({ "GroupCheck", "barSupplies" })
         assert.is_false(option.disabled() or onBar.disabled())
-        client.Addon.db.profile.supplies = "never"
+        client.Addon:GetModule("GroupCheck").db.profile.supplies = "never"
         assert.is_true(option.disabled() and onBar.disabled())
+        assert.is_false(at({ "GroupCheck", "repairBelow" }).disabled())
+        assert.is_false(onBar.hidden())
+        NewClient({ class = "MAGE" }):login()
+        assert.is_true(at({ "GroupCheck", "barSupplies" }).hidden())
     end)
 
     it("are pages in the game's settings", function()
         local client = NewClient():login()
-        local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Symbols of Kings" }
+        local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Group check", "Symbols of Kings" }
         names[#names + 1], names[#names + 2] = "Combat Tracker", "What to press next"
         names[#names + 1] = "Profiles"
         for index, name in ipairs(names) do

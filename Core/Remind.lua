@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Toasts (LibCheers) for what is yours to cast and is missing or runs out: your aura, Righteous Fury,
--- your blessings; and at a ready check, whatever your class, for other paladins who tank without Righteous Fury and for who misses what isn't a blessing. A
+-- your blessings; and at a ready check, whatever your class, for other paladins who tank without Righteous Fury. A
 -- toast says it and names the key; casting stays yours. Looked at on every refresh, so it makes no tables
 -- until there is something to say.
 
@@ -230,40 +230,6 @@ local reminders = {
             toast.text = L.REMIND_DOUBLED_FROM:format(table.concat(doubled, ", "))
             toast.icon = Addon.GiftIcon(Addon.auraDefs[key])
             toast.hint = nil
-        end,
-    },
-    {
-        key = PREFIX .. "others",
-        solved = true,
-        forGroup = true,
-        Due = function()
-            if not Addon.AtReadyCheck() then return false end
-            for _, gap in ipairs(Addon:Gaps()) do
-                if #gap.missing > 0 then return true end
-            end
-            return false
-        end,
-        ---@param toast LibCheersToast
-        Fill = function(toast)
-            ---@type string[]
-            local lines = {}
-            local whispers = false
-            toast.title, toast.hint = L.REMIND_OTHERS, nil
-            for _, gap in ipairs(Addon:Gaps()) do
-                if #gap.missing > 0 then
-                    lines[#lines + 1] = ("%s: %s"):format(Addon.OtherLabel(gap.key), Addon.SomeNames(gap.missing))
-                    toast.icon = toast.icon or Addon.GiftIcon(Addon.otherDefs[gap.key])
-                    whispers = whispers or gap.giver ~= nil and Addon:CanTellGap(gap)
-                end
-            end
-            toast.text = table.concat(lines, "; ")
-            if not whispers then return end
-            toast.hint = L.REMIND_TANKS_HINT
-            toast.OnClick = function()
-                for _, gap in ipairs(Addon:Gaps()) do
-                    if gap.giver then Addon:TellGap(gap) end
-                end
-            end
         end,
     },
 }

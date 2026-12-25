@@ -6,6 +6,7 @@ local _, ns = ...
 
 ---@type Addon
 local Addon = ns
+local M = Addon:GetModule("GroupCheck") --[[@as AddonGroupCheck]]
 
 local ANSWER_TIME = 10 -- seconds: they wait three themselves, and longer while others ask too
 local ASK_AGAIN = 30 -- seconds between two times
@@ -39,15 +40,15 @@ local wantedSince
 
 ---Whether the settings want it here.
 ---@return boolean
-function Addon:WantsBossMods()
-    return self.db.profile.bossMods --[[@as boolean]] and self.InOwnRaid()
+function M:WantsBossMods()
+    return M.db.profile.bossMods --[[@as boolean]] and Addon.InOwnRaid()
 end
 
 ---A player's boss mod, and the same for the counting: nil while they may still answer.
 ---@param name string
 ---@return string? mod
 ---@return table<string, number>? buffs
-function Addon.BossModOf(name)
+function M.BossModOf(name)
     if modOf[name] then return modOf[name], HAS end
     local at = askedAt[name]
     return nil, at and GetTime() - at >= ANSWER_TIME and HAS_NOT or nil
@@ -62,11 +63,11 @@ end
 
 ---Asks the group what nobody else just asked, when there is somebody to hear from.
 ---@param again boolean? also for who was asked before and never answered
-function Addon:AskBossMods(again)
+function M:AskBossMods(again)
     local now, needed, due = GetTime(), false, false
-    wantedSince = self:WantsBossMods() and (wantedSince or now) or nil
+    wantedSince = M:WantsBossMods() and (wantedSince or now) or nil
     if not wantedSince then return end
-    for _, member in ipairs(self.members) do
+    for _, member in ipairs(Addon.members) do
         needed = needed or IsUnheard(member) and (again or not askedAt[member.name])
     end
     if not needed then return end
@@ -75,20 +76,20 @@ function Addon:AskBossMods(again)
         if ago > JUST_ASKED and ago < ASK_AGAIN then return end
         due = due or ago >= ASK_AGAIN
     end
-    if due and (self.ChatClosed() or now - wantedSince < OTHERS_FIRST) then return end
+    if due and (Addon.ChatClosed() or now - wantedSince < OTHERS_FIRST) then return end
     for prefix, mod in pairs(mods) do
         if now - mod.askedAt >= ASK_AGAIN then
             mod.askedAt = now
-            ChatThrottleLib:SendAddonMessage("NORMAL", prefix, mod.ask, self.Channel() --[[@as string]])
+            ChatThrottleLib:SendAddonMessage("NORMAL", prefix, mod.ask, Addon.Channel() --[[@as string]])
         end
     end
-    for _, member in ipairs(self.members) do
+    for _, member in ipairs(Addon.members) do
         if IsUnheard(member) then askedAt[member.name] = askedAt[member.name] or now end
     end
 end
 
 ---You left the group.
-function Addon.ForgetBossMods()
+function M.ForgetBossMods()
     wipe(modOf)
     wipe(askedAt)
     wantedSince = nil
@@ -97,22 +98,25 @@ function Addon.ForgetBossMods()
     end
 end
 
----A message that isn't PallyPower's: notes who asks for boss mods, and whose told its version.
+---An addon's message: notes who asks for boss mods, and whose told its version.
+---@param _ string the event
 ---@param prefix string
 ---@param text string
+---@param _channel string
 ---@param sender string
-function Addon:HearBossMod(prefix, text, sender)
+function M:HearBossMod(_, prefix, text, _channel, sender)
     local mod = mods[prefix]
-    local name = mod and self.SenderName(sender)
+    if not mod or not Addon.Readable(text) or not Addon.Readable(sender) then return end
+    local name = Addon.SenderName(sender)
     if not name then return end
     if text:find(mod.asks) then mod.askedAt = GetTime() end
     -- BigWigs can answer as DBM as well: then it is BigWigs.
     if not text:find(mod.told) or modOf[name] == mod.name or modOf[name] == mods.BigWigs.name then return end
     modOf[name] = mod.name
-    self:QueueRefresh()
+    Addon:QueueRefresh()
 end
 
-function Addon.SetupBossMods()
+function M.StartBossMods()
     for prefix in pairs(mods) do
         C_ChatInfo.RegisterAddonMessagePrefix(prefix)
     end

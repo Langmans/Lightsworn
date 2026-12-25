@@ -144,7 +144,7 @@ for key, def in pairs(Addon.blessingDefs) do
 end
 
 -- What other classes give everybody, and without a class what everybody brings, in the order of the window;
--- the group's version counts as well. Core\Supplies.lua knows the other flasks and food.
+-- the group's version counts as well. Modules\GroupCheck\Supplies.lua knows the other flasks and food.
 ---@type table<string, AddonOther>
 Addon.otherDefs = {
     fortitude = {
@@ -164,7 +164,7 @@ Addon.otherDefs = {
     shadow = { class = "PRIEST", ranks = { 976, 10957, 10958 }, greater = { 27683 }, rare = true, brief = true },
     flask = { ranks = { 17626 }, greater = {}, flawed = { wrong = "flaskWrong" } },
     food = { ranks = { 19705 }, greater = {}, brief = true, flawed = { wrong = "foodWrong", weak = "foodWeak" } },
-    -- No buffs: Core\BossMods.lua and Repairs.lua know who has them.
+    -- No buffs: Modules\GroupCheck\BossMods.lua and Repairs.lua know who has them.
     bossMod = { ranks = {}, greater = {}, brief = true, icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01" },
     repairs = { ranks = {}, greater = {}, brief = true, icon = "Interface\\Icons\\Trade_BlackSmithing" },
 }

@@ -72,12 +72,7 @@ end
 ---@param option table an AceConfig option without type, values, get and set
 ---@return table
 local function Choice(modes, prefix, option)
-    ---@type table<string, string>
-    local values = {}
-    for _, mode in ipairs(modes) do
-        values[mode] = L[prefix .. "_" .. mode:upper()]
-    end
-    option.type, option.values, option.sorting = "select", values, modes
+    option.type, option.values, option.sorting = "select", Addon.ModeTexts(modes, prefix), modes
     return Setting(option)
 end
 
@@ -106,10 +101,8 @@ function Addon:ApplySettings()
     self:PlaceWindow()
     self:BarMoved()
     self:ApplyMinimapButton()
-    -- Whether food is enough was settled when it was read.
-    for _, member in ipairs(self.members) do
-        self:BuffsChanged(member)
-    end
+    -- Whether food is enough (Modules\GroupCheck) was settled when it was read.
+    self:ReadAllBuffs()
     self:UpdateMatrix()
     self:Remind()
     self:FollowErrors()
@@ -291,17 +284,6 @@ local function BarOptions()
     local show = {
         bar = Choice(Addon.BAR_MODE_ORDER, "BAR_MODE", { name = L.BAR_MODE, order = 1 }),
         barMine = Setting({ type = "toggle", name = L.BAR_MINE, desc = L.BAR_MINE_DESC, order = 2.4, width = "double" }),
-        barSupplies = Setting({
-            type = "toggle",
-            name = L.BAR_SUPPLIES,
-            desc = L.BAR_SUPPLIES_DESC,
-            order = 2.45,
-            width = "double",
-            ---@return boolean
-            disabled = function()
-                return Addon.db.profile.supplies == Addon.supplyModes.never
-            end,
-        }),
         barGrow = Choice(
             Addon.GROW_MODE_ORDER,
             "GROW_MODE",
@@ -617,57 +599,6 @@ local function GeneralOptions()
                 ---@return boolean
                 disabled = function()
                     return not Addon.db.profile.autoWhisper
-                end,
-            }),
-            others = Setting({ type = "toggle", name = L.OTHERS, desc = L.OTHERS_DESC, order = 3.2, width = "full" }),
-            bossMods = Setting({
-                type = "toggle",
-                name = L.BOSS_MODS,
-                desc = L.BOSS_MODS_DESC,
-                order = 3.25,
-                width = "full",
-            }),
-            -- Wide enough to leave no room for a third beside its limit.
-            repairs = Setting({
-                type = "toggle",
-                name = L.REPAIRS,
-                desc = L.REPAIRS_DESC,
-                order = 3.26,
-                width = 1.5,
-            }),
-            repairBelow = Setting({
-                type = "range",
-                name = L.REPAIR_BELOW,
-                desc = L.REPAIR_BELOW_DESC,
-                order = 3.27,
-                min = 5,
-                max = 95,
-                step = 5,
-                ---@return boolean
-                disabled = function()
-                    return not Addon.db.profile.repairs
-                end,
-            }),
-            supplies = Choice(Addon.SUPPLY_MODE_ORDER, "SUPPLY_MODE", {
-                name = L.SUPPLIES,
-                desc = L.SUPPLIES_DESC,
-                order = 3.3,
-            }),
-            foodBehind = Setting({
-                type = "range",
-                name = L.FOOD_BEHIND,
-                ---@return string
-                desc = function()
-                    local level = UnitLevel("player")
-                    return L.FOOD_BEHIND_DESC:format(level, math.max(1, level - Addon.db.profile.foodBehind))
-                end,
-                order = 3.4,
-                min = 5,
-                max = 60,
-                step = 5,
-                ---@return boolean
-                disabled = function()
-                    return Addon.db.profile.supplies == Addon.supplyModes.never
                 end,
             }),
             elvui = LookOption("elvui", "ElvUI", 3.5),

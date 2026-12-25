@@ -137,6 +137,13 @@ function Addon:BuffsChanged(member)
     self:Soon("ReadBuffs", READ_DELAY)
 end
 
+---Has everybody's buffs read again: what they count as may have changed.
+function Addon:ReadAllBuffs()
+    for _, member in ipairs(self.members) do
+        self:BuffsChanged(member)
+    end
+end
+
 ---@param _ string the event
 ---@param unit string
 function Addon:OnUnitAura(_, unit)

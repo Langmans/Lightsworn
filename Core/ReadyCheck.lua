@@ -108,7 +108,6 @@ end
 
 function Addon:OnReadyCheck()
     ends = GetTime() + LENGTH
-    self:AskBossMods(true)
     self:RemindAgain()
 end
 

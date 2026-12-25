@@ -5,6 +5,7 @@ local _, ns = ...
 
 ---@type Addon
 local Addon = ns
+local M = Addon:GetModule("GroupCheck") --[[@as AddonGroupCheck]]
 local L = Addon.L
 local Durability = LibStub("LibDurability") --[[@as AddonLibDurability]]
 
@@ -20,8 +21,8 @@ local lastAsked = -ASK_AGAIN
 
 ---Whether the settings want it here.
 ---@return boolean
-function Addon:WantsRepairs()
-    return self.db.profile.repairs --[[@as boolean]] and self.InOwnRaid()
+function M:WantsRepairs()
+    return M.db.profile.repairs --[[@as boolean]] and Addon.InOwnRaid()
 end
 
 ---@param name string
@@ -38,14 +39,14 @@ end
 ---@return boolean?
 local function IsWorn(name)
     local percent = percents[name]
-    return percent and (percent < Addon.db.profile.repairBelow or brokens[name] > 0)
+    return percent and (percent < M.db.profile.repairBelow or brokens[name] > 0)
 end
 
 ---How whole a player's gear is, in words and for the counting; nil when it isn't known.
 ---@param name string
 ---@return string? text
 ---@return table<string, number>? buffs
-function Addon.RepairsOf(name)
+function M.RepairsOf(name)
     if name == Addon.player then Note(name, Durability.GetDurability()) end
     local worn = IsWorn(name)
     if worn == nil then return nil, nil end
@@ -55,13 +56,13 @@ function Addon.RepairsOf(name)
 end
 
 ---Asks the group when somebody is new, or may have repaired by now. Not in a fight.
-function Addon:AskRepairs()
+function M:AskRepairs()
     local now = GetTime()
-    if now - lastAsked < ASK_AGAIN or not self:WantsRepairs() or InCombatLockdown() or self.ChatClosed() then return end
+    if now - lastAsked < ASK_AGAIN or not M:WantsRepairs() or InCombatLockdown() or Addon.ChatClosed() then return end
     local needed = false
-    for _, member in ipairs(self.members) do
+    for _, member in ipairs(Addon.members) do
         local name = member.name
-        if member.online and not member.owner and name ~= self.player then
+        if member.online and not member.owner and name ~= Addon.player then
             needed = needed or not asked[name] or IsWorn(name) == true
             asked[name] = true
         end
@@ -72,18 +73,22 @@ function Addon:AskRepairs()
 end
 
 ---You left the group.
-function Addon.ForgetRepairs()
+function M.ForgetRepairs()
     wipe(percents)
     wipe(brokens)
     wipe(asked)
     lastAsked = -ASK_AGAIN
 end
 
-function Addon:SetupRepairs()
+function M:StartRepairs()
     Durability:Register(self, function(percent, broken, sender)
-        local name = self.SenderName(sender)
+        local name = Addon.SenderName(sender)
         if not name then return end
         Note(name, percent, broken)
-        self:QueueRefresh()
+        Addon:QueueRefresh()
     end)
+end
+
+function M:StopRepairs()
+    Durability:Unregister(self)
 end

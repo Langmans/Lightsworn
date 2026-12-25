@@ -7,6 +7,7 @@ local _, ns = ...
 
 ---@type Addon
 local Addon = ns
+local M = Addon:GetModule("GroupCheck") --[[@as AddonGroupCheck]]
 local L = Addon.L
 
 ---@type table<string, string>
@@ -47,10 +48,10 @@ local function Count(gap, member, now)
     ---@type string?, string?
     local mod, whole
     if gap.key == "bossMod" then
-        mod, buffs = Addon.BossModOf(member.name)
+        mod, buffs = M.BossModOf(member.name)
         if mod then gap.mods[mod] = (gap.mods[mod] or 0) + 1 end
     elseif gap.key == "repairs" then
-        whole, buffs = Addon.RepairsOf(member.name)
+        whole, buffs = M.RepairsOf(member.name)
     end
     gap.seen = gap.seen or Coverage.Has(buffs, gap.key, now) == true
     local texts = Addon.supplies[member.name] or NONE
@@ -76,9 +77,9 @@ end
 ---@param def AddonOther
 ---@return boolean
 local function Wanted(key, def)
-    local profile, modes = Addon.db.profile, Addon.supplyModes
-    if key == "bossMod" then return Addon:WantsBossMods() end
-    if key == "repairs" then return Addon:WantsRepairs() end
+    local profile, modes = M.db.profile, Addon.supplyModes
+    if key == "bossMod" then return M:WantsBossMods() end
+    if key == "repairs" then return M:WantsRepairs() end
     if def.class then
         return profile.others --[[@as boolean]]
     end
@@ -89,26 +90,28 @@ end
 ---call for it uses the table again.
 ---@param key string
 ---@return AddonGap?
-function Addon:GapOf(key)
-    local def = self.otherDefs[key]
+function M.answers:GapOf(key)
+    local def = Addon.otherDefs[key]
     if not Wanted(key, def) then return nil end
     local gap, now = Reset(key), GetTime()
-    for _, member in ipairs(self.members) do
+    for _, member in ipairs(Addon.members) do
         if member.online and not member.dead and not member.owner then Count(gap, member, now) end
     end
     if def.class and not gap.giver or def.rare and not gap.seen then return nil end
-    gap.status = self.Coverage.StatusOf(gap)
+    gap.status = Addon.Coverage.StatusOf(gap)
     -- Who hasn't answered yet may well have none.
-    if key == "bossMod" and gap.unknown > 0 and gap.status == self.status.good then gap.status = self.status.unknown end
+    if key == "bossMod" and gap.unknown > 0 and gap.status == Addon.status.good then
+        gap.status = Addon.status.unknown
+    end
     return gap
 end
 
 ---How the group does with each of them that shows. The next call uses the table again.
 ---@return AddonGap[]
-function Addon:Gaps()
+function M.answers:Gaps()
     wipe(gaps)
-    for _, key in ipairs(self.OTHER_ORDER) do
-        gaps[#gaps + 1] = self:GapOf(key)
+    for _, key in ipairs(Addon.OTHER_ORDER) do
+        gaps[#gaps + 1] = Addon:GapOf(key)
     end
     return gaps
 end
@@ -125,15 +128,15 @@ end
 ---@param gap AddonGap
 ---@return boolean
 function Addon:CanTellGap(gap)
-    if #gap.missing == 0 or self.ChatClosed() then return false end
-    if gap.giver then return gap.giver ~= self.player end
-    return self.Channel() ~= nil
+    if #gap.missing == 0 or Addon.ChatClosed() then return false end
+    if gap.giver then return gap.giver ~= Addon.player end
+    return Addon.Channel() ~= nil
 end
 
 ---Tells who misses it: whispers who gives it, or says it to the group.
 ---@param gap AddonGap
 function Addon:TellGap(gap)
-    if not self:CanTellGap(gap) then return end
-    local line = L.GAP_WHISPER:format(self.NAME, self.OtherName(gap.key), self.SomeNames(gap.missing))
-    self:Say(line, gap.giver and "WHISPER" or self.Channel() --[[@as string]], gap.giver)
+    if not Addon:CanTellGap(gap) then return end
+    local line = L.GAP_WHISPER:format(Addon.NAME, Addon.OtherName(gap.key), Addon.SomeNames(gap.missing))
+    Addon:Say(line, gap.giver and "WHISPER" or Addon.Channel() --[[@as string]], gap.giver)
 end

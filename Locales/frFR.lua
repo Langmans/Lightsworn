@@ -353,6 +353,9 @@ L.TANK_LOW = "[%s] Votre Fureur vertueuse expire : %s"
 L.SYMBOLS_BOX = "Symboles des rois"
 L.SYMBOLS_MODULE_DESC =
     "Combien vous en avez, sur la barre et dans une alerte quand il en reste peu, et leur achat chez un marchand."
+L.GROUP_CHECK = "Contrôle du groupe"
+L.GROUP_CHECK_DESC =
+    "Ce qui manque au groupe en dehors des bénédictions : améliorations d'autres classes, flacons et nourriture, addons de boss, équipement en bon état. Sous les lignes de la fenêtre et, lors d'un appel, dans une alerte."
 L.REMIND_SYMBOLS = "Prévenir quand j'en ai peu"
 L.REMIND_SYMBOLS_DESC = "Un message en ville ou à l'auberge. Sur la barre, le nombre devient rouge partout."
 L.SYMBOLS_LOW = "Peu, c'est moins de"

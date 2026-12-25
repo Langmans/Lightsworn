@@ -11,13 +11,25 @@ local _, ns = ...
 local Addon = ns
 
 local function Nothing() end
+---@type AddonGap[]
+local NO_GAPS = {}
 
 -- What the rest asks, as it is without the module: name -> function.
 ---@type table<string, function>
 local unanswered = {
+    -- Modules\Symbols
     Symbols = Nothing,
     SymbolsLow = Nothing,
     GoToSymbols = Nothing,
+    -- Modules\GroupCheck
+    ---@return AddonGap[]
+    Gaps = function()
+        return NO_GAPS
+    end,
+    GapOf = Nothing,
+    FlawOf = Nothing,
+    SupplyText = Nothing,
+    SuppliesOnBar = Nothing,
 }
 for name, answer in pairs(unanswered) do
     Addon[name] = answer
@@ -84,6 +96,19 @@ function Addon:SetModuleOn(name, on)
     else
         module:Disable()
     end
+end
+
+---The texts of a dropdown of modes.
+---@param modes string[]
+---@param prefix string of their texts: L.<prefix>_<MODE>
+---@return table<string, string>
+function Addon.ModeTexts(modes, prefix)
+    ---@type table<string, string>
+    local names = {}
+    for _, mode in ipairs(modes) do
+        names[mode] = Addon.L[prefix .. "_" .. mode:upper()]
+    end
+    return names
 end
 
 ---A setting of a module's profile by its own key in the options; an update of the module follows.

@@ -1,0 +1,8 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- The module object first (GroupCheck.lua); every other file adds to it. -->
+    <Script file="GroupCheck.lua"/>
+    <Script file="Supplies.lua"/>
+    <Script file="BossMods.lua"/>
+    <Script file="Repairs.lua"/>
+    <Script file="Others.lua"/>
+</Ui>

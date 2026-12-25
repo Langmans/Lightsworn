@@ -4,7 +4,6 @@
     <Script file="Debug.lua"/>
     <Script file="Modules.lua"/>
     <Script file="Data.lua"/>
-    <Script file="Supplies.lua"/>
     <Script file="Wire.lua"/>
     <Script file="Plan.lua"/>
     <Script file="Coverage.lua"/>
@@ -12,9 +11,6 @@
     <Script file="Roster.lua"/>
     <Script file="Buffs.lua"/>
     <Script file="Own.lua"/>
-    <Script file="BossMods.lua"/>
-    <Script file="Repairs.lua"/>
-    <Script file="Others.lua"/>
     <Script file="Spells.lua"/>
     <Script file="Symbols.lua"/>
     <Script file="Comm.lua"/>

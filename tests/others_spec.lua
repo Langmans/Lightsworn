@@ -13,7 +13,7 @@ describe("what other classes give", function()
         client = NewClient(opts):login()
         Addon = client.Addon
         engine = LibStub("LibCheers-1.0").engine
-        Addon.db.profile.others = true
+        Addon:GetModule("GroupCheck").db.profile.others = true
         Addon.db.profile.remindBless = false
         Addon.db.profile.remindAura = false
         client:slash("bar always"):group(members):slash("")
@@ -68,14 +68,14 @@ describe("what other classes give", function()
         assert.is_nil(box("wild"))
         assert.is_nil(box("intellect"))
         local height = window.frame.height
-        Addon.db.profile.others = false
+        Addon:GetModule("GroupCheck").db.profile.others = false
         Addon:ApplySettings()
         assert.is_nil(box("fortitude"))
         assert.is_true(window.frame.height < height)
         assert.is_false(window.othersLabel.shown)
         start(pair({ offline = true }))
         assert.is_nil(box("fortitude"))
-        assert.is_true(NewClient():login().Addon.db.profile.others)
+        assert.is_true(NewClient():login().Addon:GetModule("GroupCheck").db.profile.others)
     end)
 
     it("shows Divine Spirit and Shadow Protection once somebody has them", function()
@@ -108,11 +108,11 @@ describe("what other classes give", function()
             client:buff("raid2", FLASK, 7200):buff("raid2", WELL_FED_55, 900)
             assert.are.equal("1/3", box("flask").count.text)
             assert.are.equal("1/3", box("food").count.text)
-            Addon.db.profile.supplies = "never"
+            Addon:GetModule("GroupCheck").db.profile.supplies = "never"
             Addon:ApplySettings()
             assert.is_nil(box("flask"))
-            Addon.db.profile.supplies = "always"
-            Addon.db.profile.others = false
+            Addon:GetModule("GroupCheck").db.profile.supplies = "always"
+            Addon:GetModule("GroupCheck").db.profile.others = false
             Addon:ApplySettings()
             client:group(pair())
             assert.is_table(box("food"))
@@ -127,7 +127,7 @@ describe("what other classes give", function()
             local flask, food = bar.supplies.flask, bar.supplies.food
             local height = bar.frame.height
             assert.is_false(flask.frame.shown)
-            Addon.db.profile.barSupplies = true
+            Addon:GetModule("GroupCheck").db.profile.barSupplies = true
             Addon:ApplySettings()
             assert.is_true(flask.frame.shown and food.frame.shown)
             assert.are.equal(height + 20, bar.frame.height)
@@ -147,11 +147,11 @@ describe("what other classes give", function()
 
         it("leaves the bar's row to the colours in combat", function()
             start(pair())
-            Addon.db.profile.barSupplies = true
+            Addon:GetModule("GroupCheck").db.profile.barSupplies = true
             client:group(pair(), true):combat(true)
             client:buff("raid2", FLASK, 7200)
             assert.are.same(Addon.STATUS_COLORS.some, Addon.bar.supplies.flask.fill.color)
-            Addon.db.profile.supplies = "never"
+            Addon:GetModule("GroupCheck").db.profile.supplies = "never"
             Addon:ApplySettings()
             assert.is_true(Addon.bar.supplies.flask.frame.shown)
             client:combat(false):advance(1)
@@ -177,7 +177,7 @@ describe("what other classes give", function()
 
         it("is told to the group at a click", function()
             start({}, {})
-            Addon.db.profile.supplies = "always"
+            Addon:GetModule("GroupCheck").db.profile.supplies = "always"
             Addon:ApplySettings()
             client:run(box("flask").frame, "OnEnter")
             assert.are.equal("Flask", client.tooltipLines[1][1])
@@ -346,10 +346,10 @@ describe("what other classes give", function()
                 return table.concat(box("food").gap.missing)
             end
             assert.are.equal("Wyn (weak)", missing(), "of level 25")
-            Addon.db.profile.foodBehind = 35
+            Addon:GetModule("GroupCheck").db.profile.foodBehind = 35
             Addon:ApplySettings()
             assert.are.equal("", missing())
-            Addon.db.profile.foodBehind = 5
+            Addon:GetModule("GroupCheck").db.profile.foodBehind = 5
             Addon:ApplySettings()
             assert.are.equal("Wyn (weak)", missing())
         end)

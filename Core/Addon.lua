@@ -107,17 +107,10 @@ local DEFAULTS = {
         -- single: on Era the plain blessing is over in five minutes.
         wishes = { first = {}, never = {}, single = not Addon.isEra },
         answer = true,
-        others = true,
-        supplies = Addon.supplyModes.raid,
-        foodBehind = 25,
-        bossMods = true,
-        repairs = true,
-        repairBelow = 30,
         bar = Addon.barModes.group,
         barLocked = true,
         barFade = false,
         barMine = false,
-        barSupplies = false,
         barStyle = Addon.barStyles.normal,
         barAlpha = 0.4,
         barGrow = Addon.growModes.auto,
@@ -198,8 +191,6 @@ function Addon:OnEnable()
     self:SetupPlan()
     self:SetupSymbols()
     self:SetupComm()
-    self.SetupBossMods()
-    self:SetupRepairs()
     self:SetupAsk()
     self:SetupSpecs()
     self:SetupSocial()
@@ -228,8 +219,6 @@ function Addon:OnEnable()
     C_Timer.NewTicker(TICK, function()
         self:ReadStates()
         self:FindSilent()
-        self:AskBossMods()
-        self:AskRepairs()
         self:Refresh()
     end)
 end

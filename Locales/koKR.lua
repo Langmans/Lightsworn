@@ -354,6 +354,9 @@ L.TANK_LOW = "[%s] 정의의 격노가 곧 끝납니다: %s"
 L.SYMBOLS_BOX = "왕의 징표"
 L.SYMBOLS_MODULE_DESC =
     "보유 수량을 바에 표시하고, 부족하면 알림을 띄우며, 상인에게서 구입합니다."
+L.GROUP_CHECK = "공격대 점검"
+L.GROUP_CHECK_DESC =
+    "축복 외에 파티에 부족한 것: 다른 직업의 강화 효과, 영약과 음식, 우두머리 애드온, 장비 내구도. 창의 줄 아래에, 전투 준비 확인 때는 알림으로 보여줍니다."
 L.REMIND_SYMBOLS = "적게 남으면 알리기"
 L.REMIND_SYMBOLS_DESC = "도시나 여관에서 알림이 나옵니다. 바의 숫자는 어디서나 빨갛게 변합니다."
 L.SYMBOLS_LOW = "적다고 볼 개수 (미만)"

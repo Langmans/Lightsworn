@@ -516,7 +516,7 @@ end
 ---@return number rows they take
 local function LayOutSupplies(bar, width, height, inward)
     ---@type boolean
-    local shown = Addon.db.profile.barSupplies and Addon:GapOf(SUPPLIES[1]) ~= nil
+    local shown = Addon:SuppliesOnBar()
     for index, key in ipairs(SUPPLIES) do
         local square = bar.supplies[key]
         ResizeSquare(square, width, height)

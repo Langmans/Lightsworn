@@ -5,6 +5,7 @@ local _, ns = ...
 
 ---@type Addon
 local Addon = ns
+local M = Addon:GetModule("GroupCheck") --[[@as AddonGroupCheck]]
 local L = Addon.L
 local WellFed = LibStub("LibWellFed-1.0") --[[@as LibWellFed]]
 
@@ -17,9 +18,9 @@ end
 ---@param aura AuraData
 ---@param unit string
 ---@return string? flaw "wrong" or "weak"
-function Addon.FlawOf(aura, unit)
+function M.answers.FlawOf(aura, unit)
     local member = Addon.memberByUnit[unit]
-    local behind = Addon.db.profile.foodBehind --[[@as number]]
+    local behind = M.db.profile.foodBehind --[[@as number]]
     return member and WellFed:Judge(aura, member.class, member.spec, UnitLevel(unit), behind)
 end
 
@@ -27,7 +28,7 @@ end
 ---all food leaves a buff of the same name.
 ---@param aura AuraData one whose spell can be read
 ---@return string
-function Addon.SupplyText(aura)
+function M.answers.SupplyText(aura)
     local id = aura.spellId --[[@as number]]
     local isFood = WellFed:GetKind(id) == WellFed.kinds.food
     local stat = WellFed:GetStat(id) or WellFed.stats.nothing

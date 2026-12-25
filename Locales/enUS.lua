@@ -425,6 +425,9 @@ L.TANK_LOW = "[%s] Your Righteous Fury runs out: %s"
 L.SYMBOLS_BOX = "Symbols of Kings"
 L.SYMBOLS_MODULE_DESC =
     "How many you carry, on the bar and in a toast when there are few, and buying them at a vendor."
+L.GROUP_CHECK = "Group check"
+L.GROUP_CHECK_DESC =
+    "What the group lacks apart from the blessings: buffs of other classes, flasks and food, boss mods, whole gear. Under the window's rows and, at a ready check, in a toast."
 L.REMIND_SYMBOLS = "Say when I have few"
 L.REMIND_SYMBOLS_DESC = "A toast in a town or inn. On the bar the number turns red everywhere."
 L.SYMBOLS_LOW = "Few is fewer than"

@@ -353,6 +353,9 @@ L.TANK_LOW = "[%s] Dein Zorn der Gerechtigkeit läuft aus: %s"
 L.SYMBOLS_BOX = "Symbole der Könige"
 L.SYMBOLS_MODULE_DESC =
     "Wie viele du dabeihast, auf der Leiste und in einer Meldung, wenn es wenige sind, und der Kauf beim Händler."
+L.GROUP_CHECK = "Gruppencheck"
+L.GROUP_CHECK_DESC =
+    "Was der Gruppe außer den Segen fehlt: Buffs anderer Klassen, Fläschchen und Essen, Boss-Mods, heile Ausrüstung. Unter den Zeilen des Fensters und beim Bereitschaftscheck in einer Meldung."
 L.REMIND_SYMBOLS = "Sagen, wenn ich wenige habe"
 L.REMIND_SYMBOLS_DESC = "Eine Meldung in einer Stadt oder einem Gasthaus. Auf der Leiste wird die Zahl überall rot."
 L.SYMBOLS_LOW = "Wenige sind weniger als"
