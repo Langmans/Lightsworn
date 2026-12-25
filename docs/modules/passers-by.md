@@ -2,6 +2,8 @@
 
 For paladins: blessings for who isn't in your group.
 
+![The bar's own row with one more square at its right: a blessing for Moss, who isn't in the group and just gave you something](../../media/modules/passers-by.svg)
+
 - **Outside your group:** a square at the right of the bar's own row offers a blessing to who just buffed you, for
   a minute, and to your target, your focus and who those two target. Left-click casts it, right-click
   passes them over for five minutes. It gives the first blessing of their class they don't have, never

@@ -3,6 +3,8 @@
 For paladins on Forever, off until you switch it on. One icon below your character: the first spell of your rotation
 that is ready. Below it, in small, the whole list with its cooldowns.
 
+![One large icon, Holy Strike with its key 2, and below it the whole list in small: Judgement on cooldown, Hammer of Wrath not allowed yet, Holy Strike lit](../../media/modules/what-to-press-next.svg)
+
 - **The order follows your build,** after the rotations of [WoWSims Forever](https://github.com/wowsims/forever):
 
   | Build | Order |

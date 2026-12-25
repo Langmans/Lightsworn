@@ -3,6 +3,8 @@
 For paladins on Forever. Arcs left and right of your character, each on a dark band, run out with the time of
 a buff; the pieces along the rim count its stacks. The spell's icon and the time in numbers are at the lower end.
 
+![Arcs around your character for a Retribution paladin: the seal and the Judgement on the left, the Echo with three stacks and Vengeance with five on the right, each with its icon and time](../../media/modules/combat-tracker.svg)
+
 - **It follows your talents.** Your seal is on the left, in a colour per seal, and the rest falls into place:
 
   | Build | Left, inner | Right, outer | Right, inner | Below |
