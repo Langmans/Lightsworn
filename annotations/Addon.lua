@@ -698,8 +698,10 @@
 ---@field styles table<string, string> how an arc runs out: styles.round is "round"
 ---@field FILL_ORDER string[]
 ---@field fills table<string, string> what an arc is filled with: fills.solid is "solid"
----@field END_ORDER string[]
----@field ends table<string, string> what an arc looks like at its ends: ends.square is "square"
+---@field LOOK_ORDER string[]
+---@field looks table<string, string> the shape of it all: looks.calm is "calm"
+---@field BACK_ORDER string[]
+---@field backs table<string, string> how the dark background is: backs.faded is "faded"
 ---@field PLACE_ORDER string[]
 ---@field places table<string, string> where a buff can be: places.center is "center"
 ---@field AUTO string a buff's place: the first of its own that is free
@@ -738,7 +740,8 @@
 ---@field show string a showModes value
 ---@field style string a styles value
 ---@field fill string a fills value
----@field ends string an ends value
+---@field look string a looks value
+---@field back string a backs value
 ---@field time boolean the time in numbers
 ---@field scale number
 ---@field x number from the middle of the screen
@@ -767,6 +770,13 @@
 ---@class AddonTrackerPlaced
 ---@field buff AddonTrackerBuff
 ---@field place string
+
+---What a look has besides its art.
+---@class AddonTrackerLook
+---@field rings string what the names of its rings' art end in
+---@field icon number the size of the icon at an arc
+---@field time number the font size of the time
+---@field cut number where the rim's gaps are cut, in R
 
 ---An arc (side) or a ring (none).
 ---@class AddonTrackerShape

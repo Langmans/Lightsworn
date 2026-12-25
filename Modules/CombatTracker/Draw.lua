@@ -5,8 +5,8 @@ local _, ns = ...
 -- of the slot's spells is on the unit, and fills in. The addon hands it an icon, a text and a bar while the
 -- slot is made; after that the button is closed to addons, so another look means new containers.
 -- A count works by slots too: the game hides a slot's bar for the count, and all that hangs in it, below
--- the least that bar goes from. So each count has a slot with its piece of the rim, and for a buff with a
--- colour per count an arc over the one before.
+-- the least that bar goes from. So each count of each variant has a slot with its piece of the rim, and for a
+-- buff with a colour per count an arc over the one before.
 
 ---@type Addon
 local Addon = ns
@@ -15,22 +15,26 @@ local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 local Skin = Addon.Skin
 local ART = Skin.ART
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local GREY = { 0.3, 0.3, 0.3 }
+local GREY, GREY_ALPHA = { 0.43, 0.43, 0.43 }, 0.45
 local LIT = { 1, 1, 1 }
 
--- tools/arcs.mjs draws the art, in R, the outer edge of an arc or a ring. A sheet has a drawing per
--- column: the fill, the dark band, and the band with room for the rim. The round art has the fill of a
--- ring, or of both arcs, in one drawing; tools/bend.mjs draws the same per buff, painted, in MATERIALS.
--- All that is an arc is there twice: with square ends, and as a crescent.
+-- tools/arcs.mjs draws the art per look, in R, the outer edge of an arc or a ring. A sheet has a drawing per
+-- column: the fill, the dark band, the band with room for the rim, the rim in 3, 4 and 5 pieces, and both
+-- bands faded. The round art has the fill of a ring, or of both arcs, in one drawing. tools/bend.mjs draws the
+-- fill and the pieces of the rim per buff, painted, in MATERIALS.
 local SPAN = 48 -- degrees an arc reaches above and below the middle
 local SHEET = { width = 1024, height = 512, cell = 128 }
 local MATERIALS = ART .. "materials\\"
-local COLUMN = { fill = 0, band = 1, wideBand = 2 }
+local COLUMN = { fill = 0, band = 1, wideBand = 2, faded = 6, wideFaded = 7 }
 local ARC_BOX = { left = 0.55, right = 1.15, half = 0.9 } -- what an arc's cell shows
 local RING_BOX = 1.3 -- half of what a ring's cell shows
 local ROUND_BOX = 1.04 -- half of what the round art shows
----@type table<string, number>
-local RIM = { square = 1.0725, pointed = 1.05 } -- where an arc's rim has its gaps, by its ends
+---@type table<string, AddonTrackerLook>
+local LOOKS = {
+    calm = { rings = "calm", icon = 18, time = 11, cut = 1.027 },
+    crescent = { rings = "bold", icon = 24, time = 12, cut = 1.055 },
+    band = { rings = "bold", icon = 24, time = 12, cut = 1.08 },
+}
 local FIRST_RIM = 3 -- the fewest pieces a rim is drawn in: the next column or row, and so on
 
 -- Where the places are, in pixels before the scale. side: -1 is left of the character, 1 right.
@@ -41,17 +45,21 @@ local ARCS = {
     rightInner = { side = 1, radius = 110 },
 }
 local RING_RADIUS, RING_STEP, RING_Y = 24, 68, -165
-local ICON_SIZE = 24 -- at the lower end of an arc
 local ICON_RADIUS = 0.935 -- in R: the middle of the fill
-local TIME_SIZE = 12 -- the font's
 local LEVELS = 4 -- frame levels a count needs for itself
 
 local EXAMPLE_LEFT, EXAMPLE_TIME = 0.65, "12" -- in the preview
 
----What the names of an arc's art end in.
+---@return AddonTrackerLook
+local function Look()
+    return LOOKS[M.db.profile.look]
+end
+
+---What the names of a shape's art end in.
+---@param shape AddonTrackerShape
 ---@return string
-local function Ends()
-    return M.db.profile.ends == M.ends.pointed and "-pointed" or ""
+local function Ending(shape)
+    return "-" .. (shape.side and M.db.profile.look or Look().rings)
 end
 
 ---The drawing in one column of an arc's sheet, or the piece of it between two heights in R.
@@ -62,12 +70,13 @@ end
 ---@param color number[]
 ---@param from number?
 ---@param to number?
+---@param painted string? a drawing on its own in place of the sheet's column
 ---@return Texture
-local function ArcPiece(parent, shape, column, layer, color, from, to)
+local function ArcPiece(parent, shape, column, layer, color, from, to, painted)
     from, to = from or -ARC_BOX.half, to or ARC_BOX.half
     local radius, side = shape.radius, shape.side
     local texture = parent:CreateTexture(nil, layer)
-    texture:SetTexture(ART .. "tracker-arcs" .. Ends())
+    texture:SetTexture(painted or ART .. "tracker-arcs" .. Ending(shape))
     texture:SetVertexColor(color[1], color[2], color[3])
     texture:SetSize((ARC_BOX.right - ARC_BOX.left) * radius, (to - from) * radius)
     texture:SetPoint(
@@ -77,7 +86,10 @@ local function ArcPiece(parent, shape, column, layer, color, from, to)
         side * (ARC_BOX.left + ARC_BOX.right) / 2 * radius,
         (from + to) / 2 * radius
     )
-    local left, right = column * SHEET.cell / SHEET.width, (column + 1) * SHEET.cell / SHEET.width
+    local left, right = 0, 1
+    if not painted then
+        left, right = column * SHEET.cell / SHEET.width, (column + 1) * SHEET.cell / SHEET.width
+    end
     if side < 0 then
         left, right = right, left
     end
@@ -93,14 +105,18 @@ end
 ---@param row number
 ---@param layer DrawLayer
 ---@param color number[]
+---@param painted string? a sheet with one row in place of the plain one
 ---@return Texture
-local function RingPiece(parent, shape, column, row, layer, color)
+local function RingPiece(parent, shape, column, row, layer, color, painted)
     local texture = parent:CreateTexture(nil, layer)
-    texture:SetTexture(ART .. "tracker-rings")
+    texture:SetTexture(painted or ART .. "tracker-rings" .. Ending(shape))
     texture:SetVertexColor(color[1], color[2], color[3])
     texture:SetSize(2 * RING_BOX * shape.radius, 2 * RING_BOX * shape.radius)
     texture:SetPoint("CENTER", shape.frame, "CENTER")
     local wide, high = SHEET.cell / SHEET.width, SHEET.cell / SHEET.height
+    if painted then
+        row, high = 0, 1
+    end
     texture:SetTexCoord(column * wide, (column + 1) * wide, row * high, (row + 1) * high)
     return texture
 end
@@ -124,17 +140,16 @@ end
 ---@param count number how many pieces the rim has
 ---@param layer DrawLayer
 ---@param color number[]
-local function RimPiece(parent, shape, piece, count, layer, color)
+---@param painted string? the rim of a buff in its texture
+---@return Texture
+local function RimPiece(parent, shape, piece, count, layer, color, painted)
     local index = count - FIRST_RIM
-    if not shape.side then
-        RingPiece(parent, shape, piece - 1, index + 1, layer, color)
-        return
-    end
+    if not shape.side then return RingPiece(parent, shape, piece - 1, index + 1, layer, color, painted) end
     -- An arc only ever goes up, so each piece has heights of its own.
-    local step, rim = 2 * SPAN / count, RIM[M.db.profile.ends]
+    local step, rim = 2 * SPAN / count, Look().cut
     local from = piece == 1 and -ARC_BOX.half or rim * math.sin(math.rad(-SPAN + (piece - 1) * step))
     local to = piece == count and ARC_BOX.half or rim * math.sin(math.rad(-SPAN + piece * step))
-    ArcPiece(parent, shape, COLUMN.wideBand + 1 + index, layer, color, from, to)
+    return ArcPiece(parent, shape, COLUMN.wideBand + 1 + index, layer, color, from, to, painted)
 end
 
 ---The painted fill, for a bar that runs out straight down.
@@ -205,6 +220,11 @@ local function StraightBar(bar, shape, fill)
     fill:AddMaskTexture(mask)
 end
 
+---@return boolean
+local function Textured()
+    return M.db.profile.fill == M.fills.texture
+end
+
 ---The coloured arc or ring in a slot: running out with the time, or whole for a buff without one.
 ---@param button AddonAuraButton
 ---@param parent Frame the button, or the bar in it that waits for a count
@@ -213,8 +233,8 @@ end
 ---@param key string the variant's
 ---@param count number? for a buff with a colour per count
 local function Fill(button, parent, shape, buff, key, count)
-    local kind = shape.side and "arc" .. Ends() or "ring"
-    local painted = M.db.profile.fill == M.fills.texture and MATERIALS .. key .. "-" .. kind
+    local kind = (shape.side and "arc" or "ring") .. Ending(shape)
+    local painted = Textured() and MATERIALS .. key .. "-" .. kind
     -- A painting has its own colours, except where the colour tells the count: that one is grey.
     local color = painted and not count and LIT or M:Color(key .. (count or ""))
     ---@param on Frame
@@ -242,11 +262,12 @@ end
 ---@param buff AddonTrackerBuff
 local function IconAndTime(button, shape, buff)
     local box = CreateFrame("Frame", nil, button, "BackdropTemplate")
-    local below, size = box, ICON_SIZE
+    local look = Look()
+    local below, size = box, look.icon
     if shape.side then
         local radius = ICON_RADIUS * shape.radius
         -- Past the end of the band by half the icon's diagonal, so its corner stays off the arc.
-        local angle = math.rad(SPAN + 1) + 0.71 * ICON_SIZE / radius
+        local angle = math.rad(SPAN + 1) + 0.71 * size / radius
         box:SetPoint("CENTER", shape.frame, "CENTER", shape.side * math.cos(angle) * radius, -math.sin(angle) * radius)
     else
         box:SetPoint("CENTER", shape.frame, "CENTER")
@@ -259,47 +280,38 @@ local function IconAndTime(button, shape, buff)
     icon:SetPoint("CENTER")
     button:SetIcon(icon)
     if buff.timeless or not M.db.profile.time then return end
-    local text = Skin.Text(button, TIME_SIZE)
+    local text = Skin.Text(button, look.time)
     text:SetPoint("TOP", below, "BOTTOM", 0, -2)
     button:SetDurationText(text)
 end
 
----@param list number[]
----@param into table<number, boolean>
-local function AddSpells(list, into)
-    for _, id in ipairs(list) do
-        into[id] = true
-    end
-end
-
----The slots of one buff: one per variant with the icon, the time, the arc and the first piece of the rim,
----then one per count from the second on.
+---The slots of one buff, one per count of each variant: the first with the icon, the time and the arc, the
+---others with a piece of the rim, and an arc of their own when each count has its colour.
 ---@param shape AddonTrackerShape
 ---@param buff AddonTrackerBuff
----@param AddSlot fun(key: string, spells: table<number, boolean>, level: number, draw: fun(button: AddonAuraButton))
+---@param AddSlot fun(variant: AddonTrackerVariant, count: number, draw: fun(button: AddonAuraButton))
 local function BuffSlots(shape, buff, AddSlot)
-    ---@type table<number, boolean>
-    local all = {}
     local max = buff.max or 1
     for _, variant in ipairs(buff.variants) do
-        ---@type table<number, boolean>
-        local spells = {}
-        AddSpells(variant.spells, spells)
-        AddSpells(variant.spells, all)
-        AddSlot(buff.key .. ":" .. variant.key, spells, 1, function(button)
-            Fill(button, button, shape, buff, variant.key, buff.steps and 1 or nil)
-            IconAndTime(button, shape, buff)
-            if max > 1 then RimPiece(button, shape, 1, max, "OVERLAY", LIT) end
-        end)
-    end
-    for count = 2, max do
-        AddSlot(buff.key .. ":" .. count, all, count, function(button)
-            local gate = CreateFrame("StatusBar", nil, button)
-            gate:SetAllPoints(button)
-            if buff.steps then Fill(button, gate, shape, buff, buff.key, count) end
-            RimPiece(gate, shape, count, max, "OVERLAY", LIT)
-            button:SetApplicationBar(gate, { minApplications = count, maxApplications = count })
-        end)
+        local key = variant.key
+        local rim = Textured() and MATERIALS .. key .. (shape.side and "-arcrim" or "-ringrim") .. Ending(shape) or nil
+        for count = 1, max do
+            AddSlot(variant, count, function(button)
+                local parent = button --[[@as Frame]]
+                if count > 1 then
+                    local gate = CreateFrame("StatusBar", nil, button)
+                    gate:SetAllPoints(button)
+                    button:SetApplicationBar(gate, { minApplications = count, maxApplications = count })
+                    parent = gate
+                end
+                if count == 1 or buff.steps then Fill(button, parent, shape, buff, key, buff.steps and count or nil) end
+                if count == 1 then IconAndTime(button, shape, buff) end
+                if max > 1 then
+                    local color = buff.steps and M:Color(key .. count) or LIT
+                    RimPiece(parent, shape, count, max, "OVERLAY", color, rim)
+                end
+            end)
+        end
     end
 end
 
@@ -328,11 +340,14 @@ local function Shapes(parent)
             frame:SetPoint("CENTER", parent, "CENTER", (ring - (rings + 1) / 2) * RING_STEP, RING_Y)
             frame:SetSize(2 * RING_BOX * RING_RADIUS, 2 * RING_BOX * RING_RADIUS)
         end
-        local band = Whole(frame, shape, buff.max and COLUMN.wideBand or COLUMN.band, "BACKGROUND", Skin.Dark())
+        local faded = M.db.profile.back == M.backs.faded
+        local column = faded and COLUMN.faded or COLUMN.band
+        if buff.max then column = faded and COLUMN.wideFaded or COLUMN.wideBand end
+        local band = Whole(frame, shape, column, "BACKGROUND", Skin.Dark())
         band:SetAlpha(M.db.profile.band)
         local max = buff.max or 0
         for piece = 1, max do
-            RimPiece(frame, shape, piece, max, "BORDER", GREY)
+            RimPiece(frame, shape, piece, max, "BORDER", GREY):SetAlpha(GREY_ALPHA)
         end
         shapes[index] = shape
     end
@@ -368,13 +383,20 @@ local function DrawLive(build)
     for index, placed in ipairs(M.layout) do
         local onTarget = placed.buff.onTarget
         local container = onTarget and build.target or build.player
-        BuffSlots(shapes[index], placed.buff, function(key, spells, level, draw)
+        BuffSlots(shapes[index], placed.buff, function(variant, count, draw)
+            ---@type table<number, boolean>
+            local spells = {}
+            for _, id in ipairs(variant.spells) do
+                spells[id] = true
+            end
+            local key = placed.buff.key .. ":" .. variant.key
+            if count > 1 then key = key .. ":" .. count end
             container:AddAuraSlot(key, onTarget and "HARMFUL|PLAYER" or "HELPFUL", {
                 candidateFilters = { includeSpellIDs = spells },
                 ---@param button AddonAuraButton
                 initializeFrame = function(button)
                     button:SetAllPoints(container)
-                    button:SetFrameLevel(container:GetFrameLevel() + level * LEVELS)
+                    button:SetFrameLevel(container:GetFrameLevel() + count * LEVELS)
                     button:EnableMouse(false)
                     draw(button)
                 end,
@@ -413,15 +435,15 @@ local function DrawExample(build)
     local shapes = Shapes(build)
     for index, placed in ipairs(M.layout) do
         local first = placed.buff.variants[1]
-        BuffSlots(shapes[index], placed.buff, function(key, _, level, draw)
-            if level == 1 and key ~= placed.buff.key .. ":" .. first.key then return end
+        BuffSlots(shapes[index], placed.buff, function(variant, count, draw)
+            if variant ~= first then return end
             local button = CreateFrame("Frame", nil, build) --[[@as AddonAuraButton]]
             for name, method in pairs(Example) do
                 button[name] = method
             end
             button.spell = first.spells[1]
             button:SetAllPoints(build)
-            button:SetFrameLevel(build:GetFrameLevel() + 2 + level * LEVELS)
+            button:SetFrameLevel(build:GetFrameLevel() + 2 + count * LEVELS)
             draw(button)
         end)
     end
@@ -431,7 +453,8 @@ end
 ---@return string
 local function Signature()
     local profile = M.db.profile
-    local parts = { profile.style, profile.fill, profile.ends, tostring(profile.time), tostring(profile.band) }
+    local parts =
+        { profile.style, profile.fill, profile.look, profile.back, tostring(profile.time), tostring(profile.band) }
     for _, placed in ipairs(M.layout) do
         parts[#parts + 1] = placed.buff.key .. "@" .. placed.place
     end

@@ -1,6 +1,6 @@
-// Bends the paintings in tools/materials/ into what the Combat Tracker shows: per material a pair of arcs, the
-// same as crescents, and a ring, as TGAs in Art/materials/. The shapes are those of tools/arcs.mjs' round art: everything in R, the outer
-// edge, in a square of 2 * BOX. The left arc is the right one mirrored.
+// Bends the paintings in tools/materials/ into what the Combat Tracker shows, as TGAs in Art/materials/: per
+// material a pair of arcs and a ring for each look; for what stacks, the same for the pieces
+// of the rim. shapes.mjs has the shapes.
 //
 //   node tools/bend.mjs                       (needs ImageMagick 7's `magick` on the PATH)
 //   node tools/bend.mjs preview.png name ...  only shows some, as they are now in Art/materials/
@@ -9,63 +9,65 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ARCS, ARC_BOX, RINGS, RING_BOX, ROUND_BOX, SPAN, pieces } from "./shapes.mjs";
 
 const tools = dirname(fileURLToPath(import.meta.url));
 const paintings = join(tools, "materials"), art = join(tools, "..", "Art", "materials");
-const BOX = 1.04, SPAN = 48; // as in arcs.mjs
 const STRIP = { width: 1024, height: 86, crop: 300 }; // crop: of the painting's height, squeezed into the arc
 const SAMPLES = 4; // per pixel, across and down
-const THICK = 0.16; // a crescent's, in the middle
-const SHAPES = {
-    arc: { size: 512, inner: () => 0.87, span: SPAN },
-    "arc-pointed": { size: 512, inner: crescent, span: SPAN },
-    ring: { size: 128, inner: () => 0.74, span: 180 },
-};
 // The addon lays a colour per count over these, so they are greys, as light as they go.
 const GREY = ["vengeance", "reckoning"];
+// How often a buff stacks; the seals are there for their Echo. As `max` in Buffs.lua.
+const STACKS = {
+    righteousness: 3, command: 3, fury: 3, light: 3, wisdom: 3, justice: 3,
+    holyShield: 4, reckoning: 4, vengeance: 5, redoubt: 5,
+};
+const CELLS = 8; // in the sheet of a ring's rim, a piece in each
 
 const magick = (args, options) => execFileSync("magick", args, { maxBuffer: 1 << 28, ...options });
 
-/** The inner edge of a crescent at an angle: on a circle through its points and its middle. */
-function crescent(degrees) {
-    const tip = (SPAN * Math.PI) / 180, angle = (degrees * Math.PI) / 180;
-    const depth = 1 - THICK - Math.cos(tip);
-    const radius = (Math.sin(tip) ** 2 + depth ** 2) / (2 * depth), center = 1 - THICK - radius;
-    return center * Math.cos(angle) + Math.sqrt(radius ** 2 - (center * Math.sin(angle)) ** 2);
-}
-
-/** The middle of a painting as raw RGB. */
-function strip(name) {
+/** The middle of a painting as raw RGB; for the thin rim lighter. */
+function strip(name, light) {
     const grey = GREY.includes(name) ? ["-colorspace", "Gray", "-normalize", "+level", "25%,100%", "-colorspace", "sRGB"] : [];
     return magick([
         join(paintings, `${name}.webp`), "-gravity", "center", "-crop", `${STRIP.width}x${STRIP.crop}+0+0`, "+repage",
-        "-resize", `${STRIP.width}x${STRIP.height}!`, ...grey, "-type", "TrueColor", "-depth", "8", "rgb:-",
+        "-resize", `${STRIP.width}x${STRIP.height}!`, ...grey, ...(light ? ["+level", "22%,100%"] : []),
+        "-type", "TrueColor", "-depth", "8", "rgb:-",
     ]);
 }
 
-/** The strip round the circle, as BGRA from the bottom row up. */
-function bend(pixels, { size, inner, span }) {
-    const out = Buffer.alloc(size * size * 4);
-    const margin = (3 * 2 * BOX) / size; // the colour goes on this far past the edge, or the edge would come out dark
-    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+/**
+ * The strip round the circle, as BGRA from the bottom row up. `parts`: from where to where it shows, all in one
+ * drawing or, with `cells`, each in its own.
+ */
+function bend(pixels, { width, height, box, shape, parts = [[-shape.span, shape.span]], cells = 1 }) {
+    const out = Buffer.alloc(width * height * 4);
+    const wide = width / cells, ring = shape.span === 180;
+    const margin = (3 * box.h) / height; // the colour goes on this far past the edge, or the edge would come out dark
+    const within = (angle, [from, to]) => (((angle - from) % 360) + 360) % 360 <= to - from;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const own = cells > 1 ? parts.slice(Math.floor(x / wide), Math.floor(x / wide) + 1) : parts;
         const sum = [0, 0, 0];
         let near = 0, inside = 0;
-        for (let i = 0; i < SAMPLES * SAMPLES; i++) {
-            const px = ((x + ((i % SAMPLES) + 0.5) / SAMPLES) / size * 2 - 1) * BOX;
-            const py = ((y + (Math.floor(i / SAMPLES) + 0.5) / SAMPLES) / size * 2 - 1) * BOX;
+        for (let i = 0; own.length && i < SAMPLES * SAMPLES; i++) {
+            const px = box.x + (((x % wide) + ((i % SAMPLES) + 0.5) / SAMPLES) / wide) * box.w;
+            const py = box.y + ((y + (Math.floor(i / SAMPLES) + 0.5) / SAMPLES) / height) * box.h;
             const radius = Math.hypot(px, py);
-            const angle = (Math.atan2(py, span < 180 ? Math.abs(px) : px) * 180) / Math.PI;
-            const edge = Math.min(inner(angle), 1 - 1e-6);
-            if (radius < edge - margin || radius > 1 + margin || Math.abs(angle) > span + 3) continue;
+            const angle = (Math.atan2(py, ring ? px : Math.abs(px)) * 180) / Math.PI;
+            if (Math.abs(angle) > shape.span + 3) continue;
+            // Past its points a crescent's edges cross.
+            const held = Math.max(-shape.span, Math.min(shape.span, angle));
+            const outer = shape.outer(held), inner = Math.min(shape.inner(held), outer - 1e-6);
+            if (radius < inner - margin || radius > outer + margin) continue;
             // A ring goes round the painting twice, which has no seam.
-            const along = span < 180 ? (angle + span) / (2 * span) : (angle + 180) / 180 % 1;
+            const along = ring ? ((angle + 180) / 180) % 1 : (angle + SPAN) / (2 * SPAN);
             const column = Math.min(STRIP.width - 1, Math.max(0, Math.floor(along * STRIP.width)));
-            const row = Math.min(STRIP.height - 1, Math.max(0, Math.floor(((1 - radius) / (1 - edge)) * STRIP.height)));
+            const row = Math.min(STRIP.height - 1, Math.max(0, Math.floor(((outer - radius) / (outer - inner)) * STRIP.height)));
             for (let c = 0; c < 3; c++) sum[c] += pixels[(row * STRIP.width + column) * 3 + c];
             near++;
-            if (radius >= edge && radius <= 1 && Math.abs(angle) <= span) inside++;
+            if (radius >= inner && radius <= outer && own.some((part) => within(angle, part))) inside++;
         }
-        const at = (y * size + x) * 4;
+        const at = (y * width + x) * 4;
         for (let c = 0; c < 3; c++) out[at + c] = near ? sum[2 - c] / near : 0;
         out[at + 3] = (255 * inside) / (SAMPLES * SAMPLES);
     }
@@ -73,18 +75,18 @@ function bend(pixels, { size, inner, span }) {
 }
 
 /** A run-length encoded 32-bit TGA, bottom row first. */
-function tga(pixels, size) {
+function tga(pixels, width, height) {
     const header = Buffer.alloc(18);
     header[2] = 10;
-    header.writeUInt16LE(size, 12);
-    header.writeUInt16LE(size, 14);
+    header.writeUInt16LE(width, 12);
+    header.writeUInt16LE(height, 14);
     header[16] = 32;
     header[17] = 8;
     const parts = [header];
     const pixel = (i) => pixels.readUInt32LE(i * 4);
-    for (let row = 0; row < size; row++) {
-        const end = (row + 1) * size;
-        for (let i = row * size; i < end;) {
+    for (let row = 0; row < height; row++) {
+        const end = (row + 1) * width;
+        for (let i = row * width; i < end;) {
             let run = 1;
             while (i + run < end && run < 128 && pixel(i + run) === pixel(i)) run++;
             if (run > 1) {
@@ -103,16 +105,27 @@ const [preview, ...names] = process.argv.slice(2);
 if (preview) {
     const rows = names.map((name) => [
         "(", join(paintings, `${name}.webp`), "-resize", "512x256", ")",
-        ...["arc", "arc-pointed"].flatMap((kind) => ["(", join(art, `${name}-${kind}.tga`), "-resize", "312x312", ")"]), join(art, `${name}-ring.tga`),
-        "(", join(art, `${name}-ring.tga`), "-resize", "50x50", ")",
+        ...Object.keys(ARCS).map((look) => `arc-${look}`).flatMap((kind) => ["(", join(art, `${name}-${kind}.tga`), "-resize", "312x312", ")"]),
+        join(art, `${name}-ring-calm.tga`), join(art, `${name}-ring-bold.tga`),
     ]);
     magick(["-background", "#181919", "-gravity", "center", ...rows.flatMap((row) => ["(", ...row, "+append", ")"]), "-append", "+repage", "-alpha", "remove", preview]);
 } else {
     mkdirSync(art, { recursive: true });
+    const save = (name, pixels, how) => writeFileSync(join(art, `${name}.tga`), tga(bend(pixels, how), how.width, how.height));
     for (const file of readdirSync(paintings).filter((name) => name.endsWith(".webp"))) {
         const name = file.replace(".webp", ""), pixels = strip(name);
-        for (const [kind, shape] of Object.entries(SHAPES)) {
-            writeFileSync(join(art, `${name}-${kind}.tga`), tga(bend(pixels, shape), shape.size));
+        const count = STACKS[name], light = count && strip(name, true);
+        for (const [look, arc] of Object.entries(ARCS)) {
+            save(`${name}-arc-${look}`, pixels, { width: 512, height: 512, box: ROUND_BOX, shape: arc.fill });
+            if (!count) continue;
+            save(`${name}-arcrim-${look}`, light, { width: 128, height: 512, box: ARC_BOX, shape: arc.rim, parts: pieces(count, arc) });
+        }
+        for (const [look, ring] of Object.entries(RINGS)) {
+            save(`${name}-ring-${look}`, pixels, { width: 128, height: 128, box: ROUND_BOX, shape: ring.fill });
+            if (!count) continue;
+            save(`${name}-ringrim-${look}`, light, {
+                width: 128 * CELLS, height: 128, box: RING_BOX, shape: ring.rim, parts: pieces(count, ring), cells: CELLS,
+            });
         }
     }
 }

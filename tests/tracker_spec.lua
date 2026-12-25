@@ -199,7 +199,7 @@ describe("what the game draws", function()
         assert.is_nil(first.given.SetApplicationBar)
         local colors = {}
         for count = 2, 5 do
-            local slot = slots["vengeance:" .. count]
+            local slot = slots["vengeance:vengeance:" .. count]
             assert.is_true(slot.spells[20050])
             assert.are.same({ minApplications = count, maxApplications = count }, slot.given.SetApplicationBar.how)
             local bar, gate = slot.given.SetDurationBar.region, slot.given.SetApplicationBar.region
@@ -207,7 +207,7 @@ describe("what the game draws", function()
             assert.is_nil(slot.given.SetIcon)
             colors[module:Color("vengeance" .. count)[1] .. module:Color("vengeance" .. count)[2]] = true
         end
-        assert.is_nil(slots["vengeance:6"])
+        assert.is_nil(slots["vengeance:vengeance:6"])
         local different = 0
         for _ in pairs(colors) do
             different = different + 1
@@ -219,9 +219,10 @@ describe("what the game draws", function()
         local client = login({ traits = { UNSEALED } })
         local slots = live(client).player.slots
         assert.is_truthy(slots["echo:fury"].given.SetDurationBar)
-        assert.is_true(slots["echo:3"].spells[1311701] and slots["echo:3"].spells[1328206])
-        assert.is_nil(slots["echo:3"].given.SetDurationBar)
-        assert.is_nil(slots["echo:4"])
+        assert.are.same({ [1311701] = true }, slots["echo:fury:3"].spells)
+        assert.is_true(slots["echo:wisdom:3"].spells[1328206])
+        assert.is_nil(slots["echo:fury:3"].given.SetDurationBar)
+        assert.is_nil(slots["echo:fury:4"])
     end)
 
     it("is a full ring for what has no time", function()
@@ -230,8 +231,8 @@ describe("what the game draws", function()
         assert.is_nil(slots["reckoning:reckoning"].given.SetDurationBar)
         assert.is_nil(slots["reckoning:reckoning"].given.SetDurationText)
         assert.is_truthy(slots["reckoning:reckoning"].given.SetIcon)
-        assert.is_truthy(slots["reckoning:4"].given.SetApplicationBar)
-        assert.is_nil(slots["reckoning:4"].given.SetDurationBar)
+        assert.is_truthy(slots["reckoning:reckoning:4"].given.SetApplicationBar)
+        assert.is_nil(slots["reckoning:reckoning:4"].given.SetDurationBar)
         assert.is_truthy(slots["divineFavor:divineFavor"])
     end)
 
@@ -243,7 +244,7 @@ describe("what the game draws", function()
         assert.is_nil(rawget(bar("seal:fury"), "renderMode"))
         set(client, { "style" }, "round")
         assert.are.equal(1, bar("seal:fury").renderMode)
-        assert.are.equal(1, bar("vengeance:5").renderMode)
+        assert.are.equal(1, bar("vengeance:vengeance:5").renderMode)
         assert.are.same({}, client.errors)
     end)
 
@@ -254,7 +255,7 @@ describe("what the game draws", function()
             local icon = given.SetIcon.region
             local bands = {}
             for _, texture in ipairs(client.textures) do
-                if texture.alpha == 0.7 then bands[#bands + 1] = texture.vertexColor end
+                if texture.alpha == 0.6 then bands[#bands + 1] = texture.vertexColor end
             end
             return icon, given.SetDurationText.region, bands[1]
         end
@@ -293,10 +294,10 @@ describe("what the game draws", function()
             end
         end
         local first = painted(1)
-        assert.are.same({ 1, 1, 1 }, colorOf(first, "fury-arc-pointed", 1))
-        assert.are.same({ 1, 1, 1 }, colorOf(first, "divineFavor-ring", 1))
-        assert.are.same(module:Color("vengeance1"), colorOf(first, "vengeance-arc-pointed", 1))
-        assert.are.same(module:Color("vengeance5"), colorOf(first, "vengeance-arc-pointed", 5))
+        assert.are.same({ 1, 1, 1 }, colorOf(first, "fury-arc-calm", 1))
+        assert.are.same({ 1, 1, 1 }, colorOf(first, "divineFavor-ring-calm", 1))
+        assert.are.same(module:Color("vengeance1"), colorOf(first, "vengeance-arc-calm", 1))
+        assert.are.same(module:Color("vengeance5"), colorOf(first, "vengeance-arc-calm", 5))
         for _, entry in ipairs(first) do
             local file = assert(io.open("Art/materials/" .. entry[1] .. ".tga", "rb"), entry[1])
             file:close()
@@ -315,38 +316,88 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
-    it("has arcs that run to a point, or with square ends, in every style; a ring has no ends", function()
-        local client = login({ traits = { VENGEANCE, RECKONING } })
-        local shown = 1
-        ---The art drawn since the last look: name -> true.
-        local function drawn()
+    ---A function that gives the art drawn since it was last asked: name -> its textures.
+    local function newArt(client)
+        local seen = 0
+        return function()
             local found = {}
-            for index = shown, #client.textures do
-                local name = tostring(client.textures[index].texture):match("Art\\(.+)$")
+            for index = seen + 1, #client.textures do
+                local texture = client.textures[index]
+                local name = tostring(texture.texture):match("Art\\(.+)$")
                 if name then
-                    found[name] = true
+                    found[name] = found[name] or {}
+                    table.insert(found[name], texture)
                     assert(io.open("Art/" .. name:gsub("\\", "/") .. ".tga", "rb"), name):close()
                 end
             end
-            shown = #client.textures + 1
+            seen = #client.textures
             return found
         end
+    end
+
+    it("has the look you choose, in every style; a crescent and a band share their rings", function()
+        local client = login({ traits = { VENGEANCE, RECKONING } })
+        local drawn = newArt(client)
         local art = drawn()
-        assert.is_true(art["tracker-arcs-pointed"] and art["materials\\fury-arc-pointed"])
-        assert.is_true(art["tracker-rings"] and art["materials\\reckoning-ring"])
-        assert.is_nil(art["tracker-arcs"])
-        set(client, { "ends" }, "square")
+        assert.is_truthy(art["tracker-arcs-calm"] and art["materials\\fury-arc-calm"])
+        assert.is_truthy(art["tracker-rings-calm"] and art["materials\\reckoning-ring-calm"])
+        set(client, { "look" }, "band")
         art = drawn()
-        assert.is_true(art["tracker-arcs"] and art["materials\\fury-arc"])
-        assert.is_nil(art["tracker-arcs-pointed"])
+        assert.is_truthy(art["tracker-arcs-band"] and art["materials\\fury-arc-band"])
+        assert.is_truthy(art["tracker-rings-bold"] and art["materials\\reckoning-ring-bold"])
+        assert.is_nil(art["tracker-arcs-calm"])
         set(client, { "style" }, "round")
         set(client, { "fill" }, "solid")
         drawn()
-        set(client, { "ends" }, "pointed")
+        set(client, { "look" }, "crescent")
         art = drawn()
-        assert.is_true(art["tracker-round-arc-pointed"])
-        assert.is_nil(art["tracker-round-arc"])
+        assert.is_truthy(art["tracker-round-arc-crescent"] and art["tracker-rings-bold"])
         assert.are.same({}, client.errors)
+    end)
+
+    it("has the pieces of a count in the buff's texture, or in the colour of each count", function()
+        local client, module = login({ traits = { UNSEALED, VENGEANCE, RECKONING } })
+        local drawn = newArt(client)
+        local art = drawn()
+        assert.are.equal(3, #art["materials\\righteousness-arcrim-calm"])
+        assert.are.same({ 1, 1, 1 }, art["materials\\righteousness-arcrim-calm"][1].vertexColor)
+        for count = 1, 5 do
+            local piece = art["materials\\vengeance-arcrim-calm"][count]
+            assert.are.same(module:Color("vengeance" .. count), piece.vertexColor)
+        end
+        local ring = art["materials\\reckoning-ringrim-calm"][2]
+        assert.are.same({ 0.125, 0.25, 0, 1 }, ring.crop)
+        set(client, { "fill" }, "solid")
+        assert.is_nil(drawn()["materials\\righteousness-arcrim-calm"])
+        assert.are.same({}, client.errors)
+    end)
+
+    it("has a painting for every buff in every look, and for every one that stacks its rim", function()
+        local _, module = login()
+        local function assertArt(name)
+            assert(io.open("Art/materials/" .. name .. ".tga", "rb"), name):close()
+        end
+        for _, buff in ipairs(module.buffs) do
+            for _, variant in ipairs(buff.variants) do
+                for _, kind in ipairs({ "arc-calm", "arc-crescent", "arc-band", "ring-calm", "ring-bold" }) do
+                    assertArt(variant.key .. "-" .. kind)
+                    if buff.max then assertArt(variant.key .. "-" .. kind:gsub("-", "rim-")) end
+                end
+            end
+        end
+    end)
+
+    it("has a background that fades inwards, or an even one", function()
+        local client = login()
+        local drawn = newArt(client)
+        local function column()
+            for _, texture in ipairs(drawn()["tracker-arcs-calm"]) do
+                if texture.alpha == 0.6 then return math.min(texture.crop[1], texture.crop[2]) * 8 end
+            end
+        end
+        assert.are.equal(6, column())
+        set(client, { "back" }, "even")
+        assert.are.equal(1, column())
     end)
 
     it("leaves the time out when you want none", function()

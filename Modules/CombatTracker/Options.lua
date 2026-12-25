@@ -174,7 +174,8 @@ function M:GetOptions()
                 name = L.TRACKER_STYLE,
                 order = 3,
             }),
-            ends = Choice(self.END_ORDER, "TRACKER_ENDS", { name = L.TRACKER_ENDS, order = 3.2 }),
+            look = Choice(self.LOOK_ORDER, "TRACKER_LOOK", { name = L.TRACKER_LOOK, order = 2.5 }),
+            back = Choice(self.BACK_ORDER, "TRACKER_BACK", { name = L.TRACKER_BACK, order = 6.5 }),
             fill = Choice(self.FILL_ORDER, "TRACKER_FILL", {
                 name = L.TRACKER_FILL,
                 desc = L.TRACKER_FILL_DESC,

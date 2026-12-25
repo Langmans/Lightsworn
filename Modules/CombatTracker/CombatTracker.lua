@@ -27,9 +27,13 @@ M.styles = Addon.SelfKeyed(M.STYLE_ORDER)
 M.FILL_ORDER = { "texture", "solid" }
 M.fills = Addon.SelfKeyed(M.FILL_ORDER)
 
--- What an arc looks like at its ends: a crescent that runs to a point, or cut off.
-M.END_ORDER = { "pointed", "square" }
-M.ends = Addon.SelfKeyed(M.END_ORDER)
+-- The shape of it all: thin crescents with small icons, bold crescents, or bold bands with square ends.
+M.LOOK_ORDER = { "calm", "crescent", "band" }
+M.looks = Addon.SelfKeyed(M.LOOK_ORDER)
+
+-- The dark background: fading away inwards, or even.
+M.BACK_ORDER = { "faded", "even" }
+M.backs = Addon.SelfKeyed(M.BACK_ORDER)
 
 -- Where a buff can be: an arc left or right of the character, or a ring below it. Or where its own first
 -- choice is, or nowhere.
@@ -44,12 +48,13 @@ M.defaults = {
         show = M.showModes.target,
         style = M.styles.straight,
         fill = M.fills.texture,
-        ends = M.ends.pointed,
+        look = M.looks.calm,
+        back = M.backs.faded,
         time = true,
         scale = 1,
         x = 0,
         y = 0,
-        band = 0.7,
+        band = 0.6,
         colors = {}, -- by colour key, filled by Buffs.lua
     },
     char = { places = {} }, -- buff -> place, filled by Buffs.lua
