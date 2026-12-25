@@ -46,6 +46,8 @@ Thirty seconds of a fight per build, in the bold crescents:
   for Wisdom. Or a solid colour per buff, which you can set.
 - **The textures move:** they flow up along the arcs and round the rings. Let them come alive and each has a light of its
   own over it, or keep them still; for all bars or for one. See [how they move](#how-they-move).
+- **They react to the fight:** a texture that is alive gets wilder by your swings, your crits, your blocks, whatever suits
+  that bar. See [what they react to](#what-they-react-to).
 - **Or any bar texture of SharedMedia,** cut to the shape of the arc and in the colour of the buff, once one of your
   addons brings that library (ElvUI and Details do). A texture pack is a small addon that registers its own:
   `LibStub("LibSharedMedia-3.0"):Register("statusbar", "My texture", [[Interface\AddOns\MyPack\MyTexture]])`.
@@ -106,6 +108,31 @@ the last one, each with a light and a rhythm of its own:
 The lightning over Vengeance and Reckoning beats faster with every stack. What stays still: the pieces for the stacks, and
 an arc or ring that runs out along the circle.
 
+### What they react to
+
+A texture that is alive has a second, wilder light: brighter and two and a half times as fast. What happens in the fight
+adds energy to it, and it sinks back by itself. One swing makes the bar flare up; swing faster, by your weapon or a haste
+buff, and it does not get the time to calm down.
+
+| Bar | Reacts to |
+|---|---|
+| Righteousness | your swings; it takes longest to calm down, so a run of them becomes a storm |
+| Crusader, Wisdom, Justice | your swings |
+| Command | crits and holy hits on your target, and your swings a little |
+| Light | your swings, and healing you receive |
+| Fury | hits you take |
+| Vengeance | crits on your target |
+| Reckoning | your swings, and crits on your target |
+| Holy Shield, Redoubt | your blocks |
+| Shieldsworn, Iron Creed | hits you take |
+| Infusion of Light, Divine Favor | the spell you begin to cast, and critical heals |
+| Divine Shield and the other defensives | hits that do nothing to you |
+
+An Echo and a Judgement react as their seal does. *React to the fight*, among the options, switches it off.
+
+**Whose hit is it?** The game does not tell addons. Alone it is nearly always yours. In a group a hit on your target counts
+only within 0.7 seconds of your own swing or spell, so now and then somebody else's slips through.
+
 <details>
 <summary>How they come alive</summary>
 
@@ -137,6 +164,11 @@ would flicker, and sixteen films make a large download. So nothing is painted tw
 
 **Your frame rate:** the addon does nothing per frame. In a fight it may not even touch a buff's bar on Forever, so it hands
 the game each bar with its animations beforehand, and the game turns the wheels while the buff is there.
+
+**So how can it react?** The wild light is not in the bar. It has a place of its own in a frame of the addon's, and that
+one it may touch. The game says whether the buff is there, the addon how much of the frame shows. When something happens the
+addon sets how bright it is and for how long, and the game plays the fading. What each bar reacts to is a table in
+[`React.lua`](../../Modules/CombatTracker/React.lua).
 
 The light, its colour and its rhythm per buff are a table in
 [`Motion.lua`](../../Modules/CombatTracker/Motion.lua), and the wheels come from [`tools/bend.mjs`](../../tools/bend.mjs).

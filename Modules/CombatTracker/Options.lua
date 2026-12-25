@@ -356,7 +356,7 @@ local function OwnOptions()
 end
 
 ---Whether a buff that shows has this value of a setting.
----@param setting "look"|"fill"
+---@param setting "look"|"fill"|"motion"
 ---@param value string
 ---@param is boolean false: whether one has another value
 ---@return boolean
@@ -548,6 +548,16 @@ function M:GetOptions()
                     ---@return boolean
                     hidden = function()
                         return not AnyOf("fill", M.fills.texture, true)
+                    end,
+                }),
+                react = Setting({
+                    type = "toggle",
+                    name = L.TRACKER_REACT,
+                    desc = L.TRACKER_REACT_DESC,
+                    order = 4.6,
+                    ---@return boolean
+                    hidden = function()
+                        return not AnyOf("fill", M.fills.texture, true) or not AnyOf("motion", M.motions.alive, true)
                     end,
                 }),
                 back = Choice(self.BACK_ORDER, "TRACKER_BACK", { name = L.TRACKER_BACK, order = 5 }),

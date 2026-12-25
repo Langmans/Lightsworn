@@ -877,6 +877,13 @@ function NewClient(opts)
         assert(C_EventUtils.IsEventValid(event), "unknown event " .. event)
         self.events[event] = true
     end
+    function Region:RegisterUnitEvent(event, ...)
+        self:RegisterEvent(event)
+        self.events[event] = {}
+        for _, unit in ipairs({ ... }) do
+            self.events[event][unit] = true
+        end
+    end
     function Region:UnregisterEvent(event)
         self.events[event] = nil
     end
@@ -1136,6 +1143,7 @@ function NewClient(opts)
     end
     function Region:Play()
         client.animated = client.animated + 1
+        self.playedAt = client.time
     end
     -- A button's textures and label, made on first ask, as AceGUI's widgets style them.
     for _, getter in ipairs({
@@ -1570,7 +1578,9 @@ function NewClient(opts)
     ---Delivers an event to every frame registered for it.
     function client:fire(event, ...)
         for _, frame in ipairs(self.frames) do
-            if frame.events[event] and frame.scripts.OnEvent then frame.scripts.OnEvent(frame, event, ...) end
+            local wanted = frame.events[event]
+            if type(wanted) == "table" then wanted = wanted[(...)] end
+            if wanted and frame.scripts.OnEvent then frame.scripts.OnEvent(frame, event, ...) end
         end
         return self
     end

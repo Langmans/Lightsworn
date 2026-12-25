@@ -20,11 +20,12 @@ local function places(module)
     return found
 end
 
----The containers in use, by unit.
+---The containers in use, by unit; without those of the wild lights (react_spec.lua).
 local function live(client)
     local found = {}
+    local build = client.Addon:GetModule("CombatTracker").build
     for _, container in ipairs(client.containers) do
-        if container.on then
+        if container.on and container.parent == build then
             assert.is_nil(found[container.unit], "one container per unit")
             found[container.unit] = container
         end

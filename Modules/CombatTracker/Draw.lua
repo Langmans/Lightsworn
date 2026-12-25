@@ -414,6 +414,21 @@ local function Textured(buff)
     return M:Of(buff, "fill") == M.fills.texture
 end
 
+---Whether a buff's fill runs out along the circle: its texture cannot move.
+---@param shape AddonTrackerShape
+---@param buff AddonTrackerBuff
+---@return boolean
+local function RunsRound(shape, buff)
+    return not buff.timeless and M.db.profile.style == M.styles.round and not (shape.side and Look(shape).bar)
+end
+
+---Whether the fill is the stacks, and the time runs along the border.
+---@param buff AddonTrackerBuff
+---@return boolean
+local function StacksFill(buff)
+    return buff.max ~= nil and M:Of(buff, "stacks") == M.stacks.fill
+end
+
 ---The coloured arc or ring in a slot: running out with the time, or whole for a buff without one.
 ---@param button AddonAuraButton
 ---@param parent Frame the button, or the bar in it that waits for a count
@@ -446,7 +461,7 @@ local function Fill(button, parent, shape, buff, key, count)
         return
     end
     local bar = CreateFrame("StatusBar", nil, parent)
-    if M.db.profile.style == M.styles.round and not (shape.side and Look(shape).bar) then
+    if RunsRound(shape, buff) then
         local texture = RoundBar(bar, shape, painted or shared or art, color)
         if shared then CutOut(bar, shape, texture, art) end
     else
@@ -454,6 +469,20 @@ local function Fill(button, parent, shape, buff, key, count)
         local mask = StraightBar(bar, shape, fill)
         if light then light:AddMaskTexture(mask) end
     end
+    RunOut(button, bar)
+end
+
+---The wild light over a fill that reacts to the fight, in a slot of its own.
+---@param button AddonAuraButton
+---@param shape AddonTrackerShape
+---@param buff AddonTrackerBuff
+---@param light AddonTrackerLight
+local function WildFill(button, shape, buff, light)
+    button:SetAlpha(M:Opacity(buff.key))
+    local bar = not buff.timeless and CreateFrame("StatusBar", nil, button) or nil
+    local texture = MovingFill(button, bar or button, shape, light.art, light.color, 1, light)
+    if not bar then return end
+    StraightBar(bar, shape, texture)
     RunOut(button, bar)
 end
 
@@ -652,7 +681,7 @@ end
 ---@param buff AddonTrackerBuff
 ---@param AddSlot fun(variant: AddonTrackerVariant, count: number, draw: fun(button: AddonAuraButton))
 local function BuffSlots(shape, buff, AddSlot)
-    local inFill = buff.max and M:Of(buff, "stacks") == M.stacks.fill
+    local inFill = StacksFill(buff)
     local opacity = M:Opacity(buff.key)
     for _, variant in ipairs(buff.variants) do
         local key, max = variant.key, buff.max or 1
@@ -785,6 +814,57 @@ local function Container(parent, unit)
     return container
 end
 
+---A slot for a variant of a buff.
+---@param container AddonAuraContainer
+---@param buff AddonTrackerBuff
+---@param variant AddonTrackerVariant
+---@param count number
+---@param level number of its frame, above the container's
+---@param draw fun(button: AddonAuraButton)
+local function AddSlot(container, buff, variant, count, level, draw)
+    ---@type table<number, boolean>
+    local spells = {}
+    for _, id in ipairs(variant.spells) do
+        spells[id] = true
+    end
+    local key = buff.key .. ":" .. variant.key
+    if count > 1 then key = key .. ":" .. count end
+    container:AddAuraSlot(key, buff.onTarget and "HARMFUL|PLAYER" or "HELPFUL", {
+        candidateFilters = { includeSpellIDs = spells },
+        ---@param button AddonAuraButton
+        initializeFrame = function(button)
+            button:SetAllPoints(container)
+            button:SetFrameLevel(container:GetFrameLevel() + level)
+            button:EnableMouse(false)
+            draw(button)
+        end,
+    })
+end
+
+---The slots with the wild light of a buff, each in the frame of the kind its variant is.
+---@param build AddonTrackerBuild
+---@param shape AddonTrackerShape
+---@param buff AddonTrackerBuff
+local function AddWild(build, shape, buff)
+    if RunsRound(shape, buff) or StacksFill(buff) then return end
+    local unit = buff.onTarget and "target" or "player"
+    for _, variant in ipairs(buff.variants) do
+        local light, kind = M:WildLight(buff, variant.key)
+        if light and kind then
+            local surge = M:Surge(build, kind)
+            local container = surge.containers[unit]
+            if not container then
+                container = Container(surge.frame, unit)
+                surge.containers[unit] = container
+            end
+            -- Above the fill of every count.
+            AddSlot(container, buff, variant, 1, (buff.max or 1) * LEVELS + 2, function(button)
+                WildFill(button, shape, buff, light)
+            end)
+        end
+    end
+end
+
 ---The real thing: the layout with the game filling it in.
 ---@param build AddonTrackerBuild
 local function DrawLive(build)
@@ -792,30 +872,20 @@ local function DrawLive(build)
     AddSwing(build, shapes, 0)
     build.player, build.target = Container(build, "player"), Container(build, "target")
     for index, placed in ipairs(M.layout) do
-        local onTarget = placed.buff.onTarget
-        local container = onTarget and build.target or build.player
-        BuffSlots(shapes[index], placed.buff, function(variant, count, draw)
-            ---@type table<number, boolean>
-            local spells = {}
-            for _, id in ipairs(variant.spells) do
-                spells[id] = true
-            end
-            local key = placed.buff.key .. ":" .. variant.key
-            if count > 1 then key = key .. ":" .. count end
-            container:AddAuraSlot(key, onTarget and "HARMFUL|PLAYER" or "HELPFUL", {
-                candidateFilters = { includeSpellIDs = spells },
-                ---@param button AddonAuraButton
-                initializeFrame = function(button)
-                    button:SetAllPoints(container)
-                    button:SetFrameLevel(container:GetFrameLevel() + count * LEVELS)
-                    button:EnableMouse(false)
-                    draw(button)
-                end,
-            })
+        local buff = placed.buff
+        local container = buff.onTarget and build.target or build.player
+        BuffSlots(shapes[index], buff, function(variant, count, draw)
+            AddSlot(container, buff, variant, count, count * LEVELS, draw)
         end)
+        AddWild(build, shapes[index], buff)
     end
     Start(build.player)
     Start(build.target)
+    for _, surge in pairs(build.surges) do
+        for _, container in pairs(surge.containers) do
+            Start(container)
+        end
+    end
 end
 
 -- The slots that are not a variant's own.
@@ -889,6 +959,7 @@ local function Signature()
         profile.flash,
         profile.smooth,
         profile.drain,
+        profile.react,
         profile.appearTime,
     }) do
         parts[#parts + 1] = tostring(value)
@@ -916,6 +987,11 @@ local function Discard(build)
     build:Hide()
     if build.player then build.player:SetEnabled(false) end
     if build.target then build.target:SetEnabled(false) end
+    for _, surge in pairs(build.surges) do
+        for _, container in pairs(surge.containers) do
+            container:SetEnabled(false)
+        end
+    end
 end
 
 ---Keeps `old` when it is still right, or draws another in its place.
@@ -928,7 +1004,7 @@ local function Renew(old, signature, DrawIn)
     Discard(old)
     local build = CreateFrame("Frame", nil, M.frame) --[[@as AddonTrackerBuild]]
     build:SetAllPoints(M.frame)
-    build.signature = signature
+    build.signature, build.surges = signature, {}
     -- What a patch changes about the containers must not take the rest of the addon along.
     local ok, problem = pcall(DrawIn, build)
     if not ok then Addon.Log("tracker", tostring(problem), "not drawn") end
@@ -942,6 +1018,7 @@ function M:Draw()
     if self.previewing then self.sample = Renew(self.sample, signature, DrawExample) end
     if self.sample then self.sample:SetShown(self.previewing) end
     self.build:SetShown(not self.previewing)
+    self:Listen()
 end
 
 ---Takes everything off the screen.
@@ -949,6 +1026,7 @@ function M:Clear()
     Discard(self.build)
     Discard(self.sample)
     self.build, self.sample = nil, nil
+    self:Listen()
 end
 
 local swing = C_DurationUtil.CreateDuration() -- of the main hand, from its last hit to the next
@@ -958,6 +1036,7 @@ local swing = C_DurationUtil.CreateDuration() -- of the main hand, from its last
 ---@param duration number
 ---@param hand Enum.PlayerSwingType
 function M:PLAYER_SWING(_, duration, hand)
+    self:Swung()
     local bar = self.build and self.build.swing
     if not bar or hand ~= Enum.PlayerSwingType.MainHand then return end
     swing:SetTimeFromStart(GetTime(), duration)
@@ -966,6 +1045,9 @@ end
 
 ---Has the game look at the new target: a container does not notice by itself.
 function M:FollowTarget()
-    local target = self.build and self.build.target
-    if target then target:UpdateAllAuras() end
+    if not self.build then return end
+    if self.build.target then self.build.target:UpdateAllAuras() end
+    for _, surge in pairs(self.build.surges) do
+        if surge.containers.target then surge.containers.target:UpdateAllAuras() end
+    end
 end

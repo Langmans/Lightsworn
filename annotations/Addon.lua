@@ -907,6 +907,10 @@
 ---@field LightOf fun(self: AddonCombatTracker, buff: AddonTrackerBuff, key: string): AddonTrackerLight?
 ---@field Flow fun(self: AddonCombatTracker, button: AddonAuraButton, texture: Texture, shape: AddonTrackerShape, upright: boolean, light: AddonTrackerLight?)
 ---@field Flicker fun(self: AddonCombatTracker, button: AddonAuraButton, texture: Texture, light: AddonTrackerLight, count: number?)
+---@field WildLight fun(self: AddonCombatTracker, buff: AddonTrackerBuff, key: string): AddonTrackerLight?, string?
+---@field Surge fun(self: AddonCombatTracker, build: AddonTrackerBuild, kind: string): AddonTrackerSurge
+---@field Swung fun(self: AddonCombatTracker)
+---@field Listen fun(self: AddonCombatTracker)
 ---@field SharedMedia fun(self: AddonCombatTracker): AddonLibSharedMedia?
 ---@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): string
 ---@field Opacity fun(self: AddonCombatTracker, key: string): number
@@ -970,6 +974,7 @@
 ---@field fill string a fills value
 ---@field media string the name of a bar texture in LibSharedMedia
 ---@field motion string a motions value
+---@field react boolean a texture that is alive reacts to the fight
 ---@field look string a looks value
 ---@field back string a backs value
 ---@field stacks string a stacks value
@@ -1022,6 +1027,29 @@
 ---@field seconds number in which it moves on by its own length
 ---@field steps? number[][] how bright it gets, and in how many seconds, over and over
 
+---What a kind of bar reacts to: how much energy each gives, and in how many seconds all of it sinks away.
+---@class AddonTrackerReaction
+---@field calm number
+---@field swing number?
+---@field crit number? on the target
+---@field holy number? damage on the target
+---@field struck number? you
+---@field block number?
+---@field bounce number? a hit that does nothing to you
+---@field healed number?
+---@field healCrit number? on you or the target
+---@field casting number? you begin a spell
+
+---The frame that holds the wild lights of a kind, and its energy.
+---@class AddonTrackerSurge
+---@field frame Frame
+---@field containers table<string, AddonAuraContainer> by unit
+---@field group AnimationGroup
+---@field rise Alpha
+---@field sink Alpha
+---@field energy number at that time, from 0 to 1
+---@field at number
+
 ---@class AddonTextureCoordTranslation: Animation
 ---@field SetOffset fun(self: AddonTextureCoordTranslation, u: number, v: number)
 
@@ -1053,6 +1081,7 @@
 ---@class AddonTrackerBuild: Frame
 ---@field signature string what it was drawn from
 ---@field swing? StatusBar the swing timer
+---@field surges table<string, AddonTrackerSurge> what reacts to the fight, by kind
 ---@field player? AddonAuraContainer
 ---@field target? AddonAuraContainer
 
