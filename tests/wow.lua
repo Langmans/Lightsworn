@@ -816,10 +816,18 @@ function NewClient(opts)
     function Region:GetTop()
         return self:GetBottom() + (self.rect or NOWHERE)[4]
     end
-    for _, getter in ipairs({ "GetStringHeight", "GetFrameLevel" }) do
+    for _, getter in ipairs({ "GetStringHeight" }) do
         Region[getter] = function()
             return 0
         end
+    end
+    function Region:SetFrameLevel(level)
+        self.level = level
+    end
+    -- Of its own, or one above its parent.
+    function Region:GetFrameLevel()
+        local parent = rawget(self, "parent")
+        return rawget(self, "level") or (parent and parent:GetFrameLevel() + 1 or 0)
     end
     function Region:GetEffectiveScale()
         return 1

@@ -698,9 +698,13 @@
 ---@field styles table<string, string> how an arc runs out: styles.round is "round"
 ---@field FILL_ORDER string[]
 ---@field SharedMedia fun(self: AddonCombatTracker): AddonLibSharedMedia?
+---@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: "look"|"fill"|"media"|"stacks"): string
+---@field ownBuff? string the buff whose own settings the options show
 ---@field fills table<string, string> what an arc is filled with: fills.solid is "solid"
 ---@field LOOK_ORDER string[]
 ---@field looks table<string, string> the shape of it all: looks.calm is "calm"
+---@field STACK_ORDER string[]
+---@field stacks table<string, string> where the stacks are: stacks.rim is "rim"
 ---@field BACK_ORDER string[]
 ---@field backs table<string, string> how the dark background is: backs.faded is "faded"
 ---@field PLACE_ORDER string[]
@@ -744,6 +748,7 @@
 ---@field media string the name of a bar texture in LibSharedMedia
 ---@field look string a looks value
 ---@field back string a backs value
+---@field stacks string a stacks value
 ---@field time boolean the time in numbers
 ---@field empty boolean the stacks you do not have, in grey
 ---@field scale number
@@ -751,6 +756,7 @@
 ---@field y number
 ---@field band number how dark the background is
 ---@field colors table<string, number[]> red, green and blue by colour key
+---@field own table<string, table<string, string>> buff -> setting -> its own value
 
 ---@class AddonAuraBarsBefore
 ---@field useBlocklist boolean
@@ -780,12 +786,18 @@
 ---@field icon number the size of the icon at an arc
 ---@field time number the font size of the time
 ---@field cut number where the rim's gaps are cut, in R
+---@field inner number the same for pieces in the fill
+---@field reach number how far the rim reaches above and below the middle, in R
+---@field ring number how far a ring's rim reaches
+---@field gap number half of what is between two pieces of the fill, in R
+---@field bar boolean? upright bars in place of arcs
 
 ---An arc (side) or a ring (none).
 ---@class AddonTrackerShape
 ---@field frame Frame its middle is that of the circle
 ---@field side? number -1 left of the character, 1 right
 ---@field radius number
+---@field buff AddonTrackerBuff
 
 ---@class AddonTrackerBuild: Frame
 ---@field signature string what it was drawn from

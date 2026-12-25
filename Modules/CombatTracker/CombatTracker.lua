@@ -27,9 +27,14 @@ M.styles = Addon.SelfKeyed(M.STYLE_ORDER)
 M.FILL_ORDER = { "texture", "media", "solid" }
 M.fills = Addon.SelfKeyed(M.FILL_ORDER)
 
--- The shape of it all: thin crescents with small icons, bold crescents, or bold bands with square ends.
-M.LOOK_ORDER = { "calm", "crescent", "band" }
+-- The shape of it all: thin crescents with small icons, bold crescents, bold bands with square
+-- ends, or upright bars.
+M.LOOK_ORDER = { "calm", "crescent", "band", "bar" }
 M.looks = Addon.SelfKeyed(M.LOOK_ORDER)
+
+-- What stacks: pieces along the border, or lying over the fill; or the fill in pieces, and the time along the border.
+M.STACK_ORDER = { "rim", "over", "fill" }
+M.stacks = Addon.SelfKeyed(M.STACK_ORDER)
 
 -- The dark background: fading away inwards, or even.
 M.BACK_ORDER = { "faded", "even" }
@@ -51,12 +56,14 @@ M.defaults = {
         media = "Blizzard", -- the name of a bar texture in LibSharedMedia
         look = M.looks.calm,
         back = M.backs.faded,
+        stacks = M.stacks.rim,
         time = true,
         empty = false,
         scale = 1,
         x = 0,
         y = 0,
         band = 0.6,
+        own = { ["*"] = {} }, -- buff -> its own look, fill, media and stacks, in place of those for all
         colors = {}, -- by colour key, filled by Buffs.lua
     },
     char = { places = {} }, -- buff -> place, filled by Buffs.lua
@@ -74,6 +81,15 @@ function M:UpdateShown()
     local on = self.previewing or self.fighting or mode == self.showModes.always
     if not on and mode == self.showModes.target then on = Addon.Yes(UnitCanAttack("player", "target")) end
     self.frame:SetAlpha(on and 1 or 0)
+end
+
+---A setting for one buff: its own, or the one for all.
+---@param buff AddonTrackerBuff
+---@param setting "look"|"fill"|"media"|"stacks"
+---@return string
+function M:Of(buff, setting)
+    local profile = self.db.profile
+    return profile.own[buff.key][setting] or profile[setting]
 end
 
 ---Puts the tracker where the settings say.

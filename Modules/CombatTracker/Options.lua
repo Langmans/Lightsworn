@@ -66,17 +66,29 @@ function M:SharedMedia()
     return LibStub("LibSharedMedia-3.0", true) --[[@as AddonLibSharedMedia?]]
 end
 
----What the arcs are filled with: a bar texture of LibSharedMedia is a choice only when that is there.
+---The bar textures of LibSharedMedia, by name.
+---@return table<string, string>
+local function MediaNames()
+    ---@type table<string, string>
+    local names = {}
+    local library = M:SharedMedia()
+    for name in pairs(library and library:HashTable("statusbar") or {}) do
+        names[name] = name
+    end
+    return names
+end
+
+---Leaves the bar textures of LibSharedMedia out of a dropdown of fills while no addon brings that library.
+---@param option table
 ---@return table
-local function FillOption()
-    local option =
-        Choice(M.FILL_ORDER, "TRACKER_FILL", { name = L.TRACKER_FILL, desc = L.TRACKER_FILL_DESC, order = 3.5 })
+local function WithMedia(option)
     local names = option.values --[[@as table<string, string>]]
+    local all = option.sorting --[[@as string[] ]]
     ---@return string[]
     option.sorting = function()
         ---@type string[]
         local order = {}
-        for _, fill in ipairs(M.FILL_ORDER) do
+        for _, fill in ipairs(all) do
             if fill ~= M.fills.media or M:SharedMedia() then order[#order + 1] = fill end
         end
         return order
@@ -106,17 +118,125 @@ local function MediaOption()
         hidden = function()
             return M.db.profile.fill ~= M.fills.media or not M:SharedMedia()
         end,
-        ---@return table<string, string>
-        values = function()
-            ---@type table<string, string>
-            local names = {}
-            local library = M:SharedMedia()
-            for name in pairs(library and library:HashTable("statusbar") or {}) do
-                names[name] = name
-            end
-            return names
-        end,
+        values = MediaNames,
     })
+end
+
+local AS_ALL = "" -- in the dropdowns of one bar: no value of its own
+
+---The buff whose own settings are shown.
+---@return AddonTrackerBuff?
+local function OwnBuff()
+    for _, buff in ipairs(M.buffs) do
+        if buff.key == M.ownBuff then return buff end
+    end
+end
+
+---A dropdown for one buff's own value of a setting.
+---@param option table a select with its values
+---@param hidden (fun(buff: AddonTrackerBuff): boolean)?
+---@return table
+local function Own(option, hidden)
+    ---@param info table AceConfig's info; its last entry is the setting
+    ---@return string
+    option.get = function(info)
+        return M.db.profile.own[M.ownBuff][info[#info]] or AS_ALL
+    end
+    ---@param info table
+    ---@param value string
+    option.set = function(info, value)
+        M.db.profile.own[M.ownBuff][info[#info]] = value ~= AS_ALL and value or nil
+        M:QueueUpdate()
+    end
+    ---@return boolean
+    option.hidden = function()
+        local buff = OwnBuff()
+        return not buff or hidden ~= nil and hidden(buff)
+    end
+    return option
+end
+
+---A choice for one buff, with "as the others" on top.
+---@param order string[]
+---@param prefix string of their texts
+---@param option table
+---@param hidden (fun(buff: AddonTrackerBuff): boolean)?
+---@return table
+local function OwnChoice(order, prefix, option, hidden)
+    local sorting = { AS_ALL }
+    for _, value in ipairs(order) do
+        sorting[#sorting + 1] = value
+    end
+    Choice(order, prefix, option)
+    option.values[AS_ALL], option.sorting = L.TRACKER_OWN_NONE, sorting
+    return Own(option, hidden)
+end
+
+---The settings one bar has of its own: first which bar, then what is different there.
+---@return table
+local function OwnOptions()
+    ---@type table<string, string>
+    local names = {}
+    ---@type string[]
+    local order = {}
+    for index, buff in ipairs(M.buffs) do
+        names[buff.key], order[index] = Label(buff.key), buff.key
+    end
+    return {
+        desc = { type = "description", name = L.TRACKER_OWN_DESC, order = 0 },
+        buff = {
+            type = "select",
+            name = L.TRACKER_OWN_BUFF,
+            order = 1,
+            width = "double",
+            ---@return table<string, string>
+            values = function()
+                return names
+            end,
+            sorting = order,
+            ---@return string?
+            get = function()
+                return M.ownBuff
+            end,
+            ---@param _ table AceConfig's info
+            ---@param key string
+            set = function(_, key)
+                M.ownBuff = key
+            end,
+        },
+        look = OwnChoice(M.LOOK_ORDER, "TRACKER_LOOK", { name = L.TRACKER_LOOK, order = 2 }),
+        fill = WithMedia(OwnChoice(M.FILL_ORDER, "TRACKER_FILL", { name = L.TRACKER_FILL, order = 3 })),
+        media = Own(
+            { type = "select", name = L.TRACKER_MEDIA, desc = L.TRACKER_MEDIA_DESC, order = 4, values = MediaNames },
+            ---@param buff AddonTrackerBuff
+            ---@return boolean
+            function(buff)
+                return M.db.profile.own[buff.key].fill ~= M.fills.media or not M:SharedMedia()
+            end
+        ),
+        stacks = OwnChoice(
+            M.STACK_ORDER,
+            "TRACKER_STACKS",
+            { name = L.TRACKER_STACKS, order = 5, width = "double" },
+            ---@param buff AddonTrackerBuff
+            ---@return boolean
+            function(buff)
+                return not buff.max
+            end
+        ),
+    }
+end
+
+---Whether a buff that shows has this value of a setting.
+---@param setting "look"|"fill"
+---@param value string
+---@param is boolean false: whether one has another value
+---@return boolean
+local function AnyOf(setting, value, is)
+    for _, placed in ipairs(M.layout) do
+        if (M:Of(placed.buff, setting) == value) == is then return true end
+    end
+    return false
 end
 
 ---A Setting that is a slider.
@@ -180,7 +300,7 @@ local function ColorOption(key, order)
         -- A texture has its own colours; those per count lie over it.
         ---@return boolean
         hidden = function()
-            return M.db.profile.fill == M.fills.texture and not key:find("%d")
+            return not AnyOf("fill", M.fills.texture, false) and not key:find("%d")
         end,
         ---@return number, number, number
         get = function()
@@ -232,10 +352,24 @@ function M:GetOptions()
             style = Choice(self.STYLE_ORDER, "TRACKER_STYLE", {
                 name = L.TRACKER_STYLE,
                 order = 3,
+                -- An upright bar has no circle to run along.
+                ---@return boolean
+                disabled = function()
+                    return not AnyOf("look", M.looks.bar, false)
+                end,
             }),
             look = Choice(self.LOOK_ORDER, "TRACKER_LOOK", { name = L.TRACKER_LOOK, order = 2.5 }),
+            stacks = Choice(self.STACK_ORDER, "TRACKER_STACKS", {
+                name = L.TRACKER_STACKS,
+                order = 4.4,
+                width = "double",
+            }),
             back = Choice(self.BACK_ORDER, "TRACKER_BACK", { name = L.TRACKER_BACK, order = 6.5 }),
-            fill = FillOption(),
+            fill = WithMedia(Choice(self.FILL_ORDER, "TRACKER_FILL", {
+                name = L.TRACKER_FILL,
+                desc = L.TRACKER_FILL_DESC,
+                order = 3.5,
+            })),
             media = MediaOption(),
             time = Setting({ type = "toggle", name = L.TRACKER_TIME, desc = L.TRACKER_TIME_DESC, order = 4 }),
             empty = Setting({ type = "toggle", name = L.TRACKER_EMPTY, desc = L.TRACKER_EMPTY_DESC, order = 4.5 }),
@@ -265,6 +399,7 @@ function M:GetOptions()
             x = Slider(L.TRACKER_X, 8, -600, 600, 1),
             y = Slider(L.TRACKER_Y, 9, -400, 400, 1),
             placesBox = { type = "group", inline = true, name = L.TRACKER_PLACES, order = 10, args = places },
+            ownBox = { type = "group", inline = true, name = L.TRACKER_OWN, order = 10.5, args = OwnOptions() },
             colorsBox = { type = "group", inline = true, name = L.TRACKER_COLORS, order = 11, args = colors },
         },
     }

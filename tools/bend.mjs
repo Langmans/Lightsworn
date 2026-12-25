@@ -1,6 +1,6 @@
 // Bends the paintings in tools/materials/ into what the Combat Tracker shows, as TGAs in Art/materials/: per
 // material a pair of arcs and a ring for each look; for what stacks, the same for the pieces
-// of the rim. shapes.mjs has the shapes.
+// of the rim, and for a ring's fill in pieces: an arc's is cut out of the whole. shapes.mjs has the shapes.
 //
 //   node tools/bend.mjs                       (needs ImageMagick 7's `magick` on the PATH)
 //   node tools/bend.mjs preview.png name ...  only shows some, as they are now in Art/materials/
@@ -22,6 +22,7 @@ const STACKS = {
     righteousness: 3, command: 3, fury: 3, light: 3, wisdom: 3, justice: 3,
     holyShield: 4, reckoning: 4, vengeance: 5, redoubt: 5,
 };
+const STEP = 8; // between two shades of a colour: finer cannot be seen on an arc, and doubles the download
 const CELLS = 8; // in the sheet of a ring's rim, a piece in each
 
 const magick = (args, options) => execFileSync("magick", args, { maxBuffer: 1 << 28, ...options });
@@ -43,7 +44,7 @@ function strip(name, light) {
 function bend(pixels, { width, height, box, shape, parts = [[-shape.span, shape.span]], cells = 1 }) {
     const out = Buffer.alloc(width * height * 4);
     const wide = width / cells, ring = shape.span === 180;
-    const margin = (3 * box.h) / height; // the colour goes on this far past the edge, or the edge would come out dark
+    const margin = (1.5 * box.h) / height; // the colour goes on this far past the edge, or the edge would come out dark
     const within = (angle, [from, to]) => (((angle - from) % 360) + 360) % 360 <= to - from;
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
         const own = cells > 1 ? parts.slice(Math.floor(x / wide), Math.floor(x / wide) + 1) : parts;
@@ -52,23 +53,19 @@ function bend(pixels, { width, height, box, shape, parts = [[-shape.span, shape.
         for (let i = 0; own.length && i < SAMPLES * SAMPLES; i++) {
             const px = box.x + (((x % wide) + ((i % SAMPLES) + 0.5) / SAMPLES) / wide) * box.w;
             const py = box.y + ((y + (Math.floor(i / SAMPLES) + 0.5) / SAMPLES) / height) * box.h;
-            const radius = Math.hypot(px, py);
-            const angle = (Math.atan2(py, ring ? px : Math.abs(px)) * 180) / Math.PI;
-            if (Math.abs(angle) > shape.span + 3) continue;
-            // Past its points a crescent's edges cross.
-            const held = Math.max(-shape.span, Math.min(shape.span, angle));
-            const outer = shape.outer(held), inner = Math.min(shape.inner(held), outer - 1e-6);
-            if (radius < inner - margin || radius > outer + margin) continue;
+            const { along: angle, across, outer, ...edge } = shape.find(ring ? px : Math.abs(px), py);
+            const inner = Math.min(edge.inner, outer - 1e-6);
+            if (Math.abs(angle) > shape.span + 3 || across < inner - margin || across > outer + margin) continue;
             // A ring goes round the painting twice, which has no seam.
             const along = ring ? ((angle + 180) / 180) % 1 : (angle + SPAN) / (2 * SPAN);
             const column = Math.min(STRIP.width - 1, Math.max(0, Math.floor(along * STRIP.width)));
-            const row = Math.min(STRIP.height - 1, Math.max(0, Math.floor(((outer - radius) / (outer - inner)) * STRIP.height)));
+            const row = Math.min(STRIP.height - 1, Math.max(0, Math.floor(((outer - across) / (outer - inner)) * STRIP.height)));
             for (let c = 0; c < 3; c++) sum[c] += pixels[(row * STRIP.width + column) * 3 + c];
             near++;
-            if (radius >= inner && radius <= outer && own.some((part) => within(angle, part))) inside++;
+            if (across >= inner && across <= outer && own.some((part) => within(angle, part))) inside++;
         }
         const at = (y * width + x) * 4;
-        for (let c = 0; c < 3; c++) out[at + c] = near ? sum[2 - c] / near : 0;
+        for (let c = 0; c < 3; c++) out[at + c] = near ? Math.min(255, Math.round(sum[2 - c] / near / STEP) * STEP) : 0;
         out[at + 3] = (255 * inside) / (SAMPLES * SAMPLES);
     }
     return out;
@@ -118,13 +115,16 @@ if (preview) {
         for (const [look, arc] of Object.entries(ARCS)) {
             save(`${name}-arc-${look}`, pixels, { width: 512, height: 512, box: ROUND_BOX, shape: arc.fill });
             if (!count) continue;
-            save(`${name}-arcrim-${look}`, light, { width: 128, height: 512, box: ARC_BOX, shape: arc.rim, parts: pieces(count, arc) });
+            save(`${name}-arcrim-${look}`, light, { width: 128, height: 512, box: ARC_BOX, shape: arc.rim, parts: pieces(count, arc.rim, arc.gap) });
         }
         for (const [look, ring] of Object.entries(RINGS)) {
             save(`${name}-ring-${look}`, pixels, { width: 128, height: 128, box: ROUND_BOX, shape: ring.fill });
             if (!count) continue;
             save(`${name}-ringrim-${look}`, light, {
-                width: 128 * CELLS, height: 128, box: RING_BOX, shape: ring.rim, parts: pieces(count, ring), cells: CELLS,
+                width: 128 * CELLS, height: 128, box: RING_BOX, shape: ring.rim, parts: pieces(count, ring.rim, ring.gap), cells: CELLS,
+            });
+            save(`${name}-ringfill-${look}`, pixels, {
+                width: 128 * CELLS, height: 128, box: RING_BOX, shape: ring.fill, parts: pieces(count, ring.fill, ring.gap), cells: CELLS,
             });
         }
     }

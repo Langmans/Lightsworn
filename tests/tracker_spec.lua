@@ -379,9 +379,12 @@ describe("what the game draws", function()
         end
         for _, buff in ipairs(module.buffs) do
             for _, variant in ipairs(buff.variants) do
-                for _, kind in ipairs({ "arc-calm", "arc-crescent", "arc-band", "ring-calm", "ring-bold" }) do
+                for _, kind in ipairs({ "arc-calm", "arc-crescent", "arc-band", "arc-bar", "ring-calm", "ring-bold" }) do
                     assertArt(variant.key .. "-" .. kind)
-                    if buff.max then assertArt(variant.key .. "-" .. kind:gsub("-", "rim-")) end
+                    if buff.max then
+                        assertArt(variant.key .. "-" .. kind:gsub("-", "rim-"))
+                        if kind:find("ring") then assertArt(variant.key .. "-" .. kind:gsub("-", "fill-")) end
+                    end
                 end
             end
         end
@@ -486,6 +489,147 @@ describe("what the game draws", function()
             set(client, { "fill" }, "media")
             assert.is_false(args.media.hidden())
         end)
+    end)
+
+    it("has upright bars that are all as high, with the icon below and nothing to run out along a circle", function()
+        local client = login({ traits = { UNSEALED, VENGEANCE } })
+        local drawn = newArt(client)
+        drawn()
+        set(client, { "look" }, "bar")
+        local art = drawn()
+        local backs = {}
+        for _, texture in ipairs(art["tracker-arcs-bar"]) do
+            if texture.alpha == 0.6 then backs[#backs + 1] = texture:GetHeight() end
+        end
+        assert.are.same({ 270, 270, 270, 270 }, backs)
+        assert.is_truthy(art["materials\\righteousness-arcrim-bar"] and art["tracker-rings-calm"] == nil)
+        assert.is_true(options().style.disabled())
+        set(client, { "style" }, "round")
+        assert.is_nil(rawget(live(client).player.slots["seal:fury"].given.SetDurationBar.region, "renderMode"))
+        set(client, { "look" }, "calm")
+        assert.is_false(options().style.disabled())
+        assert.are.equal(1, live(client).player.slots["seal:fury"].given.SetDurationBar.region.renderMode)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("lays the stacks over the fill with a dark edge, above the fill of every count", function()
+        local client, module = login({ traits = { VENGEANCE, RECKONING } })
+        local drawn = newArt(client)
+        drawn()
+        set(client, { "stacks" }, "over")
+        local art = drawn()
+        assert.are.equal(5, #art["tracker-arcs-back-calm"])
+        assert.are.equal(5, #art["tracker-arcs-over-calm"])
+        assert.are.equal(4, #art["tracker-rings-over-calm"])
+        assert.is_nil(art["materials\\vengeance-arcrim-calm"])
+        assert.are.same(module:Color("vengeance2"), art["tracker-arcs-over-calm"][2].vertexColor)
+        local slots = live(client).player.slots
+        local highest = slots["vengeance:vengeance:5"].given.SetDurationBar.region:GetFrameLevel()
+        for _, piece in ipairs(art["tracker-arcs-over-calm"]) do
+            assert.is_true(piece.parent:GetFrameLevel() > highest)
+        end
+        set(client, { "empty" }, true)
+        art = drawn()
+        assert.are.equal(10, #art["tracker-arcs-over-calm"])
+        for _, piece in ipairs(art["tracker-arcs-over-calm"]) do
+            assert.is_true(piece.parent:GetFrameLevel() > highest)
+        end
+        assert.are.same({}, client.errors)
+    end)
+
+    it("turns it round: the stacks are the fill, and the time runs along the border", function()
+        local client, module = login({ traits = { UNSEALED, VENGEANCE, RECKONING } })
+        local drawn = newArt(client)
+        drawn()
+        set(client, { "stacks" }, "fill")
+        local art = drawn()
+        local pieces = art["materials\\righteousness-arc-calm"]
+        table.remove(pieces, 1) -- the seal itself, whole
+        assert.are.equal(3, #pieces)
+        assert.is_true(pieces[2].crop[4] < pieces[1].crop[3], "a gap between two pieces, from the lower end up")
+        assert.are.same(module:Color("vengeance4"), art["materials\\vengeance-arc-calm"][4].vertexColor)
+        assert.are.equal(4, #art["materials\\reckoning-ringfill-calm"])
+        assert.are.equal(5, #art["materials\\vengeance-arc-calm"])
+        local slots = live(client).player.slots
+        assert.is_truthy(slots["vengeance:vengeance"].given.SetDurationBar)
+        assert.is_nil(slots["vengeance:vengeance:2"].given.SetDurationBar)
+        assert.is_nil(slots["reckoning:reckoning"].given.SetDurationBar)
+        -- What does not stack stays as it was.
+        assert.is_truthy(art["materials\\fury-arc-calm"])
+        local wide = 0
+        for _, texture in ipairs(art["tracker-arcs-calm"]) do
+            if texture.alpha == 0.6 and math.min(texture.crop[1], texture.crop[2]) * 8 == 7 then wide = wide + 1 end
+        end
+        assert.are.equal(2, wide, "room for the border behind the Echo and Vengeance")
+        set(client, { "fill" }, "solid")
+        art = drawn()
+        -- The border of the time comes first, then a piece per count.
+        assert.are.same({ 1, 1, 1 }, art["tracker-arcs-fill-calm"][1].vertexColor)
+        assert.are.same(module:Color("righteousness"), art["tracker-arcs-fill-calm"][2].vertexColor)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("lets one bar have its own look, fill and stacks, and the rest follow the settings", function()
+        local client, module = login({ traits = { UNSEALED, VENGEANCE } })
+        local drawn = newArt(client)
+        local box = { "ownBox" }
+        local args = options().ownBox.args
+        assert.is_true(args.look.hidden())
+        assert.is_nil(args.buff.values()[""])
+        assert.is_nil(args.buff.get())
+        set(client, { box[1], "buff" }, "vengeance")
+        args = options().ownBox.args
+        assert.are.equal("vengeance", args.buff.get())
+        assert.are.equal("", args.look.get({ "ownBox", "look" }))
+        assert.is_false(args.stacks.hidden())
+        drawn()
+        set(client, { box[1], "look" }, "bar")
+        local art = drawn()
+        assert.is_truthy(art["materials\\vengeance-arc-bar"] and art["materials\\righteousness-arc-calm"])
+        assert.is_nil(art["materials\\vengeance-arc-calm"])
+        assert.is_false(options().style.disabled(), "the others still are arcs")
+        set(client, { box[1], "stacks" }, "fill")
+        art = drawn()
+        assert.are.equal(5, #art["materials\\vengeance-arc-bar"])
+        assert.is_truthy(art["tracker-arcs-fill-bar"] and art["materials\\righteousness-arcrim-calm"])
+        assert.is_true(options().colorsBox.args.fury.hidden())
+        set(client, { box[1], "fill" }, "solid")
+        art = drawn()
+        assert.is_truthy(art["tracker-arcs-fill-bar"] and art["materials\\righteousness-arc-calm"])
+        assert.is_false(options().colorsBox.args.fury.hidden())
+        set(client, { box[1], "look" }, "")
+        assert.is_truthy(drawn()["tracker-arcs-fill-calm"])
+        assert.are.equal("calm", module:Of(module.layout[1].buff, "look"))
+        -- What does not stack has no choice for that.
+        set(client, { box[1], "buff" }, "seal")
+        assert.is_true(options().ownBox.args.stacks.hidden())
+        assert.are.equal("", options().ownBox.args.fill.get({ "ownBox", "fill" }))
+        assert.are.same({}, client.errors)
+    end)
+
+    it("lets one bar have its own shared texture", function()
+        local client, module = login({ traits = { VENGEANCE } })
+        set(client, { "ownBox", "buff" }, "vengeance")
+        assert.is_nil(options().ownBox.args.fill.values().media)
+        local library = LibStub:NewLibrary("LibSharedMedia-3.0", 1)
+        function library:HashTable()
+            return { Smooth = "Smooth.tga", Rough = "Rough.tga" }
+        end
+        function library:Fetch(_, name)
+            return self:HashTable()[name]
+        end
+        assert.is_true(options().ownBox.args.media.hidden())
+        set(client, { "ownBox", "fill" }, "media")
+        assert.is_false(options().ownBox.args.media.hidden())
+        assert.are.equal("Rough", options().ownBox.args.media.values().Rough)
+        local before = #client.textures
+        set(client, { "ownBox", "media" }, "Rough")
+        local found = 0
+        for index = before + 1, #client.textures do
+            if client.textures[index].texture == "Rough.tga" then found = found + 1 end
+        end
+        assert.are.equal(5, found)
+        assert.are.equal("Blizzard", module.db.profile.media)
     end)
 
     it("has a background that fades inwards, or an even one", function()

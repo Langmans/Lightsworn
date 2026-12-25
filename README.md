@@ -244,10 +244,13 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
 - **Or any bar texture of SharedMedia,** cut to the shape of the arc and in the colour of the buff, once one of your
   addons brings that library (ElvUI and Details do). A texture pack is a small addon that registers its own:
   `LibStub("LibSharedMedia-3.0"):Register("statusbar", "My texture", [[Interface\AddOns\MyPack\MyTexture]])`.
-- **Three looks:** calm, with thin crescents and small icons; bold crescents; or bold bands with square ends. The dark
+- **Four looks:** calm, with thin crescents and small icons; bold crescents; bold bands with square ends; or upright
+  bars. The dark
   background fades away inwards or is even, as dark as you like.
-- **Stacks are pieces along the rim,** in the texture of the buff: an Echo has those of its seal. The
+- **Stacks your way:** pieces along the border while the fill is the time, pieces on top of the fill, or the other way
+  round: the fill is the stacks and the border the time. In the texture of the buff: an Echo has that of its seal. The
   stacks you do not have yet can be shown in grey.
+- **One bar different:** give a single buff its own look, fill, texture or place for its stacks.
 - **Vengeance and Reckoning change colour with every stack,** and so does each piece of their rim, in colours you can set.
 - **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.
 - **With ElvUI's look on** the time has ElvUI's font, the icons its border and crop, and the bands its backdrop colour.

@@ -32,10 +32,42 @@ local RING_BOX = 1.3 -- half of what a ring's cell shows
 local ROUND_BOX = 1.04 -- half of what the round art shows
 ---@type table<string, AddonTrackerLook>
 local LOOKS = {
-    calm = { rings = "calm", icon = 18, time = 11, cut = 1.027 },
-    crescent = { rings = "bold", icon = 24, time = 12, cut = 1.055 },
-    band = { rings = "bold", icon = 24, time = 12, cut = 1.08 },
+    calm = {
+        rings = "calm",
+        icon = 18,
+        time = 11,
+        cut = 1.027,
+        inner = 0.954,
+        reach = 0.752,
+        gap = 0.0175,
+        ring = 1.17,
+    },
+    crescent = {
+        rings = "bold",
+        icon = 24,
+        time = 12,
+        cut = 1.055,
+        inner = 0.925,
+        reach = 0.763,
+        gap = 0.026,
+        ring = 1.22,
+    },
+    band = { rings = "bold", icon = 24, time = 12, cut = 1.08, inner = 0.935, reach = 0.833, gap = 0.026, ring = 1.22 },
+    bar = {
+        rings = "calm",
+        icon = 18,
+        time = 11,
+        cut = 1,
+        inner = 1,
+        reach = 0.744,
+        gap = 0.0175,
+        ring = 1.17,
+        bar = true,
+    },
 }
+-- The sheets of one shape: the main one with the rim, the pieces that lie on the fill and their dark edge, and the
+-- fill in pieces, whose first column has the rim whole.
+local PARTS = { rim = "", over = "-over", back = "-back", fill = "-fill" }
 local FIRST_RIM = 3 -- the fewest pieces a rim is drawn in: the next column or row, and so on
 
 -- Where the places are, in pixels before the scale. side: -1 is left of the character, 1 right.
@@ -47,37 +79,47 @@ local ARCS = {
 }
 local RING_RADIUS, RING_STEP, RING_Y = 24, 68, -165
 local ICON_RADIUS = 0.935 -- in R: the middle of the fill
+local BAR_RADIUS = 150 -- upright bars are all as high as the outer arcs
 local LEVELS = 4 -- frame levels a count needs for itself
 
 local EXAMPLE_LEFT, EXAMPLE_TIME = 0.65, "12" -- in the preview
 
+---@param shape AddonTrackerShape
 ---@return AddonTrackerLook
-local function Look()
-    return LOOKS[M.db.profile.look]
+local function Look(shape)
+    return LOOKS[M:Of(shape.buff, "look")]
 end
 
 ---What the names of a shape's art end in.
 ---@param shape AddonTrackerShape
 ---@return string
 local function Ending(shape)
-    return "-" .. (shape.side and M.db.profile.look or Look().rings)
+    return "-" .. (shape.side and M:Of(shape.buff, "look") or Look(shape).rings)
+end
+
+---@param shape AddonTrackerShape
+---@param part string a PARTS value
+---@return string
+local function Sheet(shape, part)
+    return ART .. (shape.side and "tracker-arcs" or "tracker-rings") .. part .. Ending(shape)
 end
 
 ---The drawing in one column of an arc's sheet, or the piece of it between two heights in R.
 ---@param parent Frame
 ---@param shape AddonTrackerShape
+---@param sheet string its path
 ---@param column number
 ---@param layer DrawLayer
 ---@param color number[]
 ---@param from number?
 ---@param to number?
----@param painted string? a drawing on its own in place of the sheet's column
+---@param alone boolean? the sheet has only this drawing
 ---@return Texture
-local function ArcPiece(parent, shape, column, layer, color, from, to, painted)
+local function ArcPiece(parent, shape, sheet, column, layer, color, from, to, alone)
     from, to = from or -ARC_BOX.half, to or ARC_BOX.half
     local radius, side = shape.radius, shape.side
     local texture = parent:CreateTexture(nil, layer)
-    texture:SetTexture(painted or ART .. "tracker-arcs" .. Ending(shape))
+    texture:SetTexture(sheet)
     texture:SetVertexColor(color[1], color[2], color[3])
     texture:SetSize((ARC_BOX.right - ARC_BOX.left) * radius, (to - from) * radius)
     texture:SetPoint(
@@ -88,7 +130,7 @@ local function ArcPiece(parent, shape, column, layer, color, from, to, painted)
         (from + to) / 2 * radius
     )
     local left, right = 0, 1
-    if not painted then
+    if not alone then
         left, right = column * SHEET.cell / SHEET.width, (column + 1) * SHEET.cell / SHEET.width
     end
     if side < 0 then
@@ -102,64 +144,61 @@ end
 ---The drawing in one cell of the ring's sheet.
 ---@param parent Frame
 ---@param shape AddonTrackerShape
+---@param sheet string its path
 ---@param column number
 ---@param row number
 ---@param layer DrawLayer
 ---@param color number[]
----@param painted string? a sheet with one row in place of the plain one
+---@param alone boolean? the sheet has only this row
 ---@return Texture
-local function RingPiece(parent, shape, column, row, layer, color, painted)
+local function RingPiece(parent, shape, sheet, column, row, layer, color, alone)
     local texture = parent:CreateTexture(nil, layer)
-    texture:SetTexture(painted or ART .. "tracker-rings" .. Ending(shape))
+    texture:SetTexture(sheet)
     texture:SetVertexColor(color[1], color[2], color[3])
     texture:SetSize(2 * RING_BOX * shape.radius, 2 * RING_BOX * shape.radius)
     texture:SetPoint("CENTER", shape.frame, "CENTER")
     local wide, high = SHEET.cell / SHEET.width, SHEET.cell / SHEET.height
-    if painted then
+    if alone then
         row, high = 0, 1
     end
     texture:SetTexCoord(column * wide, (column + 1) * wide, row * high, (row + 1) * high)
     return texture
 end
 
----A whole arc or ring: the fill or one of the bands.
+---A whole arc or ring: the fill, one of the bands, or the rim.
 ---@param parent Frame
 ---@param shape AddonTrackerShape
+---@param part string a PARTS value
 ---@param column number
 ---@param layer DrawLayer
 ---@param color number[]
 ---@return Texture
-local function Whole(parent, shape, column, layer, color)
-    if shape.side then return ArcPiece(parent, shape, column, layer, color) end
-    return RingPiece(parent, shape, column, 0, layer, color)
+local function Whole(parent, shape, part, column, layer, color)
+    local sheet = Sheet(shape, part)
+    if shape.side then return ArcPiece(parent, shape, sheet, column, layer, color) end
+    return RingPiece(parent, shape, sheet, column, 0, layer, color)
 end
 
----One piece of the rim: an arc's from its lower end, a ring's clockwise from the top.
----@param parent Frame
+---The height in R at which one piece of an arc ends and the next begins.
 ---@param shape AddonTrackerShape
----@param piece number
----@param count number how many pieces the rim has
----@param layer DrawLayer
----@param color number[]
----@param painted string? the rim of a buff in its texture
----@return Texture
-local function RimPiece(parent, shape, piece, count, layer, color, painted)
-    local index = count - FIRST_RIM
-    if not shape.side then return RingPiece(parent, shape, piece - 1, index + 1, layer, color, painted) end
-    -- An arc only ever goes up, so each piece has heights of its own.
-    local step, rim = 2 * SPAN / count, Look().cut
-    local from = piece == 1 and -ARC_BOX.half or rim * math.sin(math.rad(-SPAN + (piece - 1) * step))
-    local to = piece == count and ARC_BOX.half or rim * math.sin(math.rad(-SPAN + piece * step))
-    return ArcPiece(parent, shape, COLUMN.wideBand + 1 + index, layer, color, from, to, painted)
+---@param part string a PARTS value
+---@param degrees number from the middle, up
+---@return number
+local function Height(shape, part, degrees)
+    local look = Look(shape)
+    if look.bar then return degrees / SPAN * math.sin(math.rad(SPAN)) end
+    return (part == PARTS.rim and look.cut or look.inner) * math.sin(math.rad(degrees))
 end
 
----The painted fill, for a bar that runs out straight down.
+---The painted fill, or a level cut of an arc's.
 ---@param parent Frame
 ---@param shape AddonTrackerShape
 ---@param path string
 ---@param color number[]
+---@param from number? the heights it is cut at, in R
+---@param to number?
 ---@return Texture
-local function PaintedFill(parent, shape, path, color)
+local function PaintedFill(parent, shape, path, color, from, to)
     local texture = parent:CreateTexture(nil, "ARTWORK")
     texture:SetTexture(path)
     texture:SetVertexColor(color[1], color[2], color[3])
@@ -170,15 +209,49 @@ local function PaintedFill(parent, shape, path, color)
         return texture
     end
     -- Of the two arcs in the drawing, the one on this side.
-    texture:SetSize((ROUND_BOX - ARC_BOX.left) * radius, 2 * ROUND_BOX * radius)
-    texture:SetPoint("CENTER", shape.frame, "CENTER", side * (ROUND_BOX + ARC_BOX.left) / 2 * radius, 0)
+    from, to = from or -ROUND_BOX, to or ROUND_BOX
+    local x, y = side * (ROUND_BOX + ARC_BOX.left) / 2 * radius, (from + to) / 2 * radius
+    texture:SetSize((ROUND_BOX - ARC_BOX.left) * radius, (to - from) * radius)
+    texture:SetPoint("CENTER", shape.frame, "CENTER", x, y)
+    local top, bottom = 0.5 - to / (2 * ROUND_BOX), 0.5 - from / (2 * ROUND_BOX)
     local edge = (ROUND_BOX + ARC_BOX.left) / (2 * ROUND_BOX)
     if side > 0 then
-        texture:SetTexCoord(edge, 1, 0, 1)
+        texture:SetTexCoord(edge, 1, top, bottom)
     else
-        texture:SetTexCoord(0, 1 - edge, 0, 1)
+        texture:SetTexCoord(0, 1 - edge, top, bottom)
     end
     return texture
+end
+
+---One of the pieces for a count: an arc's from its lower end, a ring's clockwise from the top.
+---@param parent Frame
+---@param shape AddonTrackerShape
+---@param part string a PARTS value
+---@param piece number
+---@param count number how many pieces there are
+---@param layer DrawLayer
+---@param color number[]
+---@param painted string? the pieces of a buff in its texture; of an arc's fill the whole
+---@return Texture
+local function Piece(parent, shape, part, piece, count, layer, color, painted)
+    local index, sheet, alone = count - FIRST_RIM, painted or Sheet(shape, part), painted ~= nil
+    if not shape.side then return RingPiece(parent, shape, sheet, piece - 1, index + 1, layer, color, alone) end
+    -- An arc only ever goes up, so each piece has heights of its own.
+    local step = 2 * SPAN / count
+    local from = piece == 1 and -ARC_BOX.half or Height(shape, part, -SPAN + (piece - 1) * step)
+    local to = piece == count and ARC_BOX.half or Height(shape, part, -SPAN + piece * step)
+    if painted and part == PARTS.fill then
+        local gap = Look(shape).gap
+        return PaintedFill(
+            parent,
+            shape,
+            painted,
+            color,
+            from + (piece > 1 and gap or 0),
+            to - (piece < count and gap or 0)
+        )
+    end
+    return ArcPiece(parent, shape, sheet, COLUMN.wideBand + 1 + index, layer, color, from, to, alone)
 end
 
 ---A bar that runs out along the circle. The game fills a round bar clockwise from the bottom.
@@ -210,8 +283,9 @@ end
 ---@param bar StatusBar
 ---@param shape AddonTrackerShape
 ---@param fill Texture
-local function StraightBar(bar, shape, fill)
-    local reach = shape.side and math.sin(math.rad(SPAN)) or 1
+---@param reach number? how far that is above and below the middle, in R; as far as the fill without it
+local function StraightBar(bar, shape, fill, reach)
+    reach = reach or (shape.side and math.sin(math.rad(SPAN)) or 1)
     bar:SetPoint("CENTER", fill, "CENTER")
     bar:SetSize(fill:GetWidth(), 2 * reach * shape.radius)
     bar:SetOrientation("VERTICAL")
@@ -224,11 +298,12 @@ local function StraightBar(bar, shape, fill)
 end
 
 ---The bar texture chosen from LibSharedMedia, when that is the fill and it is still there.
+---@param buff AddonTrackerBuff
 ---@return string?
-local function SharedBar()
+local function SharedBar(buff)
     local library = M:SharedMedia()
-    if not library or M.db.profile.fill ~= M.fills.media then return end
-    return library:Fetch("statusbar", M.db.profile.media, true)
+    if not library or M:Of(buff, "fill") ~= M.fills.media then return end
+    return library:Fetch("statusbar", M:Of(buff, "media"), true)
 end
 
 ---Shows of a texture only what is in the shape.
@@ -261,9 +336,10 @@ local function SharedFill(parent, shape, path, color, art)
     return texture
 end
 
+---@param buff AddonTrackerBuff
 ---@return boolean
-local function Textured()
-    return M.db.profile.fill == M.fills.texture
+local function Textured(buff)
+    return M:Of(buff, "fill") == M.fills.texture
 end
 
 ---The coloured arc or ring in a slot: running out with the time, or whole for a buff without one.
@@ -275,23 +351,23 @@ end
 ---@param count number? for a buff with a colour per count
 local function Fill(button, parent, shape, buff, key, count)
     local kind = (shape.side and "arc" or "ring") .. Ending(shape)
-    local painted = Textured() and MATERIALS .. key .. "-" .. kind
+    local painted = Textured(buff) and MATERIALS .. key .. "-" .. kind
     -- A painting has its own colours, except where the colour tells the count: that one is grey.
     local color = painted and not count and LIT or M:Color(key .. (count or ""))
-    local shared, art = SharedBar(), ART .. "tracker-round-" .. kind
+    local shared, art = SharedBar(buff), ART .. "tracker-round-" .. kind
     ---@param on Frame
     ---@return Texture
     local function Still(on)
         if painted then return PaintedFill(on, shape, painted, color) end
         if shared then return SharedFill(on, shape, shared, color, art) end
-        return Whole(on, shape, COLUMN.fill, "ARTWORK", color)
+        return Whole(on, shape, PARTS.rim, COLUMN.fill, "ARTWORK", color)
     end
     if buff.timeless then
         Still(parent)
         return
     end
     local bar = CreateFrame("StatusBar", nil, parent)
-    if M.db.profile.style == M.styles.round then
+    if M.db.profile.style == M.styles.round and not (shape.side and Look(shape).bar) then
         local texture = RoundBar(bar, shape, painted or shared or art, color)
         if shared then CutOut(bar, shape, texture, art) end
     else
@@ -306,13 +382,17 @@ end
 ---@param buff AddonTrackerBuff
 local function IconAndTime(button, shape, buff)
     local box = CreateFrame("Frame", nil, button, "BackdropTemplate")
-    local look = Look()
+    local look = Look(shape)
     local below, size = box, look.icon
     if shape.side then
-        local radius = ICON_RADIUS * shape.radius
+        local radius, x, y = ICON_RADIUS * shape.radius, nil, nil
         -- Past the end of the band by half the icon's diagonal, so its corner stays off the arc.
         local angle = math.rad(SPAN + 1) + 0.71 * size / radius
-        box:SetPoint("CENTER", shape.frame, "CENTER", shape.side * math.cos(angle) * radius, -math.sin(angle) * radius)
+        x, y = math.cos(angle) * radius, math.sin(angle) * radius
+        if look.bar then
+            x, y = radius, math.sin(math.rad(SPAN)) * shape.radius + size / 2 + 5
+        end
+        box:SetPoint("CENTER", shape.frame, "CENTER", shape.side * x, -y)
     else
         box:SetPoint("CENTER", shape.frame, "CENTER")
         below, size = shape.frame, shape.radius
@@ -329,17 +409,67 @@ local function IconAndTime(button, shape, buff)
     button:SetDurationText(text)
 end
 
+---The time along the border, for a buff whose fill is its stacks.
+---@param button AddonAuraButton
+---@param shape AddonTrackerShape
+local function BorderTime(button, shape)
+    local bar = CreateFrame("StatusBar", nil, button)
+    local look = Look(shape)
+    StraightBar(bar, shape, Whole(bar, shape, PARTS.fill, 0, "OVERLAY", LIT), shape.side and look.reach or look.ring)
+    button:SetDurationBar(bar, { direction = Enum.StatusBarTimerDirection.RemainingTime })
+end
+
+---A frame above the fill of every count.
+---@param parent Frame
+---@param level number
+---@return Frame
+local function Above(parent, level)
+    local frame = CreateFrame("Frame", nil, parent)
+    frame:SetAllPoints(parent)
+    frame:SetFrameLevel(level)
+    return frame
+end
+
+---The piece a count adds.
+---@param button AddonAuraButton
+---@param parent Frame the button, or the bar in it that waits for the count
+---@param shape AddonTrackerShape
+---@param buff AddonTrackerBuff
+---@param key string the variant's
+---@param count number
+---@param max number
+local function Stack(button, parent, shape, buff, key, count, max)
+    local stacks = M:Of(buff, "stacks")
+    local color = buff.steps and M:Color(key .. count) or LIT
+    if stacks == M.stacks.over then
+        local above = Above(parent, button:GetFrameLevel() + (max - count + 1) * LEVELS + 2)
+        local dark = Skin.Dark()
+        Piece(above, shape, PARTS.back, count, max, "ARTWORK", dark)
+        Piece(above, shape, PARTS.over, count, max, "OVERLAY", color)
+        return
+    end
+    local part = stacks == M.stacks.fill and PARTS.fill or PARTS.rim
+    local painted ---@type string?
+    if Textured(buff) then
+        local kind = shape.side and "-arc" or "-ringfill"
+        if part == PARTS.rim then kind = shape.side and "-arcrim" or "-ringrim" end
+        painted = MATERIALS .. key .. kind .. Ending(shape)
+    elseif part == PARTS.fill and not buff.steps then
+        color = M:Color(key)
+    end
+    Piece(parent, shape, part, count, max, "OVERLAY", color, painted)
+end
+
 ---The slots of one buff, one per count of each variant: the first with the icon, the time and the arc, the
----others with a piece of the rim, and an arc of their own when each count has its colour.
+---others with a piece for the count, and an arc of their own when each count has its colour.
 ---@param shape AddonTrackerShape
 ---@param buff AddonTrackerBuff
 ---@param AddSlot fun(variant: AddonTrackerVariant, count: number, draw: fun(button: AddonAuraButton))
 local function BuffSlots(shape, buff, AddSlot)
-    local max = buff.max or 1
+    local inFill = buff.max and M:Of(buff, "stacks") == M.stacks.fill
     for _, variant in ipairs(buff.variants) do
         local key = variant.key
-        local rim = Textured() and MATERIALS .. key .. (shape.side and "-arcrim" or "-ringrim") .. Ending(shape) or nil
-        for count = 1, max do
+        for count = 1, buff.max or 1 do
             AddSlot(variant, count, function(button)
                 local parent = button --[[@as Frame]]
                 if count > 1 then
@@ -348,12 +478,14 @@ local function BuffSlots(shape, buff, AddSlot)
                     button:SetApplicationBar(gate, { minApplications = count, maxApplications = count })
                     parent = gate
                 end
-                if count == 1 or buff.steps then Fill(button, parent, shape, buff, key, buff.steps and count or nil) end
-                if count == 1 then IconAndTime(button, shape, buff) end
-                if max > 1 then
-                    local color = buff.steps and M:Color(key .. count) or LIT
-                    RimPiece(parent, shape, count, max, "OVERLAY", color, rim)
+                if not inFill and (count == 1 or buff.steps) then
+                    Fill(button, parent, shape, buff, key, buff.steps and count or nil)
                 end
+                if count == 1 then
+                    if inFill and not buff.timeless then BorderTime(button, shape) end
+                    IconAndTime(button, shape, buff)
+                end
+                if buff.max then Stack(button, parent, shape, buff, key, count, buff.max) end
             end)
         end
     end
@@ -375,9 +507,18 @@ local function Shapes(parent)
         local frame = CreateFrame("Frame", nil, parent)
         frame:SetPoint("CENTER", parent, "CENTER")
         ---@type AddonTrackerShape
-        local shape = { frame = frame, side = arc and arc.side, radius = arc and arc.radius or RING_RADIUS }
+        local shape = {
+            frame = frame,
+            side = arc and arc.side,
+            radius = arc and arc.radius or RING_RADIUS,
+            buff = buff,
+        }
         if arc then
             frame:SetSize(1, 1)
+            if Look(shape).bar then
+                frame:SetPoint("CENTER", parent, "CENTER", arc.side * (arc.radius - BAR_RADIUS), 0)
+                shape.radius = BAR_RADIUS
+            end
         else
             ring = ring + 1
             frame:ClearAllPoints()
@@ -386,12 +527,20 @@ local function Shapes(parent)
         end
         local faded = M.db.profile.back == M.backs.faded
         local empty = M.db.profile.empty and buff.max or 0 -- the pieces to show before there is a stack
+        local stacks = M:Of(buff, "stacks")
+        local part = PARTS[stacks] --[[@as string]]
+        local wide = stacks == M.stacks.rim and empty > 0
+            or stacks == M.stacks.fill and buff.max ~= nil and not buff.timeless
         local column = faded and COLUMN.faded or COLUMN.band
-        if empty > 0 then column = faded and COLUMN.wideFaded or COLUMN.wideBand end
-        local band = Whole(frame, shape, column, "BACKGROUND", Skin.Dark())
+        if wide then column = faded and COLUMN.wideFaded or COLUMN.wideBand end
+        local band = Whole(frame, shape, PARTS.rim, column, "BACKGROUND", Skin.Dark())
         band:SetAlpha(M.db.profile.band)
+        local on = frame
+        if empty > 0 and stacks == M.stacks.over then
+            on = Above(frame, frame:GetFrameLevel() + (empty + 1) * LEVELS)
+        end
         for piece = 1, empty do
-            RimPiece(frame, shape, piece, empty, "BORDER", GREY):SetAlpha(GREY_ALPHA)
+            Piece(on, shape, part, piece, empty, "BORDER", GREY):SetAlpha(GREY_ALPHA)
         end
         shapes[index] = shape
     end
@@ -497,12 +646,16 @@ end
 ---@return string
 local function Signature()
     local profile = M.db.profile
-    local parts = { profile.style, profile.fill, SharedBar() or "", profile.look, profile.back }
+    local parts = { profile.style, profile.back }
     for _, value in ipairs({ profile.time, profile.empty, profile.band }) do
         parts[#parts + 1] = tostring(value)
     end
     for _, placed in ipairs(M.layout) do
-        parts[#parts + 1] = placed.buff.key .. "@" .. placed.place
+        local buff = placed.buff
+        parts[#parts + 1] = buff.key .. "@" .. placed.place
+        parts[#parts + 1] = M:Of(buff, "look")
+        parts[#parts + 1] = M:Of(buff, "stacks")
+        parts[#parts + 1] = SharedBar(buff) or M:Of(buff, "fill")
     end
     for _, key in ipairs(M.COLOR_ORDER) do
         parts[#parts + 1] = table.concat(M:Color(key), ",")
