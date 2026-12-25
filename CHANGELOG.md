@@ -18,6 +18,8 @@
 - As the only paladin of a group you are assigned everything by itself; in a battleground or finder group what no
   other paladin gives.
 - Options for what Auto-assign hands out: a class's first blessing, the first aura, and blessings it never gives.
+- Click a player's name in the window to choose the blessing they always get, in later groups too.
+- A blessing you gave one player by hand while there was another paladin stays when you are the only one again.
 - Blessings somebody has from outside the plan show too.
 - While "Show the bar" hides the bar, the wheel, jump key and toasts still cast and remind, also for yourself.
 - With nothing left for the group, the key blesses the passer-by the bar offers.

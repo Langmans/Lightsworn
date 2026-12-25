@@ -158,6 +158,40 @@ describe("the window", function()
         assert.is_nil(row(window, "Wyn"))
     end)
 
+    it("asks at a player's name what they always get, which Auto-assign keeps to", function()
+        client:run(row(window, "WARRIOR").frame, "OnClick", "LeftButton")
+        local wyn = row(window, "Wyn")
+        client:run(wyn.frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "Click: choose what this player always gets"))
+        client:run(wyn.frame, "OnClick", "LeftButton")
+        assert.are.equal("Wyn always gets", client.menu[1].text)
+        assert.is_true(client.menu[#client.menu].isSelected(), "nothing special")
+        client:pick("Wisdom")
+        assert.are.equal("wisdom", Addon.db.profile.wishes.players.Wyn)
+        local icon = row(window, "Wyn").icon
+        assert.is_true(icon.shown)
+        assert.are.equal(Addon.GiftIcon(Addon.blessingDefs.wisdom), icon.texture, "its icon before the name")
+        Addon:AutoAssignAll()
+        local given
+        for _, paladin in pairs(Addon.plan.paladins) do
+            given = given or Addon.plan.BlessingFor(paladin, Addon.memberByName.Wyn) == "wisdom"
+        end
+        assert.is_true(given)
+        client:run(wyn.frame, "OnClick", "LeftButton")
+        assert.is_true(client.menu[3].isSelected())
+        client:pick("Nothing special")
+        assert.is_nil(Addon.db.profile.wishes.players.Wyn)
+        assert.is_false(row(window, "Wyn").icon.shown)
+        client.menu = nil
+        Addon.db.profile.wishes.single = false
+        client:run(wyn.frame, "OnClick", "LeftButton")
+        assert.is_nil(client.menu, "without blessings for single players")
+        client:run(wyn.frame, "OnEnter")
+        assert.is_true(tooltipHas(client, "Blessings for single players are off in the options."))
+        client:run(row(window, "WARRIOR").frame, "OnClick", "LeftButton")
+        assert.are.same({}, client.errors)
+    end)
+
     it("blessings for single players are off at first on Era", function()
         assert.is_true(Addon.AutoAssign.wishes.single)
         assert.is_false(NewClient({ era = true }):login().Addon.AutoAssign.wishes.single)

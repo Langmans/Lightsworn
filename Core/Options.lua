@@ -601,6 +601,37 @@ local function ClassChoice(class, order)
     return option
 end
 
+---Who always gets what, whether they are here or not; picking one ends that.
+---@return table
+local function WishedOption()
+    return {
+        type = "select",
+        name = L.WISHED,
+        desc = L.WISHED_DESC,
+        order = 5,
+        width = "double",
+        ---@return boolean
+        hidden = function()
+            return next(Wishes().players) == nil
+        end,
+        ---@return table<string, string>
+        values = function()
+            ---@type table<string, string>
+            local values = {}
+            for player, key in pairs(Wishes().players) do
+                values[player] = ("%s: %s"):format(player, Addon.BlessingName(key))
+            end
+            return values
+        end,
+        get = function() end,
+        ---@param _ table AceConfig's info
+        ---@param player string
+        set = function(_, player)
+            Addon:SetWish(player, nil)
+        end,
+    }
+end
+
 ---The page that bends what Auto-assign hands out.
 ---@return table
 local function AutoOptions()
@@ -635,6 +666,7 @@ local function AutoOptions()
             }),
             firstBox = Box(L.FIRST, 2, classes),
             aura = aura,
+            wished = WishedOption(),
             never = {
                 type = "multiselect",
                 name = L.NEVER,

@@ -12,7 +12,7 @@ Addon.AutoAssign = AutoAssign
 
 -- What the player wants otherwise: the profile's, once there is one.
 ---@type AddonWishes
-AutoAssign.wishes = { first = {}, never = {} }
+AutoAssign.wishes = { players = {}, first = {}, never = {} }
 
 ---An order of priority with the one wished for in front, and without those never to be given.
 ---@param keys string[]
@@ -192,23 +192,66 @@ function AutoAssign.Blessings(plan, classes, members, canEdit)
     return rows
 end
 
+---What a player gets from a paladin with what is handed out so far.
+---@param plan AddonPlan
+---@param rows table<string, table<string, string>>
+---@param overrides table<string, table<string, string>>
+---@param name string
+---@param member AddonMember
+---@return string?
+local function Gets(plan, rows, overrides, name, member)
+    if not rows[name] then return plan.BlessingFor(plan.paladins[name], member) end
+    return overrides[name][member.name] or rows[name][member.class]
+end
+
+---What a player always gets, when nobody gives it yet: from the paladin whose blessing they miss least for it.
+---@param plan AddonPlan
+---@param rows table<string, table<string, string>>
+---@param overrides table<string, table<string, string>>
+---@param member AddonMember
+---@param members AddonMember[]
+local function GrantWish(plan, rows, overrides, member, members)
+    ---@type string?
+    local wish = AutoAssign.wishes.players[member.name]
+    if not wish then return end
+    ---@type table<string, number>
+    local place = {}
+    for index, key in ipairs(Priorities(member.class, members)) do
+        place[key] = index
+    end
+    ---@type string?
+    local giver
+    local least = 0
+    for _, name in ipairs(plan:Names()) do
+        local key = Gets(plan, rows, overrides, name, member)
+        if key == wish then return end
+        local missed = place[key or ""] or math.huge
+        if rows[name] and plan.paladins[name].known[wish] and missed > least then
+            giver, least = name, missed
+        end
+    end
+    if giver then overrides[giver][member.name] = wish end
+end
+
 ---A tank's own blessing instead of their class's Salvation, which would lose them the boss: the first of
----their class's order the class has from nobody and their giver knows.
+---their class's order the class has from nobody and their giver knows. Not for a tank who always gets it.
 ---@param plan AddonPlan
 ---@param rows table<string, table<string, string>>
 ---@param overrides table<string, table<string, string>>
 ---@param member AddonMember
 ---@param members AddonMember[]
 local function SpareTank(plan, rows, overrides, member, members)
-    local class, giver = member.class, nil
+    if AutoAssign.wishes.players[member.name] == "salvation" then return end
+    ---@type string?
+    local giver
     for _, name in ipairs(plan:Names()) do
-        if rows[name] and rows[name][class] == "salvation" then giver = name end
+        if rows[name] and Gets(plan, rows, overrides, name, member) == "salvation" then giver = name end
     end
     if not giver then return end
-    for _, key in ipairs(Priorities(class, members)) do
+    for _, key in ipairs(Priorities(member.class, members)) do
         local given = key == "salvation" or not plan.paladins[giver].known[key]
         for _, name in ipairs(plan:Names()) do
-            given = given or (rows[name] or plan.paladins[name].assign)[class] == key
+            given = given or Gets(plan, rows, overrides, name, member) == key
         end
         if not given then
             overrides[giver][member.name] = key
@@ -217,9 +260,9 @@ local function SpareTank(plan, rows, overrides, member, members)
     end
 end
 
----The exceptions to those rows: a tank whose class gets Salvation gets a blessing of their own from
----who gives it; a player of a mana class who hits things gets Might from the paladin who gives their class
----Wisdom, unless the class has Might already.
+---The exceptions to those rows: what a player always gets; a tank whose class gets Salvation gets a blessing
+---of their own from who gives it; a player of a mana class who hits things gets Might from the paladin who
+---gives their class Wisdom, unless the class has Might already.
 ---@param plan AddonPlan
 ---@param rows table<string, table<string, string>> from Blessings
 ---@param members AddonMember[]
@@ -232,16 +275,17 @@ function AutoAssign.Overrides(plan, rows, members)
     end
     if not AutoAssign.wishes.single then return overrides end
     for _, member in ipairs(members) do
+        GrantWish(plan, rows, overrides, member, members)
         if Addon.Tanks(member) then SpareTank(plan, rows, overrides, member, members) end
     end
     if AutoAssign.wishes.never.might then return overrides end
     for _, member in ipairs(members) do
-        if member.melee then
+        if member.melee and AutoAssign.wishes.players[member.name] ~= "wisdom" then
             ---@type string?
             local giver
             local hasMight = false
             for _, name in ipairs(plan:Names()) do
-                local key = (rows[name] or plan.paladins[name].assign)[member.class]
+                local key = Gets(plan, rows, overrides, name, member)
                 hasMight = hasMight or key == "might"
                 if key == "wisdom" and rows[name] and plan.paladins[name].known.might then giver = name end
             end

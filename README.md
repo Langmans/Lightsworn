@@ -16,6 +16,9 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **Assign** by clicking a cell, by dragging a paladin onto it, or with the mouse wheel. When a
   paladin takes another's cell the two swap. **Auto-assign** hands everything out, each blessing to
   the paladin with the best rank and talents.
+- **What one player always gets:** fold a class out and click a player's name, for the warrior who wants Wisdom or
+  the druid who asks for Kings. It is remembered by name, in every later group: Auto-assign gives it, and so does your
+  row where it fills itself in, from the paladin whose blessing that player misses least. Its icon is at their name.
 - **The only paladin of a group** needs no click at all: every class gets its best by itself, and your
   aura is the one that is on. What you choose yourself there stays, in the next group too; what you empty
   stays empty until you leave. Auto-assign starts over. The options can switch it off.
@@ -211,7 +214,8 @@ paladin outside the group for instance.
 **Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as
 Salvation on Classic Era. With more paladins a class's other blessings follow in their usual order. A
-player who hits things still gets Might where their class would get Wisdom.
+player who hits things still gets Might where their class would get Wisdom. Once you chose what a player always
+gets, a list of those is here too; pick one to end it.
 
 ![The options window on its Auto-assign page: filling in your own row by itself; a dropdown per class for its first blessing; the first aura; the blessings never to hand out](media/options-auto.svg)
 

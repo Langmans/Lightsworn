@@ -113,9 +113,22 @@ function Addon:SetOverride(name, member, key)
     ---@type string?
     local override = key ~= paladin.assign[member.class] and key or nil
     paladin.overrides[member.name] = override
+    -- A choice of yours, also while your row is not filled in by itself.
+    if override and name == self.player then self.db.char.picks.players[member.name] = nil end
     self:SendOverrides(name, { [member.name] = override or false })
     self:PlanChanged()
     return true
+end
+
+---What a player always gets from Auto-assign and where your row fills itself in, by their whole name. It takes
+---the place of a blessing of yours for them alone.
+---@param player string
+---@param key string? nil for nothing special
+function Addon:SetWish(player, key)
+    self.db.profile.wishes.players[player] = key
+    self.db.char.picks.players[player] = true
+    self:FillPart()
+    self:UpdateMatrix()
 end
 
 ---@param name string

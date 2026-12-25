@@ -180,6 +180,7 @@
 ---@field ClearCell fun(self: Addon, class: string, key: string)
 ---@field CycleBlessing fun(self: Addon, class: string, key: string, step: number)
 ---@field SetOverride fun(self: Addon, name: string, member: AddonMember, key: string?): boolean
+---@field SetWish fun(self: Addon, player: string, key: string?)
 ---@field SetAura fun(self: Addon, name: string, aura: string?): boolean
 ---@field CycleAura fun(self: Addon, name: string, step: number)
 ---@field AutoAssignAll fun(self: Addon)
@@ -412,6 +413,7 @@
 
 ---How the player bends the automatic assignment.
 ---@class AddonWishes
+---@field players table<string, string> player -> the blessing they always get
 ---@field first table<string, string> class -> the blessing it gets first
 ---@field never table<string, boolean> blessings not to hand out
 ---@field single? boolean single players may get a blessing of their own

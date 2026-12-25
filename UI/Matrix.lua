@@ -69,6 +69,29 @@ local function Clear(cell)
     end
 end
 
+---What a player always gets.
+---@param row AddonRowFrame
+---@param member AddonMember
+local function OpenWishMenu(row, member)
+    local name, wishes = member.name, Addon.AutoAssign.wishes
+    if not wishes.single then return end
+    MenuUtil.CreateContextMenu(row.frame, function(_, root)
+        root:CreateTitle(L.WISH_TITLE:format(name))
+        for _, key in ipairs(Addon.BLESSING_ORDER) do
+            root:CreateRadio(Addon.BlessingName(key), function()
+                return wishes.players[name] == key
+            end, function()
+                Addon:SetWish(name, key)
+            end)
+        end
+        root:CreateRadio(L.WISH_NONE, function()
+            return wishes.players[name] == nil
+        end, function()
+            Addon:SetWish(name, nil)
+        end)
+    end)
+end
+
 ---The paladins who can fill a cell, and nobody.
 ---@param cell AddonCellFrame
 local function OpenCellMenu(cell)
@@ -164,13 +187,18 @@ local function NewRow(window)
     row.label:SetPoint("RIGHT", -2, 0)
     row.label:SetJustifyH("LEFT")
     frame:SetScript("OnClick", function()
+        if row.member then
+            OpenWishMenu(row, row.member)
+            return
+        end
         expanded[row.class] = not expanded[row.class]
         Addon:UpdateMatrix()
         Addon.tour:Did(Addon.tourSteps.class)
     end)
     frame:SetScript("OnEnter", function()
         Addon.OpenTooltip(frame, row.label:GetText() or "")
-        Addon.AddHint(L.CLASS_HINT)
+        local single = Addon.AutoAssign.wishes.single
+        Addon.AddHint(not row.member and L.CLASS_HINT or single and L.WISH_HINT or L.SINGLE_OFF)
         GameTooltip:Show()
     end)
     frame:SetScript("OnLeave", Addon.CloseTooltip)
@@ -227,10 +255,15 @@ local function FillRow(window, index, y, class, member)
     row.frame:ClearAllPoints()
     row.frame:SetPoint("TOPLEFT", PAD, y)
     row.frame:Show()
-    row.icon:SetShown(not member)
+    local wish = member and Addon.AutoAssign.wishes.players[member.name]
+    row.icon:SetShown(not member or wish ~= nil)
     row.toggle:SetShown(not member)
     if member then
         row.label:SetText("  " .. member.name)
+        if wish then
+            row.icon:SetTexture(Addon.GiftIcon(Addon.blessingDefs[wish]))
+            Skin.Crop(row.icon)
+        end
     else
         Skin.Toggle(row.toggle, expanded[class] == true)
         Addon.SetClassIcon(row.icon, class)

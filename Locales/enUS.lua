@@ -78,6 +78,9 @@ L.CELL_HINT = "Click to pick a paladin, or drag one here. Mouse wheel: next pala
 L.CLASS_HINT = "Click to see each player."
 L.PLAYER_HINT = "Click to pick a paladin for this player alone."
 L.SINGLE_OFF = "Blessings for single players are off in the options."
+L.WISH_TITLE = "%s always gets"
+L.WISH_NONE = "Nothing special"
+L.WISH_HINT = "Click: choose what this player always gets from Auto-assign."
 -- The same for a square of the bar that is yours.
 L.BAR_HINT = "Left-click: bless the class. Right-click: bless the one player who needs it most."
 -- The bar's squares for yourself: no aura is assigned to you, what the mouse does, Righteous Fury on
@@ -258,6 +261,8 @@ L.FIRST_AURA = "First aura"
 L.FIRST_AURA_DESC = "Once chosen, it also goes before the aura you have on when you are the only paladin."
 L.NEVER = "Never hand out"
 L.NEVER_DESC = "You can still assign it yourself."
+L.WISHED = "Always for one player"
+L.WISHED_DESC = "What you chose at a player's name in the window. Pick one to end it."
 L.FREE_ASSIGN = "Free assign"
 L.SINGLE = "Blessings for single players"
 L.SINGLE_DESC =

@@ -92,7 +92,7 @@ local DEFAULTS = {
         whisperDelay = 10,
         soloAssign = true,
         -- single: on Era the plain blessing is over in five minutes.
-        wishes = { first = {}, never = {}, single = not Addon.isEra },
+        wishes = { players = {}, first = {}, never = {}, single = not Addon.isEra },
         answer = true,
         bar = Addon.barModes.group,
         barLocked = true,
