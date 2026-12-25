@@ -90,8 +90,55 @@ function M:GetOptions()
     for _, mode in ipairs(Tracker.SHOW_MODE_ORDER) do
         modes[mode] = L["TRACKER_SHOW_" .. mode:upper()]
     end
+    local source = Setting({
+        type = "select",
+        name = L.PRIORITY_SOURCE,
+        desc = L.PRIORITY_SOURCE_DESC,
+        order = 0.5,
+        width = "double",
+        ---The sources that are there now, the own list first.
+        ---@return string[]
+        sorting = function()
+            local keys = { self.OWN }
+            for _, provider in ipairs(self.providers) do
+                if provider.IsAvailable() then keys[#keys + 1] = provider.key end
+            end
+            return keys
+        end,
+        ---@return table<string, string>
+        values = function()
+            local names = { [self.OWN] = Addon.NAME }
+            for _, provider in ipairs(self.providers) do
+                if provider.IsAvailable() then names[provider.key] = provider.name end
+            end
+            return names
+        end,
+    })
+    ---The choice, or the own list while that addon is gone.
+    ---@return string
+    source.get = function()
+        local provider = self:Provider()
+        return provider and provider.key or self.OWN
+    end
+    ---@return boolean
+    source.hidden = function()
+        return #source.sorting() == 1
+    end
     return {
         args = {
+            source = source,
+            hideTheirs = Setting({
+                type = "toggle",
+                name = L.PRIORITY_HIDE,
+                desc = L.PRIORITY_HIDE_DESC,
+                order = 0.6,
+                width = "full",
+                ---@return boolean
+                hidden = function()
+                    local provider = self:Provider()
+                    return not (provider and provider.frame)
+                end,
+            }),
             preview = {
                 type = "toggle",
                 name = L.TRACKER_PREVIEW,

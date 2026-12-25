@@ -279,7 +279,13 @@ that is ready. Below it, in small, the whole list with its cooldowns.
 - **Only what you can cast:** Judgement with a seal on, Exorcism on undead and demons, Hammer of Wrath when the game
   allows it, and nothing you lack the mana for.
 - **Your seal** comes up two seconds before it runs out: the one you cast last.
-- It is a list, not a simulation: it does not weigh your stacks, your mana or how many enemies there are.
+- The list is not a simulation: it does not weigh your stacks, your mana or how many enemies there are.
+- **Or let another addon say what is next:** [Hekili Forever](https://github.com/zmsl/hekili),
+  [MaxDps](https://www.curseforge.com/wow/addons/maxdps-rotation-helper) with its paladin module, or the game's own
+  helper when it has an answer for you. You choose in the options, which list only what you have. Its answer shows in
+  the same place and look; while it has none, the list does.
+- **One display, not two:** its own icons are hidden while you use them here, and come back when you choose another
+  or switch the module off. A glow on your action buttons is that addon's own setting.
 
 ## With other paladin addons
 
@@ -364,11 +370,33 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\Draw.lua` | the arcs and rings, which the game fills; the preview |
 | `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | ElvUI's aura bars; the page in the options |
 | `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
+| `Modules\Priority\Providers.lua` | the other addons that can say what is next, and hiding their icons |
 
 A module is `Addon:NewModule(name)` in a folder under `Modules\`, listed in `Modules\Modules.xml`, with a `title`, a
 `description`, `defaults` for a namespace of its own in the saved data (`module.db`) and `GetOptions()`;
 `paladinOnly` leaves it out for other classes. The core starts and stops it. `node tools/arcs.mjs` draws the
 tracker's textures.
+
+A rotation addon can offer itself as a source for what to press next:
+
+```lua
+local lightsworn = LibStub("AceAddon-3.0"):GetAddon("Lightsworn", true)
+local priority = lightsworn and lightsworn:GetModule("Priority", true) -- only on Forever
+if priority then
+    priority:RegisterProvider({
+        key = "myrotation",
+        name = "My Rotation",
+        frame = "MyRotationFrame", -- optional: the global name of your display, which the player can hide
+        IsAvailable = function() return true end, -- whether it can be chosen
+        IsReady = function() return MyRotation.enabled end, -- false: Lightsworn's own list shows
+        GetIcon = function(place) -- 1 is now, 2 to 4 come after it
+            return MyRotation:Texture(place), MyRotation:ReadyAt(place) -- the time (GetTime) is optional
+        end,
+        Start = function() end, -- optional, when chosen
+        Stop = function() end, -- optional, when no longer
+    })
+end
+```
 
 `Data`, `Wire`, `Plan`, `Coverage` and `AutoAssign` make no game calls.
 

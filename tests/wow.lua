@@ -543,6 +543,15 @@ function NewClient(opts)
             return client.aurasSecret == true or client.inCombat == true
         end,
     }
+    -- The game's rotation helper, there with client.assisted; its .spell is the next one.
+    C_AssistedCombat = {
+        IsAvailable = function()
+            return client.assisted ~= nil, "not for this class"
+        end,
+        GetNextCastSpell = function()
+            return client.assisted and client.assisted.spell
+        end,
+    }
     -- A step curve: each point's value holds until the next one.
     C_CurveUtil = {
         CreateCurve = function()
@@ -812,6 +821,20 @@ function NewClient(opts)
     end
     function Region:IsShown()
         return self.shown
+    end
+    function Region:IsProtected()
+        return self.protected == true
+    end
+    -- As in the game, a frame takes the strata of its new parent.
+    function Region:SetParent(parent)
+        guard(self, "SetParent")
+        self.parent, self.strata = parent, parent and rawget(parent, "strata")
+    end
+    function Region:SetFrameStrata(strata)
+        self.strata = strata
+    end
+    function Region:GetFrameStrata()
+        return rawget(self, "strata") or "MEDIUM"
     end
     function Region:IsVisible()
         return self.shown and (not self.parent or self.parent:IsVisible())

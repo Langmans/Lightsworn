@@ -510,3 +510,10 @@ L.PRIORITY_AUTOMATIC = "자동"
 L.PRIORITY_AUTOMATIC_DESC = "모든 기술을 넣고 특성에 맞는 순서로 돌아갑니다."
 L.PRIORITY_UP = "위로"
 L.PRIORITY_DOWN = "아래로"
+L.PRIORITY_SOURCE = "다음 주문을 알려줄 대상"
+L.PRIORITY_SOURCE_DESC =
+    "아래 목록 또는 설치된 다른 딜사이클 애드온입니다. 다른 애드온에 답이 없는 동안에는 목록을 보여줍니다."
+L.PRIORITY_HIDE = "해당 애드온의 아이콘 숨기기"
+L.PRIORITY_HIDE_DESC =
+    "아이콘이 여기에만 표시됩니다. 다른 것을 선택하거나 이 설정을 끄면 다시 나타납니다. 행동 단축버튼의 반짝임은 그대로입니다."
+L.PRIORITY_BLIZZARD = "게임 자체 도우미"

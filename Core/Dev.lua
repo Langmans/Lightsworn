@@ -150,7 +150,9 @@ if priority then
     ---@param self AddonPriority
     hooksecurefunc(priority, "UpdateShown", function(self)
         if self.frame:GetAlpha() == 0 then return end
-        Notice("what to press next: " .. (self.previewing and "the preview" or self:Build()))
+        local provider = self:Provider()
+        local from = provider and provider.key or self:Build()
+        Notice("what to press next: " .. (self.previewing and "the preview" or from))
         Flush()
     end)
 end

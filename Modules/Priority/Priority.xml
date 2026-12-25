@@ -1,4 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <Script file="Priority.lua"/>
+    <Script file="Providers.lua"/>
     <Script file="Options.lua"/>
 </Ui>

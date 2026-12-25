@@ -697,10 +697,25 @@
 ---@field LISTS table<string, string[]> build -> spells in their order
 ---@field shown AddonPriorityIcon[] what takes part, first to last
 ---@field frame Frame holds the icons; made when it first starts
+---@field listFrame Frame the own list, inside frame
+---@field picksFrame Frame a provider's answer, in its place
+---@field SIZE number
+---@field SMALL number
+---@field GAP number
+---@field OWN string the setting for the own list
+---@field providers AddonPriorityProvider[]
+---@field picks AddonPriorityPick[] the big one first
 ---@field ticker? FunctionContainer looks at the spells while it shows
 ---@field queued? boolean
 ---@field previewing? boolean
 ---@field fighting? boolean
+---@field Box fun(parent: Frame, size: number): Frame, Texture
+---@field RegisterProvider fun(self: AddonPriority, provider: AddonPriorityProvider)
+---@field Provider fun(self: AddonPriority): AddonPriorityProvider?
+---@field Connect fun(self: AddonPriority, provider: AddonPriorityProvider?)
+---@field HideTheirs fun(self: AddonPriority)
+---@field MakePicks fun(self: AddonPriority)
+---@field DrawPicks fun(self: AddonPriority, now: number): boolean
 ---@field Build fun(self: AddonPriority): string
 ---@field Order fun(self: AddonPriority): string[]
 ---@field Have fun(self: AddonPriority, spell: AddonPrioritySpell): number?
@@ -717,8 +732,39 @@
 ---@field OnSpellCast fun(self: AddonPriority, event: string, unit: string, cast: string, spell: number)
 
 ---@class AddonPriorityDB: AceDBObject-3.0
----@field profile { show: string, list: boolean, scale: number, x: number, y: number }
+---@field profile { source: string, hideTheirs: boolean, show: string, list: boolean, scale: number, x: number, y: number }
 ---@field char { order: string[], off: table<string, boolean> }
+
+---@alias AddonPriorityTexture string|number
+
+---Another source of what to press next.
+---@class AddonPriorityProvider
+---@field key string
+---@field name string as the settings show it
+---@field frame? string the global name of its own display, which can be hidden
+---@field IsAvailable fun(): boolean whether it can be chosen
+---@field IsReady fun(): boolean whether it has an answer now; without one the own list shows
+---@field GetIcon fun(place: number): AddonPriorityTexture?, number? the texture, and when its time is (GetTime)
+---@field Start? fun() when it is chosen
+---@field Stop? fun() when it no longer is
+
+---@class AddonPriorityPick
+---@field box Frame
+---@field icon Texture
+
+---What Hekili Forever tells its listeners, per place.
+---@class AddonHekiliPick
+---@field texture? string|number
+---@field exact_time? number
+
+---@class AddonHekili
+---@field DB { profile: { enabled: boolean } }
+---@field RegisterRecommendationListener fun(self: AddonHekili, listener: fun(display: string, payload: AddonHekiliPick[]), display: string): boolean
+---@field UnregisterRecommendationListener fun(self: AddonHekili, listener: fun(display: string, payload: AddonHekiliPick[]))
+
+---@class AddonMaxDps
+---@field rotationEnabled? boolean
+---@field Spell? number the next one; 0 for none
 
 ---@class AddonPrioritySpell
 ---@field key string

@@ -509,3 +509,10 @@ L.PRIORITY_AUTOMATIC = "Automatisch"
 L.PRIORITY_AUTOMATIC_DESC = "Zurück zur Reihenfolge deines Builds, mit allen Zaubern."
 L.PRIORITY_UP = "Hoch"
 L.PRIORITY_DOWN = "Runter"
+L.PRIORITY_SOURCE = "Wer sagt, was als Nächstes kommt"
+L.PRIORITY_SOURCE_DESC =
+    "Die Liste unten oder ein anderes Rotations-Addon, das du hast. Solange das andere keine Antwort hat, erscheint die Liste."
+L.PRIORITY_HIDE = "Dessen eigene Symbole ausblenden"
+L.PRIORITY_HIDE_DESC =
+    "Seine Symbole erscheinen dann nur hier. Sie kommen zurück, wenn du etwas anderes wählst oder dies ausschaltest. Ein Leuchten auf deinen Aktionstasten bleibt."
+L.PRIORITY_BLIZZARD = "Die Hilfe des Spiels"

@@ -509,3 +509,10 @@ L.PRIORITY_AUTOMATIC = "Automatique"
 L.PRIORITY_AUTOMATIC_DESC = "Revient à l'ordre de vos talents, avec tous les sorts."
 L.PRIORITY_UP = "Monter"
 L.PRIORITY_DOWN = "Descendre"
+L.PRIORITY_SOURCE = "Qui dit ce qui vient ensuite"
+L.PRIORITY_SOURCE_DESC =
+    "La liste ci-dessous, ou un autre addon de rotation que vous avez. La liste s'affiche tant que l'autre n'a pas de réponse."
+L.PRIORITY_HIDE = "Masquer ses propres icônes"
+L.PRIORITY_HIDE_DESC =
+    "Ses icônes n'apparaissent alors qu'ici. Elles reviennent si vous en choisissez un autre ou désactivez ceci. Une lueur sur vos boutons d'action reste."
+L.PRIORITY_BLIZZARD = "L'aide du jeu"

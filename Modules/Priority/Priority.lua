@@ -78,6 +78,8 @@ local FIRST_SEALS = { protection = { "fury", "righteousness" }, other = { "comma
 
 M.defaults = {
     profile = {
+        source = "own", -- who says what is next: this list, or a provider's key (Providers.lua)
+        hideTheirs = true, -- whether that provider's own display goes
         show = Tracker.showModes.target,
         list = true, -- all of them in small below it
         scale = 1,
@@ -95,6 +97,7 @@ local TICK = 0.1 -- seconds between two looks, while it shows
 local LEAD = 0.5 -- seconds before a spell is ready that it lights
 local SEAL_LEAD = 2 -- the same before the seal runs out
 local SIZE, SMALL, GAP = 44, 22, 3
+M.SIZE, M.SMALL, M.GAP = SIZE, SMALL, GAP
 local LEVELS = 3 -- frame levels per icon, as ElvUI's border lies above its box
 
 ---@type AddonPriorityIcon[]
@@ -169,11 +172,12 @@ local function ReadSeal()
 end
 
 ---An icon in a box of its own.
+---@param parent Frame
 ---@param size number
 ---@return Frame box
 ---@return Texture icon
-local function Box(size)
-    local box = CreateFrame("Frame", nil, M.frame, "BackdropTemplate")
+function M.Box(parent, size)
+    local box = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     box:SetSize(size, size)
     Skin.ClosedBox(box)
     local icon = Skin.Icon(box, size - 2)
@@ -184,9 +188,9 @@ end
 ---@param spell AddonPrioritySpell
 ---@return AddonPriorityIcon
 local function MakeIcon(spell)
-    local front, icon = Box(SIZE)
+    local front, icon = M.Box(M.listFrame, SIZE)
     front:SetPoint("CENTER")
-    local small, smallIcon = Box(SMALL)
+    local small, smallIcon = M.Box(M.listFrame, SMALL)
     local cooldown = CreateFrame("Cooldown", nil, small, "CooldownFrameTemplate") --[[@as AddonPriorityCooldown]]
     cooldown:SetAllPoints(smallIcon)
     cooldown:SetDrawEdge(false)
@@ -224,6 +228,7 @@ end
 ---Lights what is ready. What the curve gives is secret in combat: it can be passed on, but not looked at.
 local function Look()
     local now = GetTime()
+    if M:DrawPicks(now) then return end
     for _, shown in ipairs(M.shown) do
         if stale then
             shown.duration = C_Spell.GetSpellCooldownDuration(shown.id, true)
@@ -244,6 +249,8 @@ end
 
 ---An example for setting it up: the first icon, whatever you could cast.
 local function Example()
+    M.picksFrame:Hide()
+    M.listFrame:Show()
     for index, shown in ipairs(M.shown) do
         shown.front:SetAlpha(index == 1 and 1 or 0)
         shown.smallIcon:SetDesaturated(false)
@@ -254,6 +261,7 @@ end
 function M:UpdateShown()
     local on = self.previewing or Tracker.ShowsNow(self.db.profile.show, self.fighting)
     self.frame:SetAlpha(on and 1 or 0)
+    self:HideTheirs() -- what the game locked in the fight
     local looking = on and not self.previewing
     if self.ticker and not looking then
         self.ticker:Cancel()
@@ -273,6 +281,7 @@ function M:Update()
     if not self:IsEnabled() then return end
     local profile, off = self.db.profile, self.db.char.off
     ReadSeal()
+    self:Connect(self:Provider())
     self.frame:SetScale(profile.scale)
     self.frame:ClearAllPoints()
     self.frame:SetPoint("CENTER", UIParent, "CENTER", profile.x / profile.scale, profile.y / profile.scale)
@@ -290,7 +299,7 @@ function M:Update()
             self.shown[#self.shown + 1] = icon
         end
     end
-    local count, base = #self.shown, self.frame:GetFrameLevel()
+    local count, base = #self.shown, self.listFrame:GetFrameLevel()
     for index, icon in ipairs(self.shown) do
         local texture = C_Spell.GetSpellTexture(icon.id)
         icon.icon:SetTexture(texture)
@@ -355,6 +364,11 @@ function M:OnEnable()
         self.frame = CreateFrame("Frame", nil, UIParent)
         self.frame:SetSize(SIZE, SIZE)
         self.frame:SetFrameStrata("LOW")
+        self.listFrame = CreateFrame("Frame", nil, self.frame)
+        self.listFrame:SetAllPoints()
+        self.picksFrame = CreateFrame("Frame", nil, self.frame)
+        self.picksFrame:SetAllPoints()
+        self:MakePicks()
         readiness = C_CurveUtil.CreateCurve()
         readiness:SetType(Enum.LuaCurveType.Step)
         readiness:AddPoint(0, 1)
@@ -377,6 +391,7 @@ function M:OnDisable()
     self.previewing = false
     if self.ticker then self.ticker:Cancel() end
     self.ticker = nil
+    self:Connect(nil)
     self.frame:Hide()
 end
 

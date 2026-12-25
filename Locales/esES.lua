@@ -511,3 +511,10 @@ L.PRIORITY_AUTOMATIC = "Automático"
 L.PRIORITY_AUTOMATIC_DESC = "Vuelve al orden de tu configuración, con todos los hechizos."
 L.PRIORITY_UP = "Subir"
 L.PRIORITY_DOWN = "Bajar"
+L.PRIORITY_SOURCE = "Quién dice qué viene ahora"
+L.PRIORITY_SOURCE_DESC =
+    "La lista de abajo u otro addon de rotación que tengas. La lista aparece mientras el otro no tenga respuesta."
+L.PRIORITY_HIDE = "Ocultar sus propios iconos"
+L.PRIORITY_HIDE_DESC =
+    "Sus iconos se ven entonces solo aquí. Vuelven cuando eliges otro o desactivas esto. El brillo en tus botones de acción se queda."
+L.PRIORITY_BLIZZARD = "La ayuda del propio juego"

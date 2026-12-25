@@ -11,7 +11,8 @@
   your talents, or as you set it, and can keep those buffs off ElvUI's aura bars. In a fight you hear when your seal is
   about to run out and when it has; other buffs can have sounds too, for all bars or for one.
 - What to press next, a second module on Forever, off at first: the first spell of your rotation that is ready, in the
-  order of your build or your own.
+  order of your build or your own. Hekili Forever, MaxDps or the game's own helper can say it instead, with their own
+  icons hidden.
 - As the only paladin of a group you are assigned everything by itself; in a battleground or finder group what no
   other paladin gives.
 - Options for what Auto-assign hands out: a class's first blessing, the first aura, and blessings it never gives.

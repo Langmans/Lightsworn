@@ -584,3 +584,10 @@ L.PRIORITY_AUTOMATIC = "Automatic"
 L.PRIORITY_AUTOMATIC_DESC = "Back to the order of your build, with every spell."
 L.PRIORITY_UP = "Up"
 L.PRIORITY_DOWN = "Down"
+L.PRIORITY_SOURCE = "Who says what is next"
+L.PRIORITY_SOURCE_DESC =
+    "The list below, or another rotation addon you have. The list shows while the other has no answer."
+L.PRIORITY_HIDE = "Hide its own icons"
+L.PRIORITY_HIDE_DESC =
+    "Its icons then show only here. They come back when you choose another, or switch this off. A glow on your action buttons stays."
+L.PRIORITY_BLIZZARD = "The game's own helper"
