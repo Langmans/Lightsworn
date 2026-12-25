@@ -40,3 +40,32 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
   runs out: straight down or along the circle.
 - **ElvUI's aura bars** of your own unit frame can leave out what the tracker shows, with every rank, and follow your
   talents in that. The filter lists you have stay as they are; switched off, the bars get theirs back. Per ElvUI profile.
+
+## The textures
+
+Sixteen of them, here as crescents. Vengeance and Reckoning take the colour of the count.
+
+![The sixteen textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt blue steel, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Vengeance cracked stone and Reckoning slashes](../../media/modules/tracker-textures.webp)
+
+<details>
+<summary>How they were made</summary>
+
+![A straight painting of lightning on steel, and what it becomes: an arc in each of the four looks and a ring. Below it Vengeance's grey stone, and the five colours the game lays over it](../../media/modules/tracker-making.webp)
+
+1. **Painted by an AI model at home.** [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) paints a straight
+   strip per buff, about 13 seconds each on an RTX 3070, through
+   [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp). No art from the game or from another addon
+   went in.
+2. **In the mood of the icon.** Every prompt is the same text about a painted surface with large shapes and strong
+   contrast, plus one line per buff. For Righteousness: *polished silver steel with crackling teal lightning and faint
+   violet glow*. For Wisdom: *bright azure blue energy flowing like water, with white crests and deep navy between them*.
+3. **Bent by a script.** It takes the middle of the painting, wraps it round the arc in each look and round a ring, and
+   cuts the pieces for the stacks. An arc is only some 20 pixels thick on your screen, so what is small in the painting
+   disappears.
+4. **Grey where the count gives the colour.** Vengeance and Reckoning lose theirs, so the game can lay one per stack
+   over them.
+
+All prompts are in [`tools/materials.mjs`](../../tools/materials.mjs), the paintings with how to make them again in
+[`tools/materials/`](../../tools/materials/README.md), and the bending is in [`tools/bend.mjs`](../../tools/bend.mjs).
+
+</details>
