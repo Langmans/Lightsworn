@@ -161,7 +161,7 @@ local DEFAULTS = {
         symbolsTo = 40,
         toast = {},
         -- Module name -> false for those switched off.
-        modules = {},
+        modules = { Priority = false },
     },
     char = { assign = {}, overrides = {}, picks = { assign = {}, players = {}, lent = {} }, beside = {} },
     global = { setups = {} },

@@ -69,6 +69,14 @@ local SPELLS = {
     [1311033] = { "Iron Creed", { 1311033 } },
     [437063] = { "Infusion of Light", { 437063 } },
     [20216] = { "Divine Favor", { 20216 } },
+    -- What a paladin hits with.
+    [21084] = { "Seal of Righteousness", { 21084 } },
+    [1310994] = { "Swift Judgement", { 1310994 } },
+    [24275] = { "Hammer of Wrath", { 24275 } },
+    [679] = { "Holy Strike", { 679 } },
+    [26573] = { "Consecration", { 26573 } },
+    [879] = { "Exorcism", { 879 } },
+    [20473] = { "Holy Shock", { 20473 } },
 }
 local SPELL_NAMES, SPELL_RANKS = {}, {}
 for _, spell in pairs(SPELLS) do
@@ -448,8 +456,9 @@ function NewClient(opts)
             return casters and casters[id]
         end or nil,
         GetAuraDataBySpellName = function(token, name)
-            for id in pairs(unitOf(token).buffs or {}) do
-                if SPELL_NAMES[id] == name then return { spellId = id } end
+            if client.aurasSecret then return nil end
+            for id, expires in pairs(unitOf(token).buffs or {}) do
+                if SPELL_NAMES[id] == name then return { spellId = id, expirationTime = expires } end
             end
         end,
         GetAuraDataByIndex = function(token, index, filter)
@@ -504,7 +513,54 @@ function NewClient(opts)
             if not unit or unit.away then return nil end
             return not unit.far
         end,
+        -- client.unusable: spell -> true, for want of mana and the like.
+        IsSpellUsable = function(spell)
+            assert(client.known[spell], "not known: " .. tostring(spell))
+            return not client.unusable[spell], false
+        end,
+        -- client.cooldowns: spell -> when it ends. The object tells an addon nothing: it can only be drawn,
+        -- or put through a curve.
+        GetSpellCooldownDuration = function(spell, ignoreGCD)
+            assert(ignoreGCD, "the global cooldown is not a spell's own")
+            if client.cooldowns[spell] == false then return nil end
+            local ends = client.cooldowns[spell] or 0
+            return {
+                total = math.max(0, ends - client.time),
+                EvaluateRemainingDuration = function(_, curve)
+                    local left, result = math.max(0, ends - client.time), nil
+                    for _, point in ipairs(curve.points) do
+                        if left >= point[1] then result = point[2] end
+                    end
+                    return result
+                end,
+            }
+        end,
     }
+    client.unusable, client.cooldowns = {}, {}
+    -- client.aurasSecret: buffs are hidden outside combat too, as in a battleground.
+    C_Secrets = {
+        ShouldAurasBeSecret = function()
+            return client.aurasSecret == true or client.inCombat == true
+        end,
+    }
+    -- A step curve: each point's value holds until the next one.
+    C_CurveUtil = {
+        CreateCurve = function()
+            local curve = { points = {} }
+            function curve:SetType(kind)
+                assert(kind == Enum.LuaCurveType.Step)
+            end
+            function curve:AddPoint(x, y)
+                self.points[#self.points + 1] = { x, y }
+            end
+            return curve
+        end,
+    }
+    -- unit.creature: the kind's number.
+    function UnitCreatureType(token)
+        local unit = unitOf(token)
+        if unit and unit.creature then return "a creature", unit.creature end
+    end
     C_SpellBook = {
         IsSpellKnown = function(id)
             return client.known[id] == true
@@ -635,6 +691,7 @@ function NewClient(opts)
         SendAddonMessageResult = { Success = 0, AddonMessageThrottle = 3, ChannelThrottle = 8 },
         RegisterAddonMessagePrefixResult = { Success = 0 },
         StatusBarRenderMode = { Linear = 0, Radial = 1 },
+        LuaCurveType = { Linear = 0, Step = 1 },
         UnitAuraSoundTrigger = { Added = 0, ApplicationsIncreased = 1, Removed = 2 },
         StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 },
     }
@@ -931,6 +988,12 @@ function NewClient(opts)
     end
     function Region:SetTexture(texture)
         self.texture = texture
+    end
+    function Region:SetDesaturated(on)
+        self.desaturated = on
+    end
+    function Region:SetCooldownFromDurationObject(duration)
+        self.duration = duration
     end
     function Region:SetVertexColor(r, g, b)
         self.vertexColor = { r, g, b }

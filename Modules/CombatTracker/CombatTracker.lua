@@ -83,12 +83,18 @@ local UPDATE_DELAY = 0.2 -- seconds to gather a burst of changes into one update
 -- What can change the talents or the spells.
 local LEARNED = { "SPELLS_CHANGED", "TRAIT_CONFIG_UPDATED" }
 
+---Whether something with this way of showing shows now.
+---@param mode string a showModes value
+---@param fighting boolean?
+---@return boolean
+function M.ShowsNow(mode, fighting)
+    if fighting or mode == M.showModes.always then return true end
+    return mode == M.showModes.target and Addon.Yes(UnitCanAttack("player", "target"))
+end
+
 ---Shows the tracker when the settings say, by its alpha: that is allowed in combat too.
 function M:UpdateShown()
-    local mode = self.db.profile.show
-    local on = self.previewing or self.fighting or mode == self.showModes.always
-    if not on and mode == self.showModes.target then on = Addon.Yes(UnitCanAttack("player", "target")) end
-    self.frame:SetAlpha(on and 1 or 0)
+    self.frame:SetAlpha((self.previewing or M.ShowsNow(self.db.profile.show, self.fighting)) and 1 or 0)
 end
 
 ---A setting for one buff: its own, or the one for all.

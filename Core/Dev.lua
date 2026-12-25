@@ -145,6 +145,16 @@ if tracker then
     end)
 end
 
+local priority = Addon:GetModule("Priority", true) --[[@as AddonPriority?]]
+if priority then
+    ---@param self AddonPriority
+    hooksecurefunc(priority, "UpdateShown", function(self)
+        if self.frame:GetAlpha() == 0 then return end
+        Notice("what to press next: " .. (self.previewing and "the preview" or self:Build()))
+        Flush()
+    end)
+end
+
 -- Another paladin's addon said something: theirs is in the plan.
 local listener = {}
 LibStub("AceEvent-3.0"):Embed(listener)

@@ -31,18 +31,7 @@ end
 ---@param option table an AceConfig option without get and set
 ---@return table
 local function Setting(option)
-    ---@param info table AceConfig's info; its last entry is the option's key
-    ---@return GameValue
-    option.get = function(info)
-        return M.db.profile[info[#info]] --[[@as GameValue]]
-    end
-    ---@param info table
-    ---@param value GameValue
-    option.set = function(info, value)
-        M.db.profile[info[#info]] = value
-        M:QueueUpdate()
-    end
-    return option
+    return Addon.ModuleSetting(M, option)
 end
 
 ---A Setting that is a dropdown.

@@ -44,6 +44,27 @@ function Addon:SetModuleOn(name, on)
     end
 end
 
+---A setting of a module's profile by its own key in the options; an update of the module follows.
+---@param module AddonModule
+---@param option table an AceConfig option without get and set
+---@return table
+function Addon.ModuleSetting(module, option)
+    ---@param info table AceConfig's info; its last entry is the option's key
+    ---@return GameValue
+    option.get = function(info)
+        local profile = module.db.profile --[[@as table<string, GameValue>]]
+        return profile[info[#info]]
+    end
+    ---@param info table
+    ---@param value GameValue
+    option.set = function(info, value)
+        local profile = module.db.profile --[[@as table<string, GameValue>]]
+        profile[info[#info]] = value
+        module:QueueUpdate()
+    end
+    return option
+end
+
 ---Gives every module its saved settings and its switch, before AceAddon starts those that are on.
 function Addon:SetupModules()
     for _, module in ipairs(self.orderedModules) do

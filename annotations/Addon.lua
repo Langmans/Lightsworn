@@ -688,6 +688,56 @@
 ---@field defaults AceDB.Schema
 ---@field db AceDBObject-3.0 its own namespace in the saved data, set before its OnInitialize
 ---@field GetOptions fun(self: AddonModule): table an AceConfig group's args; the core adds the rest
+---@field QueueUpdate fun(self: AddonModule) brings it in line with its settings, a little later
+
+---What to press next (Modules\Priority).
+---@class AddonPriority: AddonModule
+---@field db AddonPriorityDB
+---@field SPELLS table<string, AddonPrioritySpell>
+---@field LISTS table<string, string[]> build -> spells in their order
+---@field shown AddonPriorityIcon[] what takes part, first to last
+---@field frame Frame holds the icons; made when it first starts
+---@field ticker? FunctionContainer looks at the spells while it shows
+---@field queued? boolean
+---@field previewing? boolean
+---@field fighting? boolean
+---@field Build fun(self: AddonPriority): string
+---@field Order fun(self: AddonPriority): string[]
+---@field Have fun(self: AddonPriority, spell: AddonPrioritySpell): number?
+---@field Move fun(self: AddonPriority, key: string, by: number)
+---@field Automatic fun(self: AddonPriority)
+---@field SetPreview fun(self: AddonPriority, on: boolean)
+---@field Update fun(self: AddonPriority)
+---@field UpdateShown fun(self: AddonPriority)
+---@field OnTarget fun(self: AddonPriority)
+---@field OnFight fun(self: AddonPriority)
+---@field OnPeace fun(self: AddonPriority)
+---@field OnDead fun(self: AddonPriority)
+---@field OnCooldown fun(self: AddonPriority)
+---@field OnSpellCast fun(self: AddonPriority, event: string, unit: string, cast: string, spell: number)
+
+---@class AddonPriorityDB: AceDBObject-3.0
+---@field profile { show: string, list: boolean, scale: number, x: number, y: number }
+---@field char { order: string[], off: table<string, boolean> }
+
+---@class AddonPrioritySpell
+---@field key string
+---@field ranks number[]
+---@field sealed? boolean only with a seal on
+---@field against? table<number, boolean> only against these kinds of creatures
+
+---@class AddonPriorityCooldown: Cooldown
+---@field SetCooldownFromDurationObject fun(self: AddonPriorityCooldown, duration: LuaDurationObject)
+
+---@class AddonPriorityIcon
+---@field spell AddonPrioritySpell
+---@field id number the rank you have
+---@field front Frame lies on the others' spot, lit when it is ready
+---@field icon Texture
+---@field small Frame in the list below
+---@field smallIcon Texture
+---@field cooldown AddonPriorityCooldown
+---@field duration? LuaDurationObject
 
 ---The Combat Tracker (Modules\CombatTracker).
 ---@class AddonCombatTracker: AddonModule
@@ -698,6 +748,9 @@
 ---@field styles table<string, string> how an arc runs out: styles.round is "round"
 ---@field FILL_ORDER string[]
 ---@field SharedMedia fun(self: AddonCombatTracker): AddonLibSharedMedia?
+---@field SEALS table<number, AddonTrackerVariant> the seal of every rank's spell ID
+---@field SEAL_LASTS number
+---@field ShowsNow fun(mode: string, fighting: boolean?): boolean
 ---@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): string
 ---@field NO_SOUND string
 ---@field SOUND_ORDER string[] the settings of the sounds

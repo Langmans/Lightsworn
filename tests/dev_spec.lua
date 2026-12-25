@@ -91,6 +91,10 @@ describe("development screenshots", function()
             function()
                 Addon:GetModule("CombatTracker"):SetPreview(true)
             end,
+            function()
+                Addon:SetModuleOn("Priority", true)
+                Addon:GetModule("Priority"):SetPreview(true)
+            end,
         }
         for _, step in ipairs(steps) do
             step()
@@ -118,6 +122,7 @@ describe("development screenshots", function()
             "options window",
             "tracker: in combat, straight",
             "tracker: the preview, straight",
+            "what to press next: the preview",
         }) do
             assert.is_true(shots[kind], kind)
         end

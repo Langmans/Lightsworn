@@ -262,6 +262,25 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
 - **ElvUI's aura bars** of your own unit frame can leave out what the tracker shows, with every rank, and follow your
   talents in that. The filter lists you have stay as they are; switched off, the bars get theirs back. Per ElvUI profile.
 
+### What to press next
+
+For paladins on Forever, off until you switch it on. One icon below your character: the first spell of your rotation
+that is ready. Below it, in small, the whole list with its cooldowns.
+
+- **The order follows your build,** after the rotations of [WoWSims Forever](https://github.com/wowsims/forever):
+
+  | Build | Order |
+  |---|---|
+  | Retribution | Judgement, Hammer of Wrath, Holy Strike, seal, Consecration, Exorcism |
+  | With Holy Shock | Judgement, Consecration, seal, Holy Strike, Holy Shock, Hammer of Wrath, Exorcism |
+  | With Holy Shield | Judgement, Swift Judgement, seal, Consecration, Holy Shock, Holy Shield, Holy Strike, Exorcism |
+
+- **Or your own:** move a spell up or down, or leave it out. Per character.
+- **Only what you can cast:** Judgement with a seal on, Exorcism on undead and demons, Hammer of Wrath when the game
+  allows it, and nothing you lack the mana for.
+- **Your seal** comes up two seconds before it runs out: the one you cast last.
+- It is a list, not a simulation: it does not weigh your stacks, your mana or how many enemies there are.
+
 ## With other paladin addons
 
 Run one paladin addon at a time: with PallyPower or PP Forever next to Lightsworn both tell the group your
@@ -294,6 +313,8 @@ PallyBuffs, HolyOrders and Dalorrian's Blessings & Buffs.
   and still run out on time.
 - In combat Forever hides your own buffs from addons too, so the Combat Tracker's arcs are filled by the game
   itself. The addon never knows what they show, and a change of talents or options in a fight waits for its end.
+- It hides cooldowns as well, so for what to press next the game itself lights the icons that are ready. After a
+  reload in a fight your seal is unknown until you cast one.
 - Forever also shuts addons out of the chat at times. What there was to say is sent when it opens.
 
 ## How it works
@@ -342,6 +363,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\Buffs.lua`, `Layout.lua` | the buffs, their spell IDs and colours; which goes where |
 | `Modules\CombatTracker\Draw.lua` | the arcs and rings, which the game fills; the preview |
 | `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | ElvUI's aura bars; the page in the options |
+| `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
 
 A module is `Addon:NewModule(name)` in a folder under `Modules\`, listed in `Modules\Modules.xml`, with a `title`, a
 `description`, `defaults` for a namespace of its own in the saved data (`module.db`) and `GetOptions()`;

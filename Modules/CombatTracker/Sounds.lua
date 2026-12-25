@@ -19,7 +19,7 @@ local TRIGGERS = {
     soundLost = Enum.UnitAuraSoundTrigger.Removed,
 }
 -- Seconds, every seal. On Forever a Judgement leaves the seal on, so only the time ends it.
-local SEAL_LASTS = 30
+M.SEAL_LASTS = 30
 
 -- The addon's own sounds, made by tools/sounds.mjs: file in Sounds/ -> name.
 M.SOUNDS = {
@@ -30,11 +30,10 @@ M.SOUNDS = {
     ["low-bell"] = "Low bell",
 }
 
----@type table<number, boolean>
-local SEALS = {}
+M.SEALS = {}
 for _, variant in ipairs(M.buffs[1].variants) do
     for _, spell in ipairs(variant.spells) do
-        SEALS[spell] = true
+        M.SEALS[spell] = variant
     end
 end
 
@@ -141,12 +140,12 @@ end
 ---@param _cast string
 ---@param spell number
 function M:OnSpellCast(_, unit, _cast, spell)
-    if unit ~= "player" or not Addon.Readable(spell) or not SEALS[spell] then return end
+    if unit ~= "player" or not Addon.Readable(spell) or not self.SEALS[spell] then return end
     casts = casts + 1
     for _, placed in ipairs(self.layout) do
         if placed.buff.key == "seal" then
-            SealSound("sealSoon", SEAL_LASTS - self.db.profile.soonSeconds)
-            SealSound("sealGone", SEAL_LASTS)
+            SealSound("sealSoon", self.SEAL_LASTS - self.db.profile.soonSeconds)
+            SealSound("sealGone", self.SEAL_LASTS)
         end
     end
 end
