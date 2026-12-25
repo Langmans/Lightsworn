@@ -24,7 +24,7 @@ M.STYLE_ORDER = { "straight", "round" }
 M.styles = Addon.SelfKeyed(M.STYLE_ORDER)
 
 -- What an arc is filled with: a texture in the mood of the buff's icon, or a solid colour.
-M.FILL_ORDER = { "texture", "solid" }
+M.FILL_ORDER = { "texture", "media", "solid" }
 M.fills = Addon.SelfKeyed(M.FILL_ORDER)
 
 -- The shape of it all: thin crescents with small icons, bold crescents, or bold bands with square ends.
@@ -48,6 +48,7 @@ M.defaults = {
         show = M.showModes.target,
         style = M.styles.straight,
         fill = M.fills.texture,
+        media = "Blizzard", -- the name of a bar texture in LibSharedMedia
         look = M.looks.calm,
         back = M.backs.faded,
         time = true,

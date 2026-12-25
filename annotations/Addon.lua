@@ -697,6 +697,7 @@
 ---@field STYLE_ORDER string[]
 ---@field styles table<string, string> how an arc runs out: styles.round is "round"
 ---@field FILL_ORDER string[]
+---@field SharedMedia fun(self: AddonCombatTracker): AddonLibSharedMedia?
 ---@field fills table<string, string> what an arc is filled with: fills.solid is "solid"
 ---@field LOOK_ORDER string[]
 ---@field looks table<string, string> the shape of it all: looks.calm is "calm"
@@ -740,6 +741,7 @@
 ---@field show string a showModes value
 ---@field style string a styles value
 ---@field fill string a fills value
+---@field media string the name of a bar texture in LibSharedMedia
 ---@field look string a looks value
 ---@field back string a backs value
 ---@field time boolean the time in numbers

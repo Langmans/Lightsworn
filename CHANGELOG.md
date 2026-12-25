@@ -7,7 +7,7 @@
   cover none of its squares.
 - Modules: parts with a switch of their own. The first is the Combat Tracker, on Forever: your seal, the buffs of your
   talents and your Judgement as arcs around your character that run out with the time, each with a texture of its
-  own or in a solid colour, in three looks. It lays itself out by
+  own, a bar texture of SharedMedia or a solid colour, in three looks. It lays itself out by
   your talents, or as you set it, and can keep those buffs off ElvUI's aura bars.
 - As the only paladin of a group you are assigned everything by itself; in a battleground or finder group what no
   other paladin gives.

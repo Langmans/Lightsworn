@@ -241,6 +241,9 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
   the character. Per character. Divine Shield, Divine Protection and Templar's Bulwark show once you give them a place.
 - **A texture per buff,** in the mood of its icon: lightning on steel for Righteousness, sunfire for the Crusader, water
   for Wisdom. Or a solid colour per buff, which you can set.
+- **Or any bar texture of SharedMedia,** cut to the shape of the arc and in the colour of the buff, once one of your
+  addons brings that library (ElvUI and Details do). A texture pack is a small addon that registers its own:
+  `LibStub("LibSharedMedia-3.0"):Register("statusbar", "My texture", [[Interface\AddOns\MyPack\MyTexture]])`.
 - **Three looks:** calm, with thin crescents and small icons; bold crescents; or bold bands with square ends. The dark
   background fades away inwards or is even, as dark as you like.
 - **Stacks are pieces along the rim,** in the texture of the buff: an Echo has those of its seal. The

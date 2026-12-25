@@ -21,7 +21,8 @@ local LIT = { 1, 1, 1 }
 -- tools/arcs.mjs draws the art per look, in R, the outer edge of an arc or a ring. A sheet has a drawing per
 -- column: the fill, the dark band, the band with room for the rim, the rim in 3, 4 and 5 pieces, and both
 -- bands faded. The round art has the fill of a ring, or of both arcs, in one drawing. tools/bend.mjs draws the
--- fill and the pieces of the rim per buff, painted, in MATERIALS.
+-- fill and the pieces of the rim per buff, painted, in MATERIALS. A bar texture of LibSharedMedia is straight,
+-- so that one is cut to the shape with the round art as its mask.
 local SPAN = 48 -- degrees an arc reaches above and below the middle
 local SHEET = { width = 1024, height = 512, cell = 128 }
 local MATERIALS = ART .. "materials\\"
@@ -185,6 +186,7 @@ end
 ---@param shape AddonTrackerShape
 ---@param path string the round art or a painted one
 ---@param color number[]
+---@return Texture
 local function RoundBar(bar, shape, path, color)
     bar:SetSize(2 * ROUND_BOX * shape.radius, 2 * ROUND_BOX * shape.radius)
     bar:SetPoint("CENTER", shape.frame, "CENTER")
@@ -201,6 +203,7 @@ local function RoundBar(bar, shape, path, color)
         texture:SetRadialProgressBarReverse(shape.side > 0)
     end
     texture:SetRadialProgressBarFeather(0)
+    return texture
 end
 
 ---A bar that runs out straight down: unseen itself, it says how much of the fill shows.
@@ -220,6 +223,44 @@ local function StraightBar(bar, shape, fill)
     fill:AddMaskTexture(mask)
 end
 
+---The bar texture chosen from LibSharedMedia, when that is the fill and it is still there.
+---@return string?
+local function SharedBar()
+    local library = M:SharedMedia()
+    if not library or M.db.profile.fill ~= M.fills.media then return end
+    return library:Fetch("statusbar", M.db.profile.media, true)
+end
+
+---Shows of a texture only what is in the shape.
+---@param parent Frame
+---@param shape AddonTrackerShape
+---@param texture Texture
+---@param art string the round art
+local function CutOut(parent, shape, texture, art)
+    local mask = parent:CreateMaskTexture()
+    mask:SetTexture(art, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetSize(2 * ROUND_BOX * shape.radius, 2 * ROUND_BOX * shape.radius)
+    mask:SetPoint("CENTER", shape.frame, "CENTER")
+    texture:AddMaskTexture(mask)
+end
+
+---A shared bar as the fill, standing up along an arc with its top at the outer edge.
+---@param parent Frame
+---@param shape AddonTrackerShape
+---@param path string
+---@param color number[]
+---@param art string the round art
+---@return Texture
+local function SharedFill(parent, shape, path, color, art)
+    local texture = PaintedFill(parent, shape, path, color)
+    if shape.side then
+        local left, right = shape.side > 0 and 1 or 0, shape.side > 0 and 0 or 1
+        texture:SetTexCoord(1, left, 0, left, 1, right, 0, right)
+    end
+    CutOut(parent, shape, texture, art)
+    return texture
+end
+
 ---@return boolean
 local function Textured()
     return M.db.profile.fill == M.fills.texture
@@ -237,10 +278,12 @@ local function Fill(button, parent, shape, buff, key, count)
     local painted = Textured() and MATERIALS .. key .. "-" .. kind
     -- A painting has its own colours, except where the colour tells the count: that one is grey.
     local color = painted and not count and LIT or M:Color(key .. (count or ""))
+    local shared, art = SharedBar(), ART .. "tracker-round-" .. kind
     ---@param on Frame
     ---@return Texture
     local function Still(on)
         if painted then return PaintedFill(on, shape, painted, color) end
+        if shared then return SharedFill(on, shape, shared, color, art) end
         return Whole(on, shape, COLUMN.fill, "ARTWORK", color)
     end
     if buff.timeless then
@@ -249,7 +292,8 @@ local function Fill(button, parent, shape, buff, key, count)
     end
     local bar = CreateFrame("StatusBar", nil, parent)
     if M.db.profile.style == M.styles.round then
-        RoundBar(bar, shape, painted or ART .. "tracker-round-" .. kind, color)
+        local texture = RoundBar(bar, shape, painted or shared or art, color)
+        if shared then CutOut(bar, shape, texture, art) end
     else
         StraightBar(bar, shape, Still(bar))
     end
@@ -453,7 +497,7 @@ end
 ---@return string
 local function Signature()
     local profile = M.db.profile
-    local parts = { profile.style, profile.fill, profile.look, profile.back }
+    local parts = { profile.style, profile.fill, SharedBar() or "", profile.look, profile.back }
     for _, value in ipairs({ profile.time, profile.empty, profile.band }) do
         parts[#parts + 1] = tostring(value)
     end

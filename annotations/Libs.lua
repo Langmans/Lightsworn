@@ -18,6 +18,11 @@
 ---@field RegisterCallback fun(owner: table, event: "TALENTS_READY", callback: fun())
 ---@field GetSpecialization fun(self: AddonLibClassicInspector, unit: string): (tree: number?, points: number)
 
+---LibSharedMedia-3.0, which other addons bring: the textures they share.
+---@class AddonLibSharedMedia
+---@field Fetch fun(self: AddonLibSharedMedia, kind: "statusbar", name: string, noDefault: boolean): string? its path
+---@field HashTable fun(self: AddonLibSharedMedia, kind: "statusbar"): table<string, string> name -> path
+
 ---@class AddonLibButtonGlow
 ---@field ShowOverlayGlow fun(frame: Frame)
 ---@field HideOverlayGlow fun(frame: Frame)

@@ -60,6 +60,65 @@ local function Choice(order, prefix, option)
     return Setting(option)
 end
 
+---LibSharedMedia, when another addon brings it.
+---@return AddonLibSharedMedia?
+function M:SharedMedia()
+    return LibStub("LibSharedMedia-3.0", true) --[[@as AddonLibSharedMedia?]]
+end
+
+---What the arcs are filled with: a bar texture of LibSharedMedia is a choice only when that is there.
+---@return table
+local function FillOption()
+    local option =
+        Choice(M.FILL_ORDER, "TRACKER_FILL", { name = L.TRACKER_FILL, desc = L.TRACKER_FILL_DESC, order = 3.5 })
+    local names = option.values --[[@as table<string, string>]]
+    ---@return string[]
+    option.sorting = function()
+        ---@type string[]
+        local order = {}
+        for _, fill in ipairs(M.FILL_ORDER) do
+            if fill ~= M.fills.media or M:SharedMedia() then order[#order + 1] = fill end
+        end
+        return order
+    end
+    ---@return table<string, string>
+    option.values = function()
+        ---@type table<string, string>
+        local values = {}
+        local order = option.sorting() --[[@as string[] ]]
+        for _, fill in ipairs(order) do
+            values[fill] = names[fill]
+        end
+        return values
+    end
+    return option
+end
+
+---Which bar texture of LibSharedMedia.
+---@return table
+local function MediaOption()
+    return Setting({
+        type = "select",
+        name = L.TRACKER_MEDIA,
+        desc = L.TRACKER_MEDIA_DESC,
+        order = 3.6,
+        ---@return boolean
+        hidden = function()
+            return M.db.profile.fill ~= M.fills.media or not M:SharedMedia()
+        end,
+        ---@return table<string, string>
+        values = function()
+            ---@type table<string, string>
+            local names = {}
+            local library = M:SharedMedia()
+            for name in pairs(library and library:HashTable("statusbar") or {}) do
+                names[name] = name
+            end
+            return names
+        end,
+    })
+end
+
 ---A Setting that is a slider.
 ---@param name string
 ---@param order number
@@ -176,11 +235,8 @@ function M:GetOptions()
             }),
             look = Choice(self.LOOK_ORDER, "TRACKER_LOOK", { name = L.TRACKER_LOOK, order = 2.5 }),
             back = Choice(self.BACK_ORDER, "TRACKER_BACK", { name = L.TRACKER_BACK, order = 6.5 }),
-            fill = Choice(self.FILL_ORDER, "TRACKER_FILL", {
-                name = L.TRACKER_FILL,
-                desc = L.TRACKER_FILL_DESC,
-                order = 3.5,
-            }),
+            fill = FillOption(),
+            media = MediaOption(),
             time = Setting({ type = "toggle", name = L.TRACKER_TIME, desc = L.TRACKER_TIME_DESC, order = 4 }),
             empty = Setting({ type = "toggle", name = L.TRACKER_EMPTY, desc = L.TRACKER_EMPTY_DESC, order = 4.5 }),
             auraBars = {

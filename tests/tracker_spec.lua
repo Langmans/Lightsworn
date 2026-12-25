@@ -406,6 +406,88 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
+    describe("with a bar texture of SharedMedia", function()
+        local PATH = "Interface\\AddOns\\Pack\\Smooth"
+        ---LibSharedMedia as another addon brings it, with one texture.
+        local function share()
+            local library = LibStub:NewLibrary("LibSharedMedia-3.0", 1)
+            local bars = { Smooth = PATH }
+            function library:Fetch(kind, name, noDefault)
+                assert(kind == "statusbar" and noDefault)
+                return bars[name]
+            end
+            function library:HashTable(kind)
+                assert(kind == "statusbar")
+                return bars
+            end
+        end
+        ---The textures made since number `from` that show the shared bar, or cut its shape out.
+        local function made(client, from)
+            local bars, cuts = {}, {}
+            for index = from + 1, #client.textures do
+                local texture = client.textures[index]
+                if texture.texture == PATH then bars[#bars + 1] = texture end
+                if tostring(texture.texture):find("tracker-round-", 1, true) then cuts[#cuts + 1] = texture end
+            end
+            return bars, cuts
+        end
+
+        it("cuts it to the shape, stands it up along an arc and gives it the buff's colour", function()
+            local client, module = login({ traits = { VENGEANCE, FAVOR } })
+            share()
+            set(client, { "media" }, "Smooth")
+            local before = #client.textures
+            set(client, { "fill" }, "media")
+            local bars, cuts = made(client, before)
+            assert.is_true(#bars > 0)
+            assert.are.equal(#bars, #cuts)
+            assert.are.same(module:Color("righteousness"), bars[1].vertexColor)
+            -- The bar's top is an arc's outer edge: the seal's is on the left, Vengeance's on the right.
+            assert.are.same({ 1, 0, 0, 0, 1, 1, 0, 1 }, bars[1].crop)
+            local turned = 0
+            for _, bar in ipairs(bars) do
+                if bar.crop and bar.crop[2] == 1 and bar.crop[6] == 0 then turned = turned + 1 end
+            end
+            assert.are.equal(5, turned)
+            assert.are.equal("Interface\\AddOns\\Lightsworn\\Art\\tracker-round-arc-calm", cuts[1].texture)
+            assert.are.equal("Interface\\AddOns\\Lightsworn\\Art\\tracker-round-ring-calm", cuts[#cuts].texture)
+            assert.is_false(options().colorsBox.args.fury.hidden())
+
+            before = #client.textures
+            set(client, { "style" }, "round")
+            bars, cuts = made(client, before)
+            assert.is_true(#bars > 0)
+            assert.are.equal(#bars, #cuts)
+            assert.are.same({}, client.errors)
+        end)
+
+        it("is a solid colour when the texture is gone", function()
+            local client = login()
+            share()
+            set(client, { "media" }, "Gone")
+            local before = #client.textures
+            set(client, { "fill" }, "media")
+            assert.are.equal(0, #made(client, before))
+            assert.is_true(#client.textures > before)
+        end)
+
+        it("is a choice only with the library, and its list only when chosen", function()
+            local client = login()
+            local args = options()
+            assert.is_nil(args.fill.values().media)
+            assert.are.same({ "texture", "solid" }, args.fill.sorting())
+            assert.is_true(args.media.hidden())
+            assert.are.same({}, args.media.values())
+            share()
+            assert.is_string(args.fill.values().media)
+            assert.are.same({ "texture", "media", "solid" }, args.fill.sorting())
+            assert.are.same({ Smooth = "Smooth" }, args.media.values())
+            assert.is_true(args.media.hidden())
+            set(client, { "fill" }, "media")
+            assert.is_false(args.media.hidden())
+        end)
+    end)
+
     it("has a background that fades inwards, or an even one", function()
         local client = login()
         local drawn = newArt(client)

@@ -953,11 +953,13 @@ function NewClient(opts)
             return rawget(self, key)
         end
     end
-    function Region:SetTexCoord(left, right, top, bottom)
-        self.crop = { left, right, top, bottom }
+    -- With eight numbers those are the four corners.
+    function Region:SetTexCoord(...)
+        self.crop = { ... }
     end
     -- The game gives the four corners: upper left, lower left, upper right, lower right.
     function Region:GetTexCoord()
+        if #self.crop == 8 then return unpack(self.crop) end
         local left, right, top, bottom = unpack(self.crop)
         return left, top, left, bottom, right, top, right, bottom
     end
