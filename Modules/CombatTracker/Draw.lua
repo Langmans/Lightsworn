@@ -6,7 +6,8 @@ local _, ns = ...
 -- slot is made; after that the button is closed to addons, so another look means new containers.
 -- A count works by slots too: the game hides a slot's bar for the count, and all that hangs in it, below
 -- the least that bar goes from. So each count of each variant has a slot with its piece of the rim, and for a
--- buff with a colour per count an arc over the one before.
+-- buff with a colour per count an arc over the one before. A piece that runs empty when its stack is lost hangs in a
+-- bar that is there one stack early, and glides between empty and full.
 
 ---@type Addon
 local Addon = ns
@@ -281,6 +282,23 @@ local function RoundBar(bar, shape, path, color)
     return texture
 end
 
+---Has a bar, unseen itself, say how much of a texture shows, from below. The mask is as large as the bar and sinks
+---with its level: it never gets a height of nothing, which might not mask at all.
+---@param bar StatusBar
+---@param texture Texture
+---@param width number of the bar
+---@param height number
+local function Reveal(bar, texture, width, height)
+    bar:SetOrientation("VERTICAL")
+    bar:SetStatusBarTexture(WHITE)
+    bar:SetStatusBarColor(1, 1, 1, 0)
+    local mask = bar:CreateMaskTexture()
+    mask:SetTexture(WHITE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetSize(width, height)
+    mask:SetPoint("TOP", bar:GetStatusBarTexture(), "TOP")
+    texture:AddMaskTexture(mask)
+end
+
 ---A bar that runs out straight down: unseen itself, it says how much of the fill shows.
 ---@param bar StatusBar
 ---@param shape AddonTrackerShape
@@ -289,14 +307,19 @@ end
 local function StraightBar(bar, shape, fill, reach)
     reach = reach or (shape.side and math.sin(math.rad(SPAN)) or 1)
     bar:SetPoint("CENTER", fill, "CENTER")
-    bar:SetSize(fill:GetWidth(), 2 * reach * shape.radius)
-    bar:SetOrientation("VERTICAL")
-    bar:SetStatusBarTexture(WHITE)
-    bar:SetStatusBarColor(1, 1, 1, 0)
-    local mask = bar:CreateMaskTexture()
-    mask:SetTexture(WHITE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    mask:SetAllPoints(bar:GetStatusBarTexture())
-    fill:AddMaskTexture(mask)
+    local width, height = fill:GetWidth(), 2 * reach * shape.radius
+    bar:SetSize(width, height)
+    Reveal(bar, fill, width, height)
+end
+
+---Has the game run a bar out with the time. Renewed, it glides back to full or is so at once.
+---@param button AddonAuraButton
+---@param bar StatusBar
+local function RunOut(button, bar)
+    button:SetDurationBar(bar, {
+        direction = Enum.StatusBarTimerDirection.RemainingTime,
+        interpolation = M.db.profile.smooth and Enum.StatusBarInterpolation.ExponentialEaseOut or nil,
+    })
 end
 
 ---The bar texture chosen from LibSharedMedia, when that is the fill and it is still there.
@@ -375,7 +398,7 @@ local function Fill(button, parent, shape, buff, key, count)
     else
         StraightBar(bar, shape, Still(bar))
     end
-    button:SetDurationBar(bar, { direction = Enum.StatusBarTimerDirection.RemainingTime })
+    RunOut(button, bar)
 end
 
 ---The spell's icon, below the lower end of an arc or in a ring, and the time under it.
@@ -438,7 +461,7 @@ end
 ---@param button AddonAuraButton
 ---@param shape AddonTrackerShape
 local function BorderTime(button, shape)
-    button:SetDurationBar(BorderBar(button, shape), { direction = Enum.StatusBarTimerDirection.RemainingTime })
+    RunOut(button, BorderBar(button, shape))
 end
 
 ---The swing timer along the border of the seal, when that shows and the option is on.
@@ -475,15 +498,16 @@ end
 ---@param key string the variant's
 ---@param count number
 ---@param max number
+---@return Texture piece
+---@return Texture? edge its dark edge, over the fill
 local function Stack(button, parent, shape, buff, key, count, max)
     local stacks = M:Of(buff, "stacks")
     local color = buff.steps and M:Color(key .. count) or LIT
     if stacks == M.stacks.over then
         local above = Above(parent, button:GetFrameLevel() + (max - count + 1) * LEVELS + 2)
         local dark = Skin.Dark()
-        Piece(above, shape, PARTS.back, count, max, "ARTWORK", dark)
-        Piece(above, shape, PARTS.over, count, max, "OVERLAY", color)
-        return
+        local edge = Piece(above, shape, PARTS.back, count, max, "ARTWORK", dark)
+        return Piece(above, shape, PARTS.over, count, max, "OVERLAY", color), edge
     end
     local part = stacks == M.stacks.fill and PARTS.fill or PARTS.rim
     local painted ---@type string?
@@ -494,7 +518,28 @@ local function Stack(button, parent, shape, buff, key, count, max)
     elseif part == PARTS.fill and not buff.steps then
         color = M:Color(key)
     end
-    Piece(parent, shape, part, count, max, "OVERLAY", color, painted)
+    return Piece(parent, shape, part, count, max, "OVERLAY", color, painted)
+end
+
+---The piece a count adds, that fills up when the stack comes and runs empty when it goes.
+---@param button AddonAuraButton
+---@param shape AddonTrackerShape
+---@param buff AddonTrackerBuff
+---@param key string the variant's
+---@param count number
+---@param max number
+local function GlidingStack(button, shape, buff, key, count, max)
+    local bar = CreateFrame("StatusBar", nil, button)
+    local piece, edge = Stack(button, bar, shape, buff, key, count, max)
+    bar:SetAllPoints(piece)
+    local width, height = piece:GetSize()
+    Reveal(bar, piece, width, height)
+    if edge then Reveal(bar, edge, width, height) end
+    button:SetApplicationBar(bar, {
+        minApplications = count - 1,
+        maxApplications = count,
+        interpolation = Enum.StatusBarInterpolation.ExponentialEaseOut,
+    })
 end
 
 ---A light that runs over the piece of a stack when the count gets there: a bright copy of it, of which a strip
@@ -545,7 +590,8 @@ end
 
 ---The slots of one buff, one per count of each variant: the first with the icon, the time and the arc, the
 ---others with a piece for the count, and an arc of their own when each count has its colour. Then one per count
----for the light over a new stack; the first stack comes in with the buff.
+---for the light over a new stack; the first stack comes in with the buff. A slot has one bar for the count, so a
+---piece that glides has another slot than the arc that comes at the count itself.
 ---@param shape AddonTrackerShape
 ---@param buff AddonTrackerBuff
 ---@param AddSlot fun(variant: AddonTrackerVariant, count: number, draw: fun(button: AddonAuraButton))
@@ -553,10 +599,17 @@ local function BuffSlots(shape, buff, AddSlot)
     local inFill = buff.max and M:Of(buff, "stacks") == M.stacks.fill
     local opacity = M:Opacity(buff.key)
     for _, variant in ipairs(buff.variants) do
-        local key = variant.key
-        for count = 1, buff.max or 1 do
+        local key, max = variant.key, buff.max or 1
+        for count = 1, max do
+            local glides = count > 1 and M.db.profile.drain
+            local apart = glides and buff.steps and not inFill
             AddSlot(variant, count, function(button)
                 button:SetAlpha(opacity)
+                if glides and not apart then
+                    GlidingStack(button, shape, buff, key, count, max)
+                    Appear(button, shape, buff)
+                    return
+                end
                 local parent = button --[[@as Frame]]
                 if count > 1 then
                     local gate = CreateFrame("StatusBar", nil, button)
@@ -571,9 +624,16 @@ local function BuffSlots(shape, buff, AddSlot)
                     if inFill and not buff.timeless then BorderTime(button, shape) end
                     IconAndTime(button, shape, buff)
                 end
-                if buff.max then Stack(button, parent, shape, buff, key, count, buff.max) end
+                if buff.max and not apart then Stack(button, parent, shape, buff, key, count, max) end
                 Appear(button, shape, buff)
             end)
+            if apart then
+                AddSlot({ key = "piece", spells = variant.spells }, count, function(button)
+                    button:SetAlpha(opacity)
+                    GlidingStack(button, shape, buff, key, count, max)
+                    Appear(button, shape, buff)
+                end)
+            end
         end
     end
     local max = buff.max
@@ -702,6 +762,9 @@ local function DrawLive(build)
     Start(build.target)
 end
 
+-- The slots that are not a variant's own.
+local SHARED = { flash = true, piece = true }
+
 -- What a frame of the preview does with what an aura button is given: shows an example.
 local Example = {}
 
@@ -744,7 +807,7 @@ local function DrawExample(build)
     for index, placed in ipairs(M.layout) do
         local first = placed.buff.variants[1]
         BuffSlots(shapes[index], placed.buff, function(variant, count, draw)
-            if variant ~= first and variant.key ~= "flash" then return end
+            if variant ~= first and not SHARED[variant.key] then return end
             local button = CreateFrame("Frame", nil, build) --[[@as AddonAuraButton]]
             for name, method in pairs(Example) do
                 button[name] = method
@@ -768,6 +831,8 @@ local function Signature()
         profile.band,
         profile.swing,
         profile.flash,
+        profile.smooth,
+        profile.drain,
         profile.appearTime,
     }) do
         parts[#parts + 1] = tostring(value)

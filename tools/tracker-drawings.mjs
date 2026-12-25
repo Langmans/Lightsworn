@@ -127,7 +127,8 @@ function comingIn(drawn, starts, { name, seconds }, x, y) {
     const frames = keyframes(name);
     const track = (key, usual, attributes) => {
         if (frames.every((frame) => frame[key] === usual)) return "";
-        const points = starts.flatMap((start) => frames.map((frame) => [start + frame.at * seconds, frame[key], SMOOTH[frame.easing]]));
+        // Until it comes again it stays as it was.
+        const points = starts.flatMap((start) => [[start, usual, SMOOTH.none], ...frames.map((frame) => [start + frame.at * seconds, frame[key], SMOOTH[frame.easing]])]);
         if (points[0][0] > 0) points.unshift([0, usual, SMOOTH.none]);
         points.push([LOOP, usual]);
         return `<${attributes} dur="${LOOP}s" repeatCount="indefinite" calcMode="spline" keyTimes="${points.map(([s]) => share(s)).join(";")}" values="${points.map(([, value]) => value).join(";")}" keySplines="${points.slice(0, -1).map(([, , spline]) => spline).join(";")}"/>`;
@@ -135,6 +136,8 @@ function comingIn(drawn, starts, { name, seconds }, x, y) {
     const transform = (type) => `animateTransform attributeName="transform" type="${type}"`;
     return `<g>${track("opacity", 1, 'animate attributeName="opacity"')}${track("move", "0 0", transform("translate"))}<g transform="translate(${x} ${y})"><g>${track("scale", 1, transform("scale"))}<g transform="translate(${-x} ${-y})">${drawn}</g></g></g></g>`;
 }
+
+const GLIDE = 0.5; // seconds, about what the game takes to glide
 
 /** What a buff does over the loop: pieces from one second to another, each with its count and the time left. */
 function pieces(buff) {
@@ -146,11 +149,13 @@ function pieces(buff) {
     return list.filter((piece) => piece.to > piece.from);
 }
 
-// The light over the piece of a new stack, but for the first, which comes with the buff.
+// The light over the piece of a new or a lost stack, but for the first, which comes with the buff.
 function flash(shape, list, piece) {
     const points = [];
     list.forEach(({ from, count }, index) => {
-        if (piece > 1 && count >= piece && (index === 0 || list[index - 1].count < piece)) points.push([from, 0], [from, 0.9], [from + 0.5, 0]);
+        const had = list[index - 1]?.to === from && list[index - 1].count >= piece;
+        // Over a lost one too, while it runs empty.
+        if (piece > 1 && (count >= piece ? !had : had)) points.push([from, 0], [from, 0.9], [from + GLIDE, 0]);
     });
     if (!points.length) return "";
     if (points[0][0] > 0) points.unshift([0, 0]);
@@ -207,10 +212,14 @@ function scene(name, build, key, labels, appear = APPEAR) {
 
         // The time: a rectangle over the fill that sinks.
         const times = [], values = [];
-        for (const piece of list) {
-            times.push(share(piece.from), share(piece.to));
-            values.push(n(y + reach - 2 * reach * left(piece, piece.from)), n(y + reach - 2 * reach * left(piece, piece.to)));
-        }
+        const top = (piece, second) => n(y + reach - 2 * reach * left(piece, second));
+        list.forEach((piece, at) => {
+            // Renewed, it glides back to full.
+            const glides = list[at - 1]?.to === piece.from && top(list[at - 1], piece.from) !== top(piece, piece.from);
+            const from = glides ? piece.from + GLIDE : piece.from;
+            times.push(share(from), share(piece.to));
+            values.push(top(piece, from), top(piece, piece.to));
+        });
         if (times[0] > 0) times.unshift(0), values.unshift(values[0]);
         if (times.at(-1) < 1) times.push(1), values.push(values.at(-1));
         const still = current ? n(y + reach - 2 * reach * left(current, STILL)) : y + reach;
@@ -236,14 +245,25 @@ function scene(name, build, key, labels, appear = APPEAR) {
         }
         let on = fills;
         for (let piece = 1; piece <= (buff.max ?? 0); piece++) {
-            const lit = shown(list.filter(({ count }) => count >= piece).map(({ from, to }) => [from, to]));
-            let shape;
+            // Lost while the buff stays, it is there until it has run empty.
+            const goes = ({ count, to }, at) => count >= piece && list[at + 1]?.from === to && list[at + 1].count < piece;
+            const lit = shown(list.flatMap((part, at) => part.count >= piece ? [[part.from, part.to + (goes(part, at) ? GLIDE : 0)]] : []));
+            const level = [[0, 1]];
+            list.forEach((part, at) => {
+                const before = list[at - 1]?.to === part.from && list[at - 1].count >= piece, now = part.count >= piece;
+                if (before && !now) level.push([part.from, 1], [part.from + GLIDE, 0]);
+                if (!before && now) level.push(...(list[at - 1]?.to === part.from ? [[part.from, 0], [part.from + GLIDE, 1]] : [[part.from, 1]]));
+            });
+            level.push([LOOP, level.at(-1)[1]]);
+            let shape, span = [y - 31.2, y + 31.2];
             if (ring) {
                 const gap = rings.gap, size = 360 / buff.max, [r, width] = stroke(rings.rim);
                 const at = (degrees) => `${n(x + r * Math.sin((degrees * Math.PI) / 180))} ${n(y - r * Math.cos((degrees * Math.PI) / 180))}`;
                 shape = (color) => `<path d="M${at((piece - 1) * size + gap)}A${r} ${r} 0 0 1 ${at(piece * size - gap)}" fill="none" stroke-width="${n(width)}" stroke="${color}"`;
             } else {
                 const size = (2 * arcs.rim.span) / buff.max, from = -arcs.rim.span + (piece - 1) * size;
+                const heights = [from, from + size].flatMap((at) => [0, 1].map((edge) => y - radius * arcs.rim.at(at, edge)[1]));
+                span = [Math.min(...heights), Math.max(...heights)];
                 shape = (color) => `<path d="${outline(arcs.rim, x, radius, place.side, from + arcs.gap, from + size - arcs.gap)}" fill="${color}"`;
             }
             body.push(shape("#4a4d58") + "/>");
@@ -255,7 +275,8 @@ function scene(name, build, key, labels, appear = APPEAR) {
                 rim = `<g clip-path="url(#${id}-rim${piece})">${rim}</g>`;
             }
             const color = buff.colors ? ` filter="url(#${id}-${piece})"` : "";
-            on += `<g opacity="${lit.now}"${color}>${rim}${lit.animate}</g>` + flash(shape("#fff"), list, piece);
+            defs.push(`<clipPath id="${id}-level${piece}"><rect x="${x - 170}" width="340" y="${n(span[0])}" height="${n(span[1] - span[0])}"><animate attributeName="y" dur="${LOOP}s" repeatCount="indefinite" keyTimes="${level.map(([s]) => share(s)).join(";")}" values="${level.map(([, full]) => n(span[1] - full * (span[1] - span[0]))).join(";")}"/></rect></clipPath>`);
+            on += `<g clip-path="url(#${id}-level${piece})"><g opacity="${lit.now}"${color}>${rim}${lit.animate}</g></g>` + flash(shape("#fff"), list, piece);
         }
 
         const iconId = `${name}-icon-${buff.icon}`;

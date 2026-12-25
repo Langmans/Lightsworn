@@ -439,6 +439,46 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("glides to full when a buff is renewed, unless you want it at once", function()
+        local client = login({ traits = { UNSEALED } })
+        local function how()
+            return live(client).player.slots["seal:fury"].given.SetDurationBar.how
+        end
+        assert.are.same({ direction = 1, interpolation = 1 }, how())
+        set(client, { "smooth" }, false)
+        assert.are.same({ direction = 1 }, how())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("lets the piece of a lost stack run empty, unless you want it gone at once", function()
+        local client = login({ traits = { UNSEALED, VENGEANCE } })
+        local function gate(key)
+            local slot = live(client).player.slots[key]
+            return slot and slot.given.SetApplicationBar
+        end
+        local glides = { minApplications = 2, maxApplications = 3, interpolation = 1 }
+        assert.are.same(glides, gate("echo:fury:3").how, "there one stack early, still empty")
+        assert.is_nil(gate("echo:fury"), "the first piece goes with the buff")
+        -- The colour of a count must not come a stack early, so its piece has a slot of its own.
+        local at = { minApplications = 3, maxApplications = 3 }
+        assert.are.same(at, gate("vengeance:vengeance:3").how)
+        assert.are.same(glides, gate("vengeance:piece:3").how)
+        assert.is_truthy(live(client).player.slots["vengeance:piece:3"].spells[20050])
+        assert.is_nil(gate("vengeance:piece:1"))
+        for _, stacks in ipairs({ "over", "fill" }) do
+            set(client, { "stacks" }, stacks)
+            assert.are.same(glides, gate("echo:fury:3").how)
+            assert.are.same(glides, gate(stacks == "fill" and "vengeance:vengeance:3" or "vengeance:piece:3").how)
+        end
+        assert.is_nil(gate("vengeance:piece:3"), "with the stacks as the fill there is only the piece")
+        set(client, { "stacks" }, "rim")
+        set(client, { "drain" }, false)
+        assert.are.same(at, gate("echo:fury:3").how)
+        assert.are.same(at, gate("vengeance:vengeance:3").how)
+        assert.is_nil(gate("vengeance:piece:3"))
+        assert.are.same({}, client.errors)
+    end)
+
     it("has the buff's own texture, greys under a colour per count, or a solid colour", function()
         local client, module = login({ traits = { VENGEANCE, FAVOR } })
         local function painted(from)

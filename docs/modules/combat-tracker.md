@@ -59,6 +59,8 @@ Thirty seconds of a fight per build, in the bold crescents:
   [LibAnimate](https://www.curseforge.com/wow/addons/libanimate): fading and growing at first, or bouncing, sliding,
   a heartbeat, or at once. As long as you like, and one bar can have another one. See [how a buff comes in](#how-a-buff-comes-in).
 - **A light runs over the piece of a new stack,** of Vengeance, Reckoning, Redoubt, Holy Shield and the Echo.
+- **Nothing jumps.** Renew a buff and its bar glides back to full, as ElvUI's health bars do; lose a stack and its piece
+  runs empty. Each has a switch.
 - **A swing timer,** when you switch it on: a line along the border of your seal, empty when your weapon hits again.
 - **As see-through as you like,** all of it, or a single bar.
 - **One bar different:** give a single buff its own look, fill, texture, place for its stacks, animation, opacity or sounds.

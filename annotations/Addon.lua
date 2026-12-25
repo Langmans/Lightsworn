@@ -966,6 +966,8 @@
 ---@field appear string an animation of LibAnimate, or NO_ANIMATION
 ---@field appearTime number
 ---@field flash boolean a light over the piece of a new stack
+---@field smooth boolean a buff that is renewed glides back to full
+---@field drain boolean the piece of a lost stack runs empty
 ---@field time boolean the time in numbers
 ---@field empty boolean the stacks you do not have, in grey
 ---@field swing boolean the swing timer along the seal's border

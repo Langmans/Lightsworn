@@ -558,6 +558,8 @@ function M:GetOptions()
                 appear = Setting(AppearOption(1)),
                 appearTime = Slider(L.TRACKER_APPEAR_TIME, 2, 0.1, 1.5, 0.05),
                 flash = Setting({ type = "toggle", name = L.TRACKER_FLASH, desc = L.TRACKER_FLASH_DESC, order = 3 }),
+                smooth = Setting({ type = "toggle", name = L.TRACKER_SMOOTH, desc = L.TRACKER_SMOOTH_DESC, order = 4 }),
+                drain = Setting({ type = "toggle", name = L.TRACKER_DRAIN, desc = L.TRACKER_DRAIN_DESC, order = 5 }),
             }),
             placeBox = Box(L.TRACKER_PLACE_BOX, 6, {
                 scale = Slider(L.TRACKER_SCALE, 1, 0.5, 2, 0.05),
