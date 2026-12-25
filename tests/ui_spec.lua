@@ -544,6 +544,19 @@ describe("the bar", function()
         assert.are.equal("Cast what is needed most", _G["BINDING_NAME_CLICK LightswornBless:LeftButton"])
     end)
 
+    it("the key blesses nobody again while the only one who misses it is out of reach", function()
+        Addon:SetBlessing(ME, "WARRIOR", "kings")
+        client:buff("party2", 20217, 2000)
+        client.units.party3.far = true
+        client:advance(6)
+        assert.is_nil(LightswornBless.attributes.type)
+        assert.are.same({}, client.glowing)
+        assert.are.equal("party2", cell(bar, "WARRIOR", "kings").frame.attributes.unit2, "a click still can")
+        client.units.party3.far = nil
+        client:advance(6)
+        assert.are.equal("party3", LightswornBless.attributes.unit)
+    end)
+
     it("shows the same tooltip as the window, with what a click does on yours", function()
         Addon:SetBlessing(ME, "WARRIOR", "kings")
         client:advance(0.5)

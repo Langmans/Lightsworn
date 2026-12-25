@@ -402,6 +402,14 @@ local function Neediest(class, key)
     return best, bestSpell
 end
 
+---Whether a player misses your blessing now, or at a ready check has it for too short.
+---@param member AddonMember
+---@param key string
+---@return boolean
+local function IsDue(member, key)
+    return not Addon.Coverage.Has(Addon.buffs[member.name], key, GetTime() + Addon:BlessingLasting(member, key, 0))
+end
+
 ---What a mouse button casts; nil for nothing.
 ---@param frame Button
 ---@param suffix string "1", "2", or "" for any
@@ -668,7 +676,8 @@ local function LayOut(bar)
             if needing > 0 then bar.calm = false end
             -- Behind every class with somebody in sight.
             if member and Addon.OutOfSight(member.unit) then needing = needing / HIDDEN end
-            if member and needing > most then
+            -- Not for who has it already, when all who need it are out of reach.
+            if member and needing > most and IsDue(member, key) then
                 urgent, unit, most = square, member.unit, needing
             end
         end
