@@ -55,12 +55,10 @@
 ---@field Yes fun(value: GameValue): boolean
 ---@field WholeName fun(name: string?, second: string?): string?
 ---@field ReadAuras fun(unit: string, filter: string, keyBySpell: table<number, string>): table<string, number>?
----@field FindStranger fun(self: Addon)
+---@field FindStranger fun(self: Addon) from Modules\PassersBy, as are the next three
+---@field OffersStrangers fun(self: Addon): boolean?
 ---@field StrangerMacro fun(stranger: AddonStranger): string
 ---@field StrangerClicked fun(self: Addon, button: string, down: boolean)
----@field SocialAura fun(self: Addon, unit: string)
----@field ReadGifts fun(self: Addon)
----@field SetupSocial fun(self: Addon)
 ---@field WantsFury fun(self: Addon): boolean
 ---@field OwnStatus fun(self: Addon, key: string?, wanted: boolean): (string, number?)
 ---@field OwnDue fun(self: Addon, key: string?, wanted: boolean): boolean
@@ -215,6 +213,7 @@
 ---@field supplyModes table<string, string>
 ---@field FlawOf fun(aura: AuraData, unit: string): string? from Modules\GroupCheck, as are the gaps
 ---@field SuppliesOnBar fun(self: Addon): boolean?
+---@field ModuleChoice fun(module: AddonModule, modes: string[], prefix: string, option: table): table
 ---@field ModeTexts fun(modes: string[], prefix: string): table<string, string>
 ---@field SupplyText fun(aura: AuraData): string?
 ---@field BOSS_MOD_ORDER string[]
@@ -637,8 +636,6 @@
 ---@field barPlace AddonPlace
 ---@field greaterFrom number players a class needs for the greater blessing
 ---@field furyMode string an Addon.furyModes value
----@field social string an Addon.socialModes value
----@field crowd number more players near than this leave out everyone near; 0 never
 ---@field ownErrors boolean a message of its own in place of the game's when a blessing is out of range or sight
 ---@field minimap LibDBIcon.button.DB
 ---@field remindAura boolean
@@ -688,6 +685,12 @@
 ---@class AddonSaved
 ---@field profiles? table<string, table<string, GameValue>>
 ---@field namespaces? table<string, AddonSaved>
+
+---Blessings outside the group (Modules\PassersBy). `social`: an Addon.socialModes value; `crowd`: more
+---players near than this leave out everyone near, 0 never.
+---@class AddonPassersBy: AddonModule
+---@field db { profile: { social: string, crowd: number } }
+---@field answers table<string, function>
 
 ---The settings of Modules\GroupCheck.
 ---@class AddonGroupCheckProfile

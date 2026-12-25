@@ -1,4 +1,4 @@
--- A blessing for somebody outside the group (Core/Social.lua): who you target, and who just gave you
+-- A blessing for somebody outside the group (Modules/PassersBy): who you target, and who just gave you
 -- something.
 
 local KINGS, MIGHT, FORTITUDE = 20217, 19740, 1243
@@ -14,7 +14,7 @@ describe("a blessing for a passer-by", function()
         square = Addon.bar.own.social.frame
     end
     local function mode(value)
-        Addon.db.profile.social = value
+        Addon:GetModule("PassersBy").db.profile.social = value
         Addon:ApplySettings()
     end
     local function wyn(fields)
@@ -38,6 +38,22 @@ describe("a blessing for a passer-by", function()
         if spellID then client:fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", spellID) end
         client:advance(0.5)
     end
+
+    it("is offered to nobody with the module off", function()
+        start()
+        gift(wyn(), FORTITUDE)
+        assert.is_true(square.shown)
+        Addon:SetModuleOn("PassersBy", false)
+        client:advance(1)
+        assert.is_nil(Addon.stranger)
+        assert.is_false(square.shown)
+        client:target(wyn())
+        assert.is_false(square.shown)
+        Addon:SetModuleOn("PassersBy", true)
+        client:advance(1)
+        assert.are.equal("target", Addon.stranger.unit, "the gift is forgotten, the target is not")
+        assert.are.same({}, client.errors)
+    end)
 
     it("is offered to who you target, the best they don't have", function()
         start()
@@ -196,7 +212,7 @@ describe("a blessing for a passer-by", function()
     it("counts a crowd of players, until it has been quiet for half a minute, and still offers them", function()
         start()
         mode("nearby")
-        Addon.db.profile.crowd = 3
+        Addon:GetModule("PassersBy").db.profile.crowd = 3
         local function plates(count, npcs)
             for index = 1, 6 do
                 local member = index <= count + (npcs or 0)
@@ -222,7 +238,7 @@ describe("a blessing for a passer-by", function()
         assert.is_false(Addon.crowded)
         plates(6)
         assert.is_true(Addon.crowded)
-        Addon.db.profile.crowd = 0
+        Addon:GetModule("PassersBy").db.profile.crowd = 0
         plates(6)
         assert.is_false(Addon.crowded, "never with 0")
         client:target(wyn())
@@ -233,7 +249,7 @@ describe("a blessing for a passer-by", function()
         start()
         local bless = Addon.bar.bless
         mode("nearby")
-        Addon.db.profile.crowd = 1
+        Addon:GetModule("PassersBy").db.profile.crowd = 1
         client.units.nameplate1 = wyn({ name = "Yve", level = 60 })
         client.units.nameplate2 = wyn({ name = "Zed", level = 60 })
         client:fire("NAME_PLATE_UNIT_ADDED", "nameplate2"):advance(1)

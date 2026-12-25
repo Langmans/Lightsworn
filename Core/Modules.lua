@@ -21,6 +21,10 @@ local unanswered = {
     Symbols = Nothing,
     SymbolsLow = Nothing,
     GoToSymbols = Nothing,
+    -- Modules\PassersBy
+    FindStranger = Nothing,
+    StrangerClicked = Nothing,
+    OffersStrangers = Nothing,
     -- Modules\GroupCheck
     ---@return AddonGap[]
     Gaps = function()
@@ -130,6 +134,17 @@ function Addon.ModuleSetting(module, option)
         module:QueueUpdate()
     end
     return option
+end
+
+---The same as a dropdown of modes.
+---@param module AddonModule
+---@param modes string[]
+---@param prefix string of their texts: L.<prefix>_<MODE>
+---@param option table an AceConfig option without type and values
+---@return table
+function Addon.ModuleChoice(module, modes, prefix, option)
+    option.type, option.values, option.sorting = "select", Addon.ModeTexts(modes, prefix), modes
+    return Addon.ModuleSetting(module, option)
 end
 
 ---Moves the settings in a module's `moved` from the addon's own profiles, all of them, to the module's.

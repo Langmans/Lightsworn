@@ -51,7 +51,18 @@ local function OnStop()
     Addon:Print(L.TOUR_AGAIN:format(slash, slash))
 end
 
+---Casting a blessing is a step.
+---@param _ string the event
+---@param unit string
+---@param _cast string
+---@param spellID number
+function Addon:OnSpellCast(_, unit, _cast, spellID)
+    if unit ~= "player" or not self.Readable(spellID) or not self.blessingBySpell[spellID] then return end
+    self.tour:Did(steps.cast)
+end
+
 function Addon:SetupTutorial()
+    self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
     local blessing = self.blessingDefs.kings
     self.tour = LibStub("LibShowMe-1.0"):NewTour({
         title = self.NAME,

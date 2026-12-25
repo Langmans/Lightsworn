@@ -46,7 +46,8 @@ describe("the options", function()
 
     it("are pages in the game's settings", function()
         local client = NewClient():login()
-        local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Group check", "Symbols of Kings" }
+        local names =
+            { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Group check", "Passers-by", "Symbols of Kings" }
         names[#names + 1], names[#names + 2] = "Combat Tracker", "What to press next"
         names[#names + 1] = "Profiles"
         for index, name in ipairs(names) do
@@ -245,9 +246,9 @@ describe("the options", function()
 
     it("the crowd that leaves out everyone near, only for everyone near", function()
         NewClient():login()
-        local cast = options().args.bar.args.castBox.args
+        local cast = options().args.PassersBy.args
         assert.is_true(cast.crowd.disabled())
-        set({ "bar", "castBox", "social" }, "nearby")
+        set({ "PassersBy", "social" }, "nearby")
         assert.is_false(cast.crowd.disabled())
         assert.are.equal(20, cast.crowd.get({ "crowd" }))
     end)

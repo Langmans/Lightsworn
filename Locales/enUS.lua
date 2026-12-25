@@ -428,6 +428,9 @@ L.SYMBOLS_MODULE_DESC =
 L.GROUP_CHECK = "Group check"
 L.GROUP_CHECK_DESC =
     "What the group lacks apart from the blessings: buffs of other classes, flasks and food, boss mods, whole gear. Under the window's rows and, at a ready check, in a toast."
+L.PASSERS_BY = "Passers-by"
+L.PASSERS_BY_DESC =
+    "A blessing for who isn't in your group: who gave you something, your target, or everyone near. They get a square of their own on the bar."
 L.REMIND_SYMBOLS = "Say when I have few"
 L.REMIND_SYMBOLS_DESC = "A toast in a town or inn. On the bar the number turns red everywhere."
 L.SYMBOLS_LOW = "Few is fewer than"

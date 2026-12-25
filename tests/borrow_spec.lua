@@ -178,8 +178,8 @@ describe("a borrowed key", function()
 
     it("leaves everyone near to the bar in a crowd, but not your target", function()
         startSocial()
-        Addon.db.profile.social = "nearby"
-        Addon.db.profile.crowd = 2
+        Addon:GetModule("PassersBy").db.profile.social = "nearby"
+        Addon:GetModule("PassersBy").db.profile.crowd = 2
         client:buff("player", MIGHT, 300)
         client.units.nameplate1 = stranger("Wyn")
         client:fire("NAME_PLATE_UNIT_ADDED", "nameplate1"):advance(1)

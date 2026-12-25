@@ -539,7 +539,7 @@ local function WidthFor(bar, widest, width)
     local own = width
     if bar.own.fury.frame:IsShown() then own = own + step + text end
     if Addon:Symbols() then own = own + LABEL_WIDTH end
-    if Addon.db.profile.social ~= Addon.socialModes.never then own = own + step end
+    if Addon:OffersStrangers() then own = own + step end
     return 2 * PAD + math.max(own, width + widest * step + text)
 end
 

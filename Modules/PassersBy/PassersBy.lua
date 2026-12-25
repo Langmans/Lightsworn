@@ -6,8 +6,23 @@ local _, ns = ...
 
 ---@type Addon
 local Addon = ns
+local L = Addon.L
 local Yes = Addon.Yes
+
+-- Who outside the group is offered a blessing, each with those before it: nobody, who gave you
+-- something, your target and focus, everyone near.
+Addon.SOCIAL_MODE_ORDER = { "never", "gift", "target", "nearby" }
+Addon.socialModes = Addon.SelfKeyed(Addon.SOCIAL_MODE_ORDER)
+
 local socialModes = Addon.socialModes
+
+---@type AddonPassersBy
+local M = Addon:NewModule("PassersBy")
+M.title, M.description = L.PASSERS_BY, L.PASSERS_BY_DESC
+M.paladinOnly = true
+M.defaults = { profile = { social = socialModes.target, crowd = 20 } }
+M.moved = { "social", "crowd" }
+M.answers = {}
 
 local GIFT_TIME = 60 -- seconds in which to give something back
 local PASS_TIME = 300 -- seconds a right-click passes over somebody
@@ -175,7 +190,7 @@ end
 ---past a crowd does not switch it on and off.
 ---@return boolean
 local function Crowded()
-    local crowd = Addon.db.profile.crowd --[[@as number]]
+    local crowd = M.db.profile.crowd --[[@as number]]
     local players = 0
     for index = 1, NAMEPLATES do
         if Yes(UnitIsPlayer("nameplate" .. index)) then players = players + 1 end
@@ -199,21 +214,21 @@ end
 
 ---Looks for who to bless next outside the group, into Addon.stranger. With nobody else, that is who you
 ---look at but would get you flagged for PvP, for the bar to say so. Counts the crowd for the borrowed keys.
-function Addon:FindStranger()
-    self.stranger = nil
-    local mode = self.db.profile.social --[[@as string]]
-    if not self.me or mode == socialModes.never or IsInInstance() or IsMounted() then return end
+function M.answers.FindStranger()
+    Addon.stranger = nil
+    local mode = M.db.profile.social --[[@as string]]
+    if not Addon.me or mode == socialModes.never or IsInInstance() or IsMounted() then return end
     local giver = NextGiver()
     while giver and not FindGiver(giver) do
         giver = NextGiver()
     end
     if giver or mode == socialModes.gift then
-        self.stranger = giver
+        Addon.stranger = giver
         return
     end
     local near = mode == socialModes.nearby
     if near then Crowded() end
-    self.stranger = NextUnit() or near and NextNear() or NextUnit(true)
+    Addon.stranger = NextUnit() or near and NextNear() or NextUnit(true)
 end
 
 ---The macro for who is none of UNITS: the game takes no name of a player outside the group to cast
@@ -230,15 +245,15 @@ function Addon.StrangerMacro(stranger)
 end
 
 ---Reads your buffs for new or renewed ones from a stranger.
-function Addon:ReadGifts()
-    if not self.me then return end
+local function ReadGifts()
+    if not Addon.me then return end
     local now = wipe(spare)
     local index = 1
     while true do
         local ok, aura = pcall(C_UnitAuras.GetAuraDataByIndex, "player", index, "HELPFUL")
         if not ok then return end
         if aura == nil then break end
-        if not self.Readable(aura) or not self.Readable(aura.spellId) or not self.Readable(aura.expirationTime) then
+        if not Addon.Readable(aura) or not Addon.Readable(aura.spellId) or not Addon.Readable(aura.expirationTime) then
             return
         end
         local spell = aura.spellId --[[@as number]]
@@ -249,7 +264,7 @@ function Addon:ReadGifts()
             local source = aura.sourceUnit --[[@as string]]
             ---@type boolean
             local found
-            if self.Readable(source) then
+            if Addon.Readable(source) then
                 found = ReadStranger(source, giver)
             else
                 found = ReadCaster(aura, giver)
@@ -261,63 +276,104 @@ function Addon:ReadGifts()
     had, spare = now, had or {}
 end
 
----Somebody's buffs changed: yours may be a gift, your target's change what to offer.
----@param unit string
-function Addon:SocialAura(unit)
-    if unit == "player" then
-        self:ReadGifts()
-        self:QueueRefresh()
-    elseif unit == "target" or unit == "focus" then
-        self:QueueRefresh()
-    end
-end
-
 ---A mouse button went down or up on the square for strangers. The cast itself is the game's.
 ---@param button string
 ---@param down boolean
-function Addon:StrangerClicked(button, down)
-    local stranger = self.stranger
+function M.answers:StrangerClicked(button, down)
+    local stranger = Addon.stranger
     if not stranger then return end
     if button == "LeftButton" and down then
         clicked, clickedAt = stranger.name, GetTime()
     elseif button == "RightButton" and not down then
         passed[stranger.name] = GetTime() + PASS_TIME
-        self:UpdateBar()
+        Addon:UpdateBar()
     end
+end
+
+---Whether somebody outside the group may be offered a blessing at all.
+---@return boolean
+function M.answers.OffersStrangers()
+    return M.db.profile.social ~= socialModes.never
+end
+
+---Somebody's buffs changed: yours may be a gift, your target's change what to offer.
+---@param _ string the event
+---@param unit string
+function M:OnUnitAura(_, unit)
+    if unit == "player" then ReadGifts() end
+    if unit == "player" or unit == "target" or unit == "focus" then Addon:QueueRefresh() end
 end
 
 ---@param _ string the event
 ---@param unit string
 ---@param _cast string
 ---@param spellID number
-function Addon:OnSpellCast(_, unit, _cast, spellID)
-    if unit ~= "player" or not self.Readable(spellID) or not self.blessingBySpell[spellID] then return end
-    self.tour:Did(self.tourSteps.cast)
-    if not clicked or GetTime() - clickedAt > CAST_TIME then return end
+function M:OnSpellCast(_, unit, _cast, spellID)
+    if unit ~= "player" or not clicked or GetTime() - clickedAt > CAST_TIME then return end
+    if not Addon.Readable(spellID) or not Addon.blessingBySpell[spellID] then return end
     givers[clicked] = nil
     passed[clicked] = GetTime() + DONE_TIME
     clicked = nil
-    self:QueueRefresh()
+    Addon:QueueRefresh()
 end
 
 ---@param _ string the event
 ---@param unit string who has another target
-function Addon:OnUnitTarget(_, unit)
-    if unit == "target" or unit == "focus" then self:QueueRefresh() end
+function M:OnUnitTarget(_, unit)
+    if unit == "target" or unit == "focus" then Addon:QueueRefresh() end
 end
 
-function Addon:OnNameplate()
-    if self.db.profile.social == socialModes.nearby then self:Soon("UpdateBar", SCAN_DELAY) end
+function M:OnNameplate()
+    if self.db.profile.social == socialModes.nearby then Addon:Soon("UpdateBar", SCAN_DELAY) end
 end
 
-function Addon:SetupSocial()
-    if not self.me then return end
-    self:ReadGifts()
+function M:OnEnable()
+    self:StartAnswering()
+    ReadGifts()
     for _, event in ipairs({ "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED" }) do
-        if C_EventUtils.IsEventValid(event) then self:RegisterEvent(event, "QueueRefresh") end
+        if C_EventUtils.IsEventValid(event) then
+            self:RegisterEvent(event, function()
+                Addon:QueueRefresh()
+            end)
+        end
     end
+    self:RegisterEvent("UNIT_AURA", "OnUnitAura")
     self:RegisterEvent("UNIT_TARGET", "OnUnitTarget")
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
     self:RegisterEvent("NAME_PLATE_UNIT_ADDED", "OnNameplate")
     self:RegisterEvent("NAME_PLATE_UNIT_REMOVED", "OnNameplate")
+end
+
+function M:OnDisable()
+    self:StopAnswering()
+    Addon.stranger, Addon.crowded = nil, false
+    -- What you get in the meantime is nobody's gift.
+    had, quietSince, clicked = nil, nil, nil
+    wipe(givers)
+end
+
+function M:GetOptions()
+    return {
+        args = {
+            social = Addon.ModuleChoice(self, Addon.SOCIAL_MODE_ORDER, "SOCIAL_MODE", {
+                name = L.SOCIAL_MODE,
+                desc = L.SOCIAL_MODE_DESC,
+                order = 1,
+                width = "double",
+            }),
+            crowd = Addon.ModuleSetting(self, {
+                type = "range",
+                name = L.CROWD,
+                desc = L.CROWD_DESC,
+                order = 2,
+                min = 0,
+                max = 40,
+                step = 1,
+                ---@return boolean
+                disabled = function()
+                    return self.db.profile.social ~= socialModes.nearby
+                end,
+            }),
+        },
+    }
 end

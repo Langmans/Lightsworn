@@ -149,5 +149,4 @@ end
 function Addon:OnUnitAura(_, unit)
     local member = self.memberByUnit[unit]
     if member then self:BuffsChanged(member) end
-    self:SocialAura(unit)
 end

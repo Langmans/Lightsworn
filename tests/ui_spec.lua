@@ -932,7 +932,7 @@ describe("the bar", function()
             client:advance(0.5)
             return bar.frame.width
         end
-        profile.social = "never"
+        Addon:GetModule("PassersBy").db.profile.social = "never"
         local whole = width()
         profile.barMine = true
         local one = width()
@@ -940,7 +940,7 @@ describe("the bar", function()
         client.known[25780] = true
         client:fire("SPELLS_CHANGED")
         assert.are.equal(one, width(), "Righteous Fury and its time fit")
-        profile.social = "target"
+        Addon:GetModule("PassersBy").db.profile.social = "target"
         assert.are.equal(one + 20, width(), "room for somebody outside the group")
         Addon:SetOverride(ME, Addon.memberByName.Wyn, "might")
         assert.are.equal(one + 20, width(), "two squares have that room too")

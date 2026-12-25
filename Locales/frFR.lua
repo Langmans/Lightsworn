@@ -356,6 +356,9 @@ L.SYMBOLS_MODULE_DESC =
 L.GROUP_CHECK = "Contrôle du groupe"
 L.GROUP_CHECK_DESC =
     "Ce qui manque au groupe en dehors des bénédictions : améliorations d'autres classes, flacons et nourriture, addons de boss, équipement en bon état. Sous les lignes de la fenêtre et, lors d'un appel, dans une alerte."
+L.PASSERS_BY = "Passants"
+L.PASSERS_BY_DESC =
+    "Une bénédiction pour ceux qui ne sont pas dans votre groupe : qui vous a donné quelque chose, votre cible ou tous ceux à proximité. Ils ont leur propre case sur la barre."
 L.REMIND_SYMBOLS = "Prévenir quand j'en ai peu"
 L.REMIND_SYMBOLS_DESC = "Un message en ville ou à l'auberge. Sur la barre, le nombre devient rouge partout."
 L.SYMBOLS_LOW = "Peu, c'est moins de"

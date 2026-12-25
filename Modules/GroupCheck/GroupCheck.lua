@@ -7,6 +7,10 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
+-- When who has no flask or food shows: in a raid, always, or never.
+Addon.SUPPLY_MODE_ORDER = { "raid", "always", "never" }
+Addon.supplyModes = Addon.SelfKeyed(Addon.SUPPLY_MODE_ORDER)
+
 ---@type AddonGroupCheck
 local M = Addon:NewModule("GroupCheck")
 M.title, M.description = L.GROUP_CHECK, L.GROUP_CHECK_DESC
@@ -141,10 +145,7 @@ function M:GetOptions()
                     return not M.db.profile.repairs
                 end,
             }),
-            supplies = Setting({
-                type = "select",
-                values = Addon.ModeTexts(Addon.SUPPLY_MODE_ORDER, "SUPPLY_MODE"),
-                sorting = Addon.SUPPLY_MODE_ORDER,
+            supplies = Addon.ModuleChoice(self, Addon.SUPPLY_MODE_ORDER, "SUPPLY_MODE", {
                 name = L.SUPPLIES,
                 desc = L.SUPPLIES_DESC,
                 order = 5,

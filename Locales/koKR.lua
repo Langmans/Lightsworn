@@ -357,6 +357,9 @@ L.SYMBOLS_MODULE_DESC =
 L.GROUP_CHECK = "공격대 점검"
 L.GROUP_CHECK_DESC =
     "축복 외에 파티에 부족한 것: 다른 직업의 강화 효과, 영약과 음식, 우두머리 애드온, 장비 내구도. 창의 줄 아래에, 전투 준비 확인 때는 알림으로 보여줍니다."
+L.PASSERS_BY = "지나가는 플레이어"
+L.PASSERS_BY_DESC =
+    "파티 밖의 플레이어에게 주는 축복: 나에게 무언가를 준 사람, 내 대상, 또는 근처의 모두. 바에 전용 칸이 생깁니다."
 L.REMIND_SYMBOLS = "적게 남으면 알리기"
 L.REMIND_SYMBOLS_DESC = "도시나 여관에서 알림이 나옵니다. 바의 숫자는 어디서나 빨갛게 변합니다."
 L.SYMBOLS_LOW = "적다고 볼 개수 (미만)"

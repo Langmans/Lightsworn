@@ -358,6 +358,9 @@ L.SYMBOLS_MODULE_DESC =
 L.GROUP_CHECK = "Revisión del grupo"
 L.GROUP_CHECK_DESC =
     "Lo que le falta al grupo aparte de las bendiciones: beneficios de otras clases, frascos y comida, addons de jefes, equipo sin desgaste. Bajo las filas de la ventana y, en una comprobación de grupo, en un aviso."
+L.PASSERS_BY = "Transeúntes"
+L.PASSERS_BY_DESC =
+    "Una bendición para quien no está en tu grupo: quien te dio algo, tu objetivo o todos los que están cerca. Tienen su propia casilla en la barra."
 L.REMIND_SYMBOLS = "Avisar cuando tenga pocos"
 L.REMIND_SYMBOLS_DESC = "Un aviso en una ciudad o posada. En la barra el número se pone rojo en todas partes."
 L.SYMBOLS_LOW = "Pocos son menos de"

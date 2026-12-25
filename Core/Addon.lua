@@ -75,18 +75,9 @@ Addon.borrowModes = Addon.SelfKeyed(Addon.BORROW_MODE_ORDER)
 Addon.FURY_MODE_ORDER = { "tank", "always", "never" }
 Addon.furyModes = Addon.SelfKeyed(Addon.FURY_MODE_ORDER)
 
--- Who outside the group is offered a blessing, each with those before it: nobody, who gave you
--- something, your target and focus, everyone near.
-Addon.SOCIAL_MODE_ORDER = { "never", "gift", "target", "nearby" }
-Addon.socialModes = Addon.SelfKeyed(Addon.SOCIAL_MODE_ORDER)
-
 -- Whose assignments your chat says somebody else changed: yours, everybody's, or nobody's.
 Addon.TELL_MODE_ORDER = { "mine", "all", "never" }
 Addon.tellModes = Addon.SelfKeyed(Addon.TELL_MODE_ORDER)
-
--- When who has no flask or food shows: in a raid, always, or never.
-Addon.SUPPLY_MODE_ORDER = { "raid", "always", "never" }
-Addon.supplyModes = Addon.SelfKeyed(Addon.SUPPLY_MODE_ORDER)
 
 -- Public messages (AceEvent SendMessage). planChanged: an assignment, override or aura changed, by
 -- you or by a message from the group. coverageChanged: the coverage was computed again.
@@ -137,8 +128,6 @@ local DEFAULTS = {
         -- one, on Forever as long.
         greaterFrom = Addon.isEra and 1 or 2,
         furyMode = Addon.furyModes.tank,
-        social = Addon.socialModes.target,
-        crowd = 20,
         ownErrors = true,
         minimap = {},
         remindAura = true,
@@ -193,7 +182,6 @@ function Addon:OnEnable()
     self:SetupComm()
     self:SetupAsk()
     self:SetupSpecs()
-    self:SetupSocial()
     self:SetupSight()
     self:SetupRemind()
     self:SetupReadyCheck()

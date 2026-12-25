@@ -356,6 +356,9 @@ L.SYMBOLS_MODULE_DESC =
 L.GROUP_CHECK = "Gruppencheck"
 L.GROUP_CHECK_DESC =
     "Was der Gruppe außer den Segen fehlt: Buffs anderer Klassen, Fläschchen und Essen, Boss-Mods, heile Ausrüstung. Unter den Zeilen des Fensters und beim Bereitschaftscheck in einer Meldung."
+L.PASSERS_BY = "Passanten"
+L.PASSERS_BY_DESC =
+    "Ein Segen für Spieler außerhalb deiner Gruppe: wer dir etwas gegeben hat, dein Ziel oder alle in der Nähe. Sie bekommen ein eigenes Kästchen auf der Leiste."
 L.REMIND_SYMBOLS = "Sagen, wenn ich wenige habe"
 L.REMIND_SYMBOLS_DESC = "Eine Meldung in einer Stadt oder einem Gasthaus. Auf der Leiste wird die Zahl überall rot."
 L.SYMBOLS_LOW = "Wenige sind weniger als"
