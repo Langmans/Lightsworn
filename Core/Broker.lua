@@ -7,7 +7,7 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local ICON = "Interface\\Icons\\Spell_Holy_HolyGuidance"
+local ICON = C_AddOns.GetAddOnMetadata(Addon.NAME, "IconTexture") --[[@as string]]
 local MISSING, GOOD = "|cffff5040%s|r", "|cff40d050%s|r"
 
 ---@type LibDataBroker.DataDisplay
