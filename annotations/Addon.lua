@@ -698,7 +698,15 @@
 ---@field styles table<string, string> how an arc runs out: styles.round is "round"
 ---@field FILL_ORDER string[]
 ---@field SharedMedia fun(self: AddonCombatTracker): AddonLibSharedMedia?
----@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: "look"|"fill"|"media"|"stacks"): string
+---@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): string
+---@field NO_SOUND string
+---@field SOUND_ORDER string[] the settings of the sounds
+---@field CanSound fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): boolean
+---@field SOUNDS table<string, string> file in Sounds -> name
+---@field PlaySound fun(self: AddonCombatTracker, name: string)
+---@field OnSpellCast fun(self: AddonCombatTracker, event: string, unit: string, cast: string, spell: number)
+---@field UpdateSounds fun(self: AddonCombatTracker)
+---@field ClearSounds fun(self: AddonCombatTracker)
 ---@field ownBuff? string the buff whose own settings the options show
 ---@field fills table<string, string> what an arc is filled with: fills.solid is "solid"
 ---@field LOOK_ORDER string[]
@@ -756,6 +764,12 @@
 ---@field y number
 ---@field band number how dark the background is
 ---@field colors table<string, number[]> red, green and blue by colour key
+---@field sealSoon string a file of SOUNDS or a name in LibSharedMedia, for a seal that is about to run out
+---@field soonSeconds number how long before that sounds
+---@field sealGone string the same for a seal that ran out
+---@field soundGain string the same for when a buff comes
+---@field soundStack string the same for another stack
+---@field soundLost string the same for when it goes
 ---@field own table<string, table<string, string>> buff -> setting -> its own value
 
 ---@class AddonAuraBarsBefore

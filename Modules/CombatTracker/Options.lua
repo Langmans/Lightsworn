@@ -172,6 +172,63 @@ local function OwnChoice(order, prefix, option, hidden)
     return Own(option, hidden)
 end
 
+local SHARED_SILENCE = "None" -- LibSharedMedia's own "no sound"; the dropdowns have one already
+
+---A dropdown with the addon's own sounds and those of LibSharedMedia; picking one plays it.
+---@param setting string
+---@param order number
+---@param own boolean? for one bar: also "as the others"
+---@return table
+local function SoundOption(setting, order, own)
+    local option = { type = "select", name = L["TRACKER_" .. setting:upper()], order = order }
+    ---@return string[]
+    option.sorting = function()
+        ---@type string[]
+        local names = {}
+        local library = M:SharedMedia()
+        for name in pairs(library and library:HashTable("sound") or {}) do
+            if name ~= SHARED_SILENCE then names[#names + 1] = name end
+        end
+        for name in pairs(M.SOUNDS) do
+            names[#names + 1] = name
+        end
+        table.sort(names)
+        table.insert(names, 1, M.NO_SOUND)
+        if own then table.insert(names, 1, AS_ALL) end
+        return names
+    end
+    ---@return table<string, string>
+    option.values = function()
+        ---@type table<string, string>
+        local values = {}
+        local names = option.sorting() --[[@as string[] ]]
+        for _, name in ipairs(names) do
+            local title = M.SOUNDS[name]
+            values[name] = title and Addon.NAME .. ": " .. title or name
+        end
+        values[M.NO_SOUND] = L.TRACKER_NO_SOUND
+        if own then values[AS_ALL] = L.TRACKER_OWN_NONE end
+        return values
+    end
+    if own then
+        ---@param buff AddonTrackerBuff
+        ---@return boolean
+        Own(option, function(buff)
+            return not M:CanSound(buff, setting)
+        end)
+    else
+        Setting(option)
+    end
+    local Save = option.set --[[@as fun(info: table, name: string)]]
+    ---@param info table AceConfig's info
+    ---@param name string
+    option.set = function(info, name)
+        Save(info, name)
+        M:PlaySound(name)
+    end
+    return option
+end
+
 ---The settings one bar has of its own: first which bar, then what is different there.
 ---@return table
 local function OwnOptions()
@@ -182,7 +239,7 @@ local function OwnOptions()
     for index, buff in ipairs(M.buffs) do
         names[buff.key], order[index] = Label(buff.key), buff.key
     end
-    return {
+    local args = {
         desc = { type = "description", name = L.TRACKER_OWN_DESC, order = 0 },
         buff = {
             type = "select",
@@ -225,6 +282,10 @@ local function OwnOptions()
             end
         ),
     }
+    for index, setting in ipairs(M.SOUND_ORDER) do
+        args[setting] = SoundOption(setting, 5 + index, true)
+    end
+    return args
 end
 
 ---Whether a buff that shows has this value of a setting.
@@ -330,6 +391,13 @@ function M:GetOptions()
     for order, key in ipairs(self.COLOR_ORDER) do
         colors[key] = ColorOption(key, order)
     end
+    local sounds = { desc = { type = "description", name = L.TRACKER_SOUNDS_DESC, order = 0 } }
+    sounds.sealSoon, sounds.sealGone = SoundOption("sealSoon", 1), SoundOption("sealGone", 3)
+    sounds.soonSeconds = Slider(L.TRACKER_SOONSECONDS, 2, 1, 15, 1)
+    sounds.all = { type = "header", name = L.TRACKER_SOUNDS_ALL, order = 4 }
+    for order, setting in ipairs(self.SOUND_ORDER) do
+        sounds[setting] = SoundOption(setting, 4 + order)
+    end
     return {
         args = {
             preview = {
@@ -399,6 +467,13 @@ function M:GetOptions()
             x = Slider(L.TRACKER_X, 8, -600, 600, 1),
             y = Slider(L.TRACKER_Y, 9, -400, 400, 1),
             placesBox = { type = "group", inline = true, name = L.TRACKER_PLACES, order = 10, args = places },
+            soundsBox = {
+                type = "group",
+                inline = true,
+                name = L.TRACKER_SOUNDS,
+                order = 9.5,
+                args = sounds,
+            },
             ownBox = { type = "group", inline = true, name = L.TRACKER_OWN, order = 10.5, args = OwnOptions() },
             colorsBox = { type = "group", inline = true, name = L.TRACKER_COLORS, order = 11, args = colors },
         },

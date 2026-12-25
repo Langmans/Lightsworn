@@ -36,6 +36,8 @@ M.looks = Addon.SelfKeyed(M.LOOK_ORDER)
 M.STACK_ORDER = { "rim", "over", "fill" }
 M.stacks = Addon.SelfKeyed(M.STACK_ORDER)
 
+M.NO_SOUND = "none"
+
 -- The dark background: fading away inwards, or even.
 M.BACK_ORDER = { "faded", "even" }
 M.backs = Addon.SelfKeyed(M.BACK_ORDER)
@@ -63,7 +65,13 @@ M.defaults = {
         x = 0,
         y = 0,
         band = 0.6,
-        own = { ["*"] = {} }, -- buff -> its own look, fill, media and stacks, in place of those for all
+        sealSoon = "fading-light", -- a file of SOUNDS or a name in LibSharedMedia, as those below
+        soonSeconds = 5, -- how long before the seal runs out that one sounds
+        sealGone = "low-bell",
+        soundGain = M.NO_SOUND,
+        soundStack = M.NO_SOUND,
+        soundLost = M.NO_SOUND,
+        own = { ["*"] = {} }, -- buff -> its own look, fill, media, stacks and sounds, in place of those for all
         colors = {}, -- by colour key, filled by Buffs.lua
     },
     char = { places = {} }, -- buff -> place, filled by Buffs.lua
@@ -85,7 +93,7 @@ end
 
 ---A setting for one buff: its own, or the one for all.
 ---@param buff AddonTrackerBuff
----@param setting "look"|"fill"|"media"|"stacks"
+---@param setting string look, fill, media, stacks or one of SOUND_ORDER
 ---@return string
 function M:Of(buff, setting)
     local profile = self.db.profile
@@ -109,6 +117,7 @@ function M:UpdateTracker()
     self:ReadLayout()
     self:Draw()
     self:UpdateAuraBars()
+    self:UpdateSounds()
     self:UpdateShown()
 end
 
@@ -139,12 +148,14 @@ function M:OnEnable()
     self:RegisterEvent("PLAYER_TARGET_CHANGED")
     self:RegisterEvent("PLAYER_REGEN_DISABLED")
     self:RegisterEvent("PLAYER_REGEN_ENABLED")
+    self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
     self:QueueUpdate()
 end
 
 function M:OnDisable()
     self.previewing = false
     self:Clear()
+    self:ClearSounds()
     self:RestoreAuraBars()
     self.frame:Hide()
 end

@@ -250,7 +250,10 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
 - **Stacks your way:** pieces along the border while the fill is the time, pieces on top of the fill, or the other way
   round: the fill is the stacks and the border the time. In the texture of the buff: an Echo has that of its seal. The
   stacks you do not have yet can be shown in grey.
-- **One bar different:** give a single buff its own look, fill, texture or place for its stacks.
+- **Sounds.** In a fight you hear when your seal is about to run out, as many seconds before as you set, and when it
+  has. For the other buffs there can be one when it comes, stacks or goes; those are off at first. Five sounds come
+  with the addon, and it takes any your addons share through SharedMedia.
+- **One bar different:** give a single buff its own look, fill, texture, place for its stacks or sounds.
 - **Vengeance and Reckoning change colour with every stack,** and so does each piece of their rim, in colours you can set.
 - **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.
 - **With ElvUI's look on** the time has ElvUI's font, the icons its border and crop, and the bands its backdrop colour.

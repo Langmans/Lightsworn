@@ -917,3 +917,195 @@ describe("ElvUI's aura bars", function()
         assert.is_true(options().auraBars.hidden())
     end)
 end)
+
+describe("the tracker's sounds", function()
+    local FILES = { Bell = "Bell.ogg", Gong = "Gong.ogg" }
+    local ADDED, STACKED, REMOVED = 0, 1, 2
+
+    local function share(files)
+        files = files or FILES
+        local library = LibStub:NewLibrary("LibSharedMedia-3.0", 1)
+        function library:Fetch(kind, name)
+            assert(kind == "sound")
+            return files[name]
+        end
+        function library:HashTable(kind)
+            assert(kind == "sound")
+            return files
+        end
+    end
+
+    ---What is set to sound: "file trigger" -> the spells.
+    local function sounding(client)
+        local found = {}
+        for _, sound in pairs(client.auraSounds) do
+            assert.are.equal("player", sound.unit)
+            local key = sound.file .. " " .. sound.trigger
+            found[key] = found[key] or {}
+            found[key][sound.spell] = true
+        end
+        return found
+    end
+
+    it("are off at first but for the seal, with sounds of the addon's own without SharedMedia", function()
+        local client = login({ traits = { VENGEANCE } })
+        assert.are.same({}, client.auraSounds)
+        local box = options().soundsBox.args
+        local names = box.sealGone.values()
+        assert.are.equal("Lightsworn: Low bell", names["low-bell"])
+        assert.are.equal("low-bell", box.sealGone.get({ "soundsBox", "sealGone" }))
+        assert.are.same(
+            { "none", "fading-light", "holy-chime", "low-bell", "shimmer", "soft-tick" },
+            box.sealSoon.sorting()
+        )
+        for _, name in ipairs(box.sealSoon.sorting()) do
+            if name ~= "none" then assert(io.open("Sounds/" .. name .. ".ogg", "rb"), name):close() end
+        end
+        set(client, { "soundsBox", "soundGain" }, "shimmer")
+        assert.are.same({ "Interface\\AddOns\\Lightsworn\\Sounds\\shimmer.ogg Master" }, client.played)
+        assert.is_truthy(next(client.auraSounds))
+    end)
+
+    describe("for the seal", function()
+        local SOON = "Interface\\AddOns\\Lightsworn\\Sounds\\fading-light.ogg Master"
+        local GONE = "Interface\\AddOns\\Lightsworn\\Sounds\\low-bell.ogg Master"
+        local function cast(client, spell, unit)
+            client:fire("UNIT_SPELLCAST_SUCCEEDED", unit or "player", "cast", spell)
+        end
+
+        it("warn before it runs out and when it has, in a fight", function()
+            local client = login()
+            client:combat(true)
+            cast(client, 20375)
+            client:advance(24.5)
+            assert.are.same({}, client.played)
+            client:advance(1)
+            assert.are.same({ SOON }, client.played)
+            client:advance(5)
+            assert.are.same({ SOON, GONE }, client.played)
+        end)
+
+        it("start again with every seal cast, of the player's own", function()
+            local client = login()
+            client:combat(true)
+            cast(client, 20375)
+            client:advance(20)
+            cast(client, 21082)
+            client:advance(20)
+            assert.are.same({}, client.played)
+            cast(client, 20375, "party1")
+            cast(client, JUDGEMENT)
+            cast(client, SECRET)
+            client:advance(6)
+            assert.are.same({ SOON }, client.played)
+        end)
+
+        it("are silent out of a fight, for a seal that does not show, and with the module off", function()
+            local client, module = login()
+            cast(client, 20375)
+            client:advance(31)
+            assert.are.same({}, client.played)
+            set(client, { "placesBox", "seal" }, "never")
+            client:combat(true)
+            cast(client, 20375)
+            client:advance(31)
+            assert.are.same({}, client.played)
+            client:combat(false)
+            set(client, { "placesBox", "seal" }, "auto")
+            client:combat(true)
+            cast(client, 20375)
+            module:Disable()
+            client:advance(31)
+            assert.are.same({}, client.played)
+        end)
+
+        it("come as many seconds before as you set, or not at all", function()
+            local client = login()
+            set(client, { "soundsBox", "soonSeconds" }, 10)
+            client:combat(true)
+            cast(client, 20375)
+            client:advance(20.5)
+            assert.are.same({ SOON }, client.played)
+            client:combat(false)
+            set(client, { "soundsBox", "sealSoon" }, "none")
+            set(client, { "soundsBox", "sealGone" }, "none")
+            client:combat(true)
+            cast(client, 20375)
+            client:advance(31)
+            assert.are.same({ SOON }, client.played)
+        end)
+    end)
+
+    it("are for all buffs that show, and let you hear what you pick", function()
+        local client = login({ traits = { VENGEANCE, JUDGEMENT } })
+        share()
+        set(client, { "soundsBox", "soundGain" }, "Bell")
+        assert.are.same({ "Bell.ogg Master" }, client.played)
+        local found = sounding(client)["Bell.ogg " .. ADDED]
+        assert.is_true(found[20050] and found[20375])
+        assert.is_nil(found[20184], "a judgement may be another paladin's")
+        assert.is_nil(found[20925], "Holy Shield is not in this layout")
+        set(client, { "soundsBox", "soundStack" }, "Gong")
+        assert.are.same({ [20050] = true }, sounding(client)["Gong.ogg " .. STACKED])
+        set(client, { "soundsBox", "soundGain" }, "none")
+        set(client, { "soundsBox", "soundStack" }, "none")
+        assert.are.same({}, client.auraSounds)
+        assert.are.equal(2, #client.played)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("can be one that is shared as a file ID, and leave out the library's own silence", function()
+        local client = login({ traits = { VENGEANCE } })
+        share({ None = 1, Horn = 567482 })
+        assert.is_nil(options().soundsBox.args.soundGain.values().None)
+        set(client, { "soundsBox", "soundGain" }, "Horn")
+        local _, sound = next(client.auraSounds)
+        assert.are.equal(567482, sound.id)
+        assert.is_nil(sound.file)
+        assert.are.same({ "567482 Master" }, client.played)
+    end)
+
+    it("can be another one for a bar, or none", function()
+        local client = login({ traits = { VENGEANCE, HOLY_SHIELD } })
+        share()
+        set(client, { "soundsBox", "soundLost" }, "Bell")
+        set(client, { "ownBox", "buff" }, "vengeance")
+        local own = options().ownBox.args.soundLost
+        assert.are.equal("", own.get({ "ownBox", "soundLost" }))
+        assert.are.same({ "", "none", "Bell", "Gong", "fading-light" }, { unpack(own.sorting(), 1, 5) })
+        assert.are.equal("Bell", own.values().Bell)
+        set(client, { "ownBox", "soundLost" }, "Gong")
+        assert.are.same({ [20050] = true }, sounding(client)["Gong.ogg " .. REMOVED])
+        assert.is_true(sounding(client)["Bell.ogg " .. REMOVED][20925])
+        assert.is_nil(sounding(client)["Bell.ogg " .. REMOVED][20375], "the seal has a clock of its own")
+        set(client, { "ownBox", "soundLost" }, "none")
+        assert.is_nil(sounding(client)["Gong.ogg " .. REMOVED])
+        set(client, { "ownBox", "soundLost" }, "")
+        assert.is_true(sounding(client)["Bell.ogg " .. REMOVED][20050])
+        set(client, { "ownBox", "buff" }, "seal")
+        assert.is_true(options().ownBox.args.soundStack.hidden())
+        assert.is_true(options().ownBox.args.soundLost.hidden())
+        assert.is_false(options().ownBox.args.soundGain.hidden())
+        set(client, { "ownBox", "buff" }, "judgement")
+        assert.is_true(options().ownBox.args.soundGain.hidden())
+    end)
+
+    it("are set once, again when the game refused, and gone with the module", function()
+        local client, module = login({ traits = { VENGEANCE } })
+        share()
+        client.noAuraSounds = true
+        set(client, { "soundsBox", "soundGain" }, "Bell")
+        assert.are.same({}, client.auraSounds)
+        client.noAuraSounds = nil
+        module:UpdateTracker()
+        local first = next(client.auraSounds)
+        assert.is_number(first)
+        module:UpdateTracker()
+        assert.is_truthy(client.auraSounds[first], "not made anew")
+        module:Disable()
+        assert.are.same({}, client.auraSounds)
+        module:Enable()
+        client:advance(1)
+        assert.is_number(next(client.auraSounds))
+    end)
+end)

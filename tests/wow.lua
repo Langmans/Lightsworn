@@ -419,7 +419,30 @@ function NewClient(opts)
         if not info then return nil end
         return info.class, info.class, "Race", "Race", 2, info.name, info.surname, info.level
     end
+    -- The sounds the game plays by itself when an aura comes, stacks or goes, by their ID.
+    client.auraSounds, client.played = {}, {}
+    local lastSound = 0
+    function PlaySoundFile(path, channel)
+        table.insert(client.played, path .. " " .. channel)
+    end
     C_UnitAuras = {
+        AddAuraSound = function(trigger, sound)
+            assert(not client.inCombat, "sounds are set out of combat")
+            if client.noAuraSounds then return nil end
+            lastSound = lastSound + 1
+            client.auraSounds[lastSound] = {
+                trigger = trigger,
+                spell = sound.spellID,
+                file = sound.soundFileName,
+                id = sound.soundFileID,
+                unit = sound.unitToken,
+            }
+            return lastSound
+        end,
+        RemoveAuraSound = function(id)
+            assert(client.auraSounds[id], "no such sound")
+            client.auraSounds[id] = nil
+        end,
         GetAuraCasterGUID = not opts.era and function(token, id)
             local casters = unitOf(token).casters
             return casters and casters[id]
@@ -612,6 +635,7 @@ function NewClient(opts)
         SendAddonMessageResult = { Success = 0, AddonMessageThrottle = 3, ChannelThrottle = 8 },
         RegisterAddonMessagePrefixResult = { Success = 0 },
         StatusBarRenderMode = { Linear = 0, Radial = 1 },
+        UnitAuraSoundTrigger = { Added = 0, ApplicationsIncreased = 1, Removed = 2 },
         StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 },
     }
     function GetFramerate()
