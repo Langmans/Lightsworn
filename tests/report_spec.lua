@@ -39,10 +39,12 @@ describe("the assignments to the chat", function()
 
     it("go to the party, a line per paladin who gives something", function()
         start()
-        assert.are.same(
-            { "Party: everyone", "Party: only those without an addon", "Only you see it: who misses what" },
-            menu()
-        )
+        assert.are.same({
+            "Party: everyone",
+            "Party: only those without an addon",
+            "Whisper the paladins what is missing",
+            "Only you see it: who misses what",
+        }, menu())
         client:pick("Party: everyone")
         assert.are.same({}, client.said)
         assert.is_true(client:printedContains("nothing to report"))
@@ -77,12 +79,13 @@ describe("the assignments to the chat", function()
             "Raid: only those without an addon",
             "Raid Warning: everyone",
             "Raid Warning: only those without an addon",
+            "Whisper the paladins what is missing",
             "Only you see it: who misses what",
         }, menu())
         client:pick("Raid Warning: everyone")
         assert.are.equal("RAID_WARNING", client.said[1][2])
         client.units.player.leader = false
-        assert.are.equal(3, #menu())
+        assert.are.equal(4, #menu())
         client.instanceGroup = true
         assert.are.equal("Instance: everyone", menu()[1])
     end)
@@ -119,6 +122,35 @@ describe("the assignments to the chat", function()
         client:slash("missing")
         assert.is_false(client:printedContains("Nobody misses a blessing"))
         assert.is_true(client:printedContains("can't be read now: Wyn"))
+    end)
+end)
+
+describe("what is missing, whispered without the bar", function()
+    it("goes out for a leader of another class too, from the menu and by command", function()
+        local client = NewClient({ class = "WARRIOR" }):login():slash("")
+        local Addon = client.Addon
+        Addon.OfferStop = function() end
+        client:group({ { name = "Bo", surname = "Lee", class = "PALADIN" }, { name = "Wyn", class = "WARRIOR" } })
+        client:advance(16)
+        client.said = {}
+        client:slash("whisper")
+        assert.are.same({}, client.said)
+        assert.is_true(client:printedContains("Nobody to whisper now"))
+        Addon:SetBlessing(BO, "WARRIOR", "might")
+        client:advance(0.5)
+        client:run(Addon.window.buttons.chat, "OnClick")
+        client:pick("Whisper the paladins what is missing")
+        client:advance(1)
+        assert.are.equal(1, #client.said)
+        assert.are.equal(BO, client.said[1][3])
+        assert.is_truthy(client.said[1][1]:find("Still missing: Might to Warrior", 1, true))
+        client.printed = {}
+        client:slash("whisper")
+        assert.are.equal(1, #client.said, "only just now")
+        assert.is_true(client:printedContains("Nobody to whisper now"))
+        client:advance(61):slash("whisper")
+        assert.are.equal(2, #client.said)
+        assert.are.same({}, client.errors)
     end)
 end)
 

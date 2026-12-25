@@ -45,6 +45,13 @@ local commands = {
         end,
     },
     {
+        word = "whisper",
+        help = L.HELP_WHISPER,
+        run = function()
+            Addon:WhisperMissing()
+        end,
+    },
+    {
         word = "load",
         usage = L.HELP_NAME,
         help = L.HELP_LOAD,

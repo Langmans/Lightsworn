@@ -165,6 +165,8 @@ describe("the guide's pages", function()
         assert.is_number(place(client, "window", "Copy as text"))
         assert.is_number(place(client, "classes", "Never for a class"))
         assert.is_number(place(client, "bar", "datatexts"))
+        assert.is_number(place(client, "group", "Whisper what is missing"))
+        assert.is_number(place(client, "group", "!stop"))
         assert.is_nil(place(client, "window", "On Classic Era"))
     end)
 

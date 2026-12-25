@@ -168,6 +168,7 @@
 ---@field PrintMissing fun(self: Addon)
 ---@field OthersMissing fun(self: Addon): string, boolean
 ---@field RemindOthers fun(self: Addon)
+---@field WhisperMissing fun(self: Addon)
 ---@field ShowLetterTooltip fun(self: Addon, owner: Frame)
 ---@field News fun(self: Addon, name: string): string[]?
 ---@field HasNews fun(self: Addon): boolean

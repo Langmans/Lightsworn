@@ -153,6 +153,8 @@ local function GroupLines()
         Line(L.GUIDE_OTHER_NONE:format(L.WHISPER), ICONS.chat),
         Line(L.GUIDE_OTHER_ASK, ICONS.chat),
         Line(L.GUIDE_OTHER_CHAT:format(L.TO_CHAT), ICONS.chat),
+        Line(L.GUIDE_LETTER:format(L.LETTER, L.TO_CHAT), ICONS.letter),
+        Line(L.GUIDE_STOP, ICONS.letter),
     }
 end
 

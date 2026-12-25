@@ -247,6 +247,17 @@ function Addon:RemindOthers()
     self:UpdateBar()
 end
 
+---The same without the bar, for who leads and is no paladin too. Says so when there is nobody to whisper:
+---nothing is missing, or they heard it just now.
+function Addon:WhisperMissing()
+    local _, ready = self:OthersMissing()
+    if ready then
+        self:RemindOthers()
+    else
+        self:Print(L.MISSING_NOBODY)
+    end
+end
+
 ---The tooltip of the bar's letter: what a click whispers to whom.
 ---@param owner Frame
 function Addon:ShowLetterTooltip(owner)

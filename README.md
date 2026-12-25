@@ -58,7 +58,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **To chat:** tells the party or raid who gives what, a line per paladin, of everyone or only of those
   without an addon. A raid's leader and assistants can make it a raid warning.
 - **Who misses what:** `/lightsworn missing`, or the last entry under To chat, says it in your own chat only: a line per
-  paladin with the players they still have to bless.
+  paladin with the players they still have to bless. `/lightsworn whisper`, or the entry above it, whispers each
+  paladin their own part of it, also when you are no paladin yourself.
 - **The bar:** the same matrix as small squares that cast. Yours have a gold border: left-click
   blesses the class (the greater blessing when you know it and have a Symbol of Kings), right-click
   the one player who needs it most, at the highest rank their level allows. The most urgent one glows.
@@ -342,6 +343,7 @@ PallyBuffs, HolyOrders and Dalorrian's Blessings & Buffs.
 | `clear` | takes away every assignment |
 | `undo` | takes back the last `auto`, `clear` or `load`, or does it again |
 | `missing` | says who misses which blessing, only to you |
+| `whisper` | whispers the other paladins what they still have to give |
 | `load <name>` | puts a setup back |
 | `save <name>` | saves who gives what as a setup |
 | `bar always\|group\|never` | when the bar shows |
