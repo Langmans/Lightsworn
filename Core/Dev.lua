@@ -11,6 +11,7 @@ local Addon = ns
 
 local SHOT_DELAY = 0.3 -- seconds for the game to draw what changed before the screenshot
 local SHOT_GAP = 2 -- seconds at least between two screenshots
+local FIGHT = 10 -- seconds into a fight for a screenshot of it
 local lastShot = -SHOT_GAP
 -- The kinds noticed in the moment being looked at, for one screenshot together.
 ---@type string[]
@@ -50,7 +51,7 @@ local function Flush()
     end
     local shots = Dev().shots
     for _, kind in ipairs(pending) do
-        shots[kind] = true
+        shots[kind] = date("%Y-%m-%d %H:%M:%S")
         print("|cff888888[" .. Addon.NAME .. " dev] " .. kind .. "|r")
         Addon.Log("dev", kind)
     end
@@ -142,6 +143,20 @@ if tracker then
             Notice("tracker: in combat, " .. self.db.profile.style)
         end
         Flush()
+    end)
+end
+
+-- The game draws the tracker and hides what is on you, so moments in a fight stand for the stacks.
+if tracker then
+    local fight = {}
+    LibStub("AceEvent-3.0"):Embed(fight)
+    fight:RegisterEvent("PLAYER_REGEN_DISABLED", function()
+        C_Timer.After(FIGHT, function()
+            if not InCombatLockdown() or not tracker.frame or tracker.frame:GetAlpha() == 0 then return end
+            Notice("tracker: well into a fight, " .. tracker.db.profile.look)
+            if tracker.db.profile.swing then Notice("tracker: the swing timer") end
+            Flush()
+        end)
     end)
 end
 

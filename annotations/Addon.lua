@@ -697,7 +697,7 @@
 
 ---@class AddonDevData
 ---@field on boolean
----@field shots table<string, boolean>
+---@field shots table<string, string> when each kind was shot, which finds its screenshot
 
 ---A part of the addon with a switch of its own (Core\Modules.lua).
 ---@class AddonModule: AceModule, AceEvent-3.0

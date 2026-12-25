@@ -202,6 +202,7 @@ function NewClient(opts)
         if client.gear[slot] then return unpack(client.gear[slot]) end
     end
     client.screenshots = 0
+    date = os.date
     function Screenshot()
         client.screenshots = client.screenshots + 1
     end

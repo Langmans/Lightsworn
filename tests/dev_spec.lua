@@ -71,6 +71,7 @@ describe("development screenshots", function()
                 client:respec("TANK"):buff("player", 25780, 1500)
             end,
             function()
+                Addon:GetModule("CombatTracker").db.profile.swing = true
                 client:combat(true)
             end,
             function()
@@ -122,9 +123,11 @@ describe("development screenshots", function()
             "options window",
             "tracker: in combat, straight",
             "tracker: the preview, straight",
+            "tracker: well into a fight, calm",
+            "tracker: the swing timer",
             "what to press next: the preview",
         }) do
-            assert.is_true(shots[kind], kind)
+            assert.is_string(shots[kind], kind)
         end
         client:slash("options")
     end)
