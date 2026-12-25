@@ -104,7 +104,8 @@ describe("the Symbols of Kings", function()
 
     it("turn red at the number you set", function()
         carry(45)
-        local page = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.Symbols
+        local page =
+            LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.Symbols
         page.args.symbolsLow.set({ "symbolsLow" }, 50)
         client:advance(0.5)
         assert.is_truthy(Addon.bar.own.symbols.text:find("|cffff4d4d45|r", 1, true))

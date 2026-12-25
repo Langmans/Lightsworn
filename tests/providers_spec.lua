@@ -7,7 +7,7 @@ local ICON = 135000 -- the fake client's textures are this plus the spell ID
 local client, module
 
 local function options()
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.Priority.args
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.Priority.args
 end
 
 local function login(setup)

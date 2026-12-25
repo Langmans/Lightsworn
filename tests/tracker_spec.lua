@@ -33,7 +33,7 @@ local function live(client)
 end
 
 local function options()
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.CombatTracker.args
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.CombatTracker.args
 end
 
 ---Sets an option at a path under the tracker's page, and lets it take effect.

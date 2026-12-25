@@ -1,7 +1,8 @@
 -- The modules (Core/Modules.lua): their switches, their saved settings and their pages in the options.
 
+---The page of a module in the list, or nil.
 local function page(name)
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args[name]
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args[name]
 end
 
 describe("a module", function()
@@ -44,17 +45,18 @@ describe("a module", function()
         assert.are.same({}, client.errors)
     end)
 
-    it("has a switch among the general options and a page of its own, grey while it is off", function()
+    it("has a page in the list, with only its switch and a grey name while it is off", function()
         local client = NewClient():login()
-        local switch = page("general").args.modulesBox.args.CombatTracker
-        assert.are.equal("Combat Tracker", switch.name)
+        local own = page("GroupCheck")
+        local switch, others, onBar = own.args.enabled, own.args.others, own.args.barSupplies
+        assert.are.equal("Group check", own.name())
         assert.is_true(switch.get())
-        assert.are.equal("Combat Tracker", page("CombatTracker").name)
-        assert.is_false(page("CombatTracker").disabled())
+        assert.is_false(others.hidden() or onBar.hidden())
         switch.set(nil, false)
         assert.is_false(switch.get())
-        assert.is_true(page("CombatTracker").disabled())
-        assert.is_true(page("CombatTracker").hidden(), "its tab goes")
+        assert.are.equal("|cff808080Group check|r", own.name())
+        assert.is_true(others.hidden() and onBar.hidden())
+        assert.is_nil(switch.hidden)
         client:combat(true)
         assert.is_true(switch.disabled())
     end)
@@ -63,8 +65,7 @@ describe("a module", function()
         local client = NewClient({ class = "MAGE" }):login()
         assert.is_false(client.Addon:GetModule("CombatTracker"):IsEnabled())
         assert.is_nil(page("CombatTracker"))
-        local box = page("general").args.modulesBox
-        assert.is_nil(box and box.args.CombatTracker)
+        assert.is_table(page("GroupCheck"))
         assert.are.same({}, client.containers)
         assert.are.same({}, client.errors)
     end)
@@ -72,8 +73,8 @@ describe("a module", function()
     it("made for Forever is not in the addon on Classic Era", function()
         local client = NewClient({ era = true }):login()
         assert.is_nil(client.Addon:GetModule("CombatTracker", true))
-        assert.is_nil(page("general").args.modulesBox.args.CombatTracker)
-        assert.is_table(page("general").args.modulesBox.args.Symbols)
+        assert.is_nil(page("CombatTracker"))
+        assert.is_table(page("Symbols"))
         assert.are.same({}, client.errors)
     end)
 
@@ -98,7 +99,7 @@ describe("a module", function()
                 client:advance(1)
                 client:combat(false)
                 client:fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 20375):advance(1)
-                assert.is_table(page("general"))
+                assert.is_nil(page(name))
                 assert.are.same({}, client.errors, name)
             end
         end

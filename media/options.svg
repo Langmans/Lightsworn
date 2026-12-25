@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 682" width="900" height="682" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
-  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, whose changes the chat tells and after how long, whispering who has no addon, blessings for single players, answering !bless, a switch per module, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 564" width="900" height="564" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+  <title>Lightsworn's options on their General page, as they are set at first on Forever: free assign, whose changes the chat tells and after how long, whispering who has no addon, blessings for single players, answering !bless, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -27,27 +27,23 @@
     <g id="dropdown"><rect class="field" width="166" height="22"/><path class="arrow" d="M148 8.500l5 5 5-5"/></g>
   </defs>
 
-  <rect width="900" height="682" rx="10" fill="#1b1d26"/>
+  <rect width="900" height="564" rx="10" fill="#1b1d26"/>
   <text class="col" x="20" y="36">The options: /lightsworn options</text>
 
   <g transform="translate(20,52)">
-    <rect class="panel" width="560" height="610"/>
+    <rect class="panel" width="560" height="492"/>
     <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
 
-    <rect class="tabOn" x="26" y="32" width="72" height="24"/><text class="gold mid" x="62" y="48">General</text>
-    <rect class="tab" x="104" y="32" width="46" height="24"/><text class="gold mid" x="127" y="48">Bar</text>
-    <rect class="tab" x="156" y="32" width="86" height="24"/><text class="gold mid" x="199" y="48">Reminders</text>
-    <rect class="tab" x="248" y="32" width="90" height="24"/><text class="gold mid" x="293" y="48">Auto-assign</text>
-    <rect class="tab" x="344" y="32" width="92" height="24"/><text class="gold mid" x="390" y="48">Group check</text>
-    <rect class="tab" x="442" y="32" width="86" height="24"/><text class="gold mid" x="485" y="48">Passers-by</text>
-    <rect class="tab" x="26" y="56" width="112" height="24"/><text class="gold mid" x="82" y="72">Cast key and hint</text>
-    <rect class="tab" x="144" y="56" width="112" height="24"/><text class="gold mid" x="200" y="72">Symbols of Kings</text>
-    <rect class="tab" x="262" y="56" width="102" height="24"/><text class="gold mid" x="313" y="72">Combat Tracker</text>
-    <rect class="tab" x="370" y="56" width="62" height="24"/><text class="gold mid" x="401" y="72">Profiles</text>
-    <rect class="tab" x="438" y="56" width="54" height="24"/><text class="gold mid" x="465" y="72">About</text>
+    <rect class="tabOn" x="26" y="32" width="68" height="24"/><text class="gold mid" x="60" y="48">General</text>
+    <rect class="tab" x="100" y="32" width="40" height="24"/><text class="gold mid" x="120" y="48">Bar</text>
+    <rect class="tab" x="146" y="32" width="82" height="24"/><text class="gold mid" x="187" y="48">Reminders</text>
+    <rect class="tab" x="234" y="32" width="88" height="24"/><text class="gold mid" x="278" y="48">Auto-assign</text>
+    <rect class="tab" x="328" y="32" width="66" height="24"/><text class="gold mid" x="361" y="48">Modules</text>
+    <rect class="tab" x="400" y="32" width="64" height="24"/><text class="gold mid" x="432" y="48">Profiles</text>
+    <rect class="tab" x="470" y="32" width="54" height="24"/><text class="gold mid" x="497" y="48">About</text>
 
-    <g transform="translate(0,24)">
-    <rect class="page" x="18" y="56" width="524" height="494"/>
+    <g>
+    <rect class="page" x="18" y="56" width="524" height="400"/>
     <text class="white" x="28" y="75">Who gives which blessing to which class, and who still misses it. Works</text>
     <text class="white" x="28" y="89">together with PallyPower.</text>
     <text class="gold" x="32" y="107">Free assign</text>
@@ -65,16 +61,7 @@
     <use href="#slider" x="288" y="260"/><use href="#thumb" x="302" y="258"/>
     <text class="white" x="289" y="286">5</text><text class="white mid" x="370" y="286">10</text><text class="white right" x="451" y="286">60</text>
     </g>
-    <text class="gold" x="38" y="310">Modules</text>
-    <rect class="group" x="28" y="316" width="504" height="64"/>
-    <use href="#checked" x="42" y="330"/><text class="white" x="62" y="341">Group check</text>
-    <use href="#checked" x="212" y="330"/><text class="white" x="232" y="341">Passers-by</text>
-    <use href="#checked" x="382" y="330"/><text class="white" x="402" y="341">Cast key and hint</text>
-    <use href="#checked" x="42" y="354"/><text class="white" x="62" y="365">Symbols of Kings</text>
-    <use href="#checked" x="212" y="354"/><text class="white" x="232" y="365">Combat Tracker</text>
-    <use href="#check" x="382" y="354"/><text class="white" x="402" y="365">What to press next</text>
-
-    <g><g transform="translate(0,122)">
+    <g><g transform="translate(0,28)">
     <text class="gold" x="38" y="280">Window</text>
     <rect class="group" x="28" y="286" width="504" height="60"/>
     <text class="gold mid" x="122" y="303">Window scale</text>
@@ -93,7 +80,7 @@
   </g>
 
   <!-- What they do, each beside its row -->
-  <g transform="translate(604,76)">
+  <g transform="translate(604,52)">
     <text class="noteHead" y="76">Free assign</text>
     <text class="note" y="91">When anyone in the group may change your</text>
     <text class="note" y="105">assignments: in a party, always, or never.</text>
@@ -115,11 +102,11 @@
     <text class="note" y="329">part, that long after your last change.</text>
 
     <text class="noteHead" y="356">Modules</text>
-    <text class="note" y="371">Parts with a switch of their own. One that</text>
-    <text class="note" y="385">is on has a page beside the others.</text>
+    <text class="note" y="371">Parts you can switch off, each with its own</text>
+    <text class="note" y="385">options, in a list at the left of their tab.</text>
     <g transform="translate(0,-56)">
     <text class="noteHead" y="468">Not a paladin?</text>
-    <text class="note" y="483">Then only Group check is there, and no</text>
+    <text class="note" y="483">Then Group check is the only module, and no</text>
     <text class="note" y="497">Bar page, Free assign or !bless.</text>
     </g>
   </g>

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+  <title>Lightsworn's options on their Modules page: at the left the list of modules, What to press next in grey as it is off; at the right Group check with its switch, the buffs of other classes, who has no boss mod and whose gear needs repairs in a raid, when flasks and food show, how many levels too low the food may be, and showing them on the bar, each with what it does</title>
+  <defs>
+    <style>
+      .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
+      .panel { fill: #0d0d0d; stroke: #000000; }
+      .page { fill: #161616; stroke: #3a3a3a; }
+      .group { fill: #1b1b1b; stroke: #3a3a3a; }
+      .field { fill: #0d0d0d; stroke: #4a4a4a; }
+      .tab { fill: #1b1b1b; stroke: #3a3a3a; }
+      .tabOn { fill: #5a1410; stroke: #8c6a2a; }
+      .button { fill: #5a1410; stroke: #8c6a2a; }
+      .white { fill: #ffffff; }
+      .gold { fill: #ffd100; }
+      .mid { text-anchor: middle; }
+      .right { text-anchor: end; }
+      .note { fill: #8a8fa3; }
+      .noteHead { fill: #d8d8e0; }
+      .tick { fill: none; stroke: #ffd100; stroke-width: 2.200; }
+      .arrow { fill: none; stroke: #ffd100; stroke-width: 2; }
+    </style>
+    <!-- A slider of 164 wide, its thumb apart -->
+    <g id="slider"><rect class="field" width="164" height="10"/><rect class="field" x="47" y="14" width="70" height="15"/></g>
+    <rect id="thumb" width="9" height="14" rx="1" fill="#ffd100"/>
+    <rect id="check" class="field" width="13" height="13"/>
+    <g id="checked"><use href="#check"/><path class="tick" d="M3 6.500l3 3.500 5-7.500"/></g>
+    <g id="dropdown"><rect class="field" width="166" height="22"/><path class="arrow" d="M148 8.500l5 5 5-5"/></g>
+  </defs>
+
+  <rect width="900" height="470" rx="10" fill="#1b1d26"/>
+  <text class="col" x="20" y="36">The options: the modules</text>
+
+  <g transform="translate(20,52)">
+    <rect class="panel" width="560" height="398"/>
+    <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
+
+    <rect class="tab" x="26" y="32" width="68" height="24"/><text class="gold mid" x="60" y="48">General</text>
+    <rect class="tab" x="100" y="32" width="40" height="24"/><text class="gold mid" x="120" y="48">Bar</text>
+    <rect class="tab" x="146" y="32" width="82" height="24"/><text class="gold mid" x="187" y="48">Reminders</text>
+    <rect class="tab" x="234" y="32" width="88" height="24"/><text class="gold mid" x="278" y="48">Auto-assign</text>
+    <rect class="tabOn" x="328" y="32" width="66" height="24"/><text class="gold mid" x="361" y="48">Modules</text>
+    <rect class="tab" x="400" y="32" width="64" height="24"/><text class="gold mid" x="432" y="48">Profiles</text>
+    <rect class="tab" x="470" y="32" width="54" height="24"/><text class="gold mid" x="497" y="48">About</text>
+
+
+    <rect class="group" x="18" y="56" width="146" height="300"/>
+    <rect class="tabOn" x="20" y="60" width="142" height="18"/>
+    <text class="gold" x="28" y="73">Group check</text>
+    <text class="gold" x="28" y="93">Passers-by</text>
+    <text class="gold" x="28" y="113">Cast key and hint</text>
+    <text class="gold" x="28" y="133">Symbols of Kings</text>
+    <text class="gold" x="28" y="153">Combat Tracker</text>
+    <text fill="#808080" x="28" y="173">What to press next</text>
+
+    <rect class="page" x="168" y="56" width="374" height="300"/>
+    <text class="white" x="178" y="75">What the group lacks apart from the blessings: buffs of</text>
+    <text class="white" x="178" y="89">other classes, flasks and food, boss mods, whole gear.</text>
+    <use href="#checked" x="180" y="102"/><text class="white" x="200" y="113">Switched on</text>
+    <use href="#checked" x="180" y="130"/><text class="white" x="200" y="141">Buffs of other classes</text>
+    <use href="#checked" x="180" y="154"/><text class="white" x="200" y="165">Boss mods in a raid</text>
+    <use href="#checked" x="180" y="186"/><text class="white" x="200" y="197">Repairs in a raid</text>
+    <text class="gold mid" x="446" y="189">Durability under (%)</text>
+    <use href="#slider" x="364" y="194"/><use href="#thumb" x="402" y="192"/>
+    <text class="white" x="365" y="220">5</text><text class="white mid" x="446" y="220">30</text><text class="white right" x="527" y="220">95</text>
+
+    <text class="gold" x="182" y="252">Flasks and food</text>
+    <use href="#dropdown" x="180" y="257"/><text class="white right" x="320" y="272">In a raid</text>
+    <text class="gold mid" x="446" y="253">Levels food may be below</text>
+    <use href="#slider" x="364" y="258"/><use href="#thumb" x="420" y="256"/>
+    <text class="white" x="365" y="284">5</text><text class="white mid" x="446" y="284">25</text><text class="white right" x="527" y="284">60</text>
+    <use href="#check" x="180" y="312"/><text class="white" x="200" y="323">Flask and food on the bar</text>
+
+    <rect class="button" x="442" y="366" width="100" height="22" rx="3"/><text class="gold mid" x="492" y="381">Close</text>
+  </g>
+
+  <!-- What they do, each beside its row -->
+  <g transform="translate(604,52)">
+    <text class="noteHead" y="70">Switched on</text>
+    <text class="note" y="85">Off, a module does nothing, and only this</text>
+    <text class="note" y="99">switch is left. Its settings stay.</text>
+
+    <text class="noteHead" y="126">Buffs of other classes</text>
+    <text class="note" y="141">Who misses Fortitude, Mark of the Wild</text>
+    <text class="note" y="155">or Arcane Intellect.</text>
+
+    <text class="noteHead" y="182">Boss mods and repairs</text>
+    <text class="note" y="197">Who has neither BigWigs nor DBM on, and</text>
+    <text class="note" y="211">whose gear is worn down or broken.</text>
+
+    <text class="noteHead" y="238">Flasks and food</text>
+    <text class="note" y="253">Who has none: in a raid, always, or never.</text>
+    <text class="note" y="267">At 25, a level 60 needs food of level 35.</text>
+
+    <text class="noteHead" y="316">Flask and food on the bar</text>
+    <text class="note" y="331">Two squares on the bar: does the group</text>
+    <text class="note" y="345">have them?</text>
+  </g>
+</svg>

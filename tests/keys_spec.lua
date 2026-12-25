@@ -80,7 +80,7 @@ describe("the key of what to press next", function()
         client:advance(1)
         assert.are.equal("CE", icon.key:GetText())
         local options =
-            LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.Priority.args
+            LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.Priority.args
         options.keys.set({ "keys" }, false)
         client:advance(1)
         assert.are.equal("", icon.key:GetText())

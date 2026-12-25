@@ -28,27 +28,25 @@ end
 describe("the options", function()
     it("say what food the levels below your own come down to, unless flasks and food never show", function()
         local client = NewClient():login()
-        local path = { "GroupCheck", "foodBehind" }
+        local path = { "modules", "GroupCheck", "foodBehind" }
         local option = at(path)
         assert.are.equal(25, get(path))
         assert.truthy(option.desc():find("at your level, 60, that is food of level 35 and up", 1, true))
         set(path, 60)
         assert.truthy(option.desc():find("food of level 1 and up", 1, true))
-        local onBar = at({ "GroupCheck", "barSupplies" })
+        local onBar = at({ "modules", "GroupCheck", "barSupplies" })
         assert.is_false(option.disabled() or onBar.disabled())
         client.Addon:GetModule("GroupCheck").db.profile.supplies = "never"
         assert.is_true(option.disabled() and onBar.disabled())
-        assert.is_false(at({ "GroupCheck", "repairBelow" }).disabled())
+        assert.is_false(at({ "modules", "GroupCheck", "repairBelow" }).disabled())
         assert.is_false(onBar.hidden())
         NewClient({ class = "MAGE" }):login()
-        assert.is_true(at({ "GroupCheck", "barSupplies" }).hidden())
+        assert.is_true(at({ "modules", "GroupCheck", "barSupplies" }).hidden())
     end)
 
     it("are pages in the game's settings", function()
         local client = NewClient():login()
-        local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Group check", "Passers-by" }
-        names[#names + 1], names[#names + 2] = "Cast key and hint", "Symbols of Kings"
-        names[#names + 1], names[#names + 2] = "Combat Tracker", "What to press next"
+        local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Modules" }
         names[#names + 1] = "Profiles"
         for index, name in ipairs(names) do
             assert.are.equal(name, client.pageNames[index])
@@ -87,13 +85,21 @@ describe("the options", function()
         assert.is_false(node.disabled())
     end)
 
+    it("list the modules at the left of one tab, wide enough for their names", function()
+        NewClient():login()
+        assert.are.equal("tab", options().childGroups)
+        assert.are.equal("tree", options().args.modules.childGroups)
+        local status = LibStub("AceConfigDialog-3.0"):GetStatusTable("Lightsworn", { "modules" })
+        assert.are.equal(170, status.groups.treewidth)
+    end)
+
     it("ask where and for whom only once a key is borrowed", function()
         NewClient():login()
-        local town, social = at({ "CastKey", "borrowInTown" }), at({ "CastKey", "borrowSocial" })
+        local town, social = at({ "modules", "CastKey", "borrowInTown" }), at({ "modules", "CastKey", "borrowSocial" })
         assert.is_true(town.disabled() and social.disabled())
-        set({ "CastKey", "borrow" }, "wheel")
+        set({ "modules", "CastKey", "borrow" }, "wheel")
         assert.is_false(town.disabled() or social.disabled())
-        set({ "general", "modulesBox", "PassersBy" }, false)
+        set({ "modules", "PassersBy", "enabled" }, false)
         assert.is_true(social.disabled(), "nobody to cast it on")
     end)
 
@@ -248,24 +254,24 @@ describe("the options", function()
 
     it("the crowd that leaves out everyone near, only for everyone near", function()
         NewClient():login()
-        local cast = options().args.PassersBy.args
+        local cast = options().args.modules.args.PassersBy.args
         assert.is_true(cast.crowd.disabled())
-        set({ "PassersBy", "social" }, "nearby")
+        set({ "modules", "PassersBy", "social" }, "nearby")
         assert.is_false(cast.crowd.disabled())
         assert.are.equal(20, cast.crowd.get({ "crowd" }))
     end)
 
     it("the hint's colour as ElvUI's health: by class, or else one you pick, only with the hint on", function()
         local client = NewClient():login()
-        local cast = options().args.CastKey.args
+        local cast = options().args.modules.args.CastKey.args
         assert.is_true(cast.hintClass.disabled())
-        set({ "CastKey", "barHint" }, true)
+        set({ "modules", "CastKey", "barHint" }, true)
         assert.is_false(cast.hintClass.disabled())
         assert.is_false(cast.hintOwnClass.disabled())
         assert.are.same({ 1, 0.82, 0 }, { cast.hintColor.get() })
         cast.hintColor.set({}, 0.2, 0.4, 0.6)
         assert.are.same({ r = 0.2, g = 0.4, b = 0.6 }, client.Addon:GetModule("CastKey").db.profile.hintColor)
-        set({ "CastKey", "hintClass" }, false)
+        set({ "modules", "CastKey", "hintClass" }, false)
         assert.is_true(cast.hintOwnClass.disabled())
     end)
 

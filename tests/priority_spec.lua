@@ -15,7 +15,7 @@ local function login(known, opts)
 end
 
 local function options()
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.Priority.args
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.Priority.args
 end
 
 ---The spells that show, in their order.

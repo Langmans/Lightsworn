@@ -198,7 +198,7 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's square, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; blessings for single players; answering !bless; whose changes the chat tells, and after how long; whispering paladins without an addon by itself; a switch per module; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; blessings for single players; answering !bless; whose changes the chat tells, and after how long; whispering paladins without an addon by itself; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 
 **Bar** says when it shows, what it casts and how it looks:
 
@@ -215,12 +215,15 @@ player who hits things still gets Might where their class would get Wisdom.
 
 ![The options window on its Auto-assign page: filling in your own row by itself; a dropdown per class for its first blessing; the first aura; the blessings never to hand out](media/options-auto.svg)
 
+**Modules** has a list at the left: each module with its switch and its own options. One that is off is grey.
+
+![The options window on its Modules page: at the left the six modules, What to press next in grey; at the right Group check with its switch, other classes' buffs, boss mods and repairs in a raid, flasks and food, and showing them on the bar](media/options-modules.svg)
+
 **Profiles** keeps different settings per character or shares them.
 
 ## Modules
 
-A module is a part with a switch of its own, under *Modules* on the General page, and while it is on a page of its
-own beside the others. Off, it does nothing at all. None needs another; where two work together, only the option
+A module is a part with a switch and options of its own, on the *Modules* page. Off, it does nothing at all. None needs another; where two work together, only the option
 that joins them is grey while the other is off.
 
 | Module | For whom | What it does |

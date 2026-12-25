@@ -28,8 +28,9 @@ local AUTO = "auto" -- a dropdown's entry for what Auto-assign would put first i
 
 -- The options' own window: the size it opens at and the least it can be dragged to. AceGUI's
 -- frames are shared between addons, so its own least size comes back when the window closes.
-local WINDOW_WIDTH, WINDOW_HEIGHT = 560, 440
+local WINDOW_WIDTH, WINDOW_HEIGHT = 640, 480
 local MIN_WIDTH, MIN_HEIGHT = 460, 340
+local TREE_WIDTH = 170 -- the list of modules, which can be dragged wider
 local ACEGUI_MIN_WIDTH, ACEGUI_MIN_HEIGHT = 400, 200
 
 -- The AceGUI frames the window has been on, each hooked once.
@@ -672,32 +673,35 @@ local function ProfileOptions()
     return { type = "group", name = shared.name, desc = shared.desc, handler = shared.handler, order = 100, args = args }
 end
 
----The modules this character can use, in the order they load.
----@return AddonModule[]
-local function UsableModules()
-    ---@type AddonModule[]
-    local list = {}
-    for _, module in ipairs(Addon.orderedModules) do
-        if Addon.IsModuleUsable(module) then list[#list + 1] = module end
-    end
-    return list
-end
-
----A module's switch. Not in combat, when the game lets nothing be set up.
+---A module's page: what it is, its switch, and its own options while it is on.
 ---@param module AddonModule
 ---@param order number
 ---@return table
-local function ModuleSwitch(module, order)
-    local name = module:GetName()
-    return {
+local function ModulePage(module, order)
+    local name, page = module:GetName(), module:GetOptions()
+    ---@return boolean
+    local function Off()
+        return not Addon:IsModuleOn(name)
+    end
+    local args = page.args --[[@as table<string, table>]]
+    for _, option in pairs(args) do
+        local Hidden = option.hidden --[[@as (fun(): boolean)?]]
+        ---@return boolean
+        option.hidden = function()
+            return Off() or Hidden ~= nil and Hidden()
+        end
+    end
+    args.about = { type = "description", name = module.description, order = -2 }
+    args.enabled = {
         type = "toggle",
-        name = module.title,
-        desc = module.description,
-        order = order,
+        name = L.MODULE_ON,
+        order = -1,
+        width = "full",
+        -- In a fight the game lets nothing be set up.
         disabled = InCombatLockdown,
         ---@return boolean
         get = function()
-            return Addon:IsModuleOn(name)
+            return not Off()
         end,
         ---@param _ table AceConfig's info
         ---@param on boolean
@@ -705,27 +709,23 @@ local function ModuleSwitch(module, order)
             Addon:SetModuleOn(name, on)
         end,
     }
+    page.type, page.desc, page.order = "group", module.description, order
+    ---@return string
+    page.name = function()
+        return Off() and ("|cff808080%s|r"):format(module.title) or module.title
+    end
+    return page
 end
 
----Adds the modules: a switch each on the general page, and a page of their own while they are on. The game's own
----settings list every page once, so there it stays, grey.
----@param args table<string, table> the pages
-local function AddModules(args)
+---The Modules page: a list at the left, a page for each.
+---@return table
+local function ModuleOptions()
     ---@type table<string, table>
-    local switches = {}
-    for order, module in ipairs(UsableModules()) do
-        local name = module:GetName()
-        switches[name] = ModuleSwitch(module, order)
-        local page = module:GetOptions()
-        page.type, page.name, page.desc, page.order = "group", module.title, module.description, 10 + order
-        ---@return boolean
-        local function Off()
-            return not Addon:IsModuleOn(name)
-        end
-        page.disabled, page.hidden = Off, Off
-        args[name] = page
+    local pages = {}
+    for order, module in ipairs(Addon.orderedModules) do
+        if Addon.IsModuleUsable(module) then pages[module:GetName()] = ModulePage(module, order) end
     end
-    if next(switches) then args.general.args.modulesBox = Box(L.MODULES, 5, switches) end
+    return { type = "group", name = L.MODULES, order = 10, childGroups = "tree", args = pages }
 end
 
 ---@return table
@@ -737,10 +737,10 @@ function Addon.GetOptionsTable()
         bar = BarOptions(),
         remind = RemindOptions(),
         auto = AutoOptions(),
+        modules = ModuleOptions(),
         profiles = ProfileOptions(),
         about = about,
     }
-    AddModules(args)
     return { type = "group", name = addonName, childGroups = "tab", args = args }
 end
 
@@ -749,14 +749,12 @@ function Addon:SetupOptions()
     LibStub("AceConfig-3.0"):RegisterOptionsTable(addonName, self.GetOptionsTable)
     local dialog = LibStub("AceConfigDialog-3.0")
     dialog:SetDefaultSize(addonName, WINDOW_WIDTH, WINDOW_HEIGHT)
+    -- GetStatusTable is not among AceConfigDialog's published functions.
+    local status = (dialog --[[@as table]]):GetStatusTable(addonName, { "modules" }) --[[@as table]]
+    status.groups = { treewidth = TREE_WIDTH }
     dialog:AddToBlizOptions(addonName, addonName, nil, "general")
     local pages = self.GetOptionsTable().args --[[@as table<string, { name: string }>]]
-    local order = { "bar", "remind", "auto" }
-    for _, module in ipairs(UsableModules()) do
-        order[#order + 1] = module:GetName()
-    end
-    order[#order + 1], order[#order + 2] = "profiles", "about"
-    for _, page in ipairs(order) do
+    for _, page in ipairs({ "bar", "remind", "auto", "modules", "profiles", "about" }) do
         if page ~= "bar" or self.IsPaladin() then
             dialog:AddToBlizOptions(addonName, pages[page].name, addonName, page)
         end
