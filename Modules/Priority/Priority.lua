@@ -82,7 +82,7 @@ M.defaults = {
         list = true, -- all of them in small below it
         scale = 1,
         x = 0,
-        y = -250,
+        y = -230,
     },
     char = {
         order = {}, -- your own; empty: by the build
