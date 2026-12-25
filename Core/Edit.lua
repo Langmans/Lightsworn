@@ -217,6 +217,7 @@ end
 
 ---Takes away every assignment of the paladins you may change.
 function Addon:ClearAll()
+    self:ForgetReload()
     local before = self:Snapshot()
     for _, name in ipairs(self.plan:Names()) do
         if self:CanEdit(name) then self:SetPart(name, {}, {}, nil) end

@@ -16,6 +16,9 @@ local since = {}
 -- What each was last whispered.
 ---@type table<string, string>
 local told = {}
+-- What they gave before a reload, until they are in the plan again.
+---@type table<string, AddonKeptPart>
+local returning = {}
 -- When the whisper goes out by itself; nil while it doesn't.
 ---@type number?
 local whisperAt
@@ -59,6 +62,70 @@ local function Prune(byName)
     end
 end
 
+---@param paladin AddonPaladin
+---@return boolean
+local function HasPart(paladin)
+    return next(paladin.assign) ~= nil or next(paladin.overrides) ~= nil or paladin.aura ~= nil
+end
+
+---Keeps the parts of paladins without an addon through a reload: nobody else tells them again.
+function Addon:KeepForReload()
+    ---@type table<string, AddonKeptPart>
+    local kept = {}
+    for name, part in pairs(returning) do
+        if self.memberByName[name] and not self.plan.paladins[name] then kept[name] = part end
+    end
+    for name, paladin in pairs(self.plan.paladins) do
+        if not paladin.heard and HasPart(paladin) then
+            kept[name] = {
+                assign = CopyTable(paladin.assign),
+                overrides = CopyTable(paladin.overrides),
+                aura = paladin.aura,
+                told = told[name],
+            }
+        end
+    end
+    self.db.char.reload = kept
+end
+
+---Takes what was kept, when this was a reload.
+---@param isReload boolean?
+function Addon:TakeFromReload(isReload)
+    local kept = self.db.char.reload
+    self.db.char.reload = nil
+    if isReload and kept then returning = kept end
+end
+
+---Gives nobody their part of before the reload any more.
+function Addon:ForgetReload()
+    wipe(returning)
+end
+
+---@param known table<string, AddonKnown>
+---@param key string
+local function Learn(known, key)
+    known[key] = known[key] or { rank = 1, talent = 0 }
+end
+
+---Gives a paladin who has just come in the plan their part of before the reload. They can give what is in it,
+---talent or not.
+---@param paladin AddonPaladin
+local function GiveBack(paladin)
+    local name = paladin.name
+    local part = returning[name]
+    returning[name] = nil
+    if not part or HasPart(paladin) or not Addon:CanEdit(name) then return end
+    for _, key in pairs(part.assign) do
+        Learn(paladin.known, key)
+    end
+    for _, key in pairs(part.overrides) do
+        Learn(paladin.known, key)
+    end
+    if part.aura then Learn(paladin.auras, part.aura) end
+    Addon:SetPart(name, part.assign, part.overrides, part.aura)
+    told[name] = part.told
+end
+
 ---Takes the paladins who have been silent for long enough into the plan. Silence says nothing while
 ---the game keeps addons out of the chat, and in a group it made itself nobody assigns anybody.
 function Addon:FindSilent()
@@ -77,6 +144,7 @@ function Addon:FindSilent()
             since[name] = since[name] or now
             if now - since[name] >= SILENCE then
                 local paladin = self.plan:Paladin(name)
+                GiveBack(paladin)
                 local blessings = Guess(paladin.known, self.blessingDefs, member.level)
                 local auras = Guess(paladin.auras, self.auraDefs, member.level)
                 changed = changed or blessings or auras

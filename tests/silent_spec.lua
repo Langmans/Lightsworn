@@ -331,3 +331,99 @@ describe("the whisper to a paladin without an addon", function()
         assert.are.equal("", chip.talents.text)
     end)
 end)
+
+describe("a paladin without an addon, after a reload", function()
+    local client, Addon
+
+    ---@return table[]
+    local function group()
+        return { bo(), war("Wyn"), { name = "Pim", class = "PRIEST" } }
+    end
+    ---Bo's part given and whispered, then the game's interface loaded anew.
+    ---@param isReload boolean false for logging out and in
+    local function reload(isReload)
+        client:logout()
+        client = NewClient({ saved = Saved() }):login(isReload)
+        Addon = client.Addon
+        Addon.OfferStop = function() end
+    end
+    local function part()
+        local theirs = Addon.plan.paladins[BO]
+        return theirs and { theirs.assign.WARRIOR, theirs.assign.PRIEST, theirs.overrides.Wyn, theirs.aura }
+    end
+
+    before_each(function()
+        client, Addon = start()
+        Addon.db.profile.autoWhisper = true
+        Addon.plan.paladins[BO].known.sanctuary = { rank = 1, talent = 0 }
+        Addon:SetBlessing(BO, "WARRIOR", "might")
+        Addon:SetBlessing(BO, "PRIEST", "sanctuary")
+        Addon:SetOverride(BO, Addon.memberByName.Wyn, "wisdom")
+        Addon:SetAura(BO, "devotion")
+        client:advance(61)
+        assert.is_true(#client.said > 0, "told")
+    end)
+
+    it("has the same part again by itself, is not told it twice, and the group hears it", function()
+        reload(true)
+        client:group(group()):advance(4)
+        assert.is_nil(part())
+        client:advance(12)
+        assert.are.same({ "might", "sanctuary", "wisdom", "devotion" }, part())
+        client:advance(61)
+        assert.are.same({}, client.said)
+        assert.is_true(table.concat(client:takeSent(), "\n"):find("PASSIGN " .. BO, 1, true) ~= nil)
+        Addon:SetBlessing(BO, "WARRIOR", "kings")
+        client:advance(61)
+        assert.is_true(#client.said > 0, "what is new is told")
+        assert.are.same({}, client.errors)
+    end)
+
+    it("has it after a second reload that came too soon", function()
+        reload(true)
+        client:group(group()):advance(4)
+        reload(true)
+        client:group(group()):advance(16)
+        assert.are.same({ "might", "sanctuary", "wisdom", "devotion" }, part())
+    end)
+
+    it("has none after a login, in another group, or once you cleared all", function()
+        reload(false)
+        client:group(group()):advance(16)
+        assert.are.same({}, part())
+        for _, act in ipairs({
+            function()
+                client:group({}):advance(1)
+                client:group(group())
+            end,
+            function()
+                Addon:ClearAll()
+            end,
+        }) do
+            Addon:SetBlessing(BO, "WARRIOR", "might")
+            reload(true)
+            client:group(group()):advance(4)
+            act()
+            client:advance(16)
+            assert.are.same({}, part())
+        end
+    end)
+
+    it("keeps what somebody else gave them meanwhile", function()
+        reload(true)
+        client:group(group()):advance(4)
+        Addon.plan:Paladin(BO).aura = "retribution"
+        client:advance(16)
+        assert.are.same({ nil, nil, nil, "retribution" }, part())
+    end)
+
+    it("is left to the leader when that is not you", function()
+        reload(true)
+        client:group(group()):advance(4)
+        Addon.CanEdit = function(_, name)
+            return name == ME
+        end
+        client:advance(16)
+        assert.are.same({}, part())
+    end)
+end)

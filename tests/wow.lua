@@ -1516,12 +1516,13 @@ function NewClient(opts)
     end
 
     ---What the client does at login: ADDON_LOADED, PLAYER_LOGIN, then the loading screen ends.
-    function client:login()
+    ---@param isReload boolean? a /reload, not a login
+    function client:login(isReload)
         self:fire("ADDON_LOADED", "SomeOtherAddon")
         self:fire("ADDON_LOADED", addonName)
         self.loggedIn = true
         self:fire("PLAYER_LOGIN")
-        self:fire("PLAYER_ENTERING_WORLD", true, false)
+        self:fire("PLAYER_ENTERING_WORLD", not isReload, isReload or false)
         return self:advance(1)
     end
 

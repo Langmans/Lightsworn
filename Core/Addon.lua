@@ -178,13 +178,14 @@ function Addon:OnEnable()
     self:SetupBar()
     self:SetupTutorial()
     self:SetupGuide()
-    for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PARTY_LEADER_CHANGED", "UNIT_CONNECTION" }) do
+    for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PARTY_LEADER_CHANGED", "UNIT_CONNECTION" }) do
         self:RegisterEvent(event, "OnRosterEvent")
     end
     if self.isEra then self:RegisterEvent("UNIT_PET", "OnRosterEvent") end
     self:RegisterEvent("UNIT_AURA", "OnUnitAura")
     self:RegisterEvent("SPELLS_CHANGED", "OnSpellsChanged")
-    self:RegisterEvent("PLAYER_LOGOUT", "KeepLastGroup")
+    self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnEnteringWorld")
+    self:RegisterEvent("PLAYER_LOGOUT", "OnLogout")
     for _, event in ipairs({ "CHARACTER_POINTS_CHANGED", "ACTIVE_TALENT_GROUP_CHANGED" }) do
         if C_EventUtils.IsEventValid(event) then self:RegisterEvent(event, "OnSpellsChanged") end
     end
@@ -197,6 +198,20 @@ function Addon:OnEnable()
         self:FindSilent()
         self:Refresh()
     end)
+end
+
+---@param _ string the event
+---@param _isLogin boolean
+---@param isReload boolean
+function Addon:OnEnteringWorld(_, _isLogin, isReload)
+    self:TakeFromReload(isReload)
+    self:OnRosterEvent()
+end
+
+---Also before a reload.
+function Addon:OnLogout()
+    self:KeepLastGroup()
+    self:KeepForReload()
 end
 
 function Addon:OnRosterEvent()

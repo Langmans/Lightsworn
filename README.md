@@ -24,7 +24,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
 - **In your own bar:** ElvUI's datatexts, Titan Panel and other LibDataBroker displays can show how many blessings are
   missing, or that all are there. The tooltip, also the minimap button's, names which class misses what and who gives it.
 - **Last group:** Setups > "Last group" gives everybody the part they had before a reload, a logout or the end of the
-  group. It is there once another paladin is with you.
+  group. It is there once another paladin is with you. After a reload, what you gave paladins without an addon comes
+  back by itself, some ten seconds later.
 - **Undo:** the first entry under Setups takes back your last Auto-assign, Clear or loaded setup, with the blessings
   and auras as they were; once more does it again. Also as `/lightsworn undo`, until you join or leave a group.
 - **The only paladin of a group** needs no click at all: every class gets its best by itself, and your

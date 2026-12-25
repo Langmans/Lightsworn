@@ -161,7 +161,10 @@ function Addon:ReadRoster()
     incomplete = incomplete or CountPlayers() < GetNumGroupMembers()
     if incomplete then self:Soon("ReadRoster", RETRY_DELAY) end
     -- Before the plan forgets those who left.
-    if inGroup and not IsInGroup() then self:KeepLastGroup() end
+    if inGroup and not IsInGroup() then
+        self:KeepLastGroup()
+        self:ForgetReload()
+    end
     self:PrunePlan()
     self:FillPart()
     self:QueueRefresh()

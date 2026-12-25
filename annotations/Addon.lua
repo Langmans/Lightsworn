@@ -688,6 +688,10 @@
 ---@field picks AddonPicks
 ---@field beside table<string, boolean> other paladin addons you keep next to this one
 ---@field last? table<string, AddonPart> who gave what in the last group with another paladin
+---@field reload? table<string, AddonKeptPart> what paladins without an addon gave before a reload
+
+---@class AddonKeptPart: AddonPart
+---@field told? string what they were last whispered
 
 ---@class AddonDevData
 ---@field on boolean
