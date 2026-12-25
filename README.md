@@ -219,11 +219,12 @@ paladin outside the group for instance.
 
 **Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as
-Salvation on Classic Era. With more paladins a class's other blessings follow in their usual order. A
-player who hits things still gets Might where their class would get Wisdom. Once you chose what a player always
-gets, a list of those is here too; pick one to end it.
+Salvation on Classic Era. That last one can also be set for one class, so that only the warriors go without.
+With more paladins a class's other blessings follow in their usual order. A player who hits things still gets
+Might where their class would get Wisdom. Once you chose what a player always gets, a list of those is here too;
+pick one to end it.
 
-![The options window on its Auto-assign page: filling in your own row by itself; a dropdown per class for its first blessing; the first aura; the blessings never to hand out](media/options-auto.svg)
+![The options window on its Auto-assign page: filling in your own row by itself; a dropdown per class for its first blessing; the first aura; the blessings never to hand out; a dropdown per class for those it never gets](media/options-auto.svg)
 
 **Modules** has a list at the left: each module with its switch and its own options. One that is off is grey.
 

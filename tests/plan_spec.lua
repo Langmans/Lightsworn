@@ -306,7 +306,7 @@ describe("the automatic assignment", function()
     end)
 
     it("gives a class the blessing wished for first, the rest behind it", function()
-        AutoAssign.wishes = { players = {}, first = { WARRIOR = "might", PRIEST = "salvation" }, never = {} }
+        AutoAssign.wishes = { skip = {}, players = {}, first = { WARRIOR = "might", PRIEST = "salvation" }, never = {} }
         plan:Paladin("Me").known = all
         local rows = AutoAssign.Blessings(plan, { "WARRIOR", "PRIEST" }, {}, canEdit)
         assert.are.same({ WARRIOR = "might", PRIEST = "wisdom" }, rows.Me, "nobody knows Salvation")
@@ -316,7 +316,8 @@ describe("the automatic assignment", function()
     end)
 
     it("never gives what is not to be given, not even as a first wish", function()
-        AutoAssign.wishes = { players = {}, first = { WARRIOR = "kings" }, never = { kings = true, might = true } }
+        AutoAssign.wishes =
+            { skip = {}, players = {}, first = { WARRIOR = "kings" }, never = { kings = true, might = true } }
         plan:Paladin("Me").known = all
         local members = { { name = "Dee", class = "DRUID", melee = true }, { name = "Dot", class = "DRUID" } }
         local rows = AutoAssign.Blessings(plan, { "WARRIOR", "DRUID" }, members, canEdit)
@@ -328,7 +329,7 @@ describe("the automatic assignment", function()
         local all6 = { might = rank(7), wisdom = rank(6), kings = rank(1), salvation = rank(1) }
         plan:Paladin("Me").known = all6
         local members = { { name = "Wyn", class = "WARRIOR", tank = true }, { name = "Ann", class = "WARRIOR" } }
-        AutoAssign.wishes = { players = {}, first = { WARRIOR = "salvation" }, never = {}, single = true }
+        AutoAssign.wishes = { skip = {}, players = {}, first = { WARRIOR = "salvation" }, never = {}, single = true }
         local rows = AutoAssign.Blessings(plan, { "WARRIOR" }, members, canEdit)
         assert.are.equal("salvation", rows.Me.WARRIOR)
         assert.are.same({ Me = { Wyn = "kings" } }, AutoAssign.Overrides(plan, rows, members), "not Ann")
@@ -346,10 +347,39 @@ describe("the automatic assignment", function()
     it("gives who hits things Might, whatever mana their class wishes for", function()
         local members = { { name = "Dee", class = "DRUID", melee = true } }
         plan:Paladin("Me").known = all
-        AutoAssign.wishes = { players = {}, first = { DRUID = "wisdom" }, never = {} }
+        AutoAssign.wishes = { skip = {}, players = {}, first = { DRUID = "wisdom" }, never = {} }
         assert.are.equal("might", AutoAssign.Blessings(plan, { "DRUID" }, members, canEdit).Me.DRUID)
         AutoAssign.wishes.first.DRUID = "kings"
         assert.are.equal("kings", AutoAssign.Blessings(plan, { "DRUID" }, members, canEdit).Me.DRUID)
+    end)
+
+    it("never gives a class what is not for that class, not even as a first wish", function()
+        AutoAssign.wishes = {
+            players = {},
+            first = { WARRIOR = "kings" },
+            never = {},
+            single = true,
+            skip = { WARRIOR = { kings = true } },
+        }
+        plan:Paladin("Me").known = all
+        local rows = AutoAssign.Blessings(plan, { "WARRIOR", "PALADIN" }, {}, canEdit)
+        assert.are.equal("might", rows.Me.WARRIOR)
+        AutoAssign.wishes.skip.PALADIN = { wisdom = true }
+        rows = AutoAssign.Blessings(plan, { "WARRIOR", "PALADIN" }, {}, canEdit)
+        assert.are.equal("kings", rows.Me.PALADIN, "Kings only not for warriors")
+    end)
+
+    it("gives who hits things no Might of their own when it is not for their class", function()
+        plan:Paladin("Me").known = all
+        local members = {
+            { name = "Dee", class = "DRUID", melee = true },
+            { name = "Dot", class = "DRUID" },
+            { name = "Pam", class = "PALADIN", melee = true },
+            { name = "Pat", class = "PALADIN" },
+        }
+        AutoAssign.wishes = { players = {}, first = {}, never = {}, single = true, skip = { DRUID = { might = true } } }
+        local rows = AutoAssign.Blessings(plan, { "DRUID", "PALADIN" }, members, canEdit)
+        assert.are.same({ Me = { Pam = "might" } }, AutoAssign.Overrides(plan, rows, members))
     end)
 
     describe("with a wish for one player", function()
@@ -357,7 +387,7 @@ describe("the automatic assignment", function()
         before_each(function()
             everything = { might = rank(7), wisdom = rank(6), kings = rank(1), salvation = rank(1) }
             members = { { name = "Wyn", class = "WARRIOR" }, { name = "Ann", class = "WARRIOR" } }
-            AutoAssign.wishes = { players = { Wyn = "wisdom" }, first = {}, never = {}, single = true }
+            AutoAssign.wishes = { skip = {}, players = { Wyn = "wisdom" }, first = {}, never = {}, single = true }
         end)
         local function hand()
             local rows = AutoAssign.Blessings(plan, { "WARRIOR", "DRUID" }, members, canEdit)
@@ -414,7 +444,7 @@ describe("the automatic assignment", function()
     end)
 
     it("gives the aura wished for first", function()
-        AutoAssign.wishes = { players = {}, first = {}, never = {}, aura = "concentration" }
+        AutoAssign.wishes = { skip = {}, players = {}, first = {}, never = {}, aura = "concentration" }
         local auras = { devotion = rank(7), retribution = rank(5), concentration = rank(1) }
         plan:Paladin("Bo").auras, plan:Paladin("Me").auras = auras, { devotion = rank(7) }
         local function sameGroup()

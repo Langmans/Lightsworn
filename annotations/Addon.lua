@@ -438,12 +438,14 @@
 ---@field players table<string, string> player -> the blessing they always get
 ---@field first table<string, string> class -> the blessing it gets first
 ---@field never table<string, boolean> blessings not to hand out
+---@field skip table<string, table<string, boolean>> class -> blessings not to hand out to them
 ---@field single? boolean single players may get a blessing of their own
 ---@field aura? string the aura to hand out first
 
 ---@class AddonAutoAssign
 ---@field wishes AddonWishes
 ---@field Place fun(key: string, group: number): string
+---@field IsNever fun(class: string, key: string): boolean
 ---@field Blessings fun(plan: AddonPlan, classes: string[], members: AddonMember[], canEdit: fun(name: string): boolean): table<string, table<string, string>>
 ---@field Overrides fun(plan: AddonPlan, rows: table<string, table<string, string>>, members: AddonMember[]): table<string, table<string, string>>
 ---@field AuraOf fun(plan: AddonPlan, name: string): string?

@@ -19,6 +19,7 @@
   other paladin gives.
 - Options for what Auto-assign hands out: a class's first blessing, the first aura, and blessings it never gives.
 - Click a player's name in the window to choose the blessing they always get, in later groups too.
+- Blessings Auto-assign never gives can be set per class too.
 - Setups can be copied as text and pasted, to share them or take them to another account.
 - How many blessings are missing as a text for ElvUI's datatexts, Titan Panel and the like, with which ones in the tooltip.
 - Undo and redo for Auto-assign, Clear and loading a setup, under Setups or with `/lsw undo`.

@@ -581,7 +581,7 @@ local function Usual(class)
     local keys = Addon.PRIORITIES[class]
     local usual = keys[1]
     for index = #keys, 1, -1 do
-        if not Wishes().never[keys[index]] then usual = keys[index] end
+        if not Addon.AutoAssign.IsNever(class, keys[index]) then usual = keys[index] end
     end
     return usual
 end
@@ -599,6 +599,39 @@ local function ClassChoice(class, order)
     end)
     option.name, option.order = Addon.ClassName(class), order
     return option
+end
+
+---What a class never gets, as a dropdown to tick in.
+---@param class string
+---@param order number
+---@param blessings table<string, string> key -> name
+---@return table
+local function SkipChoice(class, order, blessings)
+    return {
+        type = "multiselect",
+        dialogControl = "Dropdown",
+        name = Addon.ClassName(class),
+        order = order,
+        width = 0.9, -- as the first blessings above it
+        values = blessings,
+        ---@param _ table AceConfig's info
+        ---@param key string
+        ---@return boolean
+        get = function(_, key)
+            local skipped = Wishes().skip[class]
+            return skipped ~= nil and skipped[key] or false
+        end,
+        ---@param _ table AceConfig's info
+        ---@param key string
+        ---@param value boolean
+        set = function(_, key, value)
+            local skip = Wishes().skip
+            local skipped = skip[class] or {}
+            skipped[key] = value or nil
+            skip[class] = next(skipped) and skipped or nil
+            Addon:ApplySettings()
+        end,
+    }
 end
 
 ---Who always gets what, whether they are here or not; picking one ends that.
@@ -652,6 +685,11 @@ local function AutoOptions()
     for _, key in ipairs(Addon.BLESSING_ORDER) do
         blessings[key] = Addon.BlessingName(key)
     end
+    ---@type table<string, table>
+    local skips = { desc = { type = "description", name = L.SKIP_DESC, order = 0 } }
+    for order, class in ipairs(Addon.CLASS_ORDER) do
+        skips[class] = SkipChoice(class, order, blessings)
+    end
     return {
         type = "group",
         name = L.AUTO,
@@ -665,6 +703,7 @@ local function AutoOptions()
                 width = "full",
             }),
             firstBox = Box(L.FIRST, 2, classes),
+            skipBox = Box(L.SKIP, 6, skips),
             aura = aura,
             wished = WishedOption(),
             never = {
