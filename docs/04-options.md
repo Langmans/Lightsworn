@@ -1,0 +1,28 @@
+# Options
+
+`/lightsworn options`, a right-click on the minimap button or on the bar's square, or Options > AddOns:
+
+![The options window on its General page: when free assign is on; blessings for single players; answering !bless; whose changes the chat tells, and after how long; whispering paladins without an addon by itself; the window's scale and the minimap button; the tour and the guide](../media/options.svg)
+
+**Bar** says when it shows, what it casts and how it looks:
+
+![The options window on its Bar page: when the bar shows and which way it grows, showing only your own blessings, fading out and the lock; the key that casts what is needed most, the glow, from how many players the greater blessing is cast, when Righteous Fury counts as missing; the background, button size and scale](../media/options-bar.svg)
+
+**Reminders** has a switch for each toast, and their look:
+
+![The options window on its Reminders page: a switch for your aura, Righteous Fury, your blessings and other tanks' Righteous Fury; the minutes left at a ready check; the look, an example and the place of the toasts](../media/options-remind.svg)
+
+**Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
+blessing a class gets first, which aura comes first, and which blessings never to hand out, such as
+Salvation on Classic Era. That last one can also be set for one class, so that only the warriors go without.
+With more paladins a class's other blessings follow in their usual order. A player who hits things still gets
+Might where their class would get Wisdom. Once you chose what a player always gets, a list of those is here too;
+pick one to end it.
+
+![The options window on its Auto-assign page: filling in your own row by itself; a dropdown per class for its first blessing; the first aura; the blessings never to hand out; a dropdown per class for those it never gets](../media/options-auto.svg)
+
+**Modules** has a list at the left: each module with its switch and its own options. One that is off is grey.
+
+![The options window on its Modules page: at the left the six modules, What to press next in grey; at the right Group check with its switch, other classes' buffs, boss mods and repairs in a raid, flasks and food, and showing them on the bar](../media/options-modules.svg)
+
+**Profiles** keeps different settings per character or shares them.

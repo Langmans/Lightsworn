@@ -9,6 +9,7 @@
 ## IconTexture: Interface\Icons\Spell_Holy_GreaterBlessingofKings
 ## X-License: MIT
 ## X-Website: https://github.com/Langmans/Lightsworn
+## X-Recommended-Addons: Soakbar, Chugalug, BattleCry
 
 embeds.xml
 Libs\LibSpecialization\LibSpecialization.lua

@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- Who says what to press next. Lightsworn's own list is always there; a provider is another source with an answer
 -- ready made, such as a rotation addon. It gives textures, which are drawn here in the look of the list. While it
--- has no answer the list shows. Any addon can add its own with RegisterProvider; see the README.
+-- has no answer the list shows. Any addon can add its own with RegisterProvider; see docs/modules/what-to-press-next.md.
 
 ---@type Addon
 local Addon = ns

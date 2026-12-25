@@ -1,5 +1,5 @@
 -- Every name the game and other addons see is made from the addon's folder name, so a rename is the
--- folder, the .toc files and Bindings.xml (README > Renaming). Loaded here as "Tester" to prove it.
+-- folder, the .toc files and Bindings.xml (docs/06-development.md). Loaded here as "Tester" to prove it.
 
 local sh = dofile("tests/sh.lua")
 

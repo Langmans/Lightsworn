@@ -116,6 +116,7 @@ manual-changelog:
 ignore:
   - annotations
   - coverage
+  - docs
   - InGame
   - media
   - tests

@@ -1,0 +1,78 @@
+# How it works
+
+Everything turns around three tables: the **plan** (who gives what), the **members** with their
+**buffs**, and the **coverage** computed from them. A change in the first two asks for a refresh; a
+burst of them gives one. The window and the bar only draw the coverage.
+
+| File | Does |
+|---|---|
+| `Core\Addon.lua` | the addon object, saved data, events, the refresh |
+| `Core\Modules.lua` | the modules' switches and saved settings, and what the rest asks them |
+| `Core\Debug.lua` | lines for the _DebugLog addon, when installed: messages in and out, what the buttons cast |
+| `Core\Data.lua` | blessings, auras, classes and priorities of this client |
+| `Core\Wire.lua` | PallyPower's messages, through LibPallyPowerSync |
+| `Core\Plan.lua` | the plan, and who may change whom |
+| `Core\Coverage.lua` | the matrix's data |
+| `Core\AutoAssign.lua` | the automatic assignment |
+| `Core\Roster.lua`, `Buffs.lua`, `Spells.lua` | the group, its blessings, your own spells |
+| `Core\Symbols.lua` | how many Symbols of Kings you carry |
+| `Data\<client>\SymbolVendors.lua` | who sells them, and where |
+| `Core\Own.lua` | your own aura and Righteous Fury: on, wanted, due; whether you tank |
+| `Core\Comm.lua` | talking to the group |
+| `Core\Edit.lua` | changes made here: checked, made, sent |
+| `Core\Report.lua` | the plan in words, for the chat |
+| `Core\Solo.lua` | your own row filled in by itself, but for your own choices: as the only paladin, and in a group the game made |
+| `Core\Setups.lua`, `SetupText.lua`, `UI\SetupMenu.lua` | named setups: saving, loading, as text, their menu |
+| `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
+| `Core\Changes.lua` | the line in your chat when somebody else changed the assignments |
+| `Core\Ask.lua` | the answer to `!bless` |
+| `Core\Quiet.lua` | who whispered `!stop`: no more whispers for them |
+| `Core\Rivals.lua` | another paladin addon that is on: which one to keep |
+| `Core\Sight.lua` | who was out of sight: the others go first |
+| `Core\ReadyCheck.lua` | a ready check: what must last longer, tanks without Righteous Fury |
+| `Core\Remind.lua` | the toasts: what is needed, when to say it |
+| `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
+| `UI\Skin.lua` | the look, plain or ElvUI's |
+| `UI\Common.lua` | names, colours and tooltips both frames use |
+| `UI\Matrix.lua`, `UI\Bar.lua` | the window; the bar and the key |
+| `UI\Tutorial.lua`, `UI\Guide.lua` | the tour that points at what to click; the pages to read |
+| `Modules\Symbols\` | the Symbols of Kings: whether there are few, the way to a vendor, buying them |
+| `Modules\GroupCheck\GroupCheck.lua` | the module: when it looks, its toast and options |
+| `Modules\GroupCheck\Others.lua`, `Supplies.lua` | who misses other classes' buffs, a flask or food; which flask and food is worth it |
+| `Modules\GroupCheck\BossMods.lua` | who in a raid has BigWigs or DBM: asking them, hearing their versions |
+| `Modules\GroupCheck\Repairs.lua` | whose gear in a raid is worn down or broken |
+| `Modules\PassersBy\` | who outside the group to bless next |
+| `Modules\CastKey\Borrow.lua`, `Hint.lua` | the scroll wheel or the jump key that casts; the hint of what a press casts |
+| `Modules\Shared.lua` | what both modules below go by: the seals, and when something shows |
+| `Modules\CombatTracker\CombatTracker.lua` | the module: its settings, when it shows |
+| `Modules\CombatTracker\Buffs.lua`, `Layout.lua` | the buffs, their spell IDs and colours; which goes where |
+| `Modules\CombatTracker\Draw.lua` | the arcs and rings, which the game fills; the preview |
+| `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | ElvUI's aura bars; the page in the options |
+| `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
+| `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |
+| `Modules\Priority\Providers.lua` | the other addons that can say what is next, and hiding their icons |
+
+A module is `Addon:NewModule(name)` in a folder under `Modules\`, listed in `Modules\Modules.xml`, or for Forever
+alone in `Modules\Modules_Forever.xml`, with a `title`, a
+`description`, `defaults` for a namespace of its own in the saved data (`module.db`) and `GetOptions()`;
+`paladinOnly` leaves it out for other classes. The core starts and stops it. A module uses the core, never the
+other way round, nor another module: what the rest wants to know from one it asks the addon object. The module puts
+its functions for that in `module.answers`, and `Core\Modules.lua` holds the answer without it. `node tools/arcs.mjs` draws the
+tracker's textures.
+
+How a rotation addon offers itself is under [What to press next](modules/what-to-press-next.md).
+
+`Data`, `Wire`, `Plan`, `Coverage` and `AutoAssign` make no game calls.
+
+## Protocol
+
+PallyPower's, prefix `PLPWR`, raw text on the group's channel. Writing, reading and sending it is
+[LibPallyPowerSync-1.0](https://github.com/Langmans/LibPallyPowerSync-1.0), whose README describes the
+messages; `Core\Wire.lua` sets it up for the client's classes, blessings and auras. Another addon that
+embeds the library and sends the same at the same moment, sends it once with Lightsworn.
+
+## Messages for other addons
+
+Through AceEvent: `LIGHTSWORN_PLAN_CHANGED` (an assignment, override or aura changed, here or by the
+group) and `LIGHTSWORN_COVERAGE_CHANGED` (the coverage was computed again). The addon object is
+`LibStub("AceAddon-3.0"):GetAddon("Lightsworn")`, with `plan` and `coverage` to read.

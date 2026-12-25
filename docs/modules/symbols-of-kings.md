@@ -1,0 +1,12 @@
+# Symbols of Kings
+
+For paladins: how many you carry, a toast when there are few, and buying them.
+
+Once you know a greater blessing, your own row on the bar counts them, red when you have
+fewer than 20 (an option). In a town or inn a toast says so too. Switch on "Buy them at a vendor" and it
+fills you up to the number you set whenever you open a vendor who sells them, as far as your gold goes,
+with a line in the chat; it is off at first. A click on the toast, or a left-click on the count, shows
+the way to the nearest vendor of your faction, in the route or waypoint addon you have
+([LibGoThere](https://github.com/Langmans/LibGoThere-1.0) knows Shortest Path Forever, Polestar, TomTom
+and others; without one the game's own pin, or on Classic Era the zone and coordinates in the chat). With Forever's Legacy talent Reagent Economy you need none:
+the count and the toast stay away, and the bar casts greater blessings without them.
