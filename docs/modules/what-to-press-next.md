@@ -3,7 +3,7 @@
 For paladins on Forever, off until you switch it on. One icon below your character: the first spell of your rotation
 that is ready. Below it, in small, the whole list with its cooldowns.
 
-![One large icon, Holy Strike with its key 2, and below it the whole list in small: Judgement on cooldown, Hammer of Wrath not allowed yet, Holy Strike lit](../../media/modules/what-to-press-next.svg)
+![Thirty seconds of a Retribution fight, as a loop: one large icon with its key shows the next spell, and changes as you press it. Below it the whole list in small, in which the cooldowns turn; Hammer of Wrath is grey until the target is low](../../media/modules/what-to-press-next.svg)
 
 - **The order follows your build,** after the rotations of [WoWSims Forever](https://github.com/wowsims/forever):
 
@@ -51,3 +51,7 @@ if priority then
     })
 end
 ```
+
+## Options
+
+![The options of Lightsworn: What to press next: Switched on; Preview; Show it; All spells in small below it; Show the key; Scale; Left or right; Down or up; Automatic](../../media/options/what-to-press-next.svg)

@@ -15,3 +15,7 @@ For paladins: blessings for who isn't in your group.
   until it has been quiet for half a minute; who buffed you and your target they still bless. Your group always goes first. Hidden outside a group, the bar
   still comes up for who buffed you. On Classic Era the game tells who that was only if you have them
   targeted or see their nameplate.
+
+## Options
+
+![The options of Lightsworn: Passers-by: Switched on; Bless outside your group; Not in a crowd of](../../media/options/passers-by.svg)

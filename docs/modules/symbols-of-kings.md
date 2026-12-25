@@ -12,3 +12,7 @@ the way to the nearest vendor of your faction, in the route or waypoint addon yo
 ([LibGoThere](https://github.com/Langmans/LibGoThere-1.0) knows Shortest Path Forever, Polestar, TomTom
 and others; without one the game's own pin, or on Classic Era the zone and coordinates in the chat). With Forever's Legacy talent Reagent Economy you need none:
 the count and the toast stay away, and the bar casts greater blessings without them.
+
+## Options
+
+![The options of Lightsworn: Symbols of Kings: Switched on; Say when I have few; Few is fewer than; Buy them at a vendor; Until I have](../../media/options/symbols-of-kings.svg)

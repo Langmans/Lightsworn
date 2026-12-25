@@ -1,0 +1,44 @@
+[
+    {
+        "out": "media/options/group-check.svg",
+        "path": [
+            "modules",
+            "GroupCheck"
+        ]
+    },
+    {
+        "out": "media/options/passers-by.svg",
+        "path": [
+            "modules",
+            "PassersBy"
+        ]
+    },
+    {
+        "out": "media/options/cast-key.svg",
+        "path": [
+            "modules",
+            "CastKey"
+        ]
+    },
+    {
+        "out": "media/options/symbols-of-kings.svg",
+        "path": [
+            "modules",
+            "Symbols"
+        ]
+    },
+    {
+        "out": "media/options/combat-tracker.svg",
+        "path": [
+            "modules",
+            "CombatTracker"
+        ]
+    },
+    {
+        "out": "media/options/what-to-press-next.svg",
+        "path": [
+            "modules",
+            "Priority"
+        ]
+    }
+]

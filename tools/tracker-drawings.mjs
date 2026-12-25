@@ -1,24 +1,37 @@
-// Draws the moving pictures of the Combat Tracker for its page, one per build, in media/tracker/. Needs ImageMagick
+// Draws the moving pictures of the Combat Tracker for its page, one per build and one with the four looks, in media/tracker/. Needs ImageMagick
 // (`magick`), to cut the crescents out of Art/materials/, and a folder with the spells' icons as .tga, such as the game's
 // Interface/Icons with an icon pack in it. From the repository: node tools/tracker-drawings.mjs <folder of icons>
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { ARC_BOX as BOX, ARCS } from "./shapes.mjs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { LOOP, STILL, iconImage, n, share, shown, text } from "./drawing.mjs";
+import { ARC_BOX as BOX, ARCS, RINGS, ROUND_BOX } from "./shapes.mjs";
 
 const ICONS = process.argv[2];
 if (!ICONS) throw new Error("Which folder has the icons?");
 const OUT = "media/tracker/";
-const LOOP = 30; // seconds
 const CENTER = { x: 360, y: 158 };
 const OUTER = 150, INNER = 110;
-const LOOK = ARCS.crescent;
-const CELL = { w: 128, h: 512 }; // of a painted sheet, which is drawn for the left side
+const RING = 24;
+// As LOOKS in Modules/CombatTracker/Draw.lua. `tip`: how far out the icon is.
+const LOOKS = {
+    calm: { rings: "calm", icon: 18, time: 11, reach: 0.752, tip: 0.67, title: "Calm", note: "thin, small icons" },
+    crescent: { rings: "bold", icon: 24, time: 12, reach: 0.763, tip: 0.67, title: "Crescents", note: "bold, to a point" },
+    band: { rings: "bold", icon: 24, time: 12, reach: 0.833, tip: 0.63, title: "Bands", note: "bold, even, square ends" },
+    bar: { rings: "calm", icon: 18, time: 11, reach: 0.744, tip: 0.95, title: "Bars", note: "upright, all as high", bar: true },
+};
+const FILL = { w: ROUND_BOX.w / 4, h: ROUND_BOX.h }; // the box of that arc, from the left of ROUND_BOX
+const CELL = { w: 128, h: 512 }; // of a painted fill: its left arc; the rim is drawn for the right
 
-/** The painted fill of a buff as a data URI. */
-function painted(key, ring) {
-    const file = `Art/materials/${key}-${ring ? "ring-bold" : "arc-crescent"}.tga`;
+/**
+ * The painted fill of a buff as a data URI, or its rim.
+ * A ring's piece of a count is a cell of its own; the pieces of an arc are cut out of one painting.
+ */
+function painted(key, look, ring, piece) {
+    const part = piece ? "rim" : "";
+    const file = `Art/materials/${key}-${ring ? `ring${part}-${LOOKS[look].rings}` : `arc${part}-${look}`}.tga`;
     // Three quarters of the size is sharp on a screen with twice the pixels, at half the bytes.
-    const crop = ring ? [] : ["-crop", `${CELL.w}x${CELL.h}+0+0`, "+repage", "-resize", "75%"];
+    const cell = ["-crop", `128x128+${(piece - 1) * 128}+0`, "+repage"];
+    const crop = ring ? (piece ? cell : []) : ["-crop", `${CELL.w}x${CELL.h}+0+0`, "+repage", "-resize", "75%"];
     const image = execFileSync("magick", [file, ...crop, "-quality", "80", "webp:-"], { maxBuffer: 1e8 });
     return `data:image/webp;base64,${image.toString("base64")}`;
 }
@@ -37,12 +50,6 @@ const ICON = {
     favor: "Spell_Holy_Heal",
     reckoning: "Spell_Holy_BlessingOfStrength",
 };
-
-/** An icon as a data URI, without the edge the game's icons have. */
-function iconImage(name) {
-    const args = [`${ICONS}/${ICON[name]}.tga`, "-gravity", "center", "-crop", "86%x86%+0+0", "+repage", "-resize", "56x56", "-quality", "85", "webp:-"];
-    return `data:image/webp;base64,${execFileSync("magick", args, { maxBuffer: 1e8 }).toString("base64")}`;
-}
 
 const VENGEANCE = [[1, 0.95, 0.55], [1, 0.75, 0.15], [1, 0.5, 0.1], [0.95, 0.2, 0.15], [0.85, 0.2, 0.95]];
 const RECKONING = [[0.52, 0.72, 0.92], [0.36, 0.79, 0.65], [0.94, 0.62, 0.15], [0.89, 0.29, 0.29]];
@@ -96,9 +103,6 @@ const BUILDS = {
     },
 };
 
-const n = (value) => +value.toFixed(2);
-const share = (second) => +(second / LOOP).toFixed(4);
-
 /** What a buff does over the loop: pieces from one second to another, each with its count and the time left. */
 function pieces(buff) {
     const list = buff.casts.map(([from, count = 0, start = from, used], index) => {
@@ -109,50 +113,48 @@ function pieces(buff) {
     return list.filter((piece) => piece.to > piece.from);
 }
 
-/** An <animate> that jumps: [second, value], from 0 on. */
-function steps(attribute, points) {
-    const kept = points.filter(([second], index) => !points[index + 1] || points[index + 1][0] !== second);
-    if (kept[0][0] > 0) kept.unshift([0, kept.at(-1)[1]]);
-    if (kept.length === 1) return "";
-    return `<animate attributeName="${attribute}" dur="${LOOP}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${kept.map(([s]) => share(s)).join(";")}" values="${kept.map(([, v]) => v).join(";")}"/>`;
+// The light over the piece of a new stack, but for the first, which comes with the buff.
+function flash(shape, list, piece) {
+    const points = [];
+    list.forEach(({ from, count }, index) => {
+        if (piece > 1 && count >= piece && (index === 0 || list[index - 1].count < piece)) points.push([from, 0], [from, 0.9], [from + 0.5, 0]);
+    });
+    if (!points.length) return "";
+    if (points[0][0] > 0) points.unshift([0, 0]);
+    points.push([LOOP, 0]);
+    return `${shape} opacity="0"><animate attributeName="opacity" dur="${LOOP}s" repeatCount="indefinite" keyTimes="${points.map(([s]) => share(s)).join(";")}" values="${points.map(([, v]) => v).join(";")}"/></path>`;
 }
 
-/** When something shows: [from, to] in seconds. Without animation it shows as it is at `still`. */
-function shown(spans, still) {
-    const points = [[0, 0]];
-    for (const [from, to] of spans) {
-        points.push([from, 1]);
-        if (to < LOOP) points.push([to, 0]);
-    }
-    const merged = points.filter(([s, v], i) => i === points.findLastIndex(([t]) => t === s) && (i === 0 || v !== points[i - 1][1] || points[i - 1][0] === s));
-    const now = spans.some(([from, to]) => from <= still && still < to) ? 1 : 0;
-    return { now, animate: steps("opacity", merged) };
-}
-
-const STILL = 24; // the second a reader without animation sees
-
-/** The outline of one of the look's shapes, or of the piece between two places along it. */
-function outline(shape, radius, side, from = -shape.span, to = shape.span) {
+/** The outline of one of a look's shapes, or of the piece between two places along it. */
+function outline(shape, center, radius, side, from = -shape.span, to = shape.span) {
     const POINTS = 14, edges = [[], []];
     for (let i = 0; i <= POINTS; i++) {
         edges.forEach((edge, share) => {
             const [x, y] = shape.at(from + ((to - from) * i) / POINTS, share);
-            edge.push(`${n(CENTER.x + side * radius * x)} ${n(CENTER.y - radius * y)}`);
+            edge.push(`${n(center + side * radius * x)} ${n(CENTER.y - radius * y)}`);
         });
     }
     return `M${[...edges[0], ...edges[1].reverse()].join("L")}z`;
 }
 
-const text = (x, y, content, more = "") => `<text x="${n(x)}" y="${n(y)}" ${more}>${content}</text>`;
+/** The middle and the width of a ring's shape, as a line. */
+const stroke = (shape) => [RING, -RING].map((r, i) => (shape.at(0, 1)[0] * RING + shape.at(0, 0)[0] * r) / (i ? 1 : 2));
+const circle = (shape, x, y) => {
+    const [r, width] = stroke(shape);
+    return `<circle cx="${x}" cy="${y}" r="${n(r)}" fill="none" stroke="#0b0c10" stroke-width="${n(width)}"/>`;
+};
 
-function draw(name, build) {
+/** A build's buffs in a look, with what they are beside them if `labels`. */
+function scene(name, build, key, labels) {
     const defs = [], body = [], images = new Set();
-    const image = (art, ring) => {
-        const id = art + (ring ? "-ring" : "");
+    const look = LOOKS[key], arcs = ARCS[key], rings = RINGS[look.rings];
+    const image = (art, ring, piece) => {
+        const id = `${name}-${art}` + (ring ? "-ring" : "") + (piece ? `-rim${ring ? piece : ""}` : "");
         if (!images.has(id)) {
             images.add(id);
-            const size = ring ? 'width="62.4" height="62.4"' : `width="${BOX.w}" height="${BOX.h}" preserveAspectRatio="none"`;
-            defs.push(`<image id="${id}" ${size} href="${painted(art, ring)}"/>`);
+            const box = piece ? BOX : FILL;
+            const size = ring ? 'width="62.4" height="62.4"' : `width="${box.w}" height="${box.h}" preserveAspectRatio="none"`;
+            defs.push(`<image id="${id}" ${size} href="${painted(art, key, ring, piece)}"/>`);
         }
         return id;
     };
@@ -160,14 +162,15 @@ function draw(name, build) {
         const place = PLACES[buff.place];
         const list = pieces(buff);
         const spans = list.map(({ from, to }) => [from, to]);
-        const { now, animate } = shown(spans, STILL);
+        const { now, animate } = shown(spans);
         const current = list.find(({ from, to }) => from <= STILL && STILL < to);
         const left = (piece, second) => !buff.lasts ? 1 : Math.max(0, 1 - (second - piece.start) / buff.lasts);
         const id = `${name}-${index}`;
         const ring = !place;
-        const radius = ring ? 24 : place.radius;
-        const x = CENTER.x, y = ring ? 312 : CENTER.y;
-        const reach = ring ? 31.2 : radius * 0.763; // half the height that drains
+        // Upright bars are all as high as the outer arcs, the inner ones further in.
+        const radius = ring ? RING : look.bar ? OUTER : place.radius;
+        const x = CENTER.x + (look.bar && !ring ? place.side * (place.radius - OUTER) : 0), y = ring ? 312 : CENTER.y;
+        const reach = ring ? 31.2 : radius * look.reach; // half the height that drains
 
         // The time: a rectangle over the fill that sinks.
         const times = [], values = [];
@@ -180,51 +183,58 @@ function draw(name, build) {
         const still = current ? n(y + reach - 2 * reach * left(current, STILL)) : y + reach;
         defs.push(`<clipPath id="${id}"><rect x="${x - 170}" width="340" height="${n(2 * reach)}" y="${still}"><animate attributeName="y" dur="${LOOP}s" repeatCount="indefinite" keyTimes="${times.join(";")}" values="${values.join(";")}"/></rect></clipPath>`);
 
-        const art = image(buff.art, ring);
-        const fill = ring
+        const drawn = (art) => ring
             ? `<use href="#${art}" x="${x - 31.2}" y="${y - 31.2}"/>`
-            : `<use href="#${art}" transform="translate(${x} ${y}) scale(${-place.side * radius} ${radius}) translate(${-BOX.x - BOX.w} ${BOX.y})"/>`;
+            : `<use href="#${art}" transform="translate(${x} ${y}) scale(${-place.side * radius} ${radius}) translate(${ROUND_BOX.x} ${ROUND_BOX.y})"/>`;
+        const fill = drawn(image(buff.art, ring));
         // The dark band, which always shows.
         body.push(ring
-            ? `<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="#0b0c10" stroke-width="12"/>`
-            : `<path d="${outline(buff.max ? LOOK.wideBand : LOOK.band, radius, place.side)}" fill="#0b0c10" opacity=".6"/>`);
+            ? circle(buff.max ? rings.wideBand : rings.band, x, y)
+            : `<path d="${outline(buff.max ? arcs.wideBand : arcs.band, x, radius, place.side)}" fill="#0b0c10" opacity=".6"/>`);
 
         let fills = `<g clip-path="url(#${id})">${fill}</g>`;
         if (buff.colors) {
             // Its art is grey: a layer per count, in that count's colour.
             fills = `<g clip-path="url(#${id})">` + buff.colors.map((color, count) => {
-                const layer = shown(list.filter((piece) => piece.count === count + 1).map(({ from, to }) => [from, to]), STILL);
+                const layer = shown(list.filter((piece) => piece.count === count + 1).map(({ from, to }) => [from, to]));
                 defs.push(`<filter id="${id}-${count + 1}" color-interpolation-filters="sRGB"><feColorMatrix values="${color[0]} 0 0 0 0 0 ${color[1]} 0 0 0 0 0 ${color[2]} 0 0 0 0 0 1 0"/></filter>`);
                 return `<g opacity="${layer.now}" filter="url(#${id}-${count + 1})">${fill}${layer.animate}</g>`;
             }).join("") + "</g>";
         }
         let on = fills;
         for (let piece = 1; piece <= (buff.max ?? 0); piece++) {
-            const lit = shown(list.filter(({ count }) => count >= piece).map(({ from, to }) => [from, to]), STILL);
-            const color = buff.colors ? `rgb(${buff.colors[piece - 1].map((c) => Math.round(c * 255)).join()})` : "#fff4c8";
+            const lit = shown(list.filter(({ count }) => count >= piece).map(({ from, to }) => [from, to]));
             let shape;
             if (ring) {
-                const gap = 8, size = 360 / buff.max, r = 30;
+                const gap = rings.gap, size = 360 / buff.max, [r, width] = stroke(rings.rim);
                 const at = (degrees) => `${n(x + r * Math.sin((degrees * Math.PI) / 180))} ${n(y - r * Math.cos((degrees * Math.PI) / 180))}`;
-                shape = (stroke) => `<path d="M${at((piece - 1) * size + gap)}A${r} ${r} 0 0 1 ${at(piece * size - gap)}" fill="none" stroke-width="4" stroke="${stroke}"`;
+                shape = (color) => `<path d="M${at((piece - 1) * size + gap)}A${r} ${r} 0 0 1 ${at(piece * size - gap)}" fill="none" stroke-width="${n(width)}" stroke="${color}"`;
             } else {
-                const size = (2 * LOOK.rim.span) / buff.max, from = -LOOK.rim.span + (piece - 1) * size;
-                shape = (stroke) => `<path d="${outline(LOOK.rim, radius, place.side, from + 1, from + size - 1)}" fill="${stroke}"`;
+                const size = (2 * arcs.rim.span) / buff.max, from = -arcs.rim.span + (piece - 1) * size;
+                shape = (color) => `<path d="${outline(arcs.rim, x, radius, place.side, from + arcs.gap, from + size - arcs.gap)}" fill="${color}"`;
             }
             body.push(shape("#4a4d58") + "/>");
-            on += `${shape(color)} opacity="${lit.now}">${lit.animate}</path>`;
+            const cell = image(buff.art, ring, piece);
+            let rim = drawn(cell);
+            if (!ring) {
+                rim = `<use href="#${cell}" transform="translate(${x} ${y}) scale(${place.side * radius} ${radius}) translate(${BOX.x} ${BOX.y})"/>`;
+                defs.push(`<clipPath id="${id}-rim${piece}">${shape("#fff")}/></clipPath>`);
+                rim = `<g clip-path="url(#${id}-rim${piece})">${rim}</g>`;
+            }
+            const color = buff.colors ? ` filter="url(#${id}-${piece})"` : "";
+            on += `<g opacity="${lit.now}"${color}>${rim}${lit.animate}</g>` + flash(shape("#fff"), list, piece);
         }
 
-        const iconId = `icon-${buff.icon}`;
+        const iconId = `${name}-icon-${buff.icon}`;
         if (!images.has(iconId)) {
             images.add(iconId);
-            defs.push(`<image id="${iconId}" width="48" height="48" href="${iconImage(buff.icon)}"/>`);
+            defs.push(`<image id="${iconId}" width="48" height="48" href="${iconImage(ICONS, ICON[buff.icon])}"/>`);
         }
         // The icon at the lower end with the time under it. The number is a column that moves one line a second.
-        const tipX = ring ? x : x + place.side * radius * 0.67, tipY = ring ? y : y + radius * 0.763;
-        const size = ring ? 0.6 : 0.5;
+        const tipX = ring ? x : x + place.side * radius * look.tip, tipY = ring ? y : y + radius * look.reach;
+        const size = ring ? 0.6 : look.icon / 48;
         on += `<g transform="translate(${n(tipX - 24 * size)} ${n(tipY - (ring ? 24 * size : 4))}) scale(${size})"><use href="#${iconId}"/><rect width="48" height="48" fill="none" stroke="#000" stroke-width="3"/></g>`;
-        const lineY = ring ? y + 46 : tipY + 34;
+        const lineY = ring ? y + 46 : tipY + look.icon + 10;
         const numbers = new Map();
         for (const piece of list) {
             for (let second = piece.from; buff.lasts && second < piece.to; second++) {
@@ -233,11 +243,12 @@ function draw(name, build) {
             }
         }
         for (const [value, seconds] of [...numbers].sort(([a], [b]) => b - a)) {
-            const number = shown(seconds, STILL);
+            const number = shown(seconds);
             on += `<text class="t" x="${n(tipX)}" y="${n(lineY)}" opacity="${number.now}">${value}${number.animate}</text>`;
         }
         body.push(`<g opacity="${now}">${on}${animate}</g>`);
 
+        if (!labels) return;
         // What it is, beside it.
         const side = place?.side ?? 1;
         const labelX = ring ? 540 : CENTER.x + side * 180, labelY = ring ? 332 : radius === OUTER ? 100 : 190;
@@ -246,20 +257,65 @@ function draw(name, build) {
         const lineTo = ring ? x + 40 : x + side * (radius * Math.cos(Math.asin((y - labelY + 4) / radius)) + 14);
         body.push(`<path d="M${n(labelX - side * 6)} ${labelY - 4}H${n(lineTo)}" stroke="#5a6074"/>`);
     });
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 370" width="720" height="370" font-family="Verdana, Segoe UI, Arial, sans-serif">
-<title>${build.title}</title>
+    return { defs, body };
+}
+
+const svg = (height, title, defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 ${height}" width="720" height="${height}" font-family="Verdana, Segoe UI, Arial, sans-serif">
+<title>${title}</title>
 <style>.t{font-size:12px;font-weight:bold;fill:#fff;text-anchor:middle;stroke:#000;stroke-width:2.5px;paint-order:stroke}.n{font-size:13px;fill:#ffd100}.s{font-size:11px;fill:#8a90a2}</style>
 <defs>${defs.join("\n")}</defs>
-<rect width="720" height="370" rx="10" fill="#1b1d26"/>
-<g fill="#3a3f4d"><circle cx="360" cy="110" r="17"/><path d="M334 138q26-14 52 0l8 58h-14l-4 62h-14l-2-50-2 50h-14l-4-62h-14z"/></g>
+<rect width="720" height="${height}" rx="10" fill="#1b1d26"/>
 ${body.join("\n")}
 </svg>
 `;
+
+const PERSON = `<g fill="#3a3f4d"><circle cx="360" cy="110" r="17"/><path d="M334 138q26-14 52 0l8 58h-14l-4 62h-14l-2-50-2 50h-14l-4-62h-14z"/></g>`;
+
+// For the looks: arcs, a ring and stacks, of which the outer one on the right stays full enough to see its end.
+const SAMPLE = {
+    buffs: [
+        { place: "leftOuter", art: "righteousness", icon: "righteousness", lasts: 30, casts: [[0]] },
+        { place: "leftInner", art: "light", icon: "judgement", lasts: 20, casts: [[0], [10], [20]] },
+        { place: "rightOuter", art: "vengeance", icon: "vengeance", lasts: 30, max: 5, colors: VENGEANCE, casts: [[0, 1], [4, 2], [8, 3], [12, 4], [16, 5], [22, 5], [27, 5]] },
+        { place: "rightInner", art: "holyShield", icon: "shield", lasts: 10, max: 4, casts: [[0, 4], [3, 3, 0], [6, 2, 0], [10, 4], [13, 3, 10], [17, 2, 10], [20, 4], [23, 3, 20], [26, 2, 20]] },
+        { place: "below", art: "reckoning", icon: "reckoning", max: 4, colors: RECKONING, casts: [[5, 1], [9, 2], [14, 3], [19, 4]], ends: 28 },
+    ],
+};
+const PANEL = { w: 360, h: 392 };
+const LENS = { r: 58, zoom: 2.7, along: 37 }; // the end of the outer arc on the right, large, in the character's place
+
+/** The four looks side by side, each with the end of an arc enlarged. */
+function drawLooks() {
+    const defs = [`<clipPath id="lens"><circle cx="${CENTER.x}" cy="${CENTER.y}" r="${LENS.r}"/></clipPath>`], body = [];
+    Object.entries(LOOKS).forEach(([key, look], index) => {
+        const drawn = scene(key, SAMPLE, key);
+        defs.push(...drawn.defs);
+        const [atX, atY] = ARCS[key].wideBand.at(LENS.along, 0.5);
+        const x = CENTER.x + OUTER * atX, y = CENTER.y - OUTER * atY, spot = LENS.r / LENS.zoom;
+        const angle = Math.atan2(y - CENTER.y, x - CENTER.x), dx = Math.cos(angle), dy = Math.sin(angle);
+        body.push(
+            `<g transform="translate(${(index % 2) * PANEL.w - PANEL.w / 2} ${Math.floor(index / 2) * PANEL.h + 32})">`,
+            `<g id="look-${key}">${drawn.body.join("\n")}</g>`,
+            `<g fill="none" stroke="#ffd100" stroke-opacity=".7"><circle cx="${n(x)}" cy="${n(y)}" r="${n(spot)}"/>`,
+            `<path d="M${n(CENTER.x + LENS.r * dx)} ${n(CENTER.y + LENS.r * dy)}L${n(x - spot * dx)} ${n(y - spot * dy)}"/></g>`,
+            `<circle cx="${CENTER.x}" cy="${CENTER.y}" r="${LENS.r}" fill="#262936"/>`,
+            `<g clip-path="url(#lens)"><use href="#look-${key}" transform="translate(${CENTER.x} ${CENTER.y}) scale(${LENS.zoom}) translate(${n(-x)} ${n(-y)})"/></g>`,
+            `<circle cx="${CENTER.x}" cy="${CENTER.y}" r="${LENS.r}" fill="none" stroke="#ffd100" stroke-width="1.5"/>`,
+            text(CENTER.x, 0, `${look.title}<tspan class="s" dx="8">${look.note}</tspan>`, 'class="n" text-anchor="middle"'),
+            "</g>",
+        );
+    });
+    return svg(2 * PANEL.h + 16, "The four looks with the same buffs, each with the end of an arc enlarged: calm is thin with small icons, crescents are bold and run to a point, bands are bold and end square, bars stand upright and are all as high", defs, body);
+}
+
+function write(name, picture) {
+    writeFileSync(`${OUT}${name}.svg`, picture);
+    console.log(name, Math.round(picture.length / 1024) + " KB");
 }
 
 mkdirSync(OUT, { recursive: true });
 for (const [name, build] of Object.entries(BUILDS)) {
-    const svg = draw(name, build);
-    writeFileSync(`${OUT}${name}.svg`, svg);
-    console.log(name, Math.round(readFileSync(`${OUT}${name}.svg`).length / 1024) + " KB");
+    const { defs, body } = scene(name, build, "crescent", true);
+    write(name, svg(370, build.title, defs, [PERSON, ...body]));
 }
+write("looks", drawLooks());

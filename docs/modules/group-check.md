@@ -31,3 +31,7 @@ For every class: who misses other classes' buffs, a flask or food, a boss mod or
   none of those it isn't known, and that isn't counted as bad.
 - **Flask and food on it:** an option adds two squares after the classes, in the colour of how the group does. The
   mouse on one says who hasn't any, a click tells the group. They show in a raid, or always, as *Flasks and food* says.
+
+## Options
+
+![The options of Lightsworn: Group check: Switched on; Buffs of other classes; Boss mods in a raid; Repairs in a raid; Durability under (%); Flasks and food; Levels food may be below; Flask and food on the bar](../../media/options/group-check.svg)

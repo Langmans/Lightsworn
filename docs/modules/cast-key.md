@@ -9,3 +9,7 @@ own, or a colour you pick (gold at first, and for yourself); you
 drag it to its place from the options.
 
 ![The hint under the middle of the screen, three times: a mouse whose wheel turns beside "Scroll: Blessing of Might" for Ann, level 55; the space key being pressed beside "Jump: Blessing of Kings" for Moss outside the group; and the F key beside "F: Devotion Aura" for yourself](../../media/hint.svg)
+
+## Options
+
+![The options of Lightsworn: Cast key and hint: Switched on; Also cast it with; Also in a town or inn; Also for who is outside your group; Show what a press casts; Move the hint; Hint in class colour; Your own class; Hint colour](../../media/options/cast-key.svg)
