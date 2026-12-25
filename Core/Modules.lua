@@ -21,6 +21,10 @@ local unanswered = {
     Symbols = Nothing,
     SymbolsLow = Nothing,
     GoToSymbols = Nothing,
+    -- Modules\CastKey
+    BorrowKeys = Nothing,
+    GiveKeysBack = Nothing,
+    HideHint = Nothing,
     -- Modules\PassersBy
     FindStranger = Nothing,
     StrangerClicked = Nothing,

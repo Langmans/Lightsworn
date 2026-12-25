@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- The module object first (CastKey.lua); every other file adds to it. -->
+    <Script file="CastKey.lua"/>
+    <Script file="Hint.lua"/>
+    <Script file="Borrow.lua"/>
+</Ui>

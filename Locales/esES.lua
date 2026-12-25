@@ -361,6 +361,9 @@ L.GROUP_CHECK_DESC =
 L.PASSERS_BY = "Transeúntes"
 L.PASSERS_BY_DESC =
     "Una bendición para quien no está en tu grupo: quien te dio algo, tu objetivo o todos los que están cerca. Tienen su propia casilla en la barra."
+L.CAST_KEY = "Tecla de lanzamiento y aviso"
+L.CAST_KEY_DESC =
+    "La rueda del ratón o la tecla de salto lanza lo que más falta hace, y un aviso cerca del centro de la pantalla dice qué lanza la próxima pulsación. Ninguno se activa hasta que lo elijas."
 L.REMIND_SYMBOLS = "Avisar cuando tenga pocos"
 L.REMIND_SYMBOLS_DESC = "Un aviso en una ciudad o posada. En la barra el número se pone rojo en todas partes."
 L.SYMBOLS_LOW = "Pocos son menos de"

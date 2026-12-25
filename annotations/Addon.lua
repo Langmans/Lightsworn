@@ -248,13 +248,9 @@
 ---@field growModes table<string, string> where the bar grows: growModes.up is "up"
 ---@field BORROW_MODE_ORDER string[]
 ---@field borrowModes table<string, string> what else casts what is needed most: borrowModes.wheel is "wheel"
----@field SetupBorrow fun(self: Addon)
 ---@field BorrowKeys fun(self: Addon, spell: string?, unit: string?)
----@field GiveKeysBack fun()
----@field hint AddonHint
----@field SetupHint fun(self: Addon)
----@field ShowHint fun(self: Addon, wheel: AddonPress?, key: AddonPress?)
----@field ShowHintToMove fun()
+---@field GiveKeysBack fun() from Modules\CastKey, as are HideHint and BorrowKeys
+---@field hint? AddonHint once Modules\CastKey made it
 ---@field HideHint fun()
 ---@field Afield fun(self: Addon, town: boolean?): boolean
 ---@field BarWanted fun(self: Addon): boolean
@@ -615,14 +611,6 @@
 ---@field barAlpha number how solid the translucent background is
 ---@field barGrow string an Addon.growModes value
 ---@field barGrowSide string an Addon.growSides value
----@field borrow string an Addon.borrowModes value
----@field borrowInTown boolean
----@field borrowSocial boolean also for who is offered a blessing outside the group
----@field barHint boolean a hint says what the next press of the wheel, jump key or key casts
----@field hintClass boolean the hint's wheel or key in the class colour of who it blesses
----@field hintOwnClass boolean in your own class's colour instead
----@field hintColor AddonColor its colour without a class, and for yourself
----@field hintPlace AddonPlace
 ---@field barFade boolean out of sight while nothing needs a cast
 ---@field glow boolean
 ---@field elvui boolean ElvUI's look, when it is loaded
@@ -685,6 +673,27 @@
 ---@class AddonSaved
 ---@field profiles? table<string, table<string, GameValue>>
 ---@field namespaces? table<string, AddonSaved>
+
+---The settings of Modules\CastKey.
+---@class AddonCastKeyProfile
+---@field borrow string an Addon.borrowModes value
+---@field borrowInTown boolean
+---@field borrowSocial boolean also for who is offered a blessing outside the group
+---@field barHint boolean a hint says what the next press of the wheel, jump key or key casts
+---@field hintClass boolean the hint's wheel or key in the class colour of who it blesses
+---@field hintOwnClass boolean in your own class's colour instead
+---@field hintColor AddonColor its colour without a class, and for yourself
+---@field hintPlace AddonPlace
+
+---The wheel or jump key that casts, and the hint (Modules\CastKey).
+---@class AddonCastKey: AddonModule
+---@field db { profile: AddonCastKeyProfile }
+---@field answers table<string, function>
+---@field SetupBorrow fun()
+---@field SetupHint fun()
+---@field PlaceHint fun()
+---@field ShowHint fun(self: AddonCastKey, wheel: AddonPress?, key: AddonPress?)
+---@field ShowHintToMove fun()
 
 ---Blessings outside the group (Modules\PassersBy). `social`: an Addon.socialModes value; `crowd`: more
 ---players near than this leave out everyone near, 0 never.

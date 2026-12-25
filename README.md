@@ -198,15 +198,15 @@ paladin outside the group for instance.
 
 `/lightsworn options`, a right-click on the minimap button or on the bar's square, or Options > AddOns:
 
-![The options window on its General page: when free assign is on; whose changes the chat tells, and after how long; whispering paladins without an addon by itself; blessings for single players; answering !bless; the buffs of other classes; who has no boss mod in a raid; whose gear needs repairs, and under how many percent; when flasks and food show, and how many levels too low the food may be; the window's scale and the minimap button; the tour and the guide](media/options.svg)
+![The options window on its General page: when free assign is on; blessings for single players; answering !bless; whose changes the chat tells, and after how long; whispering paladins without an addon by itself; a switch per module; the window's scale and the minimap button; the tour and the guide](media/options.svg)
 
 **Bar** says when it shows, what it casts and how it looks:
 
-![The options window on its Bar page: when the bar shows and which way it grows, showing only your own blessings, flask and food too, fading out and the lock; the key that casts what is needed most, what else casts it and whether in a town and outside your group too, a hint that shows what a press casts, the glow, from how many players the greater blessing is cast, when Righteous Fury counts as missing, and who outside your group is offered a blessing; the background, button size and scale](media/options-bar.svg)
+![The options window on its Bar page: when the bar shows and which way it grows, showing only your own blessings, fading out and the lock; the key that casts what is needed most, the glow, from how many players the greater blessing is cast, when Righteous Fury counts as missing; the background, button size and scale](media/options-bar.svg)
 
-**Reminders** has a switch for each toast, their look, and the Symbols of Kings:
+**Reminders** has a switch for each toast, and their look:
 
-![The options window on its Reminders page: a switch for your aura, Righteous Fury, your blessings and other tanks' Righteous Fury; the minutes left at a ready check; the look, an example and the place of the toasts; when Symbols of Kings are few and how many to buy](media/options-remind.svg)
+![The options window on its Reminders page: a switch for your aura, Righteous Fury, your blessings and other tanks' Righteous Fury; the minutes left at a ready check; the look, an example and the place of the toasts](media/options-remind.svg)
 
 **Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as
@@ -219,8 +219,18 @@ player who hits things still gets Might where their class would get Wisdom.
 
 ## Modules
 
-A module is a part with a switch of its own, under *Modules* on the General page, and a page of its own
-beside the others. Off, it does nothing at all.
+A module is a part with a switch of its own, under *Modules* on the General page, and while it is on a page of its
+own beside the others. Off, it does nothing at all. None needs another; where two work together, only the option
+that joins them is grey while the other is off.
+
+| Module | For whom | What it does |
+|---|---|---|
+| Group check | every class | who misses other classes' buffs, a flask or food, a boss mod or whole gear |
+| Passers-by | paladins | blessings for who isn't in your group |
+| Cast key and hint | paladins | the scroll wheel or the jump key casts; a hint says what the next press casts |
+| Symbols of Kings | paladins | how many you carry, a toast when there are few, buying them |
+| Combat Tracker | paladins, Forever | your buffs in a fight as arcs around your character |
+| What to press next | paladins, Forever, off at first | the next spell of your rotation |
 
 ### Combat Tracker
 
@@ -335,7 +345,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | File | Does |
 |---|---|
 | `Core\Addon.lua` | the addon object, saved data, events, the refresh |
-| `Core\Modules.lua` | the modules' switches and saved settings |
+| `Core\Modules.lua` | the modules' switches and saved settings, and what the rest asks them |
 | `Core\Debug.lua` | lines for the _DebugLog addon, when installed: messages in and out, what the buttons cast |
 | `Core\Data.lua` | blessings, auras, classes and priorities of this client |
 | `Core\Wire.lua` | PallyPower's messages, through LibPallyPowerSync |
@@ -343,7 +353,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Coverage.lua` | the matrix's data |
 | `Core\AutoAssign.lua` | the automatic assignment |
 | `Core\Roster.lua`, `Buffs.lua`, `Spells.lua` | the group, its blessings, your own spells |
-| `Core\Symbols.lua` | the Symbols of Kings: how many, whether that is few, the way to a vendor, buying them |
+| `Core\Symbols.lua` | how many Symbols of Kings you carry |
 | `Data\<client>\SymbolVendors.lua` | who sells them, and where |
 | `Core\Own.lua` | your own aura and Righteous Fury: on, wanted, due; whether you tank |
 | `Core\Comm.lua` | talking to the group |
@@ -355,19 +365,22 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Changes.lua` | the line in your chat when somebody else changed the assignments |
 | `Core\Ask.lua` | the answer to `!bless` |
 | `Core\Rivals.lua` | another paladin addon that is on: which one to keep |
-| `Core\Social.lua` | who outside the group to bless next |
 | `Core\Sight.lua` | who was out of sight: the others go first |
 | `Core\ReadyCheck.lua` | a ready check: what must last longer, tanks without Righteous Fury |
-| `Core\Others.lua`, `Supplies.lua` | who misses other classes' buffs, a flask or food; which flask and food is worth it |
-| `Core\BossMods.lua` | who in a raid has BigWigs or DBM: asking them, hearing their versions |
-| `Core\Repairs.lua` | whose gear in a raid is worn down or broken |
 | `Core\Remind.lua` | the toasts: what is needed, when to say it |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
 | `UI\Skin.lua` | the look, plain or ElvUI's |
 | `UI\Common.lua` | names, colours and tooltips both frames use |
 | `UI\Matrix.lua`, `UI\Bar.lua` | the window; the bar and the key |
-| `UI\Borrow.lua` | the scroll wheel or the jump key that casts |
 | `UI\Tutorial.lua`, `UI\Guide.lua` | the tour that points at what to click; the pages to read |
+| `Modules\Symbols\` | the Symbols of Kings: whether there are few, the way to a vendor, buying them |
+| `Modules\GroupCheck\GroupCheck.lua` | the module: when it looks, its toast and options |
+| `Modules\GroupCheck\Others.lua`, `Supplies.lua` | who misses other classes' buffs, a flask or food; which flask and food is worth it |
+| `Modules\GroupCheck\BossMods.lua` | who in a raid has BigWigs or DBM: asking them, hearing their versions |
+| `Modules\GroupCheck\Repairs.lua` | whose gear in a raid is worn down or broken |
+| `Modules\PassersBy\` | who outside the group to bless next |
+| `Modules\CastKey\Borrow.lua`, `Hint.lua` | the scroll wheel or the jump key that casts; the hint of what a press casts |
+| `Modules\Shared.lua` | what both modules below go by: the seals, and when something shows |
 | `Modules\CombatTracker\CombatTracker.lua` | the module: its settings, when it shows |
 | `Modules\CombatTracker\Buffs.lua`, `Layout.lua` | the buffs, their spell IDs and colours; which goes where |
 | `Modules\CombatTracker\Draw.lua` | the arcs and rings, which the game fills; the preview |
@@ -376,9 +389,12 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |
 | `Modules\Priority\Providers.lua` | the other addons that can say what is next, and hiding their icons |
 
-A module is `Addon:NewModule(name)` in a folder under `Modules\`, listed in `Modules\Modules.xml`, with a `title`, a
+A module is `Addon:NewModule(name)` in a folder under `Modules\`, listed in `Modules\Modules.xml`, or for Forever
+alone in `Modules\Modules_Forever.xml`, with a `title`, a
 `description`, `defaults` for a namespace of its own in the saved data (`module.db`) and `GetOptions()`;
-`paladinOnly` leaves it out for other classes. The core starts and stops it. `node tools/arcs.mjs` draws the
+`paladinOnly` leaves it out for other classes. The core starts and stops it. A module uses the core, never the
+other way round, nor another module: what the rest wants to know from one it asks the addon object. The module puts
+its functions for that in `module.answers`, and `Core\Modules.lua` holds the answer without it. `node tools/arcs.mjs` draws the
 tracker's textures.
 
 A rotation addon can offer itself as a source for what to press next:

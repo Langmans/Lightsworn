@@ -1,4 +1,4 @@
--- Who has no boss mod in a raid (Core/BossMods.lua): the box beside flasks and food, its tooltip, the toast.
+-- Who has no boss mod in a raid (Modules/GroupCheck/BossMods.lua): the box beside flasks and food, its tooltip, the toast.
 
 local BIGWIGS, DBM = "BigWigs", "D5"
 local ASKS = { [BIGWIGS] = "Q^0^", [DBM] = "\t1\tH\t" }

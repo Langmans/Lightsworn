@@ -359,6 +359,9 @@ L.GROUP_CHECK_DESC =
 L.PASSERS_BY = "Passanten"
 L.PASSERS_BY_DESC =
     "Ein Segen für Spieler außerhalb deiner Gruppe: wer dir etwas gegeben hat, dein Ziel oder alle in der Nähe. Sie bekommen ein eigenes Kästchen auf der Leiste."
+L.CAST_KEY = "Zaubertaste und Hinweis"
+L.CAST_KEY_DESC =
+    "Das Mausrad oder die Sprungtaste wirkt, was am nötigsten ist, und ein Hinweis nahe der Bildschirmmitte sagt, was der nächste Druck wirkt. Beides ist aus, bis du es wählst."
 L.REMIND_SYMBOLS = "Sagen, wenn ich wenige habe"
 L.REMIND_SYMBOLS_DESC = "Eine Meldung in einer Stadt oder einem Gasthaus. Auf der Leiste wird die Zahl überall rot."
 L.SYMBOLS_LOW = "Wenige sind weniger als"

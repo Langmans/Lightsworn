@@ -45,6 +45,40 @@ local PET_ICON = "Interface\\Icons\\Ability_Hunter_BeastCall"
 local GREY = { 0.6, 0.6, 0.6 }
 local MOST_NAMES = 5 -- in one line
 
+-- A key's name made short as ElvUI's action bars do it, in this order: CTRL-ALT-SHIFT-BUTTON4 is CASM4.
+local SHORT_KEYS = {
+    { "SHIFT%-", "S" },
+    { "ALT%-", "A" },
+    { "CTRL%-", "C" },
+    { "META%-", "M" },
+    { "BUTTON", "M" },
+    { "MOUSEWHEELUP", "MwU" },
+    { "MOUSEWHEELDOWN", "MwD" },
+    { "NUMPAD", "N" },
+    { "PAGEUP", "PU" },
+    { "PAGEDOWN", "PD" },
+    { "SPACE", "SpB" },
+    { "INSERT", "Ins" },
+    { "HOME", "Hm" },
+    { "DELETE", "Del" },
+    { "NDIVIDE", "N/" },
+    { "NMULTIPLY", "N*" },
+    { "NMINUS", "N-" },
+    { "NPLUS", "N+" },
+    { "NEQUALS", "N=" },
+}
+
+---A bound key's name, short enough for a key's cap or an icon.
+---@param key string? as GetBindingKey gives it
+---@return string
+function Addon.ShortKey(key)
+    key = key or ""
+    for _, short in ipairs(SHORT_KEYS) do
+        key = key:gsub(short[1], short[2])
+    end
+    return key
+end
+
 ---@param class string
 ---@return string
 function Addon.ClassName(class)

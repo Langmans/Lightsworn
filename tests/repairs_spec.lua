@@ -1,4 +1,4 @@
--- Whose gear needs repairs in a raid (Core/Repairs.lua): the box beside the boss mods, its tooltip, the toast.
+-- Whose gear needs repairs in a raid (Modules/GroupCheck/Repairs.lua): the box beside the boss mods, its tooltip, the toast.
 
 local PREFIX = "LibDRBLT"
 

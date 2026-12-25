@@ -431,6 +431,9 @@ L.GROUP_CHECK_DESC =
 L.PASSERS_BY = "Passers-by"
 L.PASSERS_BY_DESC =
     "A blessing for who isn't in your group: who gave you something, your target, or everyone near. They get a square of their own on the bar."
+L.CAST_KEY = "Cast key and hint"
+L.CAST_KEY_DESC =
+    "The scroll wheel or the jump key casts what is needed most, and a hint near the middle of the screen says what the next press casts. Both wait until you choose them."
 L.REMIND_SYMBOLS = "Say when I have few"
 L.REMIND_SYMBOLS_DESC = "A toast in a town or inn. On the bar the number turns red everywhere."
 L.SYMBOLS_LOW = "Few is fewer than"

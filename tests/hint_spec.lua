@@ -1,4 +1,4 @@
--- The hint that says what the next press of the wheel, the jump key or the key casts (UI/Hint.lua).
+-- The hint that says what the next press of the wheel, the jump key or the key casts (Modules/CastKey/Hint.lua).
 
 local ME = "Aldo Dawn"
 local MIGHT, DEVOTION = 19740, 465
@@ -12,8 +12,8 @@ describe("the hint for the next press", function()
         client.bindings = { CAMERAZOOMIN = "MOUSEWHEELUP", CAMERAZOOMOUT = "MOUSEWHEELDOWN", JUMP = "SPACE" }
         client.bindings[Addon.BLESS_COMMAND] = key
         Addon.db.profile.bar = "always"
-        Addon.db.profile.borrow = borrow or "never"
-        Addon.db.profile.barHint = true
+        Addon:GetModule("CastKey").db.profile.borrow = borrow or "never"
+        Addon:GetModule("CastKey").db.profile.barHint = true
         Addon:SetBlessing(ME, "PALADIN", "might")
         Addon:ApplySettings()
         client:advance(1)
@@ -28,7 +28,7 @@ describe("the hint for the next press", function()
 
     it("is off until you choose it", function()
         start("wheel")
-        Addon.db.profile.barHint = false
+        Addon:GetModule("CastKey").db.profile.barHint = false
         Addon:Refresh()
         assert.is_false(shown())
     end)
@@ -60,7 +60,7 @@ describe("the hint for the next press", function()
     it("names nobody whose name the game does not know yet", function()
         start("wheel")
         client:group({ { name = UNKNOWNOBJECT, class = "WARRIOR", level = 55 } })
-        Addon:ShowHint({ mode = "wheel", spell = "Blessing of Might", unit = "party1" })
+        Addon:GetModule("CastKey"):ShowHint({ mode = "wheel", spell = "Blessing of Might", unit = "party1" })
         local _, who = lines()
         assert.are.equal("", who)
     end)
@@ -68,13 +68,13 @@ describe("the hint for the next press", function()
     it("is gold for yourself, or as the options colour it", function()
         start("wheel")
         assert.are.same({ 1, 0.82, 0 }, Addon.hint.tint.vertexColor)
-        local profile = Addon.db.profile
+        local profile = Addon:GetModule("CastKey").db.profile
         profile.hintOwnClass = true
-        Addon:ShowHint({ mode = "wheel", spell = "Blessing of Might", unit = "player" })
+        Addon:GetModule("CastKey"):ShowHint({ mode = "wheel", spell = "Blessing of Might", unit = "player" })
         assert.are.same({ 0.5, 0.5, 0.5 }, Addon.hint.tint.vertexColor, "your own class's")
         profile.hintClass = false
         profile.hintColor = { r = 0, g = 1, b = 0.5 }
-        Addon:ShowHint({ mode = "wheel", spell = "Blessing of Might", unit = "player" })
+        Addon:GetModule("CastKey"):ShowHint({ mode = "wheel", spell = "Blessing of Might", unit = "player" })
         assert.are.same({ 0, 1, 0.5 }, Addon.hint.tint.vertexColor, "the one you chose")
     end)
 
@@ -147,7 +147,7 @@ describe("the hint for the next press", function()
 
     it("names who is blessed outside the group: level by difficulty, name in class colour", function()
         start("wheel")
-        Addon.db.profile.borrowSocial = true
+        Addon:GetModule("CastKey").db.profile.borrowSocial = true
         Addon:ApplySettings()
         client:buff("player", MIGHT, 300)
         client:target({ name = "Wyn", surname = "Far", class = "WARRIOR", level = 52 }):advance(1)
@@ -162,14 +162,14 @@ describe("the hint for the next press", function()
 
     it("can be shown on its own to drag it to its place", function()
         start("never")
-        Addon.ShowHintToMove()
+        Addon:GetModule("CastKey").ShowHintToMove()
         assert.is_true(shown())
         local frame = Addon.hint.frame
         client:run(frame, "OnMouseDown", "LeftButton")
         frame:ClearAllPoints()
         frame:SetPoint("TOP", UIParent, "TOP", 10, -20)
         client:run(frame, "OnMouseUp", "LeftButton")
-        assert.are.same({ point = "TOP", x = 10, y = -20 }, Addon.db.profile.hintPlace)
+        assert.are.same({ point = "TOP", x = 10, y = -20 }, Addon:GetModule("CastKey").db.profile.hintPlace)
         assert.is_true(shown(), "until you right-click it")
         client:run(frame, "OnMouseUp", "RightButton")
         assert.is_false(shown())

@@ -359,6 +359,9 @@ L.GROUP_CHECK_DESC =
 L.PASSERS_BY = "Passants"
 L.PASSERS_BY_DESC =
     "Une bénédiction pour ceux qui ne sont pas dans votre groupe : qui vous a donné quelque chose, votre cible ou tous ceux à proximité. Ils ont leur propre case sur la barre."
+L.CAST_KEY = "Touche de lancement et indication"
+L.CAST_KEY_DESC =
+    "La molette ou la touche de saut lance ce qui manque le plus, et une indication près du centre de l'écran dit ce que lance la prochaine pression. Rien n'est actif tant que vous ne l'avez pas choisi."
 L.REMIND_SYMBOLS = "Prévenir quand j'en ai peu"
 L.REMIND_SYMBOLS_DESC = "Un message en ville ou à l'auberge. Sur la barre, le nombre devient rouge partout."
 L.SYMBOLS_LOW = "Peu, c'est moins de"

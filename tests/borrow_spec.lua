@@ -1,4 +1,4 @@
--- The scroll wheel and the jump key that cast what is needed most (UI/Borrow.lua).
+-- The scroll wheel and the jump key that cast what is needed most (Modules/CastKey/Borrow.lua).
 
 local ME = "Aldo Dawn"
 local MIGHT, DEVOTION, DRINK, FORTITUDE = 19740, 465, 430, 1243
@@ -14,7 +14,7 @@ describe("a borrowed key", function()
         player = client.units.player
         client.bindings = { CAMERAZOOMIN = "MOUSEWHEELUP", CAMERAZOOMOUT = "MOUSEWHEELDOWN", JUMP = "SPACE" }
         Addon.db.profile.bar = "always"
-        Addon.db.profile.borrow = mode or Addon.db.profile.borrow
+        Addon:GetModule("CastKey").db.profile.borrow = mode or Addon:GetModule("CastKey").db.profile.borrow
         Addon:SetBlessing(ME, "PALADIN", "might")
         Addon:ApplySettings()
         client:advance(1)
@@ -45,9 +45,26 @@ describe("a borrowed key", function()
         return attributes and (attributes.type == "macro" and attributes.macrotext or attributes.unit)
     end
 
+    it("goes back to the game with the module off, and the hint with it", function()
+        start("wheel")
+        Addon:GetModule("CastKey").db.profile.barHint = true
+        Addon:ApplySettings()
+        client:advance(1)
+        assert.are.equal("Blessing of Might", does("MOUSEWHEELUP"))
+        assert.is_true(Addon.hint.frame:IsShown())
+        Addon:SetModuleOn("CastKey", false)
+        client:advance(1)
+        assert.are.equal("CAMERAZOOMIN", does("MOUSEWHEELUP"))
+        assert.is_false(Addon.hint.frame:IsShown())
+        Addon:SetModuleOn("CastKey", true)
+        client:advance(1)
+        assert.are.equal("Blessing of Might", does("MOUSEWHEELUP"))
+        assert.are.same({}, client.errors)
+    end)
+
     it("is none of yours until you choose it", function()
         start(nil)
-        assert.are.equal("never", Addon.db.profile.borrow)
+        assert.are.equal("never", Addon:GetModule("CastKey").db.profile.borrow)
         assert.are.same({}, client.overrides)
     end)
 
@@ -88,9 +105,9 @@ describe("a borrowed key", function()
     it("leaves a wheel that does something else alone", function()
         start("wheel")
         client.bindings.CAMERAZOOMIN, client.bindings.ACTIONBUTTON1 = "HOME", "MOUSEWHEELUP"
-        Addon.db.profile.borrow = "never"
+        Addon:GetModule("CastKey").db.profile.borrow = "never"
         Addon:ApplySettings()
-        Addon.db.profile.borrow = "wheel"
+        Addon:GetModule("CastKey").db.profile.borrow = "wheel"
         Addon:ApplySettings()
         assert.are.equal("ACTIONBUTTON1", does("MOUSEWHEELUP"))
         assert.are.equal("CAMERAZOOMIN", does("HOME"))
@@ -122,7 +139,7 @@ describe("a borrowed key", function()
     it("casts in a town too if you want", function()
         start("wheel")
         client.resting = true
-        Addon.db.profile.borrowInTown = true
+        Addon:GetModule("CastKey").db.profile.borrowInTown = true
         Addon:ApplySettings()
         assert.are.equal("Blessing of Might", does("MOUSEWHEELUP"))
         client.mounted = true
@@ -147,7 +164,7 @@ describe("a borrowed key", function()
 
     local function startSocial()
         start("wheel")
-        Addon.db.profile.borrowSocial = true
+        Addon:GetModule("CastKey").db.profile.borrowSocial = true
         Addon:ApplySettings()
     end
 

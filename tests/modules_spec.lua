@@ -104,6 +104,24 @@ describe("a module", function()
         end
     end)
 
+    it("can be off together with all the others", function()
+        for _, era in ipairs({ false, true }) do
+            local client = NewClient({ era = era, known = { 19740, 25782, 20271, 20375 } }):login()
+            for _, module in ipairs(client.Addon.orderedModules) do
+                client.Addon:SetModuleOn(module:GetName(), false)
+            end
+            client:slash("bar always"):slash(""):advance(1)
+            client:group({ { name = "Bob", class = "WARRIOR" } }, true)
+            client:fire("READY_CHECK", "Bob", 30):advance(7)
+            client:combat(true)
+            client:combat(false)
+            client:advance(1)
+            assert.is_true(client.Addon.bar.frame:IsShown())
+            assert.are.same({}, client.Addon:Gaps())
+            assert.are.same({}, client.errors)
+        end
+    end)
+
     it("takes over the settings that were the addon's own, in every profile", function()
         local client = NewClient():login()
         client.Addon.db.profile.symbolsLow = 7

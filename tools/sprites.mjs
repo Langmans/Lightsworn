@@ -1,5 +1,5 @@
 // Draws the hint's animations: every frame an SVG, rendered by ImageMagick and put side by side in one
-// transparent TGA in Art/, which UI/Hint.lua shows a frame at a time with SetTexCoord (so FRAMES, FPS
+// transparent TGA in Art/, which Modules/CastKey/Hint.lua shows a frame at a time with SetTexCoord (so FRAMES, FPS
 // and KEY_DEPTH must match it there). From the same frames it writes media/hint.svg for the README: the
 // hint as the game shows it, playing.
 //
@@ -121,7 +121,7 @@ function readme() {
     // The game shows a frame 32 pixels high; here half as large again as that.
     const scale = 48 / SIZE;
     const font = 1.5; // the game's text sizes times this
-    // The game's size for the key's name, made smaller to fit the cap's 40 pixels as UI/Hint.lua does.
+    // The game's size for the key's name, made smaller to fit the cap's 40 pixels as Modules/CastKey/Hint.lua does.
     const cap = (i, name) => {
         const size = Math.min(11 * 2, 40 / (name.length * 0.62));
         const y = 32 - (5 - KEY_DEPTH[i]) * 2 + 4;

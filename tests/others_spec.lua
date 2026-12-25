@@ -1,4 +1,4 @@
--- What other classes give and what everybody brings (Core/Others.lua): who misses it, under the matrix,
+-- What other classes give and what everybody brings (Modules/GroupCheck/Others.lua): who misses it, under the matrix,
 -- and in a toast at a ready check.
 
 local FORTITUDE, PRAYER, WILD, INTELLECT = 1243, 21562, 1126, 1459

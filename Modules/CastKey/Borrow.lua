@@ -2,11 +2,12 @@ local _, ns = ...
 
 -- The scroll wheel or the jump key casts what is needed most, if you choose so. The key is borrowed
 -- only while something is needed and you could cast it, and given back for a moment after each press.
--- After your own it blesses, with an option, who is offered a blessing outside the group (Core\Social.lua).
+-- After your own it blesses, with an option, who is offered a blessing outside the group (Modules\PassersBy).
 -- Zooming is free for addons, so the wheel zooms as well; jumping is not, so that press only casts.
 
 ---@type Addon
 local Addon = ns
+local M = Addon:GetModule("CastKey") --[[@as AddonCastKey]]
 local modes = Addon.borrowModes
 
 -- Seconds without the key after a press: the global cooldown, and time for the buff to show.
@@ -49,7 +50,7 @@ local function AtMeal()
 end
 
 ---Gives the keys back to the game. Not in combat, but just before it is in time.
-function Addon.GiveKeysBack()
+function M.answers.GiveKeysBack()
     if not borrowed then return end
     borrowed = nil
     ClearOverrideBindings(button)
@@ -61,7 +62,7 @@ end
 ---@return AddonStranger?
 local function Reachable()
     local stranger = Addon.stranger
-    if not stranger or not Addon.db.profile.borrowSocial or stranger.flags or not Addon:BarWanted() then return nil end
+    if not stranger or not M.db.profile.borrowSocial or stranger.flags or not Addon:BarWanted() then return nil end
     if stranger.near and Addon.crowded then return nil end
     if stranger.name == tried and GetTime() - triedAt < AGAIN then return nil end
     if stranger.unit and not Addon.Yes(C_Spell.IsSpellInRange(stranger.spell, stranger.unit)) then return nil end
@@ -69,22 +70,21 @@ local function Reachable()
 end
 
 ---Borrows the keys of the chosen mode while there is something to cast, or gives them back.
----@param self Addon
 ---@param spell string? what is needed most
 ---@param unit string?
-local function Borrow(self, spell, unit)
-    if not self.me or unit and self.OutOfSight(unit) then spell = nil end
+local function Borrow(spell, unit)
+    if not Addon.me or unit and Addon.OutOfSight(unit) then spell = nil end
     offered = not spell and Reachable() or nil
     ---@type string?
     local macro
     if offered then
         spell, unit = offered.spell, offered.unit
-        if not unit then macro = self.StrangerMacro(offered) end
+        if not unit then macro = Addon.StrangerMacro(offered) end
     end
-    local mode = self.db.profile.borrow --[[@as string]]
-    if borrowed ~= mode then self.GiveKeysBack() end
-    if mode == modes.never or not spell or paused or not self:Afield(self.db.profile.borrowInTown) or AtMeal() then
-        self.GiveKeysBack()
+    local mode = M.db.profile.borrow --[[@as string]]
+    if borrowed ~= mode then Addon.GiveKeysBack() end
+    if mode == modes.never or not spell or paused or not Addon:Afield(M.db.profile.borrowInTown) or AtMeal() then
+        Addon.GiveKeysBack()
         return
     end
     button:SetAttribute("type", macro and "macro" or "spell")
@@ -106,8 +106,8 @@ end
 ---Out of combat only.
 ---@param spell string? what is needed most, which the key casts
 ---@param unit string?
-function Addon:BorrowKeys(spell, unit)
-    Borrow(self, spell, unit)
+function M.answers:BorrowKeys(spell, unit)
+    Borrow(spell, unit)
     ---@type AddonPress?
     local wheel
     if borrowed then
@@ -118,32 +118,31 @@ function Addon:BorrowKeys(spell, unit)
             stranger = offered,
         }
     end
-    self:ShowHint(wheel, spell and { spell = spell, unit = unit } or nil)
+    M:ShowHint(wheel, spell and { spell = spell, unit = unit } or nil)
 end
 
-function Addon:SetupBorrow()
-    button = CreateFrame("Button", self.Global("Borrow"), UIParent, "SecureActionButtonTemplate") --[[@as Button]]
+function M:SetupBorrow()
+    button = CreateFrame("Button", Addon.Global("Borrow"), UIParent, "SecureActionButtonTemplate") --[[@as Button]]
     -- A turn of the wheel has no release worth waiting for.
     button:SetAttribute("useOnKeyDown", true)
     button:RegisterForClicks("AnyDown")
-    button:SetScript("PreClick", self.NoteAim)
+    button:SetScript("PreClick", Addon.NoteAim)
     ---@param _ Button
     ---@param click string
     button:SetScript("PostClick", function(_, click)
-        for _, borrow in ipairs(BORROWS[self.db.profile.borrow]) do
+        for _, borrow in ipairs(BORROWS[M.db.profile.borrow]) do
             if borrow.click == click and borrow.Also then borrow.Also(1) end
         end
         if offered then
             tried, triedAt = offered.name, GetTime()
-            self:StrangerClicked("LeftButton", true)
+            Addon:StrangerClicked("LeftButton", true)
         end
         if InCombatLockdown() then return end
         paused = true
-        self.GiveKeysBack()
+        Addon.GiveKeysBack()
         C_Timer.After(PAUSE, function()
             paused = false
-            self:QueueRefresh()
+            Addon:QueueRefresh()
         end)
     end)
-    self:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED", "QueueRefresh")
 end

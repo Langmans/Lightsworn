@@ -46,8 +46,8 @@ describe("the options", function()
 
     it("are pages in the game's settings", function()
         local client = NewClient():login()
-        local names =
-            { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Group check", "Passers-by", "Symbols of Kings" }
+        local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Group check", "Passers-by" }
+        names[#names + 1], names[#names + 2] = "Cast key and hint", "Symbols of Kings"
         names[#names + 1], names[#names + 2] = "Combat Tracker", "What to press next"
         names[#names + 1] = "Profiles"
         for index, name in ipairs(names) do
@@ -89,10 +89,12 @@ describe("the options", function()
 
     it("ask where and for whom only once a key is borrowed", function()
         NewClient():login()
-        local town, social = at({ "bar", "castBox", "borrowInTown" }), at({ "bar", "castBox", "borrowSocial" })
+        local town, social = at({ "CastKey", "borrowInTown" }), at({ "CastKey", "borrowSocial" })
         assert.is_true(town.disabled() and social.disabled())
-        set({ "bar", "castBox", "borrow" }, "wheel")
+        set({ "CastKey", "borrow" }, "wheel")
         assert.is_false(town.disabled() or social.disabled())
+        set({ "general", "modulesBox", "PassersBy" }, false)
+        assert.is_true(social.disabled(), "nobody to cast it on")
     end)
 
     it("set the key that casts what is needed most", function()
@@ -255,15 +257,15 @@ describe("the options", function()
 
     it("the hint's colour as ElvUI's health: by class, or else one you pick, only with the hint on", function()
         local client = NewClient():login()
-        local cast = options().args.bar.args.castBox.args
+        local cast = options().args.CastKey.args
         assert.is_true(cast.hintClass.disabled())
-        set({ "bar", "castBox", "barHint" }, true)
+        set({ "CastKey", "barHint" }, true)
         assert.is_false(cast.hintClass.disabled())
         assert.is_false(cast.hintOwnClass.disabled())
         assert.are.same({ 1, 0.82, 0 }, { cast.hintColor.get() })
         cast.hintColor.set({}, 0.2, 0.4, 0.6)
-        assert.are.same({ r = 0.2, g = 0.4, b = 0.6 }, client.Addon.db.profile.hintColor)
-        set({ "bar", "castBox", "hintClass" }, false)
+        assert.are.same({ r = 0.2, g = 0.4, b = 0.6 }, client.Addon:GetModule("CastKey").db.profile.hintColor)
+        set({ "CastKey", "hintClass" }, false)
         assert.is_true(cast.hintOwnClass.disabled())
     end)
 

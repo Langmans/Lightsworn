@@ -2,10 +2,11 @@ local _, ns = ...
 
 -- A hint near the middle of the screen, if you want it: what the next turn of the wheel, press of the
 -- jump key or press of your key casts, and on whom, with the wheel or key moving beside it. Only while
--- one of those would cast something (UI/Borrow.lua says when), and never in combat.
+-- one of those would cast something (Borrow.lua says when), and never in combat.
 
 ---@type Addon
 local Addon = ns
+local M = Addon:GetModule("CastKey") --[[@as AddonCastKey]]
 local L = Addon.L
 local Skin = Addon.Skin
 local modes = Addon.borrowModes
@@ -67,40 +68,6 @@ local function Step()
     hint.cap:SetPoint("CENTER", hint.art, "CENTER", 0, (CAP_HIGH - depth) * ICON / SIZE)
 end
 
--- A key's name made short as ElvUI's action bars do it, in this order: CTRL-ALT-SHIFT-BUTTON4 is CASM4.
-local SHORT_KEYS = {
-    { "SHIFT%-", "S" },
-    { "ALT%-", "A" },
-    { "CTRL%-", "C" },
-    { "META%-", "M" },
-    { "BUTTON", "M" },
-    { "MOUSEWHEELUP", "MwU" },
-    { "MOUSEWHEELDOWN", "MwD" },
-    { "NUMPAD", "N" },
-    { "PAGEUP", "PU" },
-    { "PAGEDOWN", "PD" },
-    { "SPACE", "SpB" },
-    { "INSERT", "Ins" },
-    { "HOME", "Hm" },
-    { "DELETE", "Del" },
-    { "NDIVIDE", "N/" },
-    { "NMULTIPLY", "N*" },
-    { "NMINUS", "N-" },
-    { "NPLUS", "N+" },
-    { "NEQUALS", "N=" },
-}
-
----A bound key's name, short enough for a key's cap or an icon.
----@param key string? as GetBindingKey gives it
----@return string
-function Addon.ShortKey(key)
-    key = key or ""
-    for _, short in ipairs(SHORT_KEYS) do
-        key = key:gsub(short[1], short[2])
-    end
-    return key
-end
-
 ---The wheel turning, or a key being pressed with the key's name on it, from the first frame.
 ---@param input string "wheel" or "key"
 ---@param key string?
@@ -124,7 +91,7 @@ end
 ---(or your own), else in the colour picked, which is also yours when you bless yourself.
 ---@param class string? who is blessed
 local function Tint(class)
-    local profile = Addon.db.profile
+    local profile = M.db.profile
     if profile.hintOwnClass then
         _, class = UnitClass("player")
     end
@@ -134,8 +101,8 @@ local function Tint(class)
 end
 
 ---Puts the hint where it was dragged to.
-local function Place()
-    local saved = Addon.db.profile.hintPlace --[[@as AddonPlace]]
+function M.PlaceHint()
+    local saved = M.db.profile.hintPlace --[[@as AddonPlace]]
     hint.frame:ClearAllPoints()
     hint.frame:SetPoint(
         saved.point or DEFAULT_PLACE.point,
@@ -149,11 +116,11 @@ end
 ---Says what the next press casts, or hides.
 ---@param wheel AddonPress? what the borrowed wheel or jump key casts
 ---@param key AddonPress? what your key casts
-function Addon:ShowHint(wheel, key)
+function M:ShowHint(wheel, key)
     if hint.moving then return end
-    local bound = key and GetBindingKey(self.BLESS_COMMAND)
+    local bound = key and GetBindingKey(Addon.BLESS_COMMAND)
     local press = wheel or bound and key
-    if not self.db.profile.barHint or InCombatLockdown() or not press then
+    if not M.db.profile.barHint or InCombatLockdown() or not press then
         hint.frame:Hide()
         return
     end
@@ -189,7 +156,7 @@ function Addon:ShowHint(wheel, key)
 end
 
 ---Shows the hint with an example, to drag it to its place; a right-click ends it.
-function Addon.ShowHintToMove()
+function M.ShowHintToMove()
     hint.moving = true
     Animate("wheel")
     Tint(nil)
@@ -208,8 +175,8 @@ local function StopMoving()
     Addon:QueueRefresh()
 end
 
-function Addon:SetupHint()
-    local frame = CreateFrame("Frame", self.Global("Hint"), UIParent)
+function M:SetupHint()
+    local frame = CreateFrame("Frame", Addon.Global("Hint"), UIParent)
     frame:SetFrameStrata("HIGH")
     frame:SetSize(ICON * 2 + 200, ICON)
     frame:SetMovable(true)
@@ -251,7 +218,7 @@ function Addon:SetupHint()
             StopMoving()
             return
         end
-        local saved = self.db.profile.hintPlace --[[@as AddonPlace]]
+        local saved = M.db.profile.hintPlace --[[@as AddonPlace]]
         local point, _, _, x, y = frame:GetPoint(1)
         saved.point, saved.x, saved.y = point, x, y
     end)
@@ -267,12 +234,11 @@ function Addon:SetupHint()
         who = who,
         moving = false,
     } --[[@as AddonHint]]
-    self.hint = hint
-    Place()
+    Addon.hint = hint
 end
 
 ---Hides the hint just before combat: no press casts anything then.
-function Addon.HideHint()
+function M.answers.HideHint()
     if hint.moving then StopMoving() end
     hint.frame:Hide()
 end

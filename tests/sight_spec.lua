@@ -104,7 +104,7 @@ describe("a player out of sight", function()
     end)
 
     it("leaves the scroll wheel to the game for a while", function()
-        Addon.db.profile.bar, Addon.db.profile.borrow = "always", "wheel"
+        Addon.db.profile.bar, Addon:GetModule("CastKey").db.profile.borrow = "always", "wheel"
         client:buff(unitOf("Bea"), MIGHT, 300)
         Addon:ApplySettings()
         client:advance(1)

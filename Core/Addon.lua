@@ -67,10 +67,6 @@ Addon.growModes = Addon.SelfKeyed(Addon.GROW_MODE_ORDER)
 Addon.GROW_SIDE_ORDER = { "auto", "left", "right" }
 Addon.growSides = Addon.SelfKeyed(Addon.GROW_SIDE_ORDER)
 
--- What casts what is needed most besides the key: nothing, the scroll wheel, or the jump key.
-Addon.BORROW_MODE_ORDER = { "never", "wheel", "jump" }
-Addon.borrowModes = Addon.SelfKeyed(Addon.BORROW_MODE_ORDER)
-
 -- When Righteous Fury counts as missing: while you tank, always, or never.
 Addon.FURY_MODE_ORDER = { "tank", "always", "never" }
 Addon.furyModes = Addon.SelfKeyed(Addon.FURY_MODE_ORDER)
@@ -106,14 +102,6 @@ local DEFAULTS = {
         barAlpha = 0.4,
         barGrow = Addon.growModes.auto,
         barGrowSide = Addon.growSides.auto,
-        borrow = Addon.borrowModes.never,
-        borrowInTown = false,
-        borrowSocial = false,
-        barHint = false,
-        hintClass = true,
-        hintOwnClass = false,
-        hintColor = { r = 1, g = 0.82, b = 0 },
-        hintPlace = {},
         glow = true,
         elvui = true,
         ellesmere = true,
@@ -187,8 +175,6 @@ function Addon:OnEnable()
     self:SetupReadyCheck()
     self:SetupMatrix()
     self:SetupBar()
-    self:SetupBorrow()
-    self:SetupHint()
     self:SetupTutorial()
     self:SetupGuide()
     for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PARTY_LEADER_CHANGED", "UNIT_CONNECTION" }) do
