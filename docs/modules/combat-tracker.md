@@ -106,10 +106,42 @@ the last one, each with a light and a rhythm of its own:
 The lightning over Vengeance and Reckoning beats faster with every stack. What stays still: the pieces for the stacks, and
 an arc or ring that runs out along the circle.
 
-The game plays it all. In a fight an addon cannot touch a buff's bar, so every bar gets its animations beforehand: a
-painting that goes all the way round turns behind a mask with the shape of the arc, and a light turns over it at a speed
-of its own. The addon itself does nothing per frame.
+<details>
+<summary>How they come alive</summary>
 
+![Seal of Righteousness in five steps: the painting of lightning on steel bent into a full wheel, the shape of the two arcs, what shows of the wheel behind that shape, a second wheel with only the lightning in white, and both together, bright](../../media/modules/tracker-alive.webp)
+
+The obvious way, a film of separate frames, does not work here: an AI model paints every frame a little differently, so it
+would flicker, and sixteen films make a large download. So nothing is painted twice. One still painting moves.
+
+1. **An arc is a piece of a circle.** The left and right edges of each painting match, so it goes round a full wheel three
+   times without a seam. A third of a turn later the picture is the same again, and the loop does not show.
+2. **The shape stands still, the wheel turns behind it.** A mask lets through only the arc. On the right the wheel turns
+   one way and on the left the other, so both flow up. An upright bar has a straight strip that slides instead.
+3. **The light is taken from the paintings.** The lightning is what is teal in Righteousness, without the steel; the
+   sunfire is the brightest part of the Crusader, the water that of Wisdom. The gleam and the sparks are drawn by a script.
+4. **It turns on a second wheel,** added on top, at a speed of its own: the two never line up the same way for long. The
+   painting under it is dimmed to 60%, or bright ones such as Wisdom would leave the light no room.
+5. **Each has a rhythm.** That is what makes them differ most:
+
+   | | Light | Rhythm |
+   |---|---|---|
+   | Righteousness | teal lightning | flickers, then a pause |
+   | Command | fire | a blow like a hammer's, that glows on |
+   | Crusader | sunfire | races and swells, for a seal about speed |
+   | Fury | lava | two beats and a rest, like a heart |
+   | Light | honey-gold | breathes slowly |
+   | Wisdom | water | runs on without a pause |
+   | Justice | a gleam | slides along it, as on a blade |
+   | Vengeance, Reckoning | lightning | faster with every stack |
+
+**Your frame rate:** the addon does nothing per frame. In a fight it may not even touch a buff's bar on Forever, so it hands
+the game each bar with its animations beforehand, and the game turns the wheels while the buff is there.
+
+The light, its colour and its rhythm per buff are a table in
+[`Motion.lua`](../../Modules/CombatTracker/Motion.lua), and the wheels come from [`tools/bend.mjs`](../../tools/bend.mjs).
+
+</details>
 <details>
 <summary>How they were made</summary>
 
