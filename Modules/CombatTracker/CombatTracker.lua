@@ -23,6 +23,10 @@ M.showModes = Addon.SelfKeyed(M.SHOW_MODE_ORDER)
 M.STYLE_ORDER = { "straight", "round" }
 M.styles = Addon.SelfKeyed(M.STYLE_ORDER)
 
+-- What an arc is filled with: a texture in the mood of the buff's icon, or a solid colour.
+M.FILL_ORDER = { "texture", "solid" }
+M.fills = Addon.SelfKeyed(M.FILL_ORDER)
+
 -- Where a buff can be: an arc left or right of the character, or a ring below it. Or where its own first
 -- choice is, or nowhere.
 M.PLACE_ORDER = { "leftOuter", "leftInner", "rightOuter", "rightInner", "center" }
@@ -35,6 +39,7 @@ M.defaults = {
     profile = {
         show = M.showModes.target,
         style = M.styles.straight,
+        fill = M.fills.texture,
         time = true,
         scale = 1,
         x = 0,

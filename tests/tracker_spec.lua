@@ -273,6 +273,48 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("has the buff's own texture, greys under a colour per count, or a solid colour", function()
+        local client, module = login({ traits = { VENGEANCE, FAVOR } })
+        local function painted(from)
+            local found = {}
+            for index = from, #client.textures do
+                local texture = client.textures[index]
+                local name = tostring(texture.texture):match("materials\\(.+)$")
+                if name then found[#found + 1] = { name, texture.vertexColor } end
+            end
+            return found
+        end
+        local function colorOf(list, name, nth)
+            for _, entry in ipairs(list) do
+                if entry[1] == name then
+                    nth = nth - 1
+                    if nth == 0 then return entry[2] end
+                end
+            end
+        end
+        local first = painted(1)
+        assert.are.same({ 1, 1, 1 }, colorOf(first, "fury-arc", 1))
+        assert.are.same({ 1, 1, 1 }, colorOf(first, "divineFavor-ring", 1))
+        assert.are.same(module:Color("vengeance1"), colorOf(first, "vengeance-arc", 1))
+        assert.are.same(module:Color("vengeance5"), colorOf(first, "vengeance-arc", 5))
+        for _, entry in ipairs(first) do
+            local file = assert(io.open("Art/materials/" .. entry[1] .. ".tga", "rb"), entry[1])
+            file:close()
+        end
+        assert.is_true(options().colorsBox.args.fury.hidden())
+        assert.is_false(options().colorsBox.args.vengeance2.hidden())
+
+        local made = #client.textures
+        set(client, { "style" }, "round")
+        assert.is_true(#painted(made + 1) > 0)
+        made = #client.textures
+        set(client, { "fill" }, "solid")
+        assert.is_true(#client.textures > made)
+        assert.are.same({}, painted(made + 1))
+        assert.is_false(options().colorsBox.args.fury.hidden())
+        assert.are.same({}, client.errors)
+    end)
+
     it("leaves the time out when you want none", function()
         local client = login()
         set(client, { "time" }, false)

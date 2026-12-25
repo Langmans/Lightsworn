@@ -1,7 +1,7 @@
 # Materials for the Combat Tracker
 
-A straight painted texture per buff, meant to be bent round the Combat Tracker's arcs and rings. The addon does not use
-them yet: these are the sources.
+A straight painted texture per buff, meant to be bent round the Combat Tracker's arcs and rings. These are the
+sources; `tools/bend.mjs` makes what the addon shows from them, in `Art/materials/`.
 
 Each one follows the mood of the buff's own icon: Righteousness is steel and lightning, Crusader is sunfire. The prompts
 are in [`../materials.mjs`](../materials.mjs), a line per buff plus the text they share.
@@ -24,10 +24,13 @@ One folder holds:
 ```
 node tools/materials.mjs <that folder>                    all of them
 node tools/materials.mjs <that folder> --seed=2 wisdom    another try at one
-node tools/bend.mjs preview.png wisdom crusader           how they look as an arc and a ring
+node tools/bend.mjs                                       bend them all into Art/materials/
+node tools/bend.mjs preview.png wisdom crusader           show some of those
 ```
 
-Both need ImageMagick 7's `magick` on the PATH.
+Vengeance and Reckoning come out grey, since the addon lays a colour per stack over them.
+
+Both scripts need ImageMagick 7's `magick` on the PATH.
 
 ## What makes a good one
 

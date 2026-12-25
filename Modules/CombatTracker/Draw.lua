@@ -19,9 +19,11 @@ local GREY = { 0.3, 0.3, 0.3 }
 local LIT = { 1, 1, 1 }
 
 -- tools/arcs.mjs draws the art, in R, the outer edge of an arc or a ring. A sheet has a drawing per
--- column: the fill, the dark band, and the band with room for the rim.
+-- column: the fill, the dark band, and the band with room for the rim. The round art has the fill of a
+-- ring, or of both arcs, in one drawing; tools/bend.mjs draws the same per buff, painted, in MATERIALS.
 local SPAN = 48 -- degrees an arc reaches above and below the middle
 local SHEET = { width = 1024, height = 512, cell = 128 }
+local MATERIALS = ART .. "materials\\"
 local COLUMN = { fill = 0, band = 1, wideBand = 2 }
 local ARC_BOX = { left = 0.55, right = 1.15, half = 0.9 } -- what an arc's cell shows
 local RING_BOX = 1.3 -- half of what a ring's cell shows
@@ -127,15 +129,44 @@ local function RimPiece(parent, shape, piece, count, layer, color)
     ArcPiece(parent, shape, COLUMN.wideBand + 1 + index, layer, color, from, to)
 end
 
+---The painted fill, for a bar that runs out straight down.
+---@param parent Frame
+---@param shape AddonTrackerShape
+---@param path string
+---@param color number[]
+---@return Texture
+local function PaintedFill(parent, shape, path, color)
+    local texture = parent:CreateTexture(nil, "ARTWORK")
+    texture:SetTexture(path)
+    texture:SetVertexColor(color[1], color[2], color[3])
+    local radius, side = shape.radius, shape.side
+    if not side then
+        texture:SetSize(2 * ROUND_BOX * radius, 2 * ROUND_BOX * radius)
+        texture:SetPoint("CENTER", shape.frame, "CENTER")
+        return texture
+    end
+    -- Of the two arcs in the drawing, the one on this side.
+    texture:SetSize((ROUND_BOX - ARC_BOX.left) * radius, 2 * ROUND_BOX * radius)
+    texture:SetPoint("CENTER", shape.frame, "CENTER", side * (ROUND_BOX + ARC_BOX.left) / 2 * radius, 0)
+    local edge = (ROUND_BOX + ARC_BOX.left) / (2 * ROUND_BOX)
+    if side > 0 then
+        texture:SetTexCoord(edge, 1, 0, 1)
+    else
+        texture:SetTexCoord(0, 1 - edge, 0, 1)
+    end
+    return texture
+end
+
 ---A bar that runs out along the circle. The game fills a round bar clockwise from the bottom.
 ---@param bar StatusBar
 ---@param shape AddonTrackerShape
+---@param path string the round art or a painted one
 ---@param color number[]
-local function RoundBar(bar, shape, color)
+local function RoundBar(bar, shape, path, color)
     bar:SetSize(2 * ROUND_BOX * shape.radius, 2 * ROUND_BOX * shape.radius)
     bar:SetPoint("CENTER", shape.frame, "CENTER")
     local texture = bar:CreateTexture(nil, "ARTWORK")
-    texture:SetTexture(ART .. (shape.side and "tracker-round-arc" or "tracker-round-ring"))
+    texture:SetTexture(path)
     texture:SetAllPoints(bar)
     bar:SetRenderMode(Enum.StatusBarRenderMode.Radial)
     bar:SetStatusBarTexture(texture)
@@ -152,9 +183,8 @@ end
 ---A bar that runs out straight down: unseen itself, it says how much of the fill shows.
 ---@param bar StatusBar
 ---@param shape AddonTrackerShape
----@param color number[]
-local function StraightBar(bar, shape, color)
-    local fill = Whole(bar, shape, COLUMN.fill, "ARTWORK", color)
+---@param fill Texture
+local function StraightBar(bar, shape, fill)
     local reach = shape.side and math.sin(math.rad(SPAN)) or 1
     bar:SetPoint("CENTER", fill, "CENTER")
     bar:SetSize(fill:GetWidth(), 2 * reach * shape.radius)
@@ -172,17 +202,28 @@ end
 ---@param parent Frame the button, or the bar in it that waits for a count
 ---@param shape AddonTrackerShape
 ---@param buff AddonTrackerBuff
----@param color number[]
-local function Fill(button, parent, shape, buff, color)
+---@param key string the variant's
+---@param count number? for a buff with a colour per count
+local function Fill(button, parent, shape, buff, key, count)
+    local kind = shape.side and "arc" or "ring"
+    local painted = M.db.profile.fill == M.fills.texture and MATERIALS .. key .. "-" .. kind
+    -- A painting has its own colours, except where the colour tells the count: that one is grey.
+    local color = painted and not count and LIT or M:Color(key .. (count or ""))
+    ---@param on Frame
+    ---@return Texture
+    local function Still(on)
+        if painted then return PaintedFill(on, shape, painted, color) end
+        return Whole(on, shape, COLUMN.fill, "ARTWORK", color)
+    end
     if buff.timeless then
-        Whole(parent, shape, COLUMN.fill, "ARTWORK", color)
+        Still(parent)
         return
     end
     local bar = CreateFrame("StatusBar", nil, parent)
     if M.db.profile.style == M.styles.round then
-        RoundBar(bar, shape, color)
+        RoundBar(bar, shape, painted or ART .. "tracker-round-" .. kind, color)
     else
-        StraightBar(bar, shape, color)
+        StraightBar(bar, shape, Still(bar))
     end
     button:SetDurationBar(bar, { direction = Enum.StatusBarTimerDirection.RemainingTime })
 end
@@ -238,7 +279,7 @@ local function BuffSlots(shape, buff, AddSlot)
         AddSpells(variant.spells, spells)
         AddSpells(variant.spells, all)
         AddSlot(buff.key .. ":" .. variant.key, spells, 1, function(button)
-            Fill(button, button, shape, buff, M:Color(buff.steps and variant.key .. 1 or variant.key))
+            Fill(button, button, shape, buff, variant.key, buff.steps and 1 or nil)
             IconAndTime(button, shape, buff)
             if max > 1 then RimPiece(button, shape, 1, max, "OVERLAY", LIT) end
         end)
@@ -247,7 +288,7 @@ local function BuffSlots(shape, buff, AddSlot)
         AddSlot(buff.key .. ":" .. count, all, count, function(button)
             local gate = CreateFrame("StatusBar", nil, button)
             gate:SetAllPoints(button)
-            if buff.steps then Fill(button, gate, shape, buff, M:Color(buff.key .. count)) end
+            if buff.steps then Fill(button, gate, shape, buff, buff.key, count) end
             RimPiece(gate, shape, count, max, "OVERLAY", LIT)
             button:SetApplicationBar(gate, { minApplications = count, maxApplications = count })
         end)
@@ -382,7 +423,7 @@ end
 ---@return string
 local function Signature()
     local profile = M.db.profile
-    local parts = { profile.style, tostring(profile.time), tostring(profile.band) }
+    local parts = { profile.style, profile.fill, tostring(profile.time), tostring(profile.band) }
     for _, placed in ipairs(M.layout) do
         parts[#parts + 1] = placed.buff.key .. "@" .. placed.place
     end

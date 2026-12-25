@@ -118,6 +118,11 @@ local function ColorOption(key, order)
         type = "color",
         name = Label(key),
         order = order,
+        -- A texture has its own colours; those per count lie over it.
+        ---@return boolean
+        hidden = function()
+            return M.db.profile.fill == M.fills.texture and not key:find("%d")
+        end,
         ---@return number, number, number
         get = function()
             local color = M:Color(key)
@@ -168,6 +173,11 @@ function M:GetOptions()
             style = Choice(self.STYLE_ORDER, "TRACKER_STYLE", {
                 name = L.TRACKER_STYLE,
                 order = 3,
+            }),
+            fill = Choice(self.FILL_ORDER, "TRACKER_FILL", {
+                name = L.TRACKER_FILL,
+                desc = L.TRACKER_FILL_DESC,
+                order = 3.5,
             }),
             time = Setting({ type = "toggle", name = L.TRACKER_TIME, desc = L.TRACKER_TIME_DESC, order = 4 }),
             auraBars = {
