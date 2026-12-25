@@ -131,6 +131,20 @@ hooksecurefunc(Addon, "OpenOptions", function()
     Flush()
 end)
 
+local tracker = Addon:GetModule("CombatTracker", true) --[[@as AddonCombatTracker?]]
+if tracker then
+    ---@param self AddonCombatTracker
+    hooksecurefunc(tracker, "UpdateShown", function(self)
+        if self.frame:GetAlpha() == 0 then return end
+        if self.previewing then
+            Notice("tracker: the preview, " .. self.db.profile.style)
+        elseif self.fighting then
+            Notice("tracker: in combat, " .. self.db.profile.style)
+        end
+        Flush()
+    end)
+end
+
 -- Another paladin's addon said something: theirs is in the plan.
 local listener = {}
 LibStub("AceEvent-3.0"):Embed(listener)

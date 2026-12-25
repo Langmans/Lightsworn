@@ -74,4 +74,37 @@ function Tests:TheSelfMessageReadsBack()
     AreEqual(5, message.known.might.talent)
     IsTrue(message.assign.WARRIOR == "might")
 end
+
+local Tracker = Addon:GetModule("CombatTracker", true) --[[@as AddonCombatTracker?]]
+if not Tracker then return end
+
+function Tests:TheGameCanDrawBuffsForTheTracker()
+    local container = CreateFrame("AuraContainer", nil, UIParent, "CustomAuraContainerTemplate") --[[@as AddonAuraContainer]]
+    Exists(container.SetUnit)
+    Exists(container.SetEditModePreviewEnabled)
+    Exists(container.UpdateAllAuras)
+    container:SetUnit("player")
+    local made = false
+    container:AddAuraSlot("test", "HELPFUL", {
+        candidateFilters = { includeSpellIDs = { [20154] = true } },
+        ---@param button AddonAuraButton
+        initializeFrame = function(button)
+            made = true
+            Exists(button.SetIcon)
+            Exists(button.SetDurationText)
+            Exists(button.SetDurationBar)
+            Exists(button.SetApplicationBar)
+        end,
+    })
+    IsTrue(made)
+    Exists(Enum.StatusBarRenderMode.Radial)
+    Exists(Enum.StatusBarTimerDirection.RemainingTime)
+    container:Hide()
+end
+
+function Tests:TheTrackersSpellsHaveNames()
+    for _, id in pairs(Tracker.NAMED_AFTER) do
+        Exists(C_Spell.GetSpellName(id))
+    end
+end
 --@end-debug@

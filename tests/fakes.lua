@@ -22,6 +22,56 @@ function FakeInspector(client, lib)
     end
 end
 
+-- The parts of a frame an aura button draws in, and what the game calls their kind.
+local DRAWN = {
+    SetIcon = "Texture",
+    SetDurationText = "FontString",
+    SetDurationBar = "StatusBar",
+    SetApplicationBar = "StatusBar",
+}
+
+---Forever's aura containers (CustomAuraContainerTemplate): client.containers lists them, each with its
+---`unit`, `on`, `updates` and `slots`: key -> the button, which keeps its `filter`, its `spells` and what it
+---was given to draw in by the method's name. As in the game a slot cannot be made twice or in combat's
+---lockdown of the test, and its button is closed to the addon once AddAuraSlot is done.
+function FakeAuraContainer(client, container)
+    container.slots, container.updates, container.on, container.onBeforeSlots = {}, 0, false, false
+    client.containers[#client.containers + 1] = container
+    function container:SetUnit(unit)
+        self.unit = unit
+    end
+    function container:SetEnabled(on)
+        self.on = on
+    end
+    function container:UpdateAllAuras()
+        self.updates = self.updates + 1
+    end
+    function container:AddAuraSlot(key, filter, options)
+        assert(not client.inCombat, "slots are made out of combat")
+        assert(not self.slots[key], "a slot twice: " .. key)
+        self.onBeforeSlots = self.onBeforeSlots or self.on
+        local button = CreateFrame("AuraButton", nil, self)
+        button.filter, button.spells = filter, options.candidateFilters.includeSpellIDs
+        for method, kind in pairs(DRAWN) do
+            button[method] = function(_, region, how)
+                assert(not button.closed, method .. " after the slot was made")
+                assert(region.kind == kind, method .. " takes a " .. kind)
+                local up = region
+                while up and up ~= button do
+                    up = up.parent
+                end
+                assert(up, method .. ": not in the button")
+                rawset(button, "given", rawget(button, "given") or {})
+                button.given[method] = { region = region, how = how }
+            end
+        end
+        options.initializeFrame(button)
+        button.closed = true
+        self.slots[key] = button
+        return button
+    end
+end
+
 -- The others, by the library's folder in Libs/.
 FAKE_LIBS = {
     -- client:spec(name, specID, role?): a group member's LibSpecialization says what they are.

@@ -1,0 +1,76 @@
+-- The modules (Core/Modules.lua): their switches, their saved settings and their pages in the options.
+
+local function page(name)
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args[name]
+end
+
+describe("a module", function()
+    it("is on unless the profile switched it off, and stops and starts with its switch", function()
+        local client = NewClient():login()
+        local addon = client.Addon
+        local module = addon:GetModule("CombatTracker")
+        assert.is_true(module:IsEnabled())
+        addon:SetModuleOn("CombatTracker", false)
+        assert.is_false(module:IsEnabled())
+        assert.is_false(addon.db.profile.modules.CombatTracker)
+        client:logout()
+        client = NewClient({ saved = Saved() }):login()
+        assert.is_false(client.Addon:GetModule("CombatTracker"):IsEnabled())
+        client.Addon:SetModuleOn("CombatTracker", true)
+        assert.is_true(client.Addon:GetModule("CombatTracker"):IsEnabled())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("follows the profile", function()
+        local client = NewClient():login()
+        local addon = client.Addon
+        addon:SetModuleOn("CombatTracker", false)
+        addon.db:SetProfile("Other")
+        assert.is_true(addon:GetModule("CombatTracker"):IsEnabled())
+        addon.db:SetProfile("Default")
+        assert.is_false(addon:GetModule("CombatTracker"):IsEnabled())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("follows a profile changed in combat once the fight is over", function()
+        local client = NewClient():login()
+        local addon = client.Addon
+        addon:SetModuleOn("CombatTracker", false)
+        client:combat(true)
+        addon.db:SetProfile("Other")
+        assert.is_false(addon:GetModule("CombatTracker"):IsEnabled())
+        client:combat(false)
+        assert.is_true(addon:GetModule("CombatTracker"):IsEnabled())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("has a switch among the general options and a page of its own, grey while it is off", function()
+        local client = NewClient():login()
+        local switch = page("general").args.modulesBox.args.CombatTracker
+        assert.are.equal("Combat Tracker", switch.name)
+        assert.is_true(switch.get())
+        assert.are.equal("Combat Tracker", page("CombatTracker").name)
+        assert.is_false(page("CombatTracker").disabled())
+        switch.set(nil, false)
+        assert.is_false(switch.get())
+        assert.is_true(page("CombatTracker").disabled())
+        client:combat(true)
+        assert.is_true(switch.disabled())
+    end)
+
+    it("only for paladins is nowhere for anybody else", function()
+        local client = NewClient({ class = "MAGE" }):login()
+        assert.is_false(client.Addon:GetModule("CombatTracker"):IsEnabled())
+        assert.is_nil(page("CombatTracker"))
+        assert.is_nil(page("general").args.modulesBox)
+        assert.are.same({}, client.containers)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("made for Forever is not in the addon on Classic Era", function()
+        local client = NewClient({ era = true }):login()
+        assert.is_nil(client.Addon:GetModule("CombatTracker", true))
+        assert.is_nil(page("general").args.modulesBox)
+        assert.are.same({}, client.errors)
+    end)
+end)

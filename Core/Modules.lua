@@ -1,0 +1,77 @@
+local _, ns = ...
+
+-- The modules: parts of the addon with a switch of their own, each a folder under Modules\ (README >
+-- Modules). The core owns the switch, profile.modules[name]; a module never enables or disables itself.
+-- A module's OnDisable undoes its OnEnable: a profile change stops every module and starts those the new
+-- profile has on.
+
+---@type Addon
+local Addon = ns
+
+-- Every module can register events and messages.
+Addon:SetDefaultModuleLibraries("AceEvent-3.0")
+
+-- Waits for the end of a fight in which the profile changed.
+---@type AceEvent-3.0
+local waiting = {}
+LibStub("AceEvent-3.0"):Embed(waiting)
+
+---Whether there is anything to switch on for this character.
+---@param module AddonModule
+---@return boolean
+function Addon.IsModuleUsable(module)
+    return not module.paladinOnly or Addon.IsPaladin()
+end
+
+---Whether the profile has a module on; it is unless switched off.
+---@param name string
+---@return boolean
+function Addon:IsModuleOn(name)
+    local module = self:GetModule(name) --[[@as AddonModule]]
+    return self.db.profile.modules[name] ~= false and self.IsModuleUsable(module)
+end
+
+---Switches a module on or off in the profile, and starts or stops it now.
+---@param name string
+---@param on boolean
+function Addon:SetModuleOn(name, on)
+    self.db.profile.modules[name] = on
+    local module = self:GetModule(name) --[[@as AddonModule]]
+    if self:IsModuleOn(name) then
+        module:Enable()
+    else
+        module:Disable()
+    end
+end
+
+---Gives every module its saved settings and its switch, before AceAddon starts those that are on.
+function Addon:SetupModules()
+    for _, module in ipairs(self.orderedModules) do
+        local name = module:GetName()
+        module.db = self.db:RegisterNamespace(name, module.defaults)
+        module:SetEnabledState(self:IsModuleOn(name))
+    end
+    for _, change in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
+        self.db.RegisterCallback(self.modules, change, function()
+            self:ApplyModuleStates()
+        end)
+    end
+end
+
+---After a profile change: stops every module, then starts those the new profile has on. Once a fight is
+---over, as a module may have to put things back that the game locks in combat.
+function Addon:ApplyModuleStates()
+    if InCombatLockdown() then
+        waiting:RegisterEvent("PLAYER_REGEN_ENABLED", function()
+            self:ApplyModuleStates()
+        end)
+        return
+    end
+    waiting:UnregisterEvent("PLAYER_REGEN_ENABLED")
+    for _, module in ipairs(self.orderedModules) do
+        module:Disable()
+    end
+    for _, module in ipairs(self.orderedModules) do
+        if self:IsModuleOn(module:GetName()) then module:Enable() end
+    end
+end

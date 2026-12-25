@@ -1,0 +1,521 @@
+-- The Combat Tracker (Modules/CombatTracker): which buff goes where for a build, what the game's aura
+-- containers are asked to draw, the preview, and ElvUI's aura bars.
+
+local HOLY_SHIELD, UNSEALED, VENGEANCE, REDOUBT, RECKONING = 20925, 1310735, 20049, 20127, 20177
+local INFUSION, FAVOR, IRON_CREED, JUDGEMENT = 426065, 20216, 1311034, 20271
+
+local function login(opts)
+    opts = opts or {}
+    opts.known = opts.known or { 19740, JUDGEMENT }
+    local client = NewClient(opts):login()
+    return client, client.Addon:GetModule("CombatTracker")
+end
+
+---Where everything is: buff -> place.
+local function places(module)
+    local found = {}
+    for _, placed in ipairs(module.layout) do
+        found[placed.buff.key] = placed.place
+    end
+    return found
+end
+
+---The containers in use, by unit.
+local function live(client)
+    local found = {}
+    for _, container in ipairs(client.containers) do
+        if container.on then
+            assert.is_nil(found[container.unit], "one container per unit")
+            found[container.unit] = container
+        end
+    end
+    return found
+end
+
+local function options()
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.CombatTracker.args
+end
+
+---Sets an option at a path under the tracker's page, and lets it take effect.
+local function set(client, path, ...)
+    local node, info = nil, {}
+    local args = options()
+    for index, key in ipairs(path) do
+        node = assert(args[key], "no option " .. key)
+        args, info[index] = node.args, key
+    end
+    node.set(info, ...)
+    client:advance(1)
+end
+
+describe("the tracker's layout", function()
+    local BUILDS = {
+        ["for retribution"] = {
+            { UNSEALED, VENGEANCE },
+            { seal = "leftOuter", judgement = "leftInner", echo = "rightOuter", vengeance = "rightInner" },
+        },
+        ["for protection"] = {
+            { HOLY_SHIELD, REDOUBT, RECKONING, IRON_CREED },
+            {
+                seal = "leftOuter",
+                holyStrike = "leftInner",
+                holyShield = "rightOuter",
+                redoubt = "rightInner",
+                reckoning = "center",
+            },
+        },
+        ["for holy"] = {
+            { INFUSION, FAVOR },
+            { seal = "leftOuter", judgement = "leftInner", infusion = "rightOuter", divineFavor = "center" },
+        },
+        ["for Reckoning without Holy Shield"] = {
+            { REDOUBT, RECKONING },
+            { seal = "leftOuter", judgement = "leftInner", redoubt = "rightOuter", reckoning = "center" },
+        },
+        ["for a shockadin"] = {
+            { INFUSION, FAVOR, VENGEANCE },
+            {
+                seal = "leftOuter",
+                infusion = "leftInner",
+                vengeance = "rightOuter",
+                judgement = "rightInner",
+                divineFavor = "center",
+            },
+        },
+        ["without talents"] = { {}, { seal = "leftOuter", judgement = "leftInner" } },
+    }
+    for name, build in pairs(BUILDS) do
+        it("comes from the talents " .. name, function()
+            local client, module = login({ traits = build[1] })
+            assert.are.same(build[2], places(module))
+            assert.are.same({}, client.errors)
+        end)
+    end
+
+    it("takes a talent that is a spell in the book too", function()
+        local _, module = login({ known = { HOLY_SHIELD } })
+        assert.are.same({ seal = "leftOuter", holyShield = "rightOuter" }, places(module))
+    end)
+
+    it("puts a buff where you want it, and the others around it", function()
+        local client, module = login({ traits = { UNSEALED, VENGEANCE } })
+        set(client, { "placesBox", "vengeance" }, "rightOuter")
+        assert.are.same({ seal = "leftOuter", judgement = "leftInner", vengeance = "rightOuter" }, places(module))
+        set(client, { "placesBox", "echo" }, "rightInner")
+        assert.are.equal("rightInner", places(module).echo)
+        set(client, { "placesBox", "judgement" }, "never")
+        assert.is_nil(places(module).judgement)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("sends who was on an arc you give away back to automatic; the middle has room for all", function()
+        local client, module = login({ traits = { UNSEALED, VENGEANCE, RECKONING } })
+        set(client, { "placesBox", "vengeance" }, "rightOuter")
+        set(client, { "placesBox", "echo" }, "rightOuter")
+        assert.are.equal("auto", module.db.char.places.vengeance)
+        assert.are.equal("rightOuter", places(module).echo)
+        assert.are.equal("rightInner", places(module).vengeance)
+        set(client, { "placesBox", "echo" }, "center")
+        set(client, { "placesBox", "vengeance" }, "center")
+        local found = places(module)
+        assert.are.same({ "center", "center", "center" }, { found.echo, found.vengeance, found.reckoning })
+    end)
+
+    it("keeps the place of a buff you don't have now; with both, the first one listed has the arc", function()
+        local client, module = login({ traits = { VENGEANCE } })
+        set(client, { "placesBox", "vengeance" }, "rightOuter")
+        client.traits = { HOLY_SHIELD }
+        client:fire("TRAIT_CONFIG_UPDATED"):advance(1)
+        set(client, { "placesBox", "holyShield" }, "rightOuter")
+        assert.are.equal("rightOuter", module.db.char.places.vengeance)
+        client.traits = { HOLY_SHIELD, VENGEANCE }
+        client:fire("TRAIT_CONFIG_UPDATED"):advance(1)
+        assert.are.equal("rightOuter", places(module).holyShield)
+        assert.are.equal("rightInner", places(module).vengeance)
+    end)
+
+    it("shows the defensive spells only when asked", function()
+        local client, module = login({ known = { 642 } })
+        assert.is_nil(places(module).defensive)
+        set(client, { "placesBox", "defensive" }, "center")
+        assert.are.equal("center", places(module).defensive)
+    end)
+
+    it("changes with the talents, once the fight is over", function()
+        local client, module = login()
+        client.traits = { VENGEANCE }
+        client:combat(true):fire("TRAIT_CONFIG_UPDATED"):advance(1)
+        assert.is_nil(places(module).vengeance)
+        client:combat(false):advance(1)
+        assert.are.equal("rightOuter", places(module).vengeance)
+        client.traits = false
+        client:fire("SPELLS_CHANGED"):advance(1)
+        assert.are.equal("rightOuter", places(module).vengeance, "the client is loading")
+        assert.are.same({}, client.errors)
+    end)
+end)
+
+describe("what the game draws", function()
+    it("is a slot per seal with all its ranks, in the seal's colour, running out with the time", function()
+        local client, module = login()
+        local slots = live(client).player.slots
+        local command = slots["seal:command"]
+        assert.are.equal("HELPFUL", command.filter)
+        assert.is_true(command.spells[20375] and command.spells[20920])
+        assert.is_nil(command.spells[21084])
+        local bar = command.given.SetDurationBar
+        assert.are.equal(1, bar.how.direction)
+        assert.is_truthy(command.given.SetIcon and command.given.SetDurationText)
+        assert.is_nil(command.given.SetApplicationBar)
+        assert.are.equal(7, #module.buffs[1].variants)
+        for _, variant in ipairs(module.buffs[1].variants) do
+            assert.is_truthy(slots["seal:" .. variant.key])
+        end
+    end)
+
+    it("looks for the buffs you already have once every slot is there", function()
+        local client = login()
+        for _, container in pairs(live(client)) do
+            assert.are.equal(1, container.updates)
+            assert.is_false(container.onBeforeSlots)
+        end
+    end)
+
+    it("is your Judgement on the target, again for each target", function()
+        local client = login()
+        local target = live(client).target
+        local wisdom = target.slots["judgement:wisdom"]
+        assert.are.equal("HARMFUL|PLAYER", wisdom.filter)
+        assert.is_true(wisdom.spells[20355])
+        local before = target.updates
+        client:target({ name = "Boar", npc = true, enemy = true })
+        assert.are.equal(before + 1, target.updates)
+    end)
+
+    it("is a piece of the rim and a colour for each count of Vengeance", function()
+        local client, module = login({ traits = { VENGEANCE } })
+        local slots = live(client).player.slots
+        local first = slots["vengeance:vengeance"]
+        assert.is_nil(first.given.SetApplicationBar)
+        local colors = {}
+        for count = 2, 5 do
+            local slot = slots["vengeance:" .. count]
+            assert.is_true(slot.spells[20050])
+            assert.are.same({ minApplications = count, maxApplications = count }, slot.given.SetApplicationBar.how)
+            local bar, gate = slot.given.SetDurationBar.region, slot.given.SetApplicationBar.region
+            assert.are.equal(gate, bar.parent, "the arc shows only from that count on")
+            assert.is_nil(slot.given.SetIcon)
+            colors[module:Color("vengeance" .. count)[1] .. module:Color("vengeance" .. count)[2]] = true
+        end
+        assert.is_nil(slots["vengeance:6"])
+        local different = 0
+        for _ in pairs(colors) do
+            different = different + 1
+        end
+        assert.are.equal(4, different)
+    end)
+
+    it("is the rim alone for a count without colours of its own", function()
+        local client = login({ traits = { UNSEALED } })
+        local slots = live(client).player.slots
+        assert.is_truthy(slots["echo:fury"].given.SetDurationBar)
+        assert.is_true(slots["echo:3"].spells[1311701] and slots["echo:3"].spells[1328206])
+        assert.is_nil(slots["echo:3"].given.SetDurationBar)
+        assert.is_nil(slots["echo:4"])
+    end)
+
+    it("is a full ring for what has no time", function()
+        local client = login({ traits = { RECKONING, FAVOR } })
+        local slots = live(client).player.slots
+        assert.is_nil(slots["reckoning:reckoning"].given.SetDurationBar)
+        assert.is_nil(slots["reckoning:reckoning"].given.SetDurationText)
+        assert.is_truthy(slots["reckoning:reckoning"].given.SetIcon)
+        assert.is_truthy(slots["reckoning:4"].given.SetApplicationBar)
+        assert.is_nil(slots["reckoning:4"].given.SetDurationBar)
+        assert.is_truthy(slots["divineFavor:divineFavor"])
+    end)
+
+    it("runs out straight down, or along the circle", function()
+        local client = login({ traits = { VENGEANCE, RECKONING } })
+        local function bar(key)
+            return live(client).player.slots[key].given.SetDurationBar.region
+        end
+        assert.is_nil(rawget(bar("seal:fury"), "renderMode"))
+        set(client, { "style" }, "round")
+        assert.are.equal(1, bar("seal:fury").renderMode)
+        assert.are.equal(1, bar("vengeance:5").renderMode)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("leaves the time out when you want none", function()
+        local client = login()
+        set(client, { "time" }, false)
+        local slot = live(client).player.slots["seal:fury"]
+        assert.is_nil(slot.given.SetDurationText)
+        assert.is_truthy(slot.given.SetDurationBar)
+    end)
+
+    it("is made again only when something in it changed, and never in combat", function()
+        local client = login()
+        local made = #client.containers
+        client:fire("SPELLS_CHANGED"):advance(1)
+        set(client, { "scale" }, 1.5)
+        assert.are.equal(made, #client.containers)
+        set(client, { "colorsBox", "fury" }, 0.1, 0.2, 0.3)
+        assert.are.equal(made + 2, #client.containers)
+        assert.are.same({ 0.1, 0.2, 0.3 }, { options().colorsBox.args.fury.get({ "fury" }) })
+        client:combat(true)
+        set(client, { "time" }, false)
+        assert.are.equal(made + 2, #client.containers)
+        client:combat(false):advance(1)
+        assert.are.equal(made + 4, #client.containers)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("waits for the end of a fight that was on when the module started", function()
+        local client, module = login()
+        client.Addon:SetModuleOn("CombatTracker", false)
+        client:combat(true)
+        client.Addon:SetModuleOn("CombatTracker", true)
+        client:advance(1)
+        assert.are.same({}, live(client))
+        assert.are.equal(1, module.frame.alpha)
+        client:combat(false):advance(1)
+        assert.is_truthy(live(client).player)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("stops with the module", function()
+        local client = login()
+        client.Addon:SetModuleOn("CombatTracker", false)
+        assert.are.same({}, live(client))
+        client.Addon:SetModuleOn("CombatTracker", true)
+        client:advance(1)
+        assert.is_truthy(live(client).player)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("says in the log when the game refuses it", function()
+        local lines = {}
+        _G.DLAPI = {
+            DebugLog = function(_, _, text)
+                lines[#lines + 1] = text
+            end,
+        }
+        local client = NewClient({ known = {} })
+        local create = _G.CreateFrame
+        _G.CreateFrame = function(kind, ...)
+            if kind == "AuraContainer" then error("no such frame") end
+            return create(kind, ...)
+        end
+        client:login()
+        _G.DLAPI = nil
+        assert.are.same({}, client.errors)
+        assert.is_truthy(table.concat(lines, "\n"):find("no such frame", 1, true))
+    end)
+end)
+
+describe("when the tracker shows", function()
+    local ENEMY = { name = "Boar", npc = true, enemy = true }
+
+    it("is with an enemy targeted or in combat, unless you say else", function()
+        local client, module = login()
+        assert.are.equal(0, module.frame.alpha)
+        client:target({ name = "Ana", class = "MAGE" })
+        assert.are.equal(0, module.frame.alpha)
+        client:target(ENEMY)
+        assert.are.equal(1, module.frame.alpha)
+        client:target(nil)
+        client:combat(true)
+        assert.are.equal(1, module.frame.alpha)
+        client:combat(false)
+        assert.are.equal(0, module.frame.alpha)
+        set(client, { "show" }, "always")
+        assert.are.equal(1, module.frame.alpha)
+        set(client, { "show" }, "combat")
+        client:target(ENEMY)
+        assert.are.equal(0, module.frame.alpha)
+        client:combat(true)
+        assert.are.equal(1, module.frame.alpha)
+    end)
+
+    it("is where and as large as you set it", function()
+        local client, module = login()
+        set(client, { "scale" }, 2)
+        set(client, { "x" }, 40)
+        set(client, { "y" }, -60)
+        assert.are.equal(2, module.frame.scale)
+        assert.are.same({ "CENTER", UIParent, "CENTER", 20, -30 }, module.frame.points[1])
+        assert.are.equal(1, #module.frame.points)
+    end)
+end)
+
+describe("the preview", function()
+    it("shows every place with an example, follows the options, and ends with a fight", function()
+        local client, module = login({ traits = { VENGEANCE, RECKONING } })
+        local containers = #client.containers
+        set(client, { "preview" }, true)
+        assert.is_true(options().preview.get())
+        assert.are.equal(1, module.frame.alpha)
+        assert.is_true(module.sample.shown)
+        assert.is_false(module.build.shown)
+        assert.are.equal(containers, #client.containers, "nothing of the game's")
+        local sample = module.sample
+        set(client, { "time" }, false)
+        assert.are_not.equal(sample, module.sample)
+        assert.is_true(module.sample.shown)
+        client:combat(true)
+        assert.is_false(options().preview.get())
+        assert.is_false(module.sample.shown)
+        assert.is_true(module.build.shown)
+        assert.is_true(options().preview.disabled())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("ends when the module stops, and with its switch", function()
+        local client, module = login()
+        set(client, { "preview" }, true)
+        set(client, { "preview" }, false)
+        assert.is_false(module.sample.shown)
+        assert.are.equal(0, module.frame.alpha)
+        set(client, { "preview" }, true)
+        client.Addon:SetModuleOn("CombatTracker", false)
+        assert.is_false(module.previewing)
+        assert.is_false(module.frame.shown)
+    end)
+end)
+
+describe("the tracker's options", function()
+    it("name each buff and say where automatic puts it", function()
+        login({ traits = { UNSEALED, VENGEANCE } })
+        local box = options().placesBox.args
+        assert.is_truthy(box.echo.name:find("Unsealed Wrath", 1, true))
+        assert.are.equal("Automatic (Right, outer)", box.echo.values.auto)
+        assert.are.equal("Automatic (Right, inner)", box.vengeance.values.auto)
+        assert.are.equal("Your seal", box.seal.name)
+        assert.are.equal("Automatic", box.defensive.values.auto)
+        assert.are.equal("Automatic (not shown)", box.reckoning.values.auto)
+        assert.are.equal("auto", box.echo.get({ "placesBox", "echo" }))
+        local colors = options().colorsBox.args
+        assert.is_truthy(colors.righteousness.name:find("Seal of Righteousness", 1, true))
+        assert.is_truthy(colors.vengeance3.name:find("Vengeance, 3", 1, true))
+        assert.is_truthy(colors.reckoning4)
+        assert.is_nil(colors.vengeance, "each count has its own")
+    end)
+
+    it("keep the places per character, the rest per profile", function()
+        local client = login()
+        set(client, { "placesBox", "judgement" }, "never")
+        set(client, { "scale" }, 1.4)
+        assert.are.equal(1.4, options().scale.get({ "CombatTracker", "scale" }))
+        client:logout()
+        client = NewClient({ saved = Saved(), known = { JUDGEMENT } }):login()
+        local module = client.Addon:GetModule("CombatTracker")
+        assert.are.equal("never", module.db.char.places.judgement)
+        assert.are.equal(1.4, module.db.profile.scale)
+        client.Addon.db:SetProfile("Other")
+        client:advance(1)
+        assert.are.equal("never", module.db.char.places.judgement)
+        assert.are.equal(1, module.frame.scale)
+        assert.are.same({}, client.errors)
+    end)
+end)
+
+describe("ElvUI's aura bars", function()
+    local function elv(client)
+        local E = ElvUI[1]
+        local groups = E.db.unitframe.units.player.aurabar.friendlyFilter.filterLists
+        return E.global.unitframe.aurafilters, groups, client
+    end
+
+    it("hide what the tracker shows, on top of what they hid, and get their own list back", function()
+        local client, module = login({ elvui = true, traits = { VENGEANCE } })
+        local filters, groups = elv(client)
+        groups.group1.useBlocklist = true
+        filters.Blacklist.spells[111] = { enable = true, priority = 0 }
+        filters.Blacklist.spells[222] = { enable = false, priority = 0 }
+        assert.is_false(options().auraBars.hidden())
+        assert.is_false(options().auraBars.get())
+        set(client, { "auraBars" }, true)
+        assert.is_true(options().auraBars.get())
+        assert.are.equal("Lightsworn 1", groups.group1.blockList)
+        local spells = filters["Lightsworn 1"].spells
+        assert.is_true(spells[20289].enable and spells[20375].enable and spells[20050].enable and spells[111].enable)
+        assert.is_nil(spells[222])
+        assert.is_nil(spells[20355], "a debuff of the target")
+        assert.is_nil(spells[1311701], "not in this build")
+        assert.are.equal("Blacklist", groups.group2.blockList, "a group that is off")
+        assert.is_nil(filters.Blacklist.spells[20289])
+        assert.are.equal(1, client.elvUpdated)
+
+        client.traits = { UNSEALED }
+        client:fire("TRAIT_CONFIG_UPDATED"):advance(1)
+        spells = filters["Lightsworn 1"].spells
+        assert.is_true(spells[1311701].enable)
+        assert.is_nil(spells[20050])
+        assert.are.equal(2, client.elvUpdated)
+        client:fire("SPELLS_CHANGED"):advance(1)
+        assert.are.equal(2, client.elvUpdated, "nothing new")
+
+        set(client, { "auraBars" }, false)
+        assert.are.equal("Blacklist", groups.group1.blockList)
+        assert.is_true(groups.group1.useBlocklist)
+        assert.is_nil(filters["Lightsworn 1"])
+        assert.are.same({}, client.errors)
+        assert.is_truthy(module)
+    end)
+
+    it("show the buffs again while the tracker is off", function()
+        local client = login({ elvui = true })
+        local filters, groups = elv(client)
+        set(client, { "auraBars" }, true)
+        client.Addon:SetModuleOn("CombatTracker", false)
+        assert.is_false(groups.group1.useBlocklist)
+        assert.are.equal("Blacklist", groups.group1.blockList)
+        client.Addon:SetModuleOn("CombatTracker", true)
+        client:advance(1)
+        assert.are.equal("Lightsworn 1", groups.group1.blockList)
+        assert.is_truthy(filters["Lightsworn 1"])
+    end)
+
+    it("keep the list you picked yourself since", function()
+        local client = login({ elvui = true })
+        local _, groups = elv(client)
+        set(client, { "auraBars" }, true)
+        groups.group1.blockList = "Mine"
+        set(client, { "auraBars" }, false)
+        assert.are.equal("Mine", groups.group1.blockList)
+        assert.is_true(groups.group1.useBlocklist)
+    end)
+
+    it("get ElvUI's own list back in a profile copied with the tracker's list in it", function()
+        local client = login({ elvui = true })
+        local filters, groups = elv(client)
+        groups.group1.useBlocklist, groups.group1.blockList = true, "Lightsworn 1"
+        filters["Lightsworn 1"] = { type = "Blacklist", spells = { [20050] = { enable = true, priority = 0 } } }
+        set(client, { "auraBars" }, true)
+        assert.is_nil(filters["Lightsworn 1"].spells[20050], "left from another build")
+        set(client, { "auraBars" }, false)
+        assert.are.equal("Blacklist", groups.group1.blockList)
+        assert.is_false(groups.group1.useBlocklist)
+    end)
+
+    it("are set per ElvUI profile", function()
+        local client = login({ elvui = true })
+        local filters = elv(client)
+        set(client, { "auraBars" }, true)
+        client.elvProfile = "Healing"
+        assert.is_false(options().auraBars.get())
+        set(client, { "auraBars" }, true)
+        set(client, { "auraBars" }, false)
+        assert.is_truthy(filters["Lightsworn 1"], "the other profile still uses it")
+    end)
+
+    it("are no option without ElvUI or its unit frames", function()
+        login()
+        assert.is_true(options().auraBars.hidden())
+        login({ elvui = true })
+        ElvUI[1].private.unitframe.enable = false
+        assert.is_true(options().auraBars.hidden())
+    end)
+end)

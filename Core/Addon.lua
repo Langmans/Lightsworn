@@ -160,6 +160,8 @@ local DEFAULTS = {
         buySymbols = false,
         symbolsTo = 40,
         toast = {},
+        -- Module name -> false for those switched off.
+        modules = {},
     },
     char = { assign = {}, overrides = {}, picks = { assign = {}, players = {}, lent = {} }, beside = {} },
     global = { setups = {} },
@@ -173,7 +175,8 @@ local TICK = 5 -- seconds between reads of what changes without an event: deaths
 ---@type table<string, boolean>
 local queued = {}
 
----Runs an Addon method a little later, once for all calls until then.
+---Runs a method a little later, once for all calls until then. A module's too, `Addon.Soon(module, ...)`,
+---under a name no other has.
 ---@param method string
 ---@param delay number
 function Addon:Soon(method, delay)
@@ -189,6 +192,7 @@ function Addon:OnInitialize()
     self.db = LibStub("AceDB-3.0"):New(Addon.Global("DB"), DEFAULTS, true) --[[@as AddonDB]]
     self.Skin.Setup()
     self.coverage = self.Coverage.New()
+    self:SetupModules()
     self:SetupCommands()
     self:SetupOptions()
     self:SetupBroker()

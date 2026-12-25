@@ -68,6 +68,12 @@
 ---@field FollowRole fun(self: Addon, specs: AddonLibSpecialization)
 ---@field messages { planChanged: string, coverageChanged: string } public AceEvent messages
 ---@field Soon fun(self: Addon, method: string, delay: number)
+---@field orderedModules AddonModule[] AceAddon's list, in the order they were made
+---@field SetupModules fun(self: Addon)
+---@field IsModuleUsable fun(module: AddonModule): boolean
+---@field IsModuleOn fun(self: Addon, name: string): boolean
+---@field SetModuleOn fun(self: Addon, name: string, on: boolean)
+---@field ApplyModuleStates fun(self: Addon)
 ---@field PlanChanged fun(self: Addon, byGroup: boolean?)
 ---@field QueueRefresh fun(self: Addon)
 ---@field Refresh fun(self: Addon)
@@ -651,6 +657,7 @@
 ---@field buySymbols boolean
 ---@field symbolsTo number how many to carry after a vendor
 ---@field toast LibCheersSettings
+---@field modules table<string, boolean> false for a module that is switched off
 
 ---What you chose as the only paladin of a group; false is nothing, until you leave it.
 ---@class AddonPicks
@@ -670,6 +677,115 @@
 ---@class AddonDevData
 ---@field on boolean
 ---@field shots table<string, boolean>
+
+---A part of the addon with a switch of its own (Core\Modules.lua).
+---@class AddonModule: AceModule, AceEvent-3.0
+---@field title string on its switch and its options page
+---@field description string the tooltip of both
+---@field paladinOnly? boolean nothing for any other class
+---@field defaults AceDB.Schema
+---@field db AceDBObject-3.0 its own namespace in the saved data, set before its OnInitialize
+---@field GetOptions fun(self: AddonModule): table an AceConfig group's args; the core adds the rest
+
+---The Combat Tracker (Modules\CombatTracker).
+---@class AddonCombatTracker: AddonModule
+---@field db AddonTrackerDB
+---@field SHOW_MODE_ORDER string[]
+---@field showModes table<string, string> when it shows: showModes.combat is "combat"
+---@field STYLE_ORDER string[]
+---@field styles table<string, string> how an arc runs out: styles.round is "round"
+---@field PLACE_ORDER string[]
+---@field places table<string, string> where a buff can be: places.center is "center"
+---@field AUTO string a buff's place: the first of its own that is free
+---@field NEVER string a buff's place: nowhere
+---@field buffs AddonTrackerBuff[]
+---@field NAMED_AFTER table<string, number> buff, variant or colour -> the spell whose name and icon it has
+---@field COLOR_ORDER string[]
+---@field layout AddonTrackerPlaced[] what shows where now, in the buffs' order
+---@field frame Frame holds everything it draws; made when it first starts
+---@field build? AddonTrackerBuild what the game fills in
+---@field sample? AddonTrackerBuild the preview
+---@field previewing? boolean
+---@field fighting? boolean
+---@field UpdateShown fun(self: AddonCombatTracker)
+---@field UpdateTracker fun(self: AddonCombatTracker)
+---@field QueueUpdate fun(self: AddonCombatTracker)
+---@field SetPreview fun(self: AddonCombatTracker, on: boolean)
+---@field Color fun(self: AddonCombatTracker, key: string): number[]
+---@field ReadLayout fun(self: AddonCombatTracker)
+---@field SetPlace fun(self: AddonCombatTracker, key: string, place: string)
+---@field Draw fun(self: AddonCombatTracker)
+---@field Clear fun(self: AddonCombatTracker)
+---@field FollowTarget fun(self: AddonCombatTracker)
+---@field HasAuraBars fun(): boolean
+---@field HidesOnAuraBars fun(self: AddonCombatTracker): boolean
+---@field UpdateAuraBars fun(self: AddonCombatTracker)
+---@field RestoreAuraBars fun(self: AddonCombatTracker)
+---@field HideOnAuraBars fun(self: AddonCombatTracker, on: boolean)
+
+---@class AddonTrackerDB: AceDBObject-3.0
+---@field profile AddonTrackerProfile
+---@field char { places: table<string, string> } buff -> place, AUTO or NEVER
+---@field global { auraBars: table<string, table<string, AddonAuraBarsBefore>> } ElvUI profile -> filter group -> what it had
+
+---@class AddonTrackerProfile
+---@field show string a showModes value
+---@field style string a styles value
+---@field time boolean the time in numbers
+---@field scale number
+---@field x number from the middle of the screen
+---@field y number
+---@field band number how dark the background is
+---@field colors table<string, number[]> red, green and blue by colour key
+
+---@class AddonAuraBarsBefore
+---@field useBlocklist boolean
+---@field blockList string
+
+---@class AddonTrackerVariant
+---@field key string also its colour's
+---@field spells number[] the buff's spell ID per rank
+
+---@class AddonTrackerBuff
+---@field key string
+---@field needs? number[] talents and spells of which you have one, or there is nothing to show
+---@field auto string[] the places it takes by itself, the first that is free
+---@field max? number how often it stacks
+---@field steps? boolean a colour per count
+---@field timeless? boolean lasts until it is used
+---@field onTarget? boolean your debuff on the target
+---@field variants AddonTrackerVariant[] those that never run together
+
+---@class AddonTrackerPlaced
+---@field buff AddonTrackerBuff
+---@field place string
+
+---An arc (side) or a ring (none).
+---@class AddonTrackerShape
+---@field frame Frame its middle is that of the circle
+---@field side? number -1 left of the character, 1 right
+---@field radius number
+
+---@class AddonTrackerBuild: Frame
+---@field signature string what it was drawn from
+---@field player? AddonAuraContainer
+---@field target? AddonAuraContainer
+
+---Forever's aura container (CustomAuraContainerTemplate), as far as this addon uses it.
+---@class AddonAuraContainer: Frame
+---@field SetUnit fun(self: AddonAuraContainer, unit: string)
+---@field SetEnabled fun(self: AddonAuraContainer, on: boolean)
+---@field SetEditModePreviewEnabled fun(self: AddonAuraContainer, on: boolean)
+---@field AddAuraSlot fun(self: AddonAuraContainer, key: string, filter: string, options: table)
+---@field UpdateAllAuras fun(self: AddonAuraContainer)
+
+---The button of a slot; what it is given has to hang in it.
+---@class AddonAuraButton: Frame
+---@field spell? number whose icon a frame of the preview shows
+---@field SetIcon fun(self: AddonAuraButton, icon: Texture)
+---@field SetDurationText fun(self: AddonAuraButton, text: FontString)
+---@field SetDurationBar fun(self: AddonAuraButton, bar: StatusBar, options: { direction: number })
+---@field SetApplicationBar fun(self: AddonAuraButton, bar: StatusBar, options: { minApplications: number, maxApplications: number })
 
 ---@class AddonDB: AceDBObject-3.0
 ---@field profile AddonProfile

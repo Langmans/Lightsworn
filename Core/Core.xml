@@ -2,6 +2,7 @@
     <!-- Addon.lua first: it makes the addon object every other file adds to. -->
     <Script file="Addon.lua"/>
     <Script file="Debug.lua"/>
+    <Script file="Modules.lua"/>
     <Script file="Data.lua"/>
     <Script file="Supplies.lua"/>
     <Script file="Wire.lua"/>

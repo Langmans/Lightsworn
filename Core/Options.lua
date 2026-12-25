@@ -863,23 +863,73 @@ local function ProfileOptions()
     return { type = "group", name = shared.name, desc = shared.desc, handler = shared.handler, order = 100, args = args }
 end
 
+---The modules this character can use, in the order of Modules.xml.
+---@return AddonModule[]
+local function UsableModules()
+    ---@type AddonModule[]
+    local list = {}
+    for _, module in ipairs(Addon.orderedModules) do
+        if Addon.IsModuleUsable(module) then list[#list + 1] = module end
+    end
+    return list
+end
+
+---A module's switch. Not in combat, when the game lets nothing be set up.
+---@param module AddonModule
+---@param order number
+---@return table
+local function ModuleSwitch(module, order)
+    local name = module:GetName()
+    return {
+        type = "toggle",
+        name = module.title,
+        desc = module.description,
+        order = order,
+        disabled = InCombatLockdown,
+        ---@return boolean
+        get = function()
+            return Addon:IsModuleOn(name)
+        end,
+        ---@param _ table AceConfig's info
+        ---@param on boolean
+        set = function(_, on)
+            Addon:SetModuleOn(name, on)
+        end,
+    }
+end
+
+---Adds the modules: a switch each on the general page, and a page of their own, grey while they are off.
+---@param args table<string, table> the pages
+local function AddModules(args)
+    ---@type table<string, table>
+    local switches = {}
+    for order, module in ipairs(UsableModules()) do
+        local name = module:GetName()
+        switches[name] = ModuleSwitch(module, order)
+        local page = module:GetOptions()
+        page.type, page.name, page.desc, page.order = "group", module.title, module.description, 10 + order
+        page.disabled = function()
+            return not Addon:IsModuleOn(name)
+        end
+        args[name] = page
+    end
+    if next(switches) then args.general.args.modulesBox = Box(L.MODULES, 5, switches) end
+end
+
 ---@return table
 function Addon.GetOptionsTable()
     local about = LibStub("LibAboutPanel-2.0"):AboutOptionsTable(addonName)
     about.order = 101
-    return {
-        type = "group",
-        name = addonName,
-        childGroups = "tab",
-        args = {
-            general = GeneralOptions(),
-            bar = BarOptions(),
-            remind = RemindOptions(),
-            auto = AutoOptions(),
-            profiles = ProfileOptions(),
-            about = about,
-        },
+    local args = {
+        general = GeneralOptions(),
+        bar = BarOptions(),
+        remind = RemindOptions(),
+        auto = AutoOptions(),
+        profiles = ProfileOptions(),
+        about = about,
     }
+    AddModules(args)
+    return { type = "group", name = addonName, childGroups = "tab", args = args }
 end
 
 function Addon:SetupOptions()
@@ -889,7 +939,12 @@ function Addon:SetupOptions()
     dialog:SetDefaultSize(addonName, WINDOW_WIDTH, WINDOW_HEIGHT)
     dialog:AddToBlizOptions(addonName, addonName, nil, "general")
     local pages = self.GetOptionsTable().args --[[@as table<string, { name: string }>]]
-    for _, page in ipairs({ "bar", "remind", "auto", "profiles", "about" }) do
+    local order = { "bar", "remind", "auto" }
+    for _, module in ipairs(UsableModules()) do
+        order[#order + 1] = module:GetName()
+    end
+    order[#order + 1], order[#order + 2] = "profiles", "about"
+    for _, page in ipairs(order) do
         if page ~= "bar" or self.IsPaladin() then
             dialog:AddToBlizOptions(addonName, pages[page].name, addonName, page)
         end

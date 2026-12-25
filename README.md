@@ -156,6 +156,8 @@ PallyPower and Benediction users: you see their assignments and they see yours.
   ([LibGoThere](https://github.com/Langmans/LibGoThere-1.0) knows Shortest Path Forever, Polestar, TomTom
   and others; without one the game's own pin, or on Classic Era the zone and coordinates in the chat). With Forever's Legacy talent Reagent Economy you need none:
   the count and the toast stay away, and the bar casts greater blessings without them.
+- **Combat Tracker** (Forever): the buffs you fight by as arcs around your character that run out with the
+  time. More under [Modules](#modules).
 - **New here:** the first time the window opens it asks whether you want a tour. An arrow then points at
   what to click, from the window to the bar and your key, and goes on once you did it. Who would rather
   read gets the guide: pages on who gets what, the window, the bar, the auras and other paladins. Both are
@@ -215,6 +217,35 @@ player who hits things still gets Might where their class would get Wisdom.
 
 **Profiles** keeps different settings per character or shares them.
 
+## Modules
+
+A module is a part with a switch of its own, under *Modules* on the General page, and a page of its own
+beside the others. Off, it does nothing at all.
+
+### Combat Tracker
+
+For paladins on Forever. Arcs left and right of your character, each on a dark band, run out with the time of
+a buff; the pieces along the rim count its stacks. The spell's icon and the time in numbers are at the lower end.
+
+- **It follows your talents.** Your seal is on the left, in a colour per seal, and the rest falls into place:
+
+  | Build | Left, inner | Right, outer | Right, inner | Below |
+  |---|---|---|---|---|
+  | Retribution | Judgement on the target | the Echo of Unsealed Wrath | Vengeance | |
+  | Protection | what Holy Strike leaves on you | Holy Shield | Redoubt | Reckoning |
+  | Holy | Judgement | Infusion of Light | | Divine Favor |
+  | Shockadin | Infusion of Light | Vengeance | Judgement | Divine Favor |
+
+  A mixed build works the same way: each buff you have the talent for takes the first of its places that is free.
+- **Or put it where you want it.** Each buff has a dropdown: automatic, never, one of the four arcs, or a ring below
+  the character. Per character. Divine Shield, Divine Protection and Templar's Bulwark show once you give them a place.
+- **Vengeance and Reckoning change colour with every stack.** All colours can be set.
+- **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.
+- **Preview** shows an example of everything while you set the place, the scale, the background and how an arc
+  runs out: straight down or along the circle.
+- **ElvUI's aura bars** of your own unit frame can leave out what the tracker shows, with every rank, and follow your
+  talents in that. The filter lists you have stay as they are; switched off, the bars get theirs back. Per ElvUI profile.
+
 ## With other paladin addons
 
 Run one paladin addon at a time: with PallyPower or PP Forever next to Lightsworn both tell the group your
@@ -245,6 +276,8 @@ PallyBuffs, HolyOrders and Dalorrian's Blessings & Buffs.
   are those from before the fight.
 - Forever hides buffs from addons at times. The last ones read stand until the game shows them again,
   and still run out on time.
+- In combat Forever hides your own buffs from addons too, so the Combat Tracker's arcs are filled by the game
+  itself. The addon never knows what they show, and a change of talents or options in a fight waits for its end.
 - Forever also shuts addons out of the chat at times. What there was to say is sent when it opens.
 
 ## How it works
@@ -256,6 +289,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | File | Does |
 |---|---|
 | `Core\Addon.lua` | the addon object, saved data, events, the refresh |
+| `Core\Modules.lua` | the modules' switches and saved settings |
 | `Core\Debug.lua` | lines for the _DebugLog addon, when installed: messages in and out, what the buttons cast |
 | `Core\Data.lua` | blessings, auras, classes and priorities of this client |
 | `Core\Wire.lua` | PallyPower's messages, through LibPallyPowerSync |
@@ -288,6 +322,15 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `UI\Matrix.lua`, `UI\Bar.lua` | the window; the bar and the key |
 | `UI\Borrow.lua` | the scroll wheel or the jump key that casts |
 | `UI\Tutorial.lua`, `UI\Guide.lua` | the tour that points at what to click; the pages to read |
+| `Modules\CombatTracker\CombatTracker.lua` | the module: its settings, when it shows |
+| `Modules\CombatTracker\Buffs.lua`, `Layout.lua` | the buffs, their spell IDs and colours; which goes where |
+| `Modules\CombatTracker\Draw.lua` | the arcs and rings, which the game fills; the preview |
+| `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | ElvUI's aura bars; the page in the options |
+
+A module is `Addon:NewModule(name)` in a folder under `Modules\`, listed in `Modules\Modules.xml`, with a `title`, a
+`description`, `defaults` for a namespace of its own in the saved data (`module.db`) and `GetOptions()`;
+`paladinOnly` leaves it out for other classes. The core starts and stops it. `node tools/arcs.mjs` draws the
+tracker's textures.
 
 `Data`, `Wire`, `Plan`, `Coverage` and `AutoAssign` make no game calls.
 

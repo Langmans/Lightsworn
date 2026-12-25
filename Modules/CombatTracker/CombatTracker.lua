@@ -1,0 +1,135 @@
+local _, ns = ...
+
+-- The buffs a paladin fights by, as arcs around the character that run out with the time: the seal, what
+-- the talents give, and the Judgement on the target. On WoW: Forever, which hides buffs from addons in
+-- combat, so the game itself draws them (Draw.lua). Buffs.lua lists them, Layout.lua says which goes
+-- where, AuraBars.lua keeps them off ElvUI's aura bars.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+
+---@type AddonCombatTracker
+local M = Addon:NewModule("CombatTracker")
+M.title = L.TRACKER
+M.description = L.TRACKER_DESC
+M.paladinOnly = true
+
+-- When it shows: always, in combat or with an enemy targeted, or only in combat.
+M.SHOW_MODE_ORDER = { "always", "target", "combat" }
+M.showModes = Addon.SelfKeyed(M.SHOW_MODE_ORDER)
+
+-- How an arc runs out: from its top straight down, or along the circle.
+M.STYLE_ORDER = { "straight", "round" }
+M.styles = Addon.SelfKeyed(M.STYLE_ORDER)
+
+-- Where a buff can be: an arc left or right of the character, or a ring below it. Or where its own first
+-- choice is, or nowhere.
+M.PLACE_ORDER = { "leftOuter", "leftInner", "rightOuter", "rightInner", "center" }
+M.places = Addon.SelfKeyed(M.PLACE_ORDER)
+M.AUTO, M.NEVER = "auto", "never"
+-- What there is to draw, until the first update reads it.
+M.layout = {}
+
+M.defaults = {
+    profile = {
+        show = M.showModes.target,
+        style = M.styles.straight,
+        time = true,
+        scale = 1,
+        x = 0,
+        y = 0,
+        band = 0.7,
+        colors = {}, -- by colour key, filled by Buffs.lua
+    },
+    char = { places = {} }, -- buff -> place, filled by Buffs.lua
+    -- ElvUI profile -> what its aura bars had before (AuraBars.lua).
+    global = { auraBars = {} },
+}
+
+local UPDATE_DELAY = 0.2 -- seconds to gather a burst of changes into one update
+-- What can change the talents or the spells.
+local LEARNED = { "SPELLS_CHANGED", "TRAIT_CONFIG_UPDATED" }
+
+---Shows the tracker when the settings say, by its alpha: that is allowed in combat too.
+function M:UpdateShown()
+    local mode = self.db.profile.show
+    local on = self.previewing or self.fighting or mode == self.showModes.always
+    if not on and mode == self.showModes.target then on = Addon.Yes(UnitCanAttack("player", "target")) end
+    self.frame:SetAlpha(on and 1 or 0)
+end
+
+---Puts the tracker where the settings say.
+local function Place()
+    local profile = M.db.profile
+    local scale = profile.scale
+    M.frame:SetScale(scale)
+    M.frame:ClearAllPoints()
+    M.frame:SetPoint("CENTER", UIParent, "CENTER", profile.x / scale, profile.y / scale)
+end
+
+---Brings everything in line with the talents and the settings. In combat nothing can be made: the end of
+---the fight asks again.
+function M:UpdateTracker()
+    if InCombatLockdown() or not self:IsEnabled() then return end
+    Place()
+    self:ReadLayout()
+    self:Draw()
+    self:UpdateAuraBars()
+    self:UpdateShown()
+end
+
+---An update a little later, once for all changes until then.
+function M:QueueUpdate()
+    Addon.Soon(self --[[@as Addon]], "UpdateTracker", UPDATE_DELAY)
+end
+
+---Shows an example of everything in place of the real thing, or no longer.
+---@param on boolean
+function M:SetPreview(on)
+    self.previewing = on
+    self:UpdateTracker()
+end
+
+function M:OnEnable()
+    if not self.frame then
+        self.frame = CreateFrame("Frame", nil, UIParent)
+        self.frame:SetSize(1, 1)
+        self.frame:SetFrameStrata("LOW")
+    end
+    self.frame:Show()
+    self.fighting, self.previewing = InCombatLockdown(), false
+    self:UpdateShown()
+    for _, event in ipairs(LEARNED) do
+        self:RegisterEvent(event, "QueueUpdate")
+    end
+    self:RegisterEvent("PLAYER_TARGET_CHANGED")
+    self:RegisterEvent("PLAYER_REGEN_DISABLED")
+    self:RegisterEvent("PLAYER_REGEN_ENABLED")
+    self:QueueUpdate()
+end
+
+function M:OnDisable()
+    self.previewing = false
+    self:Clear()
+    self:RestoreAuraBars()
+    self.frame:Hide()
+end
+
+function M:PLAYER_TARGET_CHANGED()
+    self:FollowTarget()
+    self:UpdateShown()
+end
+
+---Comes just before the lockdown.
+function M:PLAYER_REGEN_DISABLED()
+    self.fighting = true
+    if self.previewing then self:SetPreview(false) end
+    self:UpdateShown()
+end
+
+function M:PLAYER_REGEN_ENABLED()
+    self.fighting = false
+    self:UpdateShown()
+    self:QueueUpdate()
+end

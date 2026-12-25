@@ -1,0 +1,9 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- The module object first (CombatTracker.lua); every other file adds to it. -->
+    <Script file="CombatTracker.lua"/>
+    <Script file="Buffs.lua"/>
+    <Script file="Layout.lua"/>
+    <Script file="Draw.lua"/>
+    <Script file="AuraBars.lua"/>
+    <Script file="Options.lua"/>
+</Ui>

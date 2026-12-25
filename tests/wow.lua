@@ -51,6 +51,24 @@ local SPELLS = {
     [19705] = { "Well Fed", { 19705 } },
     [430] = { "Drink", { 430 } },
     [433] = { "Food", { 433 } },
+    -- What the Combat Tracker shows.
+    [20154] = { "Seal of Righteousness", { 20154 } },
+    [1310735] = { "Unsealed Wrath", { 1310735 } },
+    [20049] = { "Vengeance", { 20049, 20050 } },
+    [1326084] = { "Reckoning", { 1326084 } },
+    [21082] = { "Seal of the Crusader", { 21082 } },
+    [20375] = { "Seal of Command", { 20375 } },
+    [1311649] = { "Seal of Fury", { 1311649 } },
+    [20165] = { "Seal of Light", { 20165 } },
+    [20166] = { "Seal of Wisdom", { 20166 } },
+    [20164] = { "Seal of Justice", { 20164 } },
+    [20271] = { "Judgement", { 20271 } },
+    [20925] = { "Holy Shield", { 20925 } },
+    [20128] = { "Redoubt", { 20128 } },
+    [1328551] = { "Shieldsworn", { 1328551 } },
+    [1311033] = { "Iron Creed", { 1311033 } },
+    [437063] = { "Infusion of Light", { 437063 } },
+    [20216] = { "Divine Favor", { 20216 } },
 }
 local SPELL_NAMES, SPELL_RANKS = {}, {}
 for _, spell in pairs(SPELLS) do
@@ -126,6 +144,7 @@ end
 ---@field windtools boolean? with ElvUI, its plugin WindTools is loaded
 ---@field ellesmere boolean? EllesmereUI is loaded
 ---@field known number[]? the spell IDs the player knows
+---@field traits number[]? the spell IDs of the player's talents on Forever
 
 ---@param opts TestClientOptions?
 function NewClient(opts)
@@ -264,6 +283,9 @@ function NewClient(opts)
     end
     function UnitCanAssist(_, token)
         return unitOf(token) ~= nil and not unitOf(token).enemy
+    end
+    function UnitCanAttack(_, token)
+        return unitOf(token) ~= nil and unitOf(token).enemy == true
     end
     function UnitIsPVP(token)
         return unitOf(token) ~= nil and unitOf(token).pvp == true
@@ -465,6 +487,37 @@ function NewClient(opts)
             return client.known[id] == true
         end,
     }
+    -- Forever's talents: client.traits lists the spell IDs of those learned. A node, its entry and its
+    -- definition share a number here; the last node is one without a point in it, and the client has no
+    -- configuration while it loads (client.traits false).
+    client.traits = opts.traits or {}
+    C_ClassTalents = {
+        GetActiveConfigID = function()
+            return client.traits and 1 or nil
+        end,
+    }
+    C_Traits = {
+        GetConfigInfo = function()
+            return { treeIDs = { 7 } }
+        end,
+        GetTreeNodes = function()
+            local nodes = {}
+            for index = 1, #client.traits + 1 do
+                nodes[index] = index
+            end
+            return nodes
+        end,
+        GetNodeInfo = function(_, node)
+            local learned = client.traits[node] ~= nil
+            return { activeRank = learned and 1 or 0, activeEntry = learned and { entryID = node } or nil }
+        end,
+        GetEntryInfo = function(_, entry)
+            return { definitionID = entry }
+        end,
+        GetDefinitionInfo = function(definition)
+            return { spellID = client.traits[definition] }
+        end,
+    }
     C_Item = {
         GetItemCount = function(id)
             assert(id == 21177, "only Symbols of Kings are counted")
@@ -558,6 +611,8 @@ function NewClient(opts)
     Enum = {
         SendAddonMessageResult = { Success = 0, AddonMessageThrottle = 3, ChannelThrottle = 8 },
         RegisterAddonMessagePrefixResult = { Success = 0 },
+        StatusBarRenderMode = { Linear = 0, Radial = 1 },
+        StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 },
     }
     function GetFramerate()
         return 60
@@ -848,6 +903,19 @@ function NewClient(opts)
     function Region:SetVertexColor(r, g, b)
         self.vertexColor = { r, g, b }
     end
+    -- A status bar.
+    function Region:SetStatusBarColor(r, g, b, a)
+        self.barColor = { r, g, b, a }
+    end
+    function Region:SetRenderMode(mode)
+        self.renderMode = mode
+    end
+    function Region:SetValue(value)
+        self.value = value
+    end
+    function Region:GetValue()
+        return self.value
+    end
     local function newRegion(fields)
         fields = fields or {}
         fields.shown = true
@@ -908,9 +976,14 @@ function NewClient(opts)
         UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" },
     }
 
+    client.containers = {}
     function CreateFrame(kind, name, parent, template)
         local frame = newRegion({ kind = kind, name = name, parent = parent, template = template })
         client.frames[#client.frames + 1] = frame
+        if kind == "AuraContainer" then
+            assert(not opts.era and template == "CustomAuraContainerTemplate", "Forever's custom aura container")
+            FakeAuraContainer(client, frame)
+        end
         if name then _G[name] = frame end
         for _, suffix in ipairs(name and TEMPLATE_CHILDREN[template] or {}) do
             _G[name .. suffix] = newRegion({ name = name .. suffix })
@@ -1151,8 +1224,31 @@ function NewClient(opts)
         client.elvMovers = {}
         -- What its move mode was toggled with, in turn: a mover's name, or "" for all.
         client.elvMoveModes = {}
+        -- Its unit frames, on Forever: the aura bars' filter groups of the player, of which only the first
+        -- is on, the aura filters by name, and client.elvUpdated, how often the player's frame was set up
+        -- again. client.elvProfile: the name of ElvUI's profile.
+        client.elvUpdated, client.elvProfile = 0, "DPS"
+        local lists = {}
+        for index = 1, 8 do
+            lists["group" .. index] = { enable = index == 1, useBlocklist = false, blockList = "Blacklist" }
+        end
+        local unitFrames = {
+            CreateAndUpdateUF = function(_, unit)
+                assert(unit == "player" and not client.inCombat)
+                client.elvUpdated = client.elvUpdated + 1
+            end,
+        }
         ElvUI = {
             {
+                filterMax = not opts.era and 8 or nil,
+                global = {
+                    unitframe = { aurafilters = { Blacklist = { type = "Blacklist", spells = {} } } },
+                },
+                data = {
+                    GetCurrentProfile = function()
+                        return client.elvProfile
+                    end,
+                },
                 CreateMover = function(_, parent, name, text, _, _, postdrag)
                     client.elvMovers[name] = { parent = parent, text = text, postdrag = postdrag }
                 end,
@@ -1160,13 +1256,14 @@ function NewClient(opts)
                     table.insert(client.elvMoveModes, which or "")
                     self.ConfigurationMode = which ~= nil or not self.ConfigurationMode
                 end,
-                db = {},
-                private = { WT = { skins = { enable = true, shadow = true } } },
+                db = {
+                    unitframe = { units = { player = { aurabar = { friendlyFilter = { filterLists = lists } } } } },
+                },
+                private = { unitframe = { enable = true }, WT = { skins = { enable = true, shadow = true } } },
                 media = { bordercolor = { 0.1, 0.1, 0.1 }, rgbvaluecolor = { 0.2, 0.6, 0.9 } },
                 Media = { Textures = { PlusButton = "elvui-plus", MinusButton = "elvui-minus" } },
                 GetModule = function(_, name)
-                    assert(name == "Skins")
-                    return skins
+                    return assert(({ Skins = skins, UnitFrames = unitFrames })[name])
                 end,
             },
         }

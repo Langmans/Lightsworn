@@ -88,6 +88,9 @@ describe("development screenshots", function()
             function()
                 Addon:LoadSetup("Raid")
             end,
+            function()
+                Addon:GetModule("CombatTracker"):SetPreview(true)
+            end,
         }
         for _, step in ipairs(steps) do
             step()
@@ -113,6 +116,8 @@ describe("development screenshots", function()
             "setups: the menu",
             "setups: one loaded",
             "options window",
+            "tracker: in combat, straight",
+            "tracker: the preview, straight",
         }) do
             assert.is_true(shots[kind], kind)
         end

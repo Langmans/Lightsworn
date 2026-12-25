@@ -37,13 +37,36 @@
 ---@class ElvUIEngine
 ---@field media { bordercolor: number[], rgbvaluecolor: number[] }
 ---@field Media { Textures: { PlusButton: string, MinusButton: string } }
----@field GetModule fun(self: ElvUIEngine, name: string): ElvUISkins
+---@field GetModule fun(self: ElvUIEngine, name: string): ElvUISkins|ElvUIUnitFrames
+---How many filter groups an aura bar has; nil on a client whose ElvUI filters another way (Era).
+---@field filterMax? number
+---@field data { GetCurrentProfile: fun(self: table): string }
+---@field public private { unitframe: { enable: boolean } }
+---@field db { unitframe: { units: table<string, { aurabar: { friendlyFilter: { filterLists: table<string, ElvUIFilterGroup> } } }> } }
+---@field global { unitframe: { aurafilters: table<string, ElvUIFilter> } }
 ---Move mode on for the movers of one name or type, or on/off for all without one.
 ---@field ToggleMoveMode fun(self: ElvUIEngine, which: string?)
 ---Whether move mode is on.
 ---@field ConfigurationMode boolean?
 ---Makes a mover for /moveui that moves parent; postdrag runs after each drag and at every loading screen.
 ---@field CreateMover fun(self: ElvUIEngine, parent: Frame, name: string, text: string?, overlay: boolean?, snapOffset: number?, postdrag: function?)
+
+---@class ElvUIFilterGroup
+---@field enable boolean
+---@field useBlocklist boolean
+---@field blockList string an aura filter's name
+
+---@class ElvUIFilterSpell
+---@field enable boolean
+---@field priority number
+
+---@class ElvUIFilter
+---@field type "Blacklist"|"Whitelist"
+---@field spells table<number|string, ElvUIFilterSpell>
+
+---ElvUI's UnitFrames module (E:GetModule("UnitFrames")).
+---@class ElvUIUnitFrames
+---@field CreateAndUpdateUF fun(self: ElvUIUnitFrames, unit: string)
 
 ---ElvUI's Skins module (E:GetModule("Skins")).
 ---@class ElvUISkins
