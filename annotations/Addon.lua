@@ -938,6 +938,7 @@
 ---@field Draw fun(self: AddonCombatTracker)
 ---@field Clear fun(self: AddonCombatTracker)
 ---@field FollowTarget fun(self: AddonCombatTracker)
+---@field PLAYER_SWING fun(self: AddonCombatTracker, event: string, duration: number, hand: Enum.PlayerSwingType)
 ---@field HasAuraBars fun(): boolean
 ---@field HidesOnAuraBars fun(self: AddonCombatTracker): boolean
 ---@field UpdateAuraBars fun(self: AddonCombatTracker)
@@ -959,6 +960,7 @@
 ---@field stacks string a stacks value
 ---@field time boolean the time in numbers
 ---@field empty boolean the stacks you do not have, in grey
+---@field swing boolean the swing timer along the seal's border
 ---@field scale number
 ---@field x number from the middle of the screen
 ---@field y number
@@ -988,6 +990,7 @@
 ---@field steps? boolean a colour per count
 ---@field timeless? boolean lasts until it is used
 ---@field onTarget? boolean your debuff on the target
+---@field swings? boolean the swing timer runs along its border
 ---@field variants AddonTrackerVariant[] those that never run together
 
 ---@class AddonTrackerPlaced
@@ -1015,6 +1018,7 @@
 
 ---@class AddonTrackerBuild: Frame
 ---@field signature string what it was drawn from
+---@field swing? StatusBar the swing timer
 ---@field player? AddonAuraContainer
 ---@field target? AddonAuraContainer
 

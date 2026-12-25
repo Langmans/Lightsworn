@@ -291,6 +291,7 @@ a buff; the pieces along the rim count its stacks. The spell's icon and the time
 - **Sounds.** In a fight you hear when your seal is about to run out, as many seconds before as you set, and when it
   has. For the other buffs there can be one when it comes, stacks or goes; those are off at first. Five sounds come
   with the addon, and it takes any your addons share through SharedMedia.
+- **A swing timer,** when you switch it on: a line along the border of your seal, empty when your weapon hits again.
 - **One bar different:** give a single buff its own look, fill, texture, place for its stacks or sounds.
 - **Vengeance and Reckoning change colour with every stack,** and so does each piece of their rim, in colours you can set.
 - **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.

@@ -409,14 +409,37 @@ local function IconAndTime(button, shape, buff)
     button:SetDurationText(text)
 end
 
+---A line along the border that runs out.
+---@param parent Frame
+---@param shape AddonTrackerShape
+---@return StatusBar
+local function BorderBar(parent, shape)
+    local bar = CreateFrame("StatusBar", nil, parent)
+    local look = Look(shape)
+    StraightBar(bar, shape, Whole(bar, shape, PARTS.fill, 0, "OVERLAY", LIT), shape.side and look.reach or look.ring)
+    return bar
+end
+
 ---The time along the border, for a buff whose fill is its stacks.
 ---@param button AddonAuraButton
 ---@param shape AddonTrackerShape
 local function BorderTime(button, shape)
-    local bar = CreateFrame("StatusBar", nil, button)
-    local look = Look(shape)
-    StraightBar(bar, shape, Whole(bar, shape, PARTS.fill, 0, "OVERLAY", LIT), shape.side and look.reach or look.ring)
-    button:SetDurationBar(bar, { direction = Enum.StatusBarTimerDirection.RemainingTime })
+    button:SetDurationBar(BorderBar(button, shape), { direction = Enum.StatusBarTimerDirection.RemainingTime })
+end
+
+---The swing timer along the border of the seal, when that shows and the option is on.
+---@param build AddonTrackerBuild
+---@param shapes AddonTrackerShape[]
+---@param left number how much of it is lit now, from 0 to 1
+local function AddSwing(build, shapes, left)
+    if not M.db.profile.swing then return end
+    for _, shape in ipairs(shapes) do
+        if shape.buff.swings then
+            build.swing = BorderBar(shape.frame, shape)
+            build.swing:SetMinMaxValues(0, 1)
+            build.swing:SetValue(left)
+        end
+    end
 end
 
 ---A frame above the fill of every count.
@@ -531,6 +554,7 @@ local function Shapes(parent)
         local part = PARTS[stacks] --[[@as string]]
         local wide = stacks == M.stacks.rim and empty > 0
             or stacks == M.stacks.fill and buff.max ~= nil and not buff.timeless
+            or M.db.profile.swing and buff.swings
         local column = faded and COLUMN.faded or COLUMN.band
         if wide then column = faded and COLUMN.wideFaded or COLUMN.wideBand end
         local band = Whole(frame, shape, PARTS.rim, column, "BACKGROUND", Skin.Dark())
@@ -572,6 +596,7 @@ end
 ---@param build AddonTrackerBuild
 local function DrawLive(build)
     local shapes = Shapes(build)
+    AddSwing(build, shapes, 0)
     build.player, build.target = Container(build, "player"), Container(build, "target")
     for index, placed in ipairs(M.layout) do
         local onTarget = placed.buff.onTarget
@@ -626,6 +651,7 @@ function Example:SetApplicationBar() end
 ---@param build AddonTrackerBuild
 local function DrawExample(build)
     local shapes = Shapes(build)
+    AddSwing(build, shapes, EXAMPLE_LEFT)
     for index, placed in ipairs(M.layout) do
         local first = placed.buff.variants[1]
         BuffSlots(shapes[index], placed.buff, function(variant, count, draw)
@@ -647,7 +673,7 @@ end
 local function Signature()
     local profile = M.db.profile
     local parts = { profile.style, profile.back }
-    for _, value in ipairs({ profile.time, profile.empty, profile.band }) do
+    for _, value in ipairs({ profile.time, profile.empty, profile.band, profile.swing }) do
         parts[#parts + 1] = tostring(value)
     end
     for _, placed in ipairs(M.layout) do
@@ -703,6 +729,19 @@ function M:Clear()
     Discard(self.build)
     Discard(self.sample)
     self.build, self.sample = nil, nil
+end
+
+local swing = C_DurationUtil.CreateDuration() -- of the main hand, from its last hit to the next
+
+---Your weapon hit, or missed: the line starts anew. The game runs it from there.
+---@param _ string the event
+---@param duration number
+---@param hand Enum.PlayerSwingType
+function M:PLAYER_SWING(_, duration, hand)
+    local bar = self.build and self.build.swing
+    if not bar or hand ~= Enum.PlayerSwingType.MainHand then return end
+    swing:SetTimeFromStart(GetTime(), duration)
+    bar:SetTimerDuration(swing, Enum.StatusBarInterpolation.Immediate, Enum.StatusBarTimerDirection.RemainingTime)
 end
 
 ---Has the game look at the new target: a container does not notice by itself.

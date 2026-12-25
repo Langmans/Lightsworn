@@ -10,10 +10,11 @@ local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 -- The buffs, in the order in which they pick a place for themselves (`auto`, the first that is free).
 -- `needs`: the talents or spells of which you have one, or it has nothing to show. `max`: how often it
 -- stacks. `steps`: every count has a colour of its own. `timeless`: it lasts until it is used. `onTarget`:
--- your debuff on the target. An Echo and a Judgement have the colour of their seal.
+-- your debuff on the target. `swings`: the swing timer runs along its border. An Echo and a Judgement have
+-- the colour of their seal.
 ---@type AddonTrackerBuff[]
 M.buffs = {
-    { key = "seal", auto = { "leftOuter" }, variants = Addon.SEALS },
+    { key = "seal", auto = { "leftOuter" }, swings = true, variants = Addon.SEALS },
     {
         key = "echo", -- the seal Unsealed Wrath keeps
         needs = { 1310735 },

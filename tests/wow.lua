@@ -720,6 +720,17 @@ function NewClient(opts)
         LuaCurveType = { Linear = 0, Step = 1 },
         UnitAuraSoundTrigger = { Added = 0, ApplicationsIncreased = 1, Removed = 2 },
         StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 },
+        StatusBarInterpolation = { Immediate = 0 },
+        PlayerSwingType = { MainHand = 0, OffHand = 1, Ranged = 2 },
+    }
+    C_DurationUtil = {
+        CreateDuration = function()
+            return {
+                SetTimeFromStart = function(duration, start, length)
+                    duration.start, duration.length = start, length
+                end,
+            }
+        end,
     }
     function GetFramerate()
         return 60
@@ -1034,6 +1045,9 @@ function NewClient(opts)
     end
     function Region:SetCooldownFromDurationObject(duration)
         self.duration = duration
+    end
+    function Region:SetTimerDuration(duration, _, direction)
+        self.timer, self.timerDirection = duration, direction
     end
     function Region:SetVertexColor(r, g, b)
         self.vertexColor = { r, g, b }

@@ -9,7 +9,8 @@
   talents and your Judgement as arcs around your character that run out with the time, each with a texture of its
   own, a bar texture of SharedMedia or a solid colour, in four looks. It lays itself out by
   your talents, or as you set it, and can keep those buffs off ElvUI's aura bars. In a fight you hear when your seal is
-  about to run out and when it has; other buffs can have sounds too, for all bars or for one.
+  about to run out and when it has; other buffs can have sounds too, for all bars or for one. A swing timer can run
+  along the border of your seal.
 - More modules, on both clients: Group check, Passers-by, Cast key and hint, and Symbols of Kings, with their
   switches and options in a list on one page. Settings you had move along. Not a paladin? Then Group check is the one there is.
 - What to press next, a module on Forever, off at first: the first spell of your rotation that is ready, in the

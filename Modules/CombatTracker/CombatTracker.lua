@@ -59,6 +59,7 @@ M.defaults = {
         stacks = M.stacks.rim,
         time = true,
         empty = false,
+        swing = false,
         scale = 1,
         x = 0,
         y = 0,
@@ -144,6 +145,7 @@ function M:OnEnable()
     self:RegisterEvent("PLAYER_REGEN_DISABLED")
     self:RegisterEvent("PLAYER_REGEN_ENABLED")
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
+    self:RegisterEvent("PLAYER_SWING")
     self:QueueUpdate()
 end
 
