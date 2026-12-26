@@ -16,6 +16,7 @@
   along the border of your seal. A buff comes in with an animation of LibAnimate, a light runs over each new stack, a renewed bar glides back to full and a lost stack runs empty, the Echo of Unsealed Wrath bursts when its copies go off, with a sound if you like, all of it or one bar can be see-through, icons are round or square with a shadow like Eltruism's or WindTools', what is below the character a ring or a lying bar, and
   with ElvUI's look the time is written as ElvUI writes its countdowns.
 - Each module has a button that puts its settings back to how they were at first.
+- No more warnings at login that `LibComeAlive10SlideUp` already exists, next to another addon with that library.
 - More modules, on both clients: Group check, Passers-by, Cast key and hint, and Symbols of Kings, with their
   switches and options in a list on one page. Settings you had move along. Not a paladin? Then Group check is the one there is.
 - The blessings are a module too, on at first. Off, the window, the bar, the toasts and the messages to other paladins

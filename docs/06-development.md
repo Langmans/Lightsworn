@@ -18,5 +18,5 @@ to both `.toc` files and to the list in the spec. What other players read in the
 ## Renaming
 
 Every name the game or another addon sees comes from the folder's name. A rename is: the folder, the two
-`.toc` files (their names and `SavedVariables`), `Bindings.xml`, the rockspec, `.wowluarc.json` and
+`.toc` files (their names and `SavedVariables`), `Bindings.xml`, `Modules\CombatTracker\Slides.xml`, the rockspec, `.wowluarc.json` and
 the texts here. `tests\names_spec.lua` guards it.

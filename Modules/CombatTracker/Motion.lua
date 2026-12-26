@@ -59,7 +59,8 @@ function M:Flow(button, texture, shape, straight, light)
     -- Counterclockwise is up on the right.
     local degrees = (shape.side and WHEEL_TURN or RING_TURN) * (shape.side == 1 and 1 or -1)
     button:AddAuraAssignedAnimation(
-        straight and Alive:Slide(button, texture, seconds) or Alive:Turn(button, texture, degrees, seconds)
+        straight and Alive:Slide(button, texture, seconds, false, Addon.NAME)
+            or Alive:Turn(button, texture, degrees, seconds)
     )
 end
 

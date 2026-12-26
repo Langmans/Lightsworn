@@ -51,10 +51,10 @@ end
 
 -- Per client, as it picks a .toc by its name's ending.
 TOCS = {}
--- LibComeAlive's virtual animation groups, each with the one animation in it: name -> what the client makes of it.
+-- The addon's virtual animation groups, each with the one animation in it: name -> what the client makes of it.
 TEMPLATES = {}
 for name, looping, type, key, u, v in
-    sh.read("Libs/LibComeAlive-1.0/lib.xml"):gmatch(
+    sh.read("Modules/CombatTracker/Slides.xml"):gmatch(
         '<AnimationGroup name="(%w+)" looping="(%a+)" virtual="true">%s*<(%a+) parentKey="(%a+)" duration="1" offsetU="(%-?%d)" offsetV="(%-?%d)"/>'
     )
 do

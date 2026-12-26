@@ -38,7 +38,7 @@ describe("the addon's names", function()
 end)
 
 describe("the names that cannot be made from the folder", function()
-    it("match it: the saved data in the .toc files and the key in Bindings.xml", function()
+    it("match it: the saved data in the .toc files, the key in Bindings.xml and the animation", function()
         local name = NewClient():login().Addon.NAME
         for _, toc in pairs(TOCS) do
             assert.are.equal(name .. "DB", toc.metadata.SavedVariables)
@@ -47,5 +47,6 @@ describe("the names that cannot be made from the folder", function()
         assert.is_truthy(bindings:find('name="CLICK ' .. name .. 'Bless:LeftButton"', 1, true))
         assert.is_truthy(bindings:find('name="CLICK ' .. name .. 'Move:LeftButton"', 1, true))
         assert.is_truthy(bindings:find('header="' .. name:upper() .. '"', 1, true))
+        assert.is_table(TEMPLATES[name .. "SlideUp"])
     end)
 end)

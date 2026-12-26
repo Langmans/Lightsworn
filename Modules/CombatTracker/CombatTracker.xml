@@ -3,6 +3,7 @@
     <Script file="CombatTracker.lua"/>
     <Script file="Buffs.lua"/>
     <Script file="Layout.lua"/>
+    <Include file="Slides.xml"/>
     <Script file="Motion.lua"/>
     <Script file="React.lua"/>
     <Script file="Shape.lua"/>
