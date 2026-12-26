@@ -607,7 +607,7 @@ L.TRACKER_COLORS_BUFFS = "Andere Buffs"
 L.TRACKER_STACKS_BOX = "Stapel und Zeit"
 L.TRACKER_APPEAR_BOX = "Animation"
 L.TRACKER_PLACE_BOX = "Platz und Größe"
-L.TRACKER_COLORS_DESC = "Ein Echo und ein Richturteil haben die Farbe ihres Siegels. Rache und Abrechnung haben eine pro Stapel."
+L.TRACKER_COLORS_DESC = "Ein Echo und ein Richturteil haben die Farbe ihres Siegels."
 
 L.PRIORITY = "Was als Nächstes"
 L.PRIORITY_DESC = "Ein Symbol für den nächsten bereiten Zauber deiner Rotation, im Kampf gegen dein Ziel."

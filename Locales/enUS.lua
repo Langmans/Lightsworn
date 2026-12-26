@@ -685,7 +685,7 @@ L.TRACKER_COLORS_BUFFS = "Other buffs"
 L.TRACKER_STACKS_BOX = "Stacks and time"
 L.TRACKER_APPEAR_BOX = "Animation"
 L.TRACKER_PLACE_BOX = "Place and size"
-L.TRACKER_COLORS_DESC = "An Echo and a Judgement have the color of their seal. Vengeance and Reckoning have one per stack."
+L.TRACKER_COLORS_DESC = "An Echo and a Judgement have the color of their seal."
 
 L.PRIORITY = "What to press next"
 L.PRIORITY_DESC = "One icon for the next spell of your rotation that is ready, on a target you fight."

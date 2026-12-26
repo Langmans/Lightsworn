@@ -226,9 +226,8 @@ end
 ---@param color number[]
 ---@param bright number how much of that
 ---@param light AddonTrackerLight?
----@param count number? for a buff with a colour per count
 ---@return Texture
-function Shape:MovingFill(button, parent, name, color, bright, light, count)
+function Shape:MovingFill(button, parent, name, color, bright, light)
     local texture = parent:CreateTexture(nil, "ARTWORK", nil, light and 1 or 0)
     self:PutMoving(parent, texture, MATERIALS .. name)
     -- The painting runs up the right side, so elsewhere it is mirrored.
@@ -236,7 +235,7 @@ function Shape:MovingFill(button, parent, name, color, bright, light, count)
     texture:SetVertexColor(color[1] * bright, color[2] * bright, color[3] * bright)
     if light then texture:SetBlendMode("ADD") end
     M:Flow(button, texture, self, self:IsUpright(), light)
-    if light then M:Flicker(button, texture, light, count) end
+    if light then M:Flicker(button, texture, light) end
     return texture
 end
 

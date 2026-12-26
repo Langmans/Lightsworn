@@ -48,6 +48,18 @@ local function cast(client, spell, cooldown)
 end
 
 describe("what to press next", function()
+    it("asks for a seal again when yours is purged in a fight", function()
+        local client, module = login({ JUDGEMENT, STRIKE, COMMAND })
+        client:combat(true)
+        cast(client, COMMAND)
+        cast(client, STRIKE, 20)
+        cast(client, JUDGEMENT, 8)
+        assert.is_nil(lit(module))
+        client.unusable[JUDGEMENT] = true
+        client:fire("SPELL_UPDATE_USABLE"):advance(1)
+        assert.are.equal("seal", lit(module))
+    end)
+
     it("is off until you switch it on", function()
         local client = NewClient({ known = { JUDGEMENT } }):login()
         assert.is_false(client.Addon:GetModule("Priority"):IsEnabled())

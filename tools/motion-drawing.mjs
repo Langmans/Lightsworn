@@ -9,7 +9,6 @@ const NAMES = {
     righteousness: "Righteousness", command: "Command", crusader: "Crusader", fury: "Fury", light: "Light", wisdom: "Wisdom", justice: "Justice", divineFavor: "Divine Favor",
     holyShield: "Holy Shield", redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of Light", defensive: "Divine Shield", vengeance: "Vengeance", reckoning: "Reckoning",
 };
-const COUNTED = { vengeance: [0.95, 0.2, 0.15], reckoning: [0.36, 0.79, 0.65] };
 const FLOW = 24, UNDER_LIGHT = 0.6, FPS = 8, // as in Motion.lua and Slots.lua
      R = 112, TILE = { w: 112, h: 208 }, ACROSS = 8, SIDE = 512, S = 2;
 const BACK = [27, 29, 38];
@@ -58,13 +57,13 @@ for (let frame = 0; frame < FLOW * FPS; frame++) {
     const time = frame / FPS, out = Buffer.alloc(width * height * 3);
     for (let i = 0; i < out.length; i++) out[i] = BACK[i % 3];
     Object.keys(NAMES).forEach((key, index) => {
-        const light = lights[key], bright = brightness(light.steps, time), color = COUNTED[key] ?? [1, 1, 1];
+        const light = lights[key], bright = brightness(light.steps, time);
         const turn = ((time / FLOW) * 2 * Math.PI) / 3;
         for (const [x, y, hits, dark] of spots) {
             const pixel = ((Math.floor(index / ACROSS) * TILE.h + y) * width + (index % ACROSS) * TILE.w + x) * 3, sum = [0, 0, 0];
             for (const [angle, far] of hits) {
                 const from = at(angle - turn, far), over = at(angle - turn * light.rounds, far);
-                for (let c = 0; c < 3; c++) sum[c] += Math.min(255, art[key][from + c] * color[c] * UNDER_LIGHT + art[light.art][over + c] * light.color[c] * bright);
+                for (let c = 0; c < 3; c++) sum[c] += Math.min(255, art[key][from + c] * UNDER_LIGHT + art[light.art][over + c] * light.color[c] * bright);
             }
             const bare = 1 - hits.length / (S * S);
             for (let c = 0; c < 3; c++) out[pixel + c] = BACK[c] * (1 - 0.6 * dark) * bare + sum[c] / (S * S);

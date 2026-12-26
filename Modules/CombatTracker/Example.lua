@@ -94,7 +94,7 @@ local function Ghost(build, key)
     for index, placed in ipairs(M.layout) do
         if placed.buff.key == "seal" then
             local frame = ExampleButton(build, 2, 0) -- below the slots
-            M:Fill(frame, frame, build.shapes[index], key)
+            M:Fill(frame, build.shapes[index], key)
             local fade = frame:CreateAnimationGroup()
             local alpha = fade:CreateAnimation("Alpha")
             alpha:SetFromAlpha(M:Opacity("seal"))

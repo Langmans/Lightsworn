@@ -11,7 +11,7 @@ and PallyPower can stay.
 
 ## In a fight
 
-![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance goes from yellow to purple in five](media/tracker/retribution.svg)
+![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance five inside it](media/tracker/retribution.svg)
 
 - **[Combat Tracker](docs/modules/combat-tracker.md):** your seal, your talents' buffs and your Judgement run out with the
   time, around your character. It lays itself out by your talents, for Retribution, Protection, Holy or a mix.

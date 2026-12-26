@@ -51,6 +51,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\PassersBy\` | who outside the group to bless next |
 | `Modules\CastKey\Borrow.lua`, `Hint.lua` | the scroll wheel or the jump key that casts; the hint of what a press casts |
 | `Modules\Shared.lua` | what both modules below go by: the seals, and when something shows |
+| `Modules\SealWatch.lua` | notices a purged seal: in a fight the game hides your buffs, but not whether Judgement, which needs a seal, can be cast |
 | `Modules\CombatTracker\CombatTracker.lua` | the module: its settings, when it shows |
 | `Modules\CombatTracker\Buffs.lua`, `Layout.lua` | the buffs, their spell IDs and colours; which goes where |
 | `Modules\CombatTracker\Shape.lua` | the arcs and the rings: what they share, and what is each its own |
@@ -102,5 +103,7 @@ embeds the library and sends the same at the same moment, sends it once with Lig
 ## Messages for other addons
 
 Through AceEvent: `LIGHTSWORN_PLAN_CHANGED` (an assignment, override or aura changed, here or by the
-group) and `LIGHTSWORN_COVERAGE_CHANGED` (the coverage was computed again). The addon object is
+group) and `LIGHTSWORN_COVERAGE_CHANGED` (the coverage was computed again).
+On Forever also `LIGHTSWORN_SEAL_LOST`, with the key of the seal ("command"): yours is gone before you cast another.
+The addon object is
 `LibStub("AceAddon-3.0"):GetAddon("Lightsworn")`, with `plan` and `coverage` to read.

@@ -20,8 +20,6 @@ const tools = dirname(fileURLToPath(import.meta.url));
 const paintings = join(tools, "materials"), art = join(tools, "..", "Art", "materials");
 const STRIP = { width: 1024, height: 86, crop: 300 }; // crop: of the painting's height, squeezed into the arc
 const SAMPLES = 4; // per pixel, across and down
-// The addon lays a colour per count over these, so they are greys, as light as they go.
-const GREY = ["vengeance", "reckoning"];
 // How often a buff stacks; the seals are there for their Echo. As `max` in Buffs.lua.
 const STACKS = {
     righteousness: 3, command: 3, fury: 3, light: 3, wisdom: 3, justice: 3,
@@ -49,10 +47,9 @@ const magick = (args, options) => execFileSync("magick", args, { maxBuffer: 1 <<
 
 /** The middle of a painting as raw RGB; for the thin rim lighter. */
 function strip(name, light) {
-    const grey = GREY.includes(name) ? ["-colorspace", "Gray", "-normalize", "+level", "25%,100%", "-colorspace", "sRGB"] : [];
     return magick([
         join(paintings, `${name}.webp`), "-gravity", "center", "-crop", `${STRIP.width}x${STRIP.crop}+0+0`, "+repage",
-        "-resize", `${STRIP.width}x${STRIP.height}!`, ...grey, ...(light ? ["+level", "22%,100%"] : []),
+        "-resize", `${STRIP.width}x${STRIP.height}!`, ...(light ? ["+level", "22%,100%"] : []),
         "-type", "TrueColor", "-depth", "8", "rgb:-",
     ]);
 }

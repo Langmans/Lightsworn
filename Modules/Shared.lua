@@ -18,7 +18,7 @@ Addon.SEALS = {
     { key = "justice", spells = { 20164 } },
 }
 
--- Seconds, every seal. On Forever a Judgement leaves the seal on, so only the time ends it.
+-- Seconds, every seal. On Forever a Judgement leaves the seal on, so only the time ends it, or a purge (SealWatch.lua).
 Addon.SEAL_LASTS = 30
 
 ---@type table<number, AddonTrackerVariant>
@@ -27,6 +27,14 @@ for _, seal in ipairs(Addon.SEALS) do
     for _, spell in ipairs(seal.spells) do
         Addon.sealBySpell[spell] = seal
     end
+end
+
+---The player's own seal of a spell.
+---@param unit string
+---@param spell number
+---@return AddonTrackerVariant?
+function Addon.OwnSeal(unit, spell)
+    if unit == "player" and Addon.Readable(spell) then return Addon.sealBySpell[spell] end
 end
 
 -- When it shows: always, with an enemy targeted and in combat, or only in combat.

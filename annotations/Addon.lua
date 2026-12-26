@@ -64,11 +64,12 @@
 ---@field OwnDue fun(self: Addon, key: string?, wanted: boolean): boolean
 ---@field ReadTanking fun(self: Addon, spent: number[])
 ---@field FollowRole fun(self: Addon, specs: AddonLibSpecialization)
----@field messages { planChanged: string, coverageChanged: string } public AceEvent messages
+---@field messages { planChanged: string, coverageChanged: string, sealLost: string } public AceEvent messages
 ---@field Soon fun(self: Addon, method: string, delay: number)
 ---@field SHOW_MODE_ORDER string[]
 ---@field showModes table<string, string> when a module's icons show: showModes.combat is "combat"
 ---@field ShowsNow fun(mode: string, fighting: boolean?): boolean
+---@field OwnSeal fun(unit: string, spell: number): AddonTrackerVariant? the seal, if it is one you cast
 ---@field SEALS AddonTrackerVariant[]
 ---@field ODD_WEAPONS number[] the maces and polearms that are of another material than most
 ---@field sealBySpell table<number, AddonTrackerVariant> the seal of every rank's spell ID
@@ -703,6 +704,11 @@
 ---@field on boolean
 ---@field shots table<string, string> when each kind was shot, which finds its screenshot
 
+---Notices that your seal is gone before its time (Modules\SealWatch.lua).
+---@class AddonSealWatch: AceEvent-3.0
+---@field Queue fun(self: AddonSealWatch) looks in a moment whether your seal is still there
+---@field OnSpellCast fun(self: AddonSealWatch, event: string, unit: string, cast: string, spell: number)
+
 ---A part of the addon with a switch of its own (Core\Modules.lua).
 ---@class AddonModule: AceModule, AceEvent-3.0
 ---@field title string on its switch and its options page
@@ -831,7 +837,7 @@
 ---@field OnTarget fun(self: AddonPriority)
 ---@field OnFight fun(self: AddonPriority)
 ---@field OnPeace fun(self: AddonPriority)
----@field OnDead fun(self: AddonPriority)
+---@field OnSealLost fun(self: AddonPriority) you died, or it went by a purge or a click
 ---@field OnCooldown fun(self: AddonPriority)
 ---@field OnSpellCast fun(self: AddonPriority, event: string, unit: string, cast: string, spell: number)
 
@@ -953,6 +959,7 @@
 ---@field PlaySound fun(self: AddonCombatTracker, name: string)
 ---@field OnSpellSent fun(self: AddonCombatTracker, event: string, unit: string, target: string?, cast: string, spell: number)
 ---@field OnSpellCast fun(self: AddonCombatTracker, event: string, unit: string, cast: string, spell: number)
+---@field OnSealLost fun(self: AddonCombatTracker, message: string, seal: string)
 ---@field UpdateSounds fun(self: AddonCombatTracker)
 ---@field ClearSounds fun(self: AddonCombatTracker)
 ---@field ownBuff? string the buff whose own settings the options show
@@ -991,7 +998,7 @@
 ---@field Above fun(parent: Frame, level: number): Frame
 ---@field NewShapes fun(parent: Frame): AddonTrackerShape[]
 ---@field SharedBar fun(self: AddonCombatTracker, buff: AddonTrackerBuff): string?
----@field Fill fun(self: AddonCombatTracker, button: AddonAuraButton, parent: Frame, shape: AddonTrackerShape, key: string, count: number?)
+---@field Fill fun(self: AddonCombatTracker, button: AddonAuraButton, shape: AddonTrackerShape, key: string)
 ---@field AddSwing fun(self: AddonCombatTracker, build: AddonTrackerBuild, shapes: AddonTrackerShape[], left: number)
 ---@field AddSlots fun(self: AddonCombatTracker, shape: AddonTrackerShape, AddSlot: fun(variant: AddonTrackerVariant, count: number, draw: fun(button: AddonAuraButton)))
 ---@field AddWildSlots fun(self: AddonCombatTracker, build: AddonTrackerBuild, shape: AddonTrackerShape, AddIn: fun(surge: AddonTrackerSurge, variant: AddonTrackerVariant, level: number, draw: fun(button: AddonAuraButton)))
@@ -1053,7 +1060,6 @@
 ---@field needs? number[] talents and spells of which you have one, or there is nothing to show
 ---@field auto string[] the places it takes by itself, the first that is free
 ---@field max? number how often it stacks
----@field steps? boolean a colour per count
 ---@field timeless? boolean lasts until it is used
 ---@field onTarget? boolean your debuff on the target
 ---@field swings? boolean the swing timer runs along its border
@@ -1127,7 +1133,7 @@
 ---@field BorderBar fun(self: AddonTrackerShape, parent: Frame): StatusBar
 ---@field CutOut fun(self: AddonTrackerShape, parent: Frame, texture: Texture)
 ---@field SharedFill fun(self: AddonTrackerShape, parent: Frame, path: string, color: number[]): Texture
----@field MovingFill fun(self: AddonTrackerShape, button: AddonAuraButton, parent: Frame, name: string, color: number[], bright: number, light: AddonTrackerLight?, count: number?): Texture
+---@field MovingFill fun(self: AddonTrackerShape, button: AddonAuraButton, parent: Frame, name: string, color: number[], bright: number, light: AddonTrackerLight?): Texture
 ---@field DrawBack fun(self: AddonTrackerShape)
 ---@field BorderReach fun(self: AddonTrackerShape): number how far its rim reaches, in R
 ---@field Whole fun(self: AddonTrackerShape, parent: Frame, part: string, column: number, layer: DrawLayer, color: number[]): Texture all of it: the fill, one of the bands, or the rim

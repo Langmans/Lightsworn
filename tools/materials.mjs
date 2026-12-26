@@ -22,8 +22,8 @@ const MATERIALS = {
     wisdom: "bright azure blue energy flowing like water, with white crests and deep navy between them",
     justice: { even: true, paint: "hammered bright gold metal plates with thick crimson red gaps between them, large simple shapes" },
     holyShield: "golden-yellow holy fire around a dark ember-red core, hot white edges",
-    vengeance: "cracked pale stone with icy light breaking out of large cracks, almost greyscale",
-    redoubt: { even: true, paint: "bright steel-blue battered metal with large silver dents, pale scratches and glowing bronze patches" },
+    vengeance: { seed: 3, paint: "pale white-grey marble with large cracks full of bright icy teal light, glowing cyan between large white shapes" },
+    redoubt: { even: true, seed: 3, paint: "battered light grey iron plates with large pale highlights and dark dents, a soft cool blue glow shining out of the cracks between them, a few small bronze rivets" },
     shieldsworn: "pale ice-blue crystal with sharp light rays over deep royal blue",
     ironCreed: "luminous turquoise energy in thick, clean, even bands, like a force field",
     infusion: { even: true, paint: "interwoven ribbons of pale gold light and dark chocolate brown shadow, twisting around each other" },
@@ -57,7 +57,7 @@ for (const name of names.length ? names : Object.keys(MATERIALS)) {
         "--llm", join(home, "models", "Qwen3-4B-Q4_K_M.gguf"),
         "--vae", join(home, "models", "ae.safetensors"),
         "--cfg-scale", "1", "--steps", "8", "-W", "1024", "-H", "512",
-        "--diffusion-fa", "--offload-to-cpu", "--circularx", "--seed", option("seed", "1"),
+        "--diffusion-fa", "--offload-to-cpu", "--circularx", "--seed", option("seed", String(material.seed ?? 1)),
         "-p", prompt(typeof material === "string" ? { paint: material } : material), "-o", painting,
     ], { stdio: ["ignore", "ignore", "inherit"] });
     execFileSync("magick", [painting, "-strip", "-quality", "92", join(out, `${name}.webp`)]);

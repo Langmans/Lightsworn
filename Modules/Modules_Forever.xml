@@ -1,6 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <!-- The modules only WoW: Forever has; each folder loads its own files. -->
     <Script file="Shared.lua"/>
+    <Script file="SealWatch.lua"/>
     <Include file="CombatTracker\CombatTracker.xml"/>
     <Include file="Priority\Priority.xml"/>
 </Ui>

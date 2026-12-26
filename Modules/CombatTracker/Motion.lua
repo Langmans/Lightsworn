@@ -32,7 +32,6 @@ local LIGHTS = {
     vengeance = { art = "lightning", color = { 1, 1, 1 }, seconds = 21, rhythm = "heartbeat" },
     reckoning = { art = "lightning", color = { 1, 1, 1 }, seconds = 12, rhythm = "flicker" },
 }
-local HASTE = 0.15 -- how much sooner a light with a colour per count beats, per count
 
 ---Whether a buff's fill moves: only a painting does.
 ---@param buff AddonTrackerBuff
@@ -68,9 +67,7 @@ end
 ---@param button AddonAuraButton
 ---@param texture Texture
 ---@param light AddonTrackerLight
----@param count number? for a buff with a colour per count
-function M:Flicker(button, texture, light, count)
+function M:Flicker(button, texture, light)
     if not light.rhythm then return end
-    local pace = (1 - HASTE * ((count or 1) - 1)) / self.db.profile.speed
-    button:AddAuraAssignedAnimation(Alive:Beat(button, texture, light.rhythm, pace))
+    button:AddAuraAssignedAnimation(Alive:Beat(button, texture, light.rhythm, 1 / self.db.profile.speed))
 end

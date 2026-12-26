@@ -26,10 +26,10 @@ node tools/materials.mjs <that folder> --seed=2 wisdom    another try at one
 node tools/bend.mjs                                       bend them all into Art/materials/
 node tools/bend.mjs preview.png wisdom crusader           show some of those
 node tools/motion-drawing.mjs                             the moving picture in the docs
+node tools/texture-drawings.mjs                           the still ones: every texture, and how one is made
 node tools/motion-steps.mjs                               how they come alive, step by step
 ```
 
-Vengeance and Reckoning come out grey, since the addon lays a colour per stack over them.
 
 Both scripts need ImageMagick 7's `magick` on the PATH.
 

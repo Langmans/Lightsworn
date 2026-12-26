@@ -225,30 +225,7 @@ describe("what the game draws", function()
         assert.are.equal(before + 1, target.updates)
     end)
 
-    it("is a piece of the rim and a colour for each count of Vengeance", function()
-        local client, module = login({ traits = { VENGEANCE } })
-        local slots = live(client).player.slots
-        local first = slots["vengeance:vengeance"]
-        assert.is_nil(first.given.SetApplicationBar)
-        local colors = {}
-        for count = 2, 5 do
-            local slot = slots["vengeance:vengeance:" .. count]
-            assert.is_true(slot.spells[20050])
-            assert.are.same({ minApplications = count, maxApplications = count }, slot.given.SetApplicationBar.how)
-            local bar, gate = slot.given.SetDurationBar.region, slot.given.SetApplicationBar.region
-            assert.are.equal(gate, bar.parent, "the arc shows only from that count on")
-            assert.is_nil(slot.given.SetIcon)
-            colors[module:Color("vengeance" .. count)[1] .. module:Color("vengeance" .. count)[2]] = true
-        end
-        assert.is_nil(slots["vengeance:vengeance:6"])
-        local different = 0
-        for _ in pairs(colors) do
-            different = different + 1
-        end
-        assert.are.equal(4, different)
-    end)
-
-    it("is the rim alone for a count without colours of its own", function()
+    it("has the time in the first slot, and its piece alone for each other count", function()
         local client = login({ traits = { UNSEALED } })
         local slots = live(client).player.slots
         assert.is_truthy(slots["echo:fury"].given.SetDurationBar)
@@ -277,7 +254,7 @@ describe("what the game draws", function()
         assert.is_nil(rawget(bar("seal:fury"), "renderMode"))
         set(client, { "style" }, "round")
         assert.are.equal(1, bar("seal:fury").renderMode)
-        assert.are.equal(1, bar("vengeance:vengeance:5").renderMode)
+        assert.are.equal(1, bar("vengeance:vengeance").renderMode)
         assert.are.same({}, client.errors)
     end)
 
@@ -481,27 +458,40 @@ describe("what the game draws", function()
         local glides = { minApplications = 2, maxApplications = 3, interpolation = 1 }
         assert.are.same(glides, gate("echo:fury:3").how, "there one stack early, still empty")
         assert.is_nil(gate("echo:fury"), "the first piece goes with the buff")
-        -- The colour of a count must not come a stack early, so its piece has a slot of its own.
+        assert.are.same(glides, gate("vengeance:vengeance:3").how)
+        assert.is_true(live(client).player.slots["vengeance:vengeance:5"].spells[20050])
+        assert.is_nil(gate("vengeance:vengeance:6"))
         local at = { minApplications = 3, maxApplications = 3 }
-        assert.are.same(at, gate("vengeance:vengeance:3").how)
-        assert.are.same(glides, gate("vengeance:piece:3").how)
-        assert.is_truthy(live(client).player.slots["vengeance:piece:3"].spells[20050])
-        assert.is_nil(gate("vengeance:piece:1"))
         for _, stacks in ipairs({ "over", "fill" }) do
             set(client, { "stacks" }, stacks)
             assert.are.same(glides, gate("echo:fury:3").how)
-            assert.are.same(glides, gate(stacks == "fill" and "vengeance:vengeance:3" or "vengeance:piece:3").how)
+            assert.are.same(glides, gate("vengeance:vengeance:3").how)
         end
-        assert.is_nil(gate("vengeance:piece:3"), "with the stacks as the fill there is only the piece")
         set(client, { "stacks" }, "rim")
         set(client, { "drain" }, false)
         assert.are.same(at, gate("echo:fury:3").how)
         assert.are.same(at, gate("vengeance:vengeance:3").how)
-        assert.is_nil(gate("vengeance:piece:3"))
         assert.are.same({}, client.errors)
     end)
 
-    it("has the buff's own texture, greys under a colour per count, or a solid colour", function()
+    it("has the pieces over the fill in the colour of their buff", function()
+        local client, module = login({ traits = { VENGEANCE, 1310735 } })
+        local function pieces(name)
+            local made = #client.textures
+            set(client, { "fill" }, name)
+            local found = {}
+            for index = made + 1, #client.textures do
+                found[table.concat(client.textures[index].vertexColor or {}, " ")] = true
+            end
+            return found
+        end
+        set(client, { "stacks" }, "over")
+        assert.is_true(pieces("solid")[table.concat(module:Color("fury"), " ")])
+        assert.is_true(pieces("texture")[table.concat(module:Color("fury"), " ")], "over a painting too")
+        assert.are.same({}, client.errors)
+    end)
+
+    it("has the buff's own texture, or a solid colour", function()
         local client, module = login({ traits = { VENGEANCE, FAVOR } })
         set(client, { "motion" }, "still")
         local function painted(from)
@@ -524,14 +514,12 @@ describe("what the game draws", function()
         local first = painted(1)
         assert.are.same({ 1, 1, 1 }, colorOf(first, "fury-arc-calm", 1))
         assert.are.same({ 1, 1, 1 }, colorOf(first, "divineFavor-ring-calm", 1))
-        assert.are.same(module:Color("vengeance1"), colorOf(first, "vengeance-arc-calm", 1))
-        assert.are.same(module:Color("vengeance5"), colorOf(first, "vengeance-arc-calm", 5))
+        assert.are.same({ 1, 1, 1 }, colorOf(first, "vengeance-arc-calm", 1))
         for _, entry in ipairs(first) do
             local file = assert(io.open("Art/materials/" .. entry[1] .. ".tga", "rb"), entry[1])
             file:close()
         end
         assert.is_true(options().colorsBox.args.seals.hidden())
-        assert.is_false(options().colorsBox.args.vengeance.hidden())
 
         local made = #client.textures
         set(client, { "style" }, "round")
@@ -569,9 +557,7 @@ describe("what the game draws", function()
             local client, module = login({ traits = { UNSEALED, VENGEANCE } })
             assert.are.same({ "Rotation fury-wheel-calm up left" }, loops(slots(client)["seal:fury"]))
             assert.are.same({ "Rotation fury-wheel-calm up right" }, loops(slots(client)["echo:fury"]))
-            assert.are.same({ "Rotation vengeance-wheel-calm up right" }, loops(slots(client)["vengeance:vengeance:2"]))
-            local colored = slots(client)["vengeance:vengeance:2"].groups
-            assert.are.same(module:Color("vengeance2"), colored[1].animations[1].target.vertexColor)
+            assert.are.same({ "Rotation vengeance-wheel-calm up right" }, loops(slots(client)["vengeance:vengeance"]))
             set(client, { "motion" }, "alive")
             assert.are.same({
                 "Rotation righteousness-wheel-calm up left",
@@ -581,16 +567,6 @@ describe("what the game draws", function()
             assert.are.equal("Alpha flare-wheel-calm", loops(slots(client)["seal:crusader"])[3])
             local under = slots(client)["seal:crusader"].groups[1].animations[1].target.vertexColor
             assert.is_true(under[1] < 1, "darker, for the light to stand out")
-            ---How long the light of that many stacks takes to flash up.
-            local function pace(key)
-                local groups = slots(client)[key].groups
-                for _, group in ipairs(groups) do
-                    if group.looping and group.animations[1].type == "Alpha" then
-                        return group.animations[1].duration
-                    end
-                end
-            end
-            assert.is_true(pace("vengeance:vengeance:5") < pace("vengeance:vengeance"), "more stacks beat faster")
             assert.are.same({
                 "Rotation wisdom-wheel-calm up left",
                 "Rotation glint-wheel-calm up left",
@@ -719,16 +695,13 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
-    it("has the pieces of a count in the buff's texture, or in the colour of each count", function()
+    it("has the pieces of a count in the buff's texture", function()
         local client, module = login({ traits = { UNSEALED, VENGEANCE, RECKONING } })
         local drawn = newArt(client)
         local art = drawn()
         assert.are.equal(3, #art["materials\\righteousness-arcrim-calm"])
         assert.are.same({ 1, 1, 1 }, art["materials\\righteousness-arcrim-calm"][1].vertexColor)
-        for count = 1, 5 do
-            local piece = art["materials\\vengeance-arcrim-calm"][count]
-            assert.are.same(module:Color("vengeance" .. count), piece.vertexColor)
-        end
+        assert.are.equal(5, #art["materials\\vengeance-arcrim-calm"])
         local ring = art["materials\\reckoning-ringrim-calm"][2]
         assert.are.same({ 0.125, 0.25, 0, 1 }, ring.crop)
         set(client, { "fill" }, "solid")
@@ -809,7 +782,7 @@ describe("what the game draws", function()
             for _, bar in ipairs(bars) do
                 if bar.crop and bar.crop[2] == 1 and bar.crop[6] == 0 then turned = turned + 1 end
             end
-            assert.are.equal(5, turned)
+            assert.are.equal(1, turned)
             assert.are.equal("Interface\\AddOns\\Lightsworn\\Art\\tracker-round-arc-calm", cuts[1].texture)
             assert.are.equal("Interface\\AddOns\\Lightsworn\\Art\\tracker-round-ring-calm", cuts[#cuts].texture)
             assert.is_false(options().colorsBox.args.seals.hidden())
@@ -877,9 +850,9 @@ describe("what the game draws", function()
         assert.are.equal(5, #art["tracker-arcs-over-calm"])
         assert.are.equal(4, #art["tracker-rings-over-calm"])
         assert.is_nil(art["materials\\vengeance-arcrim-calm"])
-        assert.are.same(module:Color("vengeance2"), art["tracker-arcs-over-calm"][2].vertexColor)
+        assert.are.same(module:Color("vengeance"), art["tracker-arcs-over-calm"][2].vertexColor)
         local slots = live(client).player.slots
-        local highest = slots["vengeance:vengeance:5"].given.SetDurationBar.region:GetFrameLevel()
+        local highest = slots["vengeance:vengeance"].given.SetDurationBar.region:GetFrameLevel()
         for _, piece in ipairs(art["tracker-arcs-over-calm"]) do
             assert.is_true(piece.parent:GetFrameLevel() > highest)
         end
@@ -904,7 +877,7 @@ describe("what the game draws", function()
         table.remove(pieces, 1) -- the seal itself, whole
         assert.are.equal(3, #pieces)
         assert.is_true(pieces[2].crop[4] < pieces[1].crop[3], "a gap between two pieces, from the lower end up")
-        assert.are.same(module:Color("vengeance4"), art["materials\\vengeance-arc-calm"][4].vertexColor)
+        assert.are.same({ 1, 1, 1 }, art["materials\\vengeance-arc-calm"][4].vertexColor)
         assert.are.equal(4, #art["materials\\reckoning-ringfill-calm"])
         assert.are.equal(5, #art["materials\\vengeance-arc-calm"])
         local slots = live(client).player.slots
@@ -982,7 +955,7 @@ describe("what the game draws", function()
         for index = before + 1, #client.textures do
             if client.textures[index].texture == ROUGH then found = found + 1 end
         end
-        assert.are.equal(5, found)
+        assert.are.equal(1, found)
         assert.are.equal("Blizzard", module.db.profile.media)
     end)
 
@@ -1170,13 +1143,12 @@ describe("the tracker's options", function()
         local groups = options().colorsBox.args
         assert.is_truthy(groups.seals.args.righteousness.name:find("Seal of Righteousness", 1, true))
         assert.is_truthy(groups.buffs.args.holyShield)
-        assert.is_truthy(groups.vengeance.name:find("Vengeance", 1, true))
-        for count = 1, 5 do
-            assert.are.equal(tostring(count), groups.vengeance.args["vengeance" .. count].name)
-        end
-        assert.is_truthy(groups.reckoning.args.reckoning4)
+        assert.is_truthy(groups.buffs.args.vengeance.name:find("Vengeance", 1, true))
+        assert.is_truthy(groups.buffs.args.reckoning)
         assert.is_true(groups.seals.hidden(), "a texture has its own colours")
-        assert.is_false(groups.vengeance.hidden())
+        set(client, { "stacks" }, "over")
+        assert.is_false(options().colorsBox.args.seals.hidden(), "but not the pieces over it")
+        set(client, { "stacks" }, "rim")
         set(client, { "fill" }, "solid")
         assert.is_false(options().colorsBox.args.seals.hidden())
     end)
@@ -1714,6 +1686,89 @@ describe("the tracker's sounds", function()
             assert.are.same({ SOON }, client.played)
             client:advance(5)
             assert.are.same({ SOON, GONE }, client.played)
+        end)
+
+        describe("when it is purged", function()
+            ---Judgement can be cast only with a seal on you.
+            local function usable(client, state)
+                client.unusable[JUDGEMENT] = not state
+                client:fire("SPELL_UPDATE_USABLE")
+            end
+            ---@return table client in a fight with a seal on
+            local function sealed(opts)
+                local client = login(opts)
+                client:combat(true)
+                cast(client, 20375)
+                client:advance(1)
+                client.lost = {}
+                LibStub("AceEvent-3.0"):Embed(client.lost)
+                client.lost:RegisterMessage("LIGHTSWORN_SEAL_LOST", function(_, seal)
+                    table.insert(client.lost, seal)
+                end)
+                return client
+            end
+
+            it("sound at once, and then not again when its time is over", function()
+                local client = sealed()
+                usable(client, false)
+                client:advance(0.5)
+                assert.are.same({ GONE }, client.played)
+                assert.are.same({ "command" }, { unpack(client.lost) })
+                usable(client, false)
+                client:advance(31)
+                assert.are.same({ GONE }, client.played)
+                usable(client, true)
+                cast(client, 20375)
+                client:advance(1)
+                usable(client, false)
+                client:advance(0.5)
+                assert.are.same({ GONE, GONE }, client.played)
+            end)
+
+            it("sound once when it simply runs out", function()
+                local client = sealed()
+                client:advance(28.9)
+                usable(client, false)
+                client:advance(2)
+                assert.are.same({ SOON, GONE }, client.played)
+                assert.are.same({ "command" }, { unpack(client.lost) })
+            end)
+
+            it("are quiet when you change seals, or do not have the mana", function()
+                local client = sealed()
+                usable(client, false)
+                cast(client, 21082)
+                client:advance(0.1)
+                usable(client, true)
+                client:advance(1)
+                client.unusable[JUDGEMENT] = "mana"
+                client:fire("SPELL_UPDATE_USABLE"):advance(1)
+                assert.are.same({}, client.played)
+                assert.are.same({}, { unpack(client.lost) })
+            end)
+
+            it("are quiet when you die, out of a fight, and when the game will not say", function()
+                local client = sealed()
+                client.units.player.dead = true
+                usable(client, false)
+                client:advance(1)
+                assert.are.same({}, client.played)
+                client = sealed()
+                client.unusable[JUDGEMENT] = SECRET
+                client:fire("SPELL_UPDATE_USABLE"):advance(1)
+                assert.are.same({}, client.played)
+                client:combat(false)
+                usable(client, false)
+                client:advance(1)
+                assert.are.same({}, client.played)
+                assert.are.same({ "command" }, { unpack(client.lost) })
+            end)
+
+            it("go by the clock alone before you have Judgement", function()
+                local client = sealed({ known = { 19740, 20375 } })
+                client:fire("SPELL_UPDATE_USABLE"):advance(30)
+                assert.are.same({ SOON, GONE }, client.played)
+            end)
         end)
 
         it("start again with every seal cast, of the player's own", function()

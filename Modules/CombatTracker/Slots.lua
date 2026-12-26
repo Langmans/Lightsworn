@@ -52,15 +52,13 @@ end
 
 ---The coloured arc or ring in a slot: running out with the time, or whole for a buff without one.
 ---@param button AddonAuraButton
----@param parent Frame the button, or the bar in it that waits for a count
 ---@param shape AddonTrackerShape
 ---@param key string the variant's
----@param count number? for a buff with a colour per count
-function M:Fill(button, parent, shape, key, count)
+function M:Fill(button, shape, key)
     local buff = shape.buff
     local painted = Textured(buff) and shape:Painting(key)
-    -- A painting has its own colours, except where the colour tells the count: that one is grey.
-    local color = painted and not count and LIT or self:Color(key .. (count or ""))
+    -- A painting has its own colours.
+    local color = painted and LIT or self:Color(key)
     local shared, moves = self:SharedBar(buff), self:Moves(buff)
     ---@param on Frame
     ---@return Texture
@@ -69,17 +67,17 @@ function M:Fill(button, parent, shape, key, count)
         if moves then
             local light = self:LightOf(buff, key)
             local fill = shape:MovingFill(button, on, key, color, light and UNDER_LIGHT or 1)
-            return fill, light and shape:MovingFill(button, on, light.art, light.color, 1, light, count) or nil
+            return fill, light and shape:MovingFill(button, on, light.art, light.color, 1, light) or nil
         end
         if painted then return shape:PaintedFill(on, painted, color) end
         if shared then return shape:SharedFill(on, shared, color) end
         return shape:PlainFill(on, color)
     end
     if buff.timeless then
-        Paint(parent)
+        Paint(button)
         return
     end
-    local bar = CreateFrame("StatusBar", nil, parent)
+    local bar = CreateFrame("StatusBar", nil, button)
     if shape:RunsRound() then
         local texture = shape:RoundBar(bar, painted or shared or shape:RoundArt(), color)
         if shared then shape:CutOut(bar, texture) end
@@ -168,7 +166,7 @@ end
 local function Stack(button, parent, shape, key, count, max)
     local buff = shape.buff
     local stacks = M:Of(buff, "stacks")
-    local color = buff.steps and M:Color(key .. count) or LIT
+    local color = M:Color(key)
     if stacks == M.stacks.over then
         local above = M.Above(parent, button:GetFrameLevel() + (max - count + 1) * LEVELS + 2)
         local dark = Skin.Dark()
@@ -178,9 +176,7 @@ local function Stack(button, parent, shape, key, count, max)
     local part = stacks == M.stacks.fill and PARTS.fill or PARTS.rim
     local painted ---@type string?
     if Textured(buff) then
-        painted = shape:PaintedPieces(key, part)
-    elseif part == PARTS.fill and not buff.steps then
-        color = M:Color(key)
+        painted, color = shape:PaintedPieces(key, part), LIT
     end
     return shape:Piece(parent, part, count, max, "OVERLAY", color, painted)
 end
@@ -251,9 +247,8 @@ local function AnyVariant(buff)
 end
 
 ---The slots of one buff, one per count of each variant: the first with the icon, the time and the arc, the
----others with a piece for the count, and an arc of their own when each count has its colour. Then one per count
----for the light over a new stack; the first stack comes in with the buff. A slot has one bar for the count, so a
----piece that glides has another slot than the arc that comes at the count itself.
+---others with a piece for the count. Then one per count for the light over a new stack; the first stack comes in
+---with the buff.
 ---@param shape AddonTrackerShape
 ---@param AddSlot fun(variant: AddonTrackerVariant, count: number, draw: fun(button: AddonAuraButton))
 function M:AddSlots(shape, AddSlot)
@@ -264,10 +259,9 @@ function M:AddSlots(shape, AddSlot)
         local key, max = variant.key, buff.max or 1
         for count = 1, max do
             local glides = count > 1 and self.db.profile.drain
-            local apart = glides and buff.steps and not inFill
             AddSlot(variant, count, function(button)
                 button:SetAlpha(opacity)
-                if glides and not apart then
+                if glides then
                     GlidingStack(button, shape, key, count, max)
                     Appear(button, shape)
                     return
@@ -279,23 +273,17 @@ function M:AddSlots(shape, AddSlot)
                     button:SetApplicationBar(gate, { minApplications = count, maxApplications = count })
                     parent = gate
                 end
-                if not inFill and (count == 1 or buff.steps) then
-                    self:Fill(button, parent, shape, key, buff.steps and count or nil)
-                end
                 if count == 1 then
-                    if inFill and not buff.timeless then BorderTime(button, shape) end
+                    if not inFill then
+                        self:Fill(button, shape, key)
+                    elseif not buff.timeless then
+                        BorderTime(button, shape)
+                    end
                     IconAndTime(button, shape)
                 end
-                if buff.max and not apart then Stack(button, parent, shape, key, count, max) end
+                if buff.max then Stack(button, parent, shape, key, count, max) end
                 Appear(button, shape)
             end)
-            if apart then
-                AddSlot({ key = "piece", spells = variant.spells }, count, function(button)
-                    button:SetAlpha(opacity)
-                    GlidingStack(button, shape, key, count, max)
-                    Appear(button, shape)
-                end)
-            end
         end
     end
     local max = buff.max

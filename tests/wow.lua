@@ -524,10 +524,12 @@ function NewClient(opts)
             if not unit or unit.away then return nil end
             return not unit.far
         end,
-        -- client.unusable: spell -> true, for want of mana and the like.
+        -- client.unusable: spell -> true, or "mana" when that is what it wants.
         IsSpellUsable = function(spell)
             assert(client.known[spell], "not known: " .. tostring(spell))
-            return not client.unusable[spell], false
+            local why = client.unusable[spell]
+            if why == SECRET then return SECRET, SECRET end
+            return not why, why == "mana"
         end,
         -- client.cooldowns: spell -> when it ends. The object tells an addon nothing: it can only be drawn,
         -- or put through a curve.

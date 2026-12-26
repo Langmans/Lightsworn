@@ -609,7 +609,7 @@ L.TRACKER_COLORS_BUFFS = "Otros beneficios"
 L.TRACKER_STACKS_BOX = "Acumulaciones y tiempo"
 L.TRACKER_APPEAR_BOX = "Animación"
 L.TRACKER_PLACE_BOX = "Lugar y tamaño"
-L.TRACKER_COLORS_DESC = "Un eco y una sentencia tienen el color de su sello. Venganza y Ajuste de cuentas tienen uno por acumulación."
+L.TRACKER_COLORS_DESC = "Un eco y una sentencia tienen el color de su sello."
 
 L.PRIORITY = "Qué pulsar ahora"
 L.PRIORITY_DESC = "Un icono para el siguiente hechizo listo de tu rotación, contra el objetivo con el que luchas."

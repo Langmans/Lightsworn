@@ -8,7 +8,7 @@ Thirty seconds of a fight per build, in the bold crescents:
 <details name="build" open>
 <summary>Retribution</summary>
 
-![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance goes from yellow to purple in five](../../media/tracker/retribution.svg)
+![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance five inside it](../../media/tracker/retribution.svg)
 
 </details>
 <details name="build">
@@ -26,7 +26,7 @@ Thirty seconds of a fight per build, in the bold crescents:
 <details name="build">
 <summary>Shockadin</summary>
 
-![A Shockadin in a fight, as a loop: the seal of Righteousness and Infusion of Light on the left; on the right Vengeance, which changes colour with each of its five stacks, and the Judgement inside it; Divine Favor in a ring below](../../media/tracker/shockadin.svg)
+![A Shockadin in a fight, as a loop: the seal of Righteousness and Infusion of Light on the left; on the right Vengeance, which gains five stacks along its rim, and the Judgement inside it; Divine Favor in a ring below](../../media/tracker/shockadin.svg)
 
 </details>
 
@@ -75,7 +75,8 @@ Thirty seconds of a fight per build, in the bold crescents:
 - **A swing timer,** when you switch it on: a line along the border of your seal, empty when your weapon hits again.
 - **As see-through as you like,** all of it, or a single bar.
 - **One bar different:** give a single buff its own look, fill, texture, place for its stacks, animation, opacity or sounds.
-- **Vengeance and Reckoning change colour with every stack,** and so does each piece of their rim, in colours you can set.
+- **Every buff has the colours of its icon,** and the pieces along its rim say how many stacks you have.
+- **It notices a seal that goes too soon,** by a purge or a click: the sound for a seal that is gone plays at once.
 - **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.
 - **With ElvUI's look on** the time has ElvUI's font, colours and decimals, the icons its border and crop, and the bands its backdrop colour.
 - **Preview** shows an example of everything while you set the place, the scale, the background and how an arc
@@ -103,9 +104,9 @@ Six of the 46 animations, slower here than the 0.4 seconds at first:
 
 ## The textures
 
-Sixteen of them, here as crescents. Vengeance and Reckoning take the colour of the count.
+Sixteen of them, here as crescents. Each in the colours of its icon.
 
-![The sixteen textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt blue steel, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Vengeance cracked stone and Reckoning slashes](../../media/modules/tracker-textures.webp)
+![The sixteen textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt iron with a blue glow, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Vengeance cracked stone and Reckoning slashes](../../media/modules/tracker-textures.webp)
 
 ### How they move
 
@@ -127,7 +128,7 @@ All sixteen, alive, each with a light and a rhythm of its own:
 
 ![The sixteen textures flowing upwards, each with a light over it: lightning flickers over Righteousness, Command lights up in blows, sunfire races over the Crusader, Fury beats like a heart, water runs over Wisdom, a gleam slides along Justice, sparks twinkle over Divine Favor and Infusion of Light](../../media/modules/tracker-motion.webp)
 
-The lightning over Vengeance and Reckoning beats faster with every stack. What stays still: the pieces for the stacks, and
+What stays still: the pieces for the stacks, and
 an arc or ring that runs out along the circle.
 
 ### What they react to
@@ -183,7 +184,8 @@ would flicker, and sixteen films make a large download. So nothing is painted tw
    | Light | honey-gold | breathes slowly |
    | Wisdom | water | runs on without a pause |
    | Justice | a gleam | slides along it, as on a blade |
-   | Vengeance, Reckoning | lightning | faster with every stack |
+   | Vengeance | lightning | beats like a heart |
+   | Reckoning | lightning | flickers, then a pause |
 
 **Your frame rate:** the addon does nothing per frame. In a fight it may not even touch a buff's bar on Forever, so it hands
 the game each bar with its animations beforehand, and the game turns the wheels while the buff is there.
@@ -197,10 +199,12 @@ The light, its colour and its rhythm per buff are a table in
 [`Motion.lua`](../../Modules/CombatTracker/Motion.lua), and the wheels come from [`tools/bend.mjs`](../../tools/bend.mjs).
 
 </details>
-<details>
-<summary>How they were made</summary>
+### How the textures were made
 
-![A straight painting of lightning on steel, and what it becomes: an arc in each of the four looks and a ring. Below it Vengeance's grey stone, and the five colours the game lays over it](../../media/modules/tracker-making.webp)
+![A straight painting of lightning on steel, and what it becomes: an arc in each of the four looks and a ring. Below it the same for Redoubt, iron plates with a blue glow between them](../../media/modules/tracker-making.webp)
+
+<details>
+<summary>From a painting to an arc, step by step</summary>
 
 1. **Painted by an AI model at home.** [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) paints a straight
    strip per buff, made on an ordinary computer, through
@@ -212,8 +216,8 @@ The light, its colour and its rhythm per buff are a table in
 3. **Bent by a script.** It takes the middle of the painting, wraps it round the arc in each look and round a ring, and
    cuts the pieces for the stacks. An arc is only some 20 pixels thick on your screen, so what is small in the painting
    disappears. To move, each painting also goes all the way round a wheel, three times, without a seam.
-4. **Grey where the count gives the colour.** Vengeance and Reckoning lose theirs, so the game can lay one per stack
-   over them.
+4. **The game does the rest.** It lets the arc run empty with the time, from the top down or along the circle, and adds
+   a piece along the rim for each stack.
 
 All prompts are in [`tools/materials.mjs`](../../tools/materials.mjs), the paintings with how to make them again in
 [`tools/materials/`](../../tools/materials/README.md), and the bending is in [`tools/bend.mjs`](../../tools/bend.mjs).

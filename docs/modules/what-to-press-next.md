@@ -19,7 +19,7 @@ that is ready. Below it, in small, the whole list with its cooldowns.
 - **The key to press** is on the big icon, an option that is on at first. It comes from the game's own action bars, or
   from ElvUI's or Bartender's. A spell in a macro counts too: with `/cast [mod:shift] Exorcism; Judgement` on 3,
   Exorcism shows S3.
-- **Your seal** comes up two seconds before it runs out: the one you cast last.
+- **Your seal** comes up two seconds before it runs out: the one you cast last. Is it purged, then at once.
 - The list is not a simulation: it does not weigh your stacks, your mana or how many enemies there are.
 - **Or let another addon say what is next:** [Hekili Forever](https://github.com/zmsl/hekili),
   [MaxDps](https://www.curseforge.com/wow/addons/maxdps-rotation-helper) with its paladin module, or the game's own

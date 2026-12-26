@@ -9,9 +9,8 @@ local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 
 -- The buffs, in the order in which they pick a place for themselves (`auto`, the first that is free).
 -- `needs`: the talents or spells of which you have one, or it has nothing to show. `max`: how often it
--- stacks. `steps`: every count has a colour of its own. `timeless`: it lasts until it is used. `onTarget`:
--- your debuff on the target. `swings`: the swing timer runs along its border. An Echo and a Judgement have
--- the colour of their seal.
+-- stacks. `timeless`: it lasts until it is used. `onTarget`: your debuff on the target. `swings`: the swing
+-- timer runs along its border. An Echo and a Judgement have the colour of their seal.
 ---@type AddonTrackerBuff[]
 M.buffs = {
     { key = "seal", auto = { "leftOuter" }, swings = true, variants = Addon.SEALS },
@@ -41,7 +40,6 @@ M.buffs = {
         needs = { 20049 },
         auto = { "rightOuter", "rightInner" },
         max = 5,
-        steps = true,
         variants = { { key = "vengeance", spells = { 20050 } } },
     },
     {
@@ -80,7 +78,6 @@ M.buffs = {
         needs = { 20177 },
         auto = { "center" },
         max = 4,
-        steps = true,
         timeless = true,
         variants = { { key = "reckoning", spells = { 1326084 } } },
     },
@@ -121,7 +118,7 @@ M.NAMED_AFTER = {
     justice = 20164,
 }
 
--- The colours in the order of the options, and what each starts as. A buff with `steps` has one per count.
+-- The colours in the order of the options, and what each starts as.
 M.COLOR_ORDER = {
     "righteousness",
     "crusader",
@@ -137,40 +134,27 @@ M.COLOR_ORDER = {
     "infusion",
     "divineFavor",
     "defensive",
-    "vengeance1",
-    "vengeance2",
-    "vengeance3",
-    "vengeance4",
-    "vengeance5",
-    "reckoning1",
-    "reckoning2",
-    "reckoning3",
-    "reckoning4",
+    "vengeance",
+    "reckoning",
 }
+-- Those of the spell's own icon.
 M.defaults.profile.colors = {
-    righteousness = { 0.94, 0.62, 0.15 },
-    crusader = { 0.94, 0.6, 0.48 },
-    command = { 0.89, 0.29, 0.29 },
-    fury = { 0.83, 0.33, 0.49 },
-    light = { 0.98, 0.93, 0.7 },
-    wisdom = { 0.22, 0.54, 0.87 },
-    justice = { 0.5, 0.47, 0.87 },
+    righteousness = { 0.35, 0.85, 0.78 },
+    crusader = { 1, 0.82, 0.45 },
+    command = { 1, 0.42, 0.1 },
+    fury = { 0.85, 0.24, 0.12 },
+    light = { 0.93, 0.68, 0.28 },
+    wisdom = { 0.25, 0.65, 1 },
+    justice = { 0.8, 0.3, 0.65 },
     holyShield = { 1, 0.84, 0.35 },
-    redoubt = { 0.7, 0.75, 0.8 },
+    redoubt = { 0.66, 0.66, 0.68 },
     shieldsworn = { 0.45, 0.8, 0.65 },
     ironCreed = { 0.6, 0.65, 0.95 },
     infusion = { 1, 0.95, 0.6 },
     divineFavor = { 1, 0.85, 0.3 },
     defensive = { 0.95, 0.95, 1 },
-    vengeance1 = { 1, 0.95, 0.55 },
-    vengeance2 = { 1, 0.75, 0.15 },
-    vengeance3 = { 1, 0.5, 0.1 },
-    vengeance4 = { 0.95, 0.2, 0.15 },
-    vengeance5 = { 0.85, 0.2, 0.95 },
-    reckoning1 = { 0.52, 0.72, 0.92 },
-    reckoning2 = { 0.36, 0.79, 0.65 },
-    reckoning3 = { 0.94, 0.62, 0.15 },
-    reckoning4 = { 0.89, 0.29, 0.29 },
+    vengeance = { 0.5, 0.92, 0.98 },
+    reckoning = { 0.9, 0.3, 0.65 },
 }
 
 for _, buff in ipairs(M.buffs) do

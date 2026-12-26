@@ -608,7 +608,7 @@ L.TRACKER_COLORS_BUFFS = "다른 강화 효과"
 L.TRACKER_STACKS_BOX = "중첩과 시간"
 L.TRACKER_APPEAR_BOX = "애니메이션"
 L.TRACKER_PLACE_BOX = "위치와 크기"
-L.TRACKER_COLORS_DESC = "메아리와 심판은 해당 문장의 색을 씁니다. 복수와 응보는 중첩마다 색이 있습니다."
+L.TRACKER_COLORS_DESC = "메아리와 심판은 해당 문장의 색을 씁니다."
 
 L.PRIORITY = "다음에 누를 기술"
 L.PRIORITY_DESC = "전투 중인 대상에게 쓸, 준비된 다음 기술을 아이콘 하나로 보여줍니다."

@@ -23,18 +23,15 @@ local OWN_NAMES = {
     buffs = { L.TRACKER_COLORS_BUFFS, "holyShield" },
 }
 
----What a buff, a variant, a colour or a group of colours is called, its icon first. "vengeance3" is Vengeance, 3.
+---What a buff, a variant, a colour or a group of colours is called, its icon first.
 ---@param key string
 ---@return string
 local function Label(key)
     if key == "holyStrike" then return Label("shieldsworn") .. " / " .. Label("ironCreed") end
     local own = OWN_NAMES[key]
     if own then return Addon.WithIcon(C_Spell.GetSpellTexture(M.NAMED_AFTER[own[2]]), own[1]) end
-    local name, count = key:match("^(%a+)(%d*)$")
-    local spell = M.NAMED_AFTER[name]
-    local text = C_Spell.GetSpellName(spell) or name --[[@as string]]
-    if count ~= "" then text = text .. ", " .. count end
-    return Addon.WithIcon(C_Spell.GetSpellTexture(spell), text)
+    local spell = M.NAMED_AFTER[key]
+    return Addon.WithIcon(C_Spell.GetSpellTexture(spell), C_Spell.GetSpellName(spell) or key)
 end
 
 ---A setting of the profile by its own key; an update follows.
@@ -399,7 +396,7 @@ local function OwnOptions()
 end
 
 ---Whether a buff that shows has this value of a setting.
----@param setting "look"|"fill"|"motion"
+---@param setting "look"|"fill"|"motion"|"stacks"
 ---@param value string
 ---@param is boolean false: whether one has another value
 ---@return boolean
@@ -462,14 +459,12 @@ end
 
 ---@param key string
 ---@param order number
----@param count string? which stack it is of
 ---@return table
-local function ColorOption(key, order, count)
+local function ColorOption(key, order)
     return {
         type = "color",
-        name = count or Label(key),
+        name = Label(key),
         order = order,
-        width = count and "half" or nil,
         ---@return number, number, number
         get = function()
             local color = M:Color(key)
@@ -487,7 +482,7 @@ local function ColorOption(key, order, count)
     }
 end
 
----The colours: of the seals, of the other buffs, and of each buff that has one per stack.
+---The colours: of the seals and of the other buffs.
 ---@return table<string, table>
 local function ColorGroups()
     ---@type table<string, table>
@@ -498,8 +493,7 @@ local function ColorGroups()
         isSeal[seal.key] = true
     end
     for order, key in ipairs(M.COLOR_ORDER) do
-        local counted, count = key:match("^(%a+)(%d)$") --[[@as string?]]
-        local which = counted or isSeal[key] and "seals" or "buffs"
+        local which = isSeal[key] and "seals" or "buffs"
         local group = groups[which]
         if not group then
             group = {
@@ -507,16 +501,16 @@ local function ColorGroups()
                 inline = true,
                 name = Label(which),
                 order = order,
-                -- A texture has its own colours; those per count lie over it.
+                -- A texture has its own colours; the pieces that lie over it have these.
                 ---@return boolean
                 hidden = function()
-                    return not counted and not AnyOf("fill", M.fills.texture, false)
+                    return not AnyOf("fill", M.fills.texture, false) and not AnyOf("stacks", M.stacks.over, true)
                 end,
                 args = {},
             }
             groups[which] = group
         end
-        group.args[key] = ColorOption(key, order, count)
+        group.args[key] = ColorOption(key, order)
     end
     return groups
 end

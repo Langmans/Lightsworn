@@ -607,7 +607,7 @@ L.TRACKER_COLORS_BUFFS = "Autres améliorations"
 L.TRACKER_STACKS_BOX = "Charges et temps"
 L.TRACKER_APPEAR_BOX = "Animation"
 L.TRACKER_PLACE_BOX = "Place et taille"
-L.TRACKER_COLORS_DESC = "Un écho et un jugement ont la couleur de leur sceau. Vengeance et Rétribution en ont une par charge."
+L.TRACKER_COLORS_DESC = "Un écho et un jugement ont la couleur de leur sceau."
 
 L.PRIORITY = "Quoi lancer ensuite"
 L.PRIORITY_DESC = "Une icône pour le prochain sort prêt de votre rotation, contre la cible que vous combattez."

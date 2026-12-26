@@ -402,7 +402,8 @@ function M:OnEnable()
     self:RegisterEvent("PLAYER_TARGET_CHANGED", "OnTarget")
     self:RegisterEvent("PLAYER_REGEN_DISABLED", "OnFight")
     self:RegisterEvent("PLAYER_REGEN_ENABLED", "OnPeace")
-    self:RegisterEvent("PLAYER_DEAD", "OnDead")
+    self:RegisterEvent("PLAYER_DEAD", "OnSealLost")
+    self:RegisterMessage(Addon.messages.sealLost, "OnSealLost")
     self:RegisterEvent("SPELL_UPDATE_COOLDOWN", "OnCooldown")
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
     self:Update()
@@ -433,7 +434,8 @@ function M:OnPeace()
     self:UpdateShown()
 end
 
-function M:OnDead()
+---You died, or your seal is gone.
+function M:OnSealLost()
     sealEnds = 0
 end
 
@@ -446,7 +448,7 @@ end
 ---@param _cast string
 ---@param spell number
 function M:OnSpellCast(_, unit, _cast, spell)
-    local seal = unit == "player" and Addon.Readable(spell) and Addon.sealBySpell[spell]
+    local seal = Addon.OwnSeal(unit, spell)
     if not seal then return end
     sealEnds = GetTime() + Addon.SEAL_LASTS
     if seal ~= lastSeal then

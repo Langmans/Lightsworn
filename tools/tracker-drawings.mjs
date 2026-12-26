@@ -61,8 +61,6 @@ const ICON = {
     reckoning: "Spell_Holy_BlessingOfStrength",
 };
 
-const VENGEANCE = [[1, 0.95, 0.55], [1, 0.75, 0.15], [1, 0.5, 0.1], [0.95, 0.2, 0.15], [0.85, 0.2, 0.95]];
-const RECKONING = [[0.52, 0.72, 0.92], [0.36, 0.79, 0.65], [0.94, 0.62, 0.15], [0.89, 0.29, 0.29]];
 const PLACES = {
     leftOuter: { side: -1, radius: OUTER },
     leftInner: { side: -1, radius: INNER },
@@ -74,12 +72,12 @@ const PLACES = {
 // it is used up.
 const BUILDS = {
     retribution: {
-        title: "Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance goes from yellow to purple in five",
+        title: "Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance five inside it",
         buffs: [
             { place: "leftOuter", art: "command", icon: "command", name: "Your seal", note: "here Command", lasts: 30, casts: [[0]] },
             { place: "leftInner", art: "light", icon: "judgement", name: "Judgement", note: "on the target", lasts: 20, casts: [[1], [11], [21]] },
             { place: "rightOuter", art: "righteousness", icon: "righteousness", name: "Echo", note: "3 stacks, along the rim", lasts: 30, max: 3, casts: [[2, 1], [9, 2], [16, 3]] },
-            { place: "rightInner", art: "vengeance", icon: "vengeance", name: "Vengeance", note: "a colour per stack", lasts: 30, max: 5, colors: VENGEANCE, casts: [[3, 1], [7, 2], [12, 3], [17, 4], [22, 5]] },
+            { place: "rightInner", art: "vengeance", icon: "vengeance", name: "Vengeance", note: "5 stacks, along the rim", lasts: 30, max: 5, casts: [[3, 1], [7, 2], [12, 3], [17, 4], [22, 5]] },
         ],
     },
     protection: {
@@ -89,7 +87,7 @@ const BUILDS = {
             { place: "leftInner", art: "shieldsworn", icon: "strike", name: "Holy Strike", note: "what it leaves on you", lasts: 10, casts: [[2], [12], [22]] },
             { place: "rightOuter", art: "holyShield", icon: "shield", name: "Holy Shield", note: "4 charges, a block takes one", lasts: 10, max: 4, casts: [[1, 4], [3, 3, 1], [6, 2, 1], [8, 1, 1], [11, 4], [14, 3, 11], [17, 2, 11], [21, 4], [23, 3, 21], [26, 2, 21]] },
             { place: "rightInner", art: "redoubt", icon: "redoubt", name: "Redoubt", note: "5 blocks after a critical hit", lasts: 10, max: 5, casts: [[4, 5], [6, 4, 4], [8, 3, 4], [11, 2, 4], [18, 5], [20, 4, 18], [23, 3, 18], [26, 2, 18]] },
-            { place: "below", art: "reckoning", icon: "reckoning", name: "Reckoning", note: "4 extra swings", max: 4, colors: RECKONING, casts: [[5, 1], [7, 2], [11, 3], [15, 4]], ends: 19 },
+            { place: "below", art: "reckoning", icon: "reckoning", name: "Reckoning", note: "4 extra swings", max: 4, casts: [[5, 1], [7, 2], [11, 3], [15, 4]], ends: 19 },
         ],
     },
     holy: {
@@ -102,11 +100,11 @@ const BUILDS = {
         ],
     },
     shockadin: {
-        title: "A Shockadin in a fight, as a loop: the seal of Righteousness and Infusion of Light on the left; on the right Vengeance, which changes colour with each of its five stacks, and the Judgement inside it; Divine Favor in a ring below",
+        title: "A Shockadin in a fight, as a loop: the seal of Righteousness and Infusion of Light on the left; on the right Vengeance, which gains five stacks along its rim, and the Judgement inside it; Divine Favor in a ring below",
         buffs: [
             { place: "leftOuter", art: "righteousness", icon: "righteousness", name: "Your seal", note: "here Righteousness", lasts: 30, casts: [[0]] },
             { place: "leftInner", art: "infusion", icon: "infusion", name: "Infusion of Light", note: "until your next heal", lasts: 15, casts: [[5, 0, 5, 11], [16, 0, 16, 23]] },
-            { place: "rightOuter", art: "vengeance", icon: "vengeance", name: "Vengeance", note: "a colour per stack", lasts: 30, max: 5, colors: VENGEANCE, casts: [[2, 1], [6, 2], [11, 3], [17, 4], [22, 5]] },
+            { place: "rightOuter", art: "vengeance", icon: "vengeance", name: "Vengeance", note: "5 stacks, along the rim", lasts: 30, max: 5, casts: [[2, 1], [6, 2], [11, 3], [17, 4], [22, 5]] },
             { place: "rightInner", art: "light", icon: "judgement", name: "Judgement", note: "on the target", lasts: 20, casts: [[1], [11], [21]] },
             { place: "below", art: "divineFavor", icon: "favor", name: "Divine Favor", note: "until your next heal", casts: [[8]], ends: 15 },
         ],
@@ -257,16 +255,7 @@ function scene(name, build, key, labels, appear = APPEAR) {
             ? circle(buff.max ? rings.wideBand : rings.band, x, y)
             : `<path d="${outline(buff.max ? arcs.wideBand : arcs.band, x, radius, place.side)}" fill="#0b0c10" opacity=".6"/>`);
 
-        let fills = `<g clip-path="url(#${id})">${fill}</g>`;
-        if (buff.colors) {
-            // Its art is grey: a layer per count, in that count's colour.
-            fills = `<g clip-path="url(#${id})">` + buff.colors.map((color, count) => {
-                const layer = shown(list.filter((piece) => piece.count === count + 1).map(({ from, to }) => [from, to]));
-                defs.push(`<filter id="${id}-${count + 1}" color-interpolation-filters="sRGB"><feColorMatrix values="${color[0]} 0 0 0 0 0 ${color[1]} 0 0 0 0 0 ${color[2]} 0 0 0 0 0 1 0"/></filter>`);
-                return `<g opacity="${layer.now}" filter="url(#${id}-${count + 1})">${fill}${layer.animate}</g>`;
-            }).join("") + "</g>";
-        }
-        let on = fills;
+        let on = `<g clip-path="url(#${id})">${fill}</g>`;
         for (let piece = 1; piece <= (buff.max ?? 0); piece++) {
             // Lost while the buff stays, it is there until it has run empty.
             const goes = ({ count, to }, at) => count >= piece && list[at + 1]?.from === to && list[at + 1].count < piece;
@@ -297,9 +286,8 @@ function scene(name, build, key, labels, appear = APPEAR) {
                 defs.push(`<clipPath id="${id}-rim${piece}">${shape("#fff")}/></clipPath>`);
                 rim = `<g clip-path="url(#${id}-rim${piece})">${rim}</g>`;
             }
-            const color = buff.colors ? ` filter="url(#${id}-${piece})"` : "";
             defs.push(`<clipPath id="${id}-level${piece}"><rect x="${x - 170}" width="340" y="${n(span[0])}" height="${n(span[1] - span[0])}"><animate attributeName="y" dur="${LOOP}s" repeatCount="indefinite" keyTimes="${level.map(([s]) => share(s)).join(";")}" values="${level.map(([, full]) => n(span[1] - full * (span[1] - span[0]))).join(";")}"/></rect></clipPath>`);
-            on += `<g clip-path="url(#${id}-level${piece})"><g opacity="${lit.now}"${color}>${rim}${lit.animate}</g></g>` + flash(shape("#fff"), list, piece);
+            on += `<g clip-path="url(#${id}-level${piece})"><g opacity="${lit.now}">${rim}${lit.animate}</g></g>` + flash(shape("#fff"), list, piece);
         }
 
         const iconId = `${name}-icon-${buff.icon}`;
@@ -355,9 +343,9 @@ const SAMPLE = {
     buffs: [
         { place: "leftOuter", art: "righteousness", icon: "righteousness", lasts: 30, casts: [[0]] },
         { place: "leftInner", art: "light", icon: "judgement", lasts: 20, casts: [[0], [10], [20]] },
-        { place: "rightOuter", art: "vengeance", icon: "vengeance", lasts: 30, max: 5, colors: VENGEANCE, casts: [[0, 1], [4, 2], [8, 3], [12, 4], [16, 5], [22, 5], [27, 5]] },
+        { place: "rightOuter", art: "vengeance", icon: "vengeance", lasts: 30, max: 5, casts: [[0, 1], [4, 2], [8, 3], [12, 4], [16, 5], [22, 5], [27, 5]] },
         { place: "rightInner", art: "holyShield", icon: "shield", lasts: 10, max: 4, casts: [[0, 4], [3, 3, 0], [6, 2, 0], [10, 4], [13, 3, 10], [17, 2, 10], [20, 4], [23, 3, 20], [26, 2, 20]] },
-        { place: "below", art: "reckoning", icon: "reckoning", max: 4, colors: RECKONING, casts: [[5, 1], [9, 2], [14, 3], [19, 4]], ends: 28 },
+        { place: "below", art: "reckoning", icon: "reckoning", max: 4, casts: [[5, 1], [9, 2], [14, 3], [19, 4]], ends: 28 },
     ],
 };
 const PANEL = { w: 360, h: 392 };

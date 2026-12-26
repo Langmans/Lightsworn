@@ -178,14 +178,6 @@ local function ShowsSeal()
     return false
 end
 
----The player's own seal of a spell.
----@param unit string
----@param spell number
----@return AddonTrackerVariant?
-local function OwnSeal(unit, spell)
-    if unit == "player" and Addon.Readable(spell) then return Addon.sealBySpell[spell] end
-end
-
 ---Whether casting a seal sounds as in the game: for all of them, or for this one.
 ---@param seal string its key
 ---@return boolean
@@ -203,7 +195,7 @@ end
 ---@param _cast string
 ---@param spell number
 function M:OnSpellSent(_, unit, _target, _cast, spell)
-    local seal = OwnSeal(unit, spell)
+    local seal = Addon.OwnSeal(unit, spell)
     if not seal or not ShowsSeal() then return end
     if SoundsAsGame(seal.key) then
         if self.muteEnds then self:UnmuteGame() end
@@ -240,16 +232,33 @@ function M:PlaySeal(seal, setting)
 end
 
 local casts = 0 -- of seals: a clock only goes on while its cast is the last
+local on = false -- whether that one is still on you, as far as is known
 
----Plays a seal's sound so many seconds from now, when that is in a fight and no seal was cast since.
+---Plays a seal's sound in a fight, while it is on you. Its last is that it is gone.
+---@param seal string its key
+---@param setting "sealSoon"|"sealGone"
+local function Warn(seal, setting)
+    if not on or not M:IsEnabled() then return end
+    on = setting ~= "sealGone"
+    if M.fighting and ShowsSeal() then M:PlaySeal(seal, setting) end
+end
+
+---Plays a seal's sound so many seconds from now, when no seal was cast since.
 ---@param seal string its key
 ---@param setting "sealSoon"|"sealGone"
 ---@param delay number
 local function SealSound(seal, setting, delay)
     local cast = casts
     C_Timer.After(delay, function()
-        if cast == casts and M.fighting and M:IsEnabled() then M:PlaySeal(seal, setting) end
+        if cast == casts then Warn(seal, setting) end
     end)
+end
+
+---Your seal is gone, by a purge or by its time.
+---@param _ string the message
+---@param seal string its key
+function M:OnSealLost(_, seal)
+    Warn(seal, "sealGone")
 end
 
 ---@param _ string the event
@@ -257,10 +266,10 @@ end
 ---@param _cast string
 ---@param spell number
 function M:OnSpellCast(_, unit, _cast, spell)
-    local seal = OwnSeal(unit, spell)
+    local seal = Addon.OwnSeal(unit, spell)
     if not seal then return end
     self:SealCast(seal.key)
-    casts = casts + 1
+    casts, on = casts + 1, true
     if not ShowsSeal() then return end
     self:PlaySeal(seal.key, "sealCast")
     self:AskSound(seal.key)
