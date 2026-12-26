@@ -95,7 +95,7 @@ externals:
   # The bar's place by ElvUI or EllesmereUI; our own library; the tag is its MINOR.
   Libs/LibPutItThere-1.0:
     url: https://github.com/Langmans/LibPutItThere-1.0.git
-    tag: 2
+    tag: 3
   # How whole the group's gear is; BigWigs and DBM bring it too. Only in CurseForge's svn, pinned to a tag.
   Libs/LibDurability:
     url: https://repos.wowace.com/wow/libdurability/trunk/LibDurability
