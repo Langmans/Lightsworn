@@ -12,4 +12,4 @@ drag it to its place from the options.
 
 ## Options
 
-![The options of Lightsworn: Cast key and hint: Switched on; Also cast it with; Also in a town or inn; Also for who is outside your group; Show what a press casts; Move the hint; Hint in class colour; Your own class; Hint colour](../../media/options/cast-key.svg)
+![The options of Lightsworn: Cast key and hint: Switched on; Also cast it with; Also in a town or inn; Also for who is outside your group; Show what a press casts; Move the hint; Hint in class colour; Your own class; Hint colour; Reset](../../media/options/cast-key.svg)

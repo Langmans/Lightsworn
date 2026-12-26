@@ -4,11 +4,18 @@
 local HOLY_SHIELD, UNSEALED, VENGEANCE, REDOUBT, RECKONING = 20925, 1310735, 20049, 20127, 20177
 local INFUSION, FAVOR, IRON_CREED, JUDGEMENT = 426065, 20216, 1311034, 20271
 
+---Logs in, with the buffs that are off at first on, unless `fresh`.
 local function login(opts)
     opts = opts or {}
     opts.known = opts.known or { 19740, JUDGEMENT }
-    local client = NewClient(opts):login()
-    return client, client.Addon:GetModule("CombatTracker")
+    local client = NewClient(opts)
+    local module = client.Addon:GetModule("CombatTracker")
+    if not opts.fresh then
+        local places = module.defaults.char.places
+        places.vengeance, places.judgement = "auto", "auto"
+    end
+    client:login()
+    return client, module
 end
 
 ---Where everything is: buff -> place.
@@ -33,8 +40,9 @@ local function live(client)
     return found
 end
 
--- The boxes of the page whose settings go by their own key, unlike those of one bar.
-local BOXES = { "lookBox", "stacksBox", "appearBox", "placeBox" }
+-- The tabs of the page, and the boxes whose settings go by their own key, unlike those of one bar.
+local TABS = { "generalTab", "lookTab", "moveTab", "buffsTab" }
+local BOXES = { "lookBox", "stacksBox", "motionBox", "appearBox", "placeBox" }
 
 ---The page's options by key, whatever box they are in.
 local function options()
@@ -43,8 +51,12 @@ local function options()
     return setmetatable({}, {
         __index = function(_, key)
             if args[key] then return args[key] end
-            for _, box in ipairs(BOXES) do
-                if args[box].args[key] then return args[box].args[key] end
+            for _, tab in ipairs(TABS) do
+                local found = args[tab].args
+                if found[key] then return found[key] end
+                for _, box in ipairs(BOXES) do
+                    if found[box] and found[box].args[key] then return found[box].args[key] end
+                end
             end
         end,
     })
@@ -145,6 +157,13 @@ describe("the tracker's layout", function()
         client.traits = { HOLY_SHIELD, VENGEANCE }
         client:fire("TRAIT_CONFIG_UPDATED"):advance(1)
         assert.are.equal("rightOuter", places(module).holyShield)
+        assert.are.equal("rightInner", places(module).vengeance)
+    end)
+
+    it("leaves out Vengeance and Judgement until you want them", function()
+        local client, module = login({ fresh = true, traits = { UNSEALED, VENGEANCE } })
+        assert.are.same({ seal = "leftOuter", echo = "rightOuter" }, places(module))
+        set(client, { "placesBox", "vengeance" }, "auto")
         assert.are.equal("rightInner", places(module).vengeance)
     end)
 
@@ -593,6 +612,7 @@ describe("what the game draws", function()
             assert.are.equal("Rotation fury-wheel-bold up left", loops(slots(client)["seal:fury"])[1])
             set(client, { "look" }, "bar")
             assert.are.equal("TextureCoordTranslation fury-strip", loops(slots(client)["seal:fury"])[1])
+            assert.are.same({ 0, 1 }, slots(client)["seal:fury"].groups[1].animations[1].offset)
             assert.are.same({}, client.errors)
         end)
 
@@ -609,7 +629,7 @@ describe("what the game draws", function()
             set(client, { "style" }, "straight")
             set(client, { "fill" }, "solid")
             assert.are.same({}, loops(slots(client)["seal:fury"]))
-            assert.is_true(options().lookBox.args.motion.hidden())
+            assert.is_true(options().motion.hidden())
             assert.are.same({}, client.errors)
         end)
 
@@ -622,6 +642,26 @@ describe("what the game draws", function()
             assert.are.equal(1, #loops(slots(client)["echo:fury"]))
             set(client, { "ownBox", "fill" }, "solid")
             assert.is_true(options().ownBox.args.motion.hidden())
+            assert.are.same({}, client.errors)
+        end)
+
+        it("as fast as you like", function()
+            local client = login()
+            set(client, { "motion" }, "alive")
+            local function lengths()
+                local found = {}
+                for _, group in ipairs(slots(client)["seal:fury"].groups) do
+                    if group.looping then found[#found + 1] = group.animations[1].duration end
+                end
+                return found
+            end
+            assert.is_false(options().speed.hidden())
+            local before = lengths()
+            assert.is_true(before[1] >= 20, "calm at first")
+            set(client, { "speed" }, 2)
+            for index, seconds in ipairs(lengths()) do
+                assert.near(before[index] / 2, seconds, 0.001)
+            end
             assert.are.same({}, client.errors)
         end)
 
@@ -1102,6 +1142,22 @@ describe("the preview", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("ends with the options, in a window or in the game's own", function()
+        local client, module = login()
+        client.Addon:OpenOptions()
+        set(client, { "preview" }, true)
+        assert.is_true(module.previewing)
+        client.Addon:OpenOptions()
+        client:nextFrame()
+        assert.is_false(module.previewing)
+        SettingsPanel:Show()
+        set(client, { "preview" }, true)
+        SettingsPanel:Hide()
+        assert.is_false(module.previewing)
+        assert.is_false(module.sample.shown)
+        assert.are.same({}, client.errors)
+    end)
+
     it("ends when the module stops, and with its switch", function()
         local client, module = login()
         set(client, { "preview" }, true)
@@ -1156,6 +1212,70 @@ describe("the tracker's options", function()
         client:advance(1)
         assert.are.equal("never", module.db.char.places.judgement)
         assert.are.equal(1, module.frame.scale)
+        assert.are.same({}, client.errors)
+    end)
+end)
+
+describe("a module's reset", function()
+    it("puts its settings back, also those of the character, and leaves the rest", function()
+        local client, module = login({ fresh = true })
+        set(client, { "motion" }, "alive")
+        set(client, { "placesBox", "seal" }, "center")
+        client.Addon.db.profile.barSize = 40
+        local reset = options().reset
+        assert.is_truthy(reset.confirm)
+        assert.is_false(reset.hidden())
+        reset.func()
+        client:advance(1)
+        assert.are.equal("flow", module.db.profile.motion)
+        assert.are.same({ seal = "leftOuter" }, places(module))
+        assert.is_true(module:IsEnabled())
+        assert.are.equal(40, client.Addon.db.profile.barSize)
+        assert.are.same({}, client.errors)
+    end)
+end)
+
+describe("a change of seal", function()
+    local RIGHTEOUSNESS, COMMAND = 20154, 20375
+    local function cast(client, spell)
+        client:fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", spell)
+    end
+
+    it("fades the old one out where it was, under the new one", function()
+        local client, module = login()
+        cast(client, RIGHTEOUSNESS)
+        assert.is_nil(module.build.ghosts.righteousness, "there was none")
+        client:combat(true):advance(12)
+        cast(client, COMMAND)
+        local ghost = module.build.ghosts.righteousness
+        assert.near(0.6, ghost.bar.value, 0.03)
+        assert.is_true(ghost.frame.shown)
+        local fade = ghost.fade.animations[1]
+        assert.are.same({ 1, 0, 0.4 }, { fade.fromAlpha, fade.toAlpha, fade.duration })
+        ghost.fade.scripts.OnFinished()
+        assert.is_false(ghost.frame.shown)
+        cast(client, RIGHTEOUSNESS)
+        client:advance(3)
+        cast(client, COMMAND)
+        assert.are.equal(ghost, module.build.ghosts.righteousness, "made once")
+        assert.near(0.9, ghost.bar.value, 0.01)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("does nothing for the same seal again, one that ran out, or without an animation", function()
+        local client, module = login()
+        cast(client, RIGHTEOUSNESS)
+        cast(client, RIGHTEOUSNESS)
+        client:advance(31)
+        cast(client, COMMAND)
+        assert.are.same({}, module.build.ghosts)
+        set(client, { "appear" }, "none")
+        cast(client, RIGHTEOUSNESS)
+        assert.are.same({}, module.build.ghosts)
+        module:SetPlace("seal", "never")
+        set(client, { "appear" }, "zoomIn")
+        cast(client, COMMAND)
+        assert.are.same({}, module.build.ghosts)
         assert.are.same({}, client.errors)
     end)
 end)
@@ -1392,6 +1512,55 @@ describe("the tracker's sounds", function()
         set(client, { "soundsBox", "soundStack" }, "none")
         assert.are.same({}, client.auraSounds)
         assert.are.equal(2, #client.played)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("can be heard with the speaker next to it, and say in the log when the game has no such file", function()
+        local client, module = login({ traits = { VENGEANCE } })
+        local box = options().soundsBox.args
+        assert.is_true(box.soundGainPlay.disabled(), "there is none to hear")
+        box.sealSoonPlay.func()
+        assert.are.equal(1, #client.played)
+        assert.is_truthy(client.played[1]:find("fading-light", 1, true))
+        set(client, { "ownBox", "buff" }, "vengeance")
+        assert.is_false(options().ownBox.args.soundStackPlay.hidden())
+        set(client, { "ownBox", "buff" }, "judgement")
+        assert.is_true(options().ownBox.args.soundStackPlay.hidden())
+        set(client, { "ownBox", "buff" }, "seal")
+        set(client, { "soundsBox", "soundGain" }, "shimmer")
+        options().ownBox.args.soundGainPlay.func()
+        assert.are.equal(3, #client.played)
+        client.noFile = true
+        local logged
+        client.Addon.Log = function(_, ...)
+            logged = table.concat({ ... }, " ")
+        end
+        module:PlaySound("shimmer")
+        assert.is_truthy(logged:find("shimmer", 1, true))
+        assert.are.same({}, client.errors)
+    end)
+
+    it("are picked by title in the widget other addons bring, which makes its list when opened", function()
+        local client, module = login({ traits = { VENGEANCE } })
+        share()
+        LibStub("AceGUI-3.0"):RegisterWidgetType("LSM30_Sound", function() end, 1)
+        local gain = options().soundsBox.args.soundGain
+        assert.are.equal("LSM30_Sound", gain.dialogControl)
+        assert.is_nil(options().soundsBox.args.soundGainPlay, "it has a speaker of its own")
+        assert.is_nil(gain.sorting)
+        local files = gain.values()
+        assert.are.equal("Bell.ogg", files.Bell)
+        assert.is_truthy(files["Lightsworn: Shimmer"]:find("shimmer.ogg", 1, true))
+        assert.are.equal("No sound", gain.get({ "soundsBox", "soundGain" }))
+        set(client, { "soundsBox", "soundGain" }, "Lightsworn: Shimmer")
+        assert.are.equal("shimmer", module.db.profile.soundGain)
+        assert.are.equal("Lightsworn: Shimmer", options().soundsBox.args.soundGain.get({ "soundsBox", "soundGain" }))
+        assert.are.equal(1, #client.played)
+        set(client, { "ownBox", "buff" }, "vengeance")
+        set(client, { "ownBox", "soundGain" }, "Bell")
+        assert.are.equal("Bell", module.db.profile.own.vengeance.soundGain)
+        set(client, { "ownBox", "soundGain" }, "As the others")
+        assert.is_nil(module.db.profile.own.vengeance.soundGain)
         assert.are.same({}, client.errors)
     end)
 

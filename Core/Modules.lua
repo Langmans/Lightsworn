@@ -187,6 +187,19 @@ function Addon:SetupModules()
     end
 end
 
+---Puts a module's settings back to how they start: those of the profile and of the character.
+---@param module AddonModule
+function Addon:ResetModule(module)
+    -- Stopped first, so that it can put back what it changed elsewhere.
+    module:Disable()
+    module.db:ResetProfile()
+    local char, defaults = module.db.char, module.defaults.char --[[@as table<string, table>?]]
+    for key, value in pairs(defaults or {}) do
+        char[key] = CopyTable(value)
+    end
+    if self:IsModuleOn(module:GetName()) then module:Enable() end
+end
+
 ---After a profile change: stops every module, then starts those the new profile has on. Once a fight is
 ---over, as a module may have to put things back that the game locks in combat.
 function Addon:ApplyModuleStates()

@@ -176,7 +176,10 @@ M.defaults.profile.colors = {
 for _, buff in ipairs(M.buffs) do
     M.defaults.char.places[buff.key] = M.AUTO
 end
-M.defaults.char.places.defensive = M.NEVER
+-- Until the player wants them.
+for _, key in ipairs({ "vengeance", "judgement", "defensive" }) do
+    M.defaults.char.places[key] = M.NEVER
+end
 
 ---A colour as set: red, green and blue.
 ---@param key string

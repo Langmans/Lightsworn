@@ -43,7 +43,7 @@ end
 ---The file of a sound, the addon's own or one of LibSharedMedia; nil for none, or when it is gone.
 ---@param name string
 ---@return (string|number)? file its path, or its ID: LibSharedMedia has both
-local function File(name)
+function M.SoundFile(name)
     if M.SOUNDS[name] then return "Interface\\AddOns\\" .. Addon.NAME .. "\\Sounds\\" .. name .. ".ogg" end
     local library = M:SharedMedia()
     if not library or name == M.NO_SOUND then return end
@@ -53,8 +53,8 @@ end
 ---Plays a sound now.
 ---@param name string
 function M:PlaySound(name)
-    local file = File(name)
-    if file then PlaySoundFile(file, CHANNEL) end
+    local file = self.SoundFile(name)
+    if file and not PlaySoundFile(file, CHANNEL) then Addon.Log("sound", tostring(file), "not played") end
 end
 
 function M:ClearSounds()
@@ -70,7 +70,7 @@ end
 local function EachSound(callback)
     for _, placed in ipairs(M.layout) do
         for _, setting in ipairs(M.SOUND_ORDER) do
-            local file = M:CanSound(placed.buff, setting) and File(M:Of(placed.buff, setting))
+            local file = M:CanSound(placed.buff, setting) and M.SoundFile(M:Of(placed.buff, setting))
             if file then callback(placed.buff, setting, file) end
         end
     end
@@ -130,7 +130,9 @@ end
 ---@param _cast string
 ---@param spell number
 function M:OnSpellCast(_, unit, _cast, spell)
-    if unit ~= "player" or not Addon.Readable(spell) or not Addon.sealBySpell[spell] then return end
+    local seal = unit == "player" and Addon.Readable(spell) and Addon.sealBySpell[spell]
+    if not seal then return end
+    self:SealCast(seal.key)
     casts = casts + 1
     for _, placed in ipairs(self.layout) do
         if placed.buff.key == "seal" then

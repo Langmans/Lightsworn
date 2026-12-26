@@ -15,4 +15,4 @@ the count and the toast stay away, and the bar casts greater blessings without t
 
 ## Options
 
-![The options of Lightsworn: Symbols of Kings: Switched on; Say when I have few; Few is fewer than; Buy them at a vendor; Until I have](../../media/options/symbols-of-kings.svg)
+![The options of Lightsworn: Symbols of Kings: Switched on; Say when I have few; Few is fewer than; Buy them at a vendor; Until I have; Reset](../../media/options/symbols-of-kings.svg)

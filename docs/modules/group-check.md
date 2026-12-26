@@ -34,4 +34,4 @@ For every class: who misses other classes' buffs, a flask or food, a boss mod or
 
 ## Options
 
-![The options of Lightsworn: Group check: Switched on; Buffs of other classes; Boss mods in a raid; Repairs in a raid; Durability under (%); Flasks and food; Levels food may be below; Flask and food on the bar](../../media/options/group-check.svg)
+![The options of Lightsworn: Group check: Switched on; Buffs of other classes; Boss mods in a raid; Repairs in a raid; Durability under (%); Flasks and food; Levels food may be below; Flask and food on the bar; Reset](../../media/options/group-check.svg)

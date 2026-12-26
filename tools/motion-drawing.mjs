@@ -10,7 +10,7 @@ const NAMES = {
     holyShield: "Holy Shield", redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of Light", defensive: "Divine Shield", vengeance: "Vengeance", reckoning: "Reckoning",
 };
 const COUNTED = { vengeance: [0.95, 0.2, 0.15], reckoning: [0.36, 0.79, 0.65] };
-const FLOW = 8, UNDER_LIGHT = 0.6, FPS = 12, // as in Motion.lua and Draw.lua
+const FLOW = 24, UNDER_LIGHT = 0.6, FPS = 8, // as in Motion.lua and Draw.lua
      R = 112, TILE = { w: 112, h: 208 }, ACROSS = 8, SIDE = 512, S = 2;
 const BACK = [27, 29, 38];
 
@@ -75,5 +75,5 @@ for (let frame = 0; frame < FLOW * FPS; frame++) {
 const labels = Object.values(NAMES).flatMap((name, index) => ["-annotate", `${(index % ACROSS) * TILE.w - width / 2 + TILE.w / 2 >= 0 ? "+" : "-"}${Math.abs((index % ACROSS) * TILE.w - width / 2 + TILE.w / 2)}+${Math.floor(index / ACROSS) * TILE.h + 184}`, name]);
 execFileSync("magick", [
     "-size", `${width}x${height}`, "-depth", "8", "-delay", `1x${FPS}`, "-loop", "0", "rgb:-", "-font", "Verdana", "-pointsize", "11", "-fill", "#ffd100", "-gravity", "North",
-    ...labels, "-quality", "50", "media/modules/tracker-motion.webp",
+    ...labels, "-quality", "30", "media/modules/tracker-motion.webp",
 ], { input: Buffer.concat(frames), maxBuffer: 1 << 28 });

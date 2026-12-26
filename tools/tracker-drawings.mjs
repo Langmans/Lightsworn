@@ -43,7 +43,7 @@ function wheel(key, look) {
     return `data:image/webp;base64,${image.toString("base64")}`;
 }
 
-const FLOW = 8; // as in Modules/CombatTracker/Motion.lua
+const FLOW = 24; // as in Modules/CombatTracker/Motion.lua
 const turning = (degrees) => `<animateTransform attributeName="transform" type="rotate" from="0" to="${-degrees}" dur="${FLOW}s" repeatCount="indefinite"/>`;
 
 // The spells' icons, by the names in BUILDS.

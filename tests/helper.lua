@@ -51,6 +51,15 @@ end
 
 -- Per client, as it picks a .toc by its name's ending.
 TOCS = {}
+-- The addon's virtual animation groups, each with the one animation in it: name -> what the client makes of it.
+TEMPLATES = {}
+for name, looping, type, key, u, v in
+    sh.read("Modules/CombatTracker/CombatTracker.xml"):gmatch(
+        '<AnimationGroup name="(%a+)" looping="(%a+)" virtual="true">%s*<(%a+) parentKey="(%a+)" duration="1" offsetU="(%d)" offsetV="(%d)"/>'
+    )
+do
+    TEMPLATES[name] = { looping = looping, type = type, key = key, offset = { tonumber(u), tonumber(v) } }
+end
 for client, suffix in pairs({ forever = "Forever", era = "Vanilla" }) do
     local files, metadata = readToc("Lightsworn_" .. suffix .. ".toc")
     TOCS[client] = { files = files, metadata = metadata }

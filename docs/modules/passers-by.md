@@ -18,4 +18,4 @@ For paladins: blessings for who isn't in your group.
 
 ## Options
 
-![The options of Lightsworn: Passers-by: Switched on; Bless outside your group; Not in a crowd of](../../media/options/passers-by.svg)
+![The options of Lightsworn: Passers-by: Switched on; Bless outside your group; Not in a crowd of; Reset](../../media/options/passers-by.svg)

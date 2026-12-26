@@ -57,10 +57,18 @@ local ACEGUI_MIN_WIDTH, ACEGUI_MIN_HEIGHT = 400, 200
 ---@type table<Frame, true>
 local hookedFrames = {}
 
----Gives a frame the window closed on back AceGUI's own least size.
+---Ends what a module shows only while you set it up.
+local function EndPreviews()
+    for _, module in ipairs(Addon.orderedModules) do
+        if module.previewing and module.SetPreview then module:SetPreview(false) end
+    end
+end
+
+---The options' window closed: gives its frame back AceGUI's own least size.
 ---@param frame Frame
-local function ResetBounds(frame)
+local function OnWindowClosed(frame)
     frame:SetResizeBounds(ACEGUI_MIN_WIDTH, ACEGUI_MIN_HEIGHT)
+    EndPreviews()
 end
 
 ---Whether you are no paladin: hides what is only for one.
@@ -879,6 +887,22 @@ local function ModulePage(module, order)
             Addon:SetModuleOn(name, on)
         end,
     }
+    args.reset = {
+        type = "execute",
+        name = L.MODULE_RESET,
+        desc = L.MODULE_RESET_DESC,
+        order = 1000,
+        confirm = true,
+        confirmText = L.MODULE_RESET_ASK:format(module.title),
+        disabled = InCombatLockdown,
+        ---@return boolean
+        hidden = function()
+            return Off() or next(module.defaults.profile) == nil
+        end,
+        func = function()
+            Addon:ResetModule(module)
+        end,
+    }
     page.type, page.desc, page.order = "group", module.description, order
     ---@return string
     page.name = function()
@@ -932,6 +956,7 @@ function Addon:SetupOptions()
             dialog:AddToBlizOptions(addonName, pages[page].name, addonName, page)
         end
     end
+    if SettingsPanel then SettingsPanel:HookScript("OnHide", EndPreviews) end
     for _, change in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
         self.db.RegisterCallback(self, change, "ApplySettings")
     end
@@ -949,6 +974,6 @@ function Addon:OpenOptions()
     frame:SetResizeBounds(MIN_WIDTH, MIN_HEIGHT)
     if not hookedFrames[frame] then
         hookedFrames[frame] = true
-        frame:HookScript("OnHide", ResetBounds)
+        frame:HookScript("OnHide", OnWindowClosed)
     end
 end

@@ -435,6 +435,7 @@ function NewClient(opts)
     local lastSound = 0
     function PlaySoundFile(path, channel)
         table.insert(client.played, path .. " " .. channel)
+        return not client.noFile
     end
     C_UnitAuras = {
         AddAuraSound = function(trigger, sound)
@@ -1093,11 +1094,20 @@ function NewClient(opts)
     end
     -- client.animated: how many animations were started by the addon.
     client.animated = 0
-    function Region:CreateAnimationGroup()
-        return newRegion({ parent = self, kind = "AnimationGroup", animations = {} })
+    -- A template of the addon's own (.xml) is a group with one animation in it.
+    function Region:CreateAnimationGroup(_, template)
+        local group = newRegion({ parent = self, kind = "AnimationGroup", animations = {} })
+        if template then
+            local xml = assert(TEMPLATES[template], template)
+            group.looping, group[xml.key] = xml.looping, newRegion({ type = xml.type, offset = xml.offset })
+            group.animations[1] = group[xml.key]
+        end
+        return group
     end
     function Region:CreateAnimation(type)
         local animation = newRegion({ type = type })
+        -- The client has this one with its offset only from XML.
+        if type == "TextureCoordTranslation" then animation.SetOffset = false end
         table.insert(self.animations, animation)
         return animation
     end
@@ -1211,6 +1221,7 @@ function NewClient(opts)
     end
     UIParent = newRegion({ name = "UIParent", width = 1920, height = 1080 })
     WorldFrame = newRegion()
+    SettingsPanel = newRegion({ name = "SettingsPanel", shown = false })
     function GetCursorPosition()
         return client.cursor[1], client.cursor[2]
     end

@@ -39,6 +39,7 @@ Thirty seconds of a fight per build, in the bold crescents:
   | Holy | Judgement | Infusion of Light | | Divine Favor |
   | Shockadin | Infusion of Light | Vengeance | Judgement | Divine Favor |
 
+  Vengeance and the Judgement are off at first: set them to automatic under *What shows where* to have them as above.
   A mixed build works the same way: each buff you have the talent for takes the first of its places that is free.
 - **Or put it where you want it.** Each buff has a dropdown: automatic, never, one of the four arcs, or a ring below
   the character. Per character. Divine Shield, Divine Protection and Templar's Bulwark show once you give them a place.
@@ -57,12 +58,14 @@ Thirty seconds of a fight per build, in the bold crescents:
   round: the fill is the stacks and the border the time. In the texture of the buff: an Echo has that of its seal. The
   stacks you do not have yet can be shown in grey.
 - **Sounds.** In a fight you hear when your seal is about to run out, as many seconds before as you set, and when it
-  has. For the other buffs there can be one when it comes, stacks or goes; those are off at first. Five sounds come
+  has. For the other buffs there can be one when it comes, stacks or goes; those are off at first. You hear a sound when
+  you pick it, and again with the speaker next to it. Five sounds come
   with the addon, and it takes any your addons share through SharedMedia.
 - **A buff comes in with an animation,** one of the 46 of
   [LibAnimate](https://www.curseforge.com/wow/addons/libanimate): fading and growing at first, or bouncing, sliding,
   a heartbeat, or at once. As long as you like, and one bar can have another one. See [how a buff comes in](#how-a-buff-comes-in).
 - **A light runs over the piece of a new stack,** of Vengeance, Reckoning, Redoubt, Holy Shield and the Echo.
+- **Change seals and the old one fades out** where it was, while the new one comes in.
 - **Nothing jumps.** Renew a buff and its bar glides back to full, as ElvUI's health bars do; lose a stack and its piece
   runs empty. Each has a switch.
 - **A swing timer,** when you switch it on: a line along the border of your seal, empty when your weapon hits again.
@@ -72,7 +75,9 @@ Thirty seconds of a fight per build, in the bold crescents:
 - **When it shows:** in combat or with an enemy targeted at first; or always, or only in combat.
 - **With ElvUI's look on** the time has ElvUI's font, colours and decimals, the icons its border and crop, and the bands its backdrop colour.
 - **Preview** shows an example of everything while you set the place, the scale, the background and how an arc
-  runs out: straight down or along the circle.
+  runs out: straight down or along the circle. It plays a fight for the bars that react to one, and ends when you
+  close the options.
+- **Reset** puts everything of the tracker back to how it was at first.
 - **ElvUI's aura bars** of your own unit frame can leave out what the tracker shows, with every rank, and follow your
   talents in that. The filter lists you have stay as they are; switched off, the bars get theirs back. Per ElvUI profile.
 
@@ -90,7 +95,7 @@ Six of the 46 animations, slower here than the 0.4 seconds at first:
 
 ## Options
 
-![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Look; How the arcs run out; What the arcs are filled with; What the texture does; Background; Dark background; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; When a buff comes; Seconds it takes; Light over a new stack; Scale; Left or right; Down or up; The seal runs out soon; Seconds before; The seal ran out; A buff comes; Another stack; A buff goes; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Bar; 1; 2; 3; 4; 5; 1; 2; 3; 4](../../media/options/combat-tracker.svg)
+![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Scale; Left or right; Down or up; Look; How the arcs run out; What the arcs are filled with; Background; Dark background; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; What the texture does; Speed; When a buff comes; Seconds it takes; Light over a new stack; Smooth time; Lost stacks run empty; The seal runs out soon; Seconds before; The seal ran out; A buff comes; Another stack; A buff goes; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Bar; Reset, on six tabs](../../media/options/combat-tracker.svg)
 
 ## The textures
 
@@ -100,8 +105,21 @@ Sixteen of them, here as crescents. Vengeance and Reckoning take the colour of t
 
 ### How they move
 
-*What the texture does*, among the options, has three choices: nothing, flow (at first), or flow and come alive. This is
-the last one, each with a light and a rhythm of its own:
+*What the texture does*, on the options' Animation tab, has three choices. Here they are for Seal of Righteousness, and
+the last one once more with a swing every 2.4 seconds:
+
+![Seal of Righteousness four times next to each other: standing still, flowing upwards, flowing with lightning that flickers over it, and the same in a fight, where each swing makes the lightning fiercer until the swings stop and it calms down](../../media/modules/tracker-modes.webp)
+
+| Choice | What you see |
+|---|---|
+| **Nothing** | the painting stands still; only the time runs out |
+| **Flow** (at first) | the painting moves on along the arc, slowly |
+| **Flow, and come alive** | the painting is a little darker, and a light over it moves at its own speed and rhythm |
+| the same, with **React to the fight** | what you do makes that light fiercer; it calms down by itself |
+
+*Speed* sets how fast all of that goes, from a quarter to three times.
+
+All sixteen, alive, each with a light and a rhythm of its own:
 
 ![The sixteen textures flowing upwards, each with a light over it: lightning flickers over Righteousness, Command lights up in blows, sunfire races over the Crusader, Fury beats like a heart, water runs over Wisdom, a gleam slides along Justice, sparks twinkle over Divine Favor and Infusion of Light](../../media/modules/tracker-motion.webp)
 
@@ -110,7 +128,7 @@ an arc or ring that runs out along the circle.
 
 ### What they react to
 
-A texture that is alive has a second, wilder light: brighter and two and a half times as fast. What happens in the fight
+A texture that is alive has a second, wilder light: brighter and more than half as fast again. What happens in the fight
 adds energy to it, and it sinks back by itself. One swing makes the bar flare up; swing faster, by your weapon or a haste
 buff, and it does not get the time to calm down.
 
@@ -128,7 +146,8 @@ buff, and it does not get the time to calm down.
 | Infusion of Light, Divine Favor | the spell you begin to cast, and critical heals |
 | Divine Shield and the other defensives | hits that do nothing to you |
 
-An Echo and a Judgement react as their seal does. *React to the fight*, among the options, switches it off.
+An Echo and a Judgement react as their seal does. *React to the fight*, among the options, switches it off. The preview plays a
+fight, so you can see it without one.
 
 **Whose hit is it?** The game does not tell addons. Alone it is nearly always yours. In a group a hit on your target counts
 only within 0.7 seconds of your own swing or spell, so now and then somebody else's slips through.

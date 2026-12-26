@@ -45,11 +45,14 @@ local KIND_OF = {
     vengeance = "crit",
     reckoning = "reckoning",
 }
-local PACE = 2.5 -- how much faster than the calm light the wild one moves
+local PACE = 1.6 -- how much faster than the calm light the wild one moves
 local RISE = 0.08 -- seconds in which it comes up
 local GAP = 0.15 -- seconds in which more hits count as one
 local YOURS = 0.7 -- in a group: how long after your swing or spell a hit on the target can be yours; a swing's comes after half a second
 local HOLY = 2 -- the school of holy damage
+-- The fight the preview plays: a swing, and one of the rest, in turns.
+local BEAT = 0.8 -- seconds between those
+local PLAYED = { "crit", "block", "struck", "casting", "holy", "healed", "bounce" }
 
 ---The wild light of a variant, when its buff reacts.
 ---@param buff AddonTrackerBuff
@@ -87,9 +90,10 @@ end
 ---Something happened: every kind that reacts to it gets its energy.
 ---@param moment string
 local function Stir(moment)
-    if not M.build then return end
+    local build = M.previewing and M.sample or M.build
+    if not build then return end
     local now = GetTime()
-    for kind, surge in pairs(M.build.surges) do
+    for kind, surge in pairs(build.surges) do
         local reaction, since = KINDS[kind], now - surge.at
         local more = reaction[moment] ---@type number?
         if more and since >= GAP then
@@ -188,4 +192,23 @@ function M:Listen()
     ears:RegisterUnitEvent("UNIT_COMBAT", "player", "target")
     ears:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
     ears:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+end
+
+---@type FunctionContainer?
+local rehearsal
+
+---Plays a fight for the bars of the preview, as long as that is up.
+function M:Rehearse()
+    local wanted = self.previewing and self.sample ~= nil and next(self.sample.surges) ~= nil
+    if wanted == (rehearsal ~= nil) then return end
+    if rehearsal then
+        rehearsal:Cancel()
+        rehearsal = nil
+        return
+    end
+    local beat = 0
+    rehearsal = C_Timer.NewTicker(BEAT, function()
+        beat = beat + 1
+        Stir(beat % 2 == 1 and "swing" or PLAYED[(beat / 2 - 1) % #PLAYED + 1])
+    end)
 end

@@ -54,4 +54,4 @@ end
 
 ## Options
 
-![The options of Lightsworn: What to press next: Switched on; Preview; Show it; All spells in small below it; Show the key; Scale; Left or right; Down or up; Automatic](../../media/options/what-to-press-next.svg)
+![The options of Lightsworn: What to press next: Switched on; Preview; Show it; All spells in small below it; Show the key; Scale; Left or right; Down or up; Automatic; Reset](../../media/options/what-to-press-next.svg)

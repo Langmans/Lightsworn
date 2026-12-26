@@ -61,6 +61,7 @@ M.defaults = {
         media = "Blizzard", -- the name of a bar texture in LibSharedMedia
         motion = M.motions.flow,
         react = true, -- one that is alive reacts to the fight (React.lua)
+        speed = 1, -- of the textures and their lights
         look = M.looks.calm,
         back = M.backs.faded,
         stacks = M.stacks.rim,

@@ -9,16 +9,28 @@ local function login(opts)
     opts = opts or {}
     opts.known = opts.known or { JUDGEMENT }
     opts.saved = opts.saved or { namespaces = { CombatTracker = { profiles = { Default = { motion = "alive" } } } } }
-    local client = NewClient(opts):login()
-    return client, client.Addon:GetModule("CombatTracker")
+    local client = NewClient(opts)
+    local module = client.Addon:GetModule("CombatTracker")
+    local places = module.defaults.char.places
+    places.vengeance, places.judgement = "auto", "auto"
+    client:login()
+    return client, module
+end
+
+local function page()
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.CombatTracker.args
 end
 
 local function lookBox()
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.CombatTracker.args.lookBox.args
+    return page().lookTab.args.lookBox.args
+end
+
+local function motionBox()
+    return page().moveTab.args.motionBox.args
 end
 
 local function set(client, option, value)
-    lookBox()[option].set({ option }, value)
+    (lookBox()[option] or motionBox()[option]).set({ option }, value)
     client:advance(1)
 end
 
@@ -189,8 +201,8 @@ describe("a bar that is alive reacts", function()
 
     it("only when alive and switched on; else nothing is made and nobody listens", function()
         local client, module = login()
-        assert.is_true(lookBox().react.get({ "react" }))
-        assert.is_false(lookBox().react.hidden())
+        assert.is_true(motionBox().react.get({ "react" }))
+        assert.is_false(motionBox().react.hidden())
         assert.is_true(listens(client))
         set(client, "react", false)
         assert.are.same({}, module.build.surges)
@@ -200,7 +212,7 @@ describe("a bar that is alive reacts", function()
         assert.is_true(listens(client))
         set(client, "motion", "flow")
         assert.are.same({}, module.build.surges)
-        assert.is_true(lookBox().react.hidden())
+        assert.is_true(motionBox().react.hidden())
         set(client, "motion", "alive")
         assert.is_true(listens(client))
         module:Disable()
@@ -213,6 +225,28 @@ describe("a bar that is alive reacts", function()
         set(client, "style", "round")
         assert.are.same({}, module.build.surges)
         assert.is_false(listens(client))
+        assert.are.same({}, client.errors)
+    end)
+
+    it("in the preview to a fight that is played for you, as long as that is up", function()
+        local client, module = login({ traits = { VENGEANCE, HOLY_SHIELD } })
+        module:SetPreview(true)
+        local sample = module.sample
+        local wildest = {}
+        for _ = 1, 100 do
+            client:advance(0.1)
+            for kind, surge in pairs(sample.surges) do
+                wildest[kind] = math.max(wildest[kind] or 0, surge.energy)
+            end
+        end
+        for _, kind in ipairs({ "lightning", "crit", "block" }) do
+            assert.is_true((wildest[kind] or 0) > 0.3, kind)
+        end
+        assert.are.equal(0, module.build.surges.lightning.energy)
+        module:SetPreview(false)
+        local last = sample.surges.lightning.at
+        client:advance(10)
+        assert.are.equal(last, sample.surges.lightning.at)
         assert.are.same({}, client.errors)
     end)
 

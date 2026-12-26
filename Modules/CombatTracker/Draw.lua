@@ -845,20 +845,14 @@ end
 ---@param build AddonTrackerBuild
 ---@param shape AddonTrackerShape
 ---@param buff AddonTrackerBuff
-local function AddWild(build, shape, buff)
+---@param AddIn fun(surge: AddonTrackerSurge, variant: AddonTrackerVariant, level: number, draw: fun(button: AddonAuraButton))
+local function AddWild(build, shape, buff, AddIn)
     if RunsRound(shape, buff) or StacksFill(buff) then return end
-    local unit = buff.onTarget and "target" or "player"
     for _, variant in ipairs(buff.variants) do
         local light, kind = M:WildLight(buff, variant.key)
         if light and kind then
-            local surge = M:Surge(build, kind)
-            local container = surge.containers[unit]
-            if not container then
-                container = Container(surge.frame, unit)
-                surge.containers[unit] = container
-            end
             -- Above the fill of every count.
-            AddSlot(container, buff, variant, 1, (buff.max or 1) * LEVELS + 2, function(button)
+            AddIn(M:Surge(build, kind), variant, (buff.max or 1) * LEVELS + 2, function(button)
                 WildFill(button, shape, buff, light)
             end)
         end
@@ -869,6 +863,7 @@ end
 ---@param build AddonTrackerBuild
 local function DrawLive(build)
     local shapes = Shapes(build)
+    build.shapes = shapes
     AddSwing(build, shapes, 0)
     build.player, build.target = Container(build, "player"), Container(build, "target")
     for index, placed in ipairs(M.layout) do
@@ -877,7 +872,15 @@ local function DrawLive(build)
         BuffSlots(shapes[index], buff, function(variant, count, draw)
             AddSlot(container, buff, variant, count, count * LEVELS, draw)
         end)
-        AddWild(build, shapes[index], buff)
+        AddWild(build, shapes[index], buff, function(surge, variant, level, draw)
+            local unit = buff.onTarget and "target" or "player"
+            local wild = surge.containers[unit]
+            if not wild then
+                wild = Container(surge.frame, unit)
+                surge.containers[unit] = wild
+            end
+            AddSlot(wild, buff, variant, 1, level, draw)
+        end)
     end
     Start(build.player)
     Start(build.target)
@@ -891,13 +894,18 @@ end
 -- The slots that are not a variant's own.
 local SHARED = { flash = true, piece = true }
 
--- What a frame of the preview does with what an aura button is given: shows an example.
+-- What a frame of the addon's own does with what an aura button is given: shows an example.
+---@class AddonTrackerExample: AddonAuraButton
+---@field spell number
+---@field bar? StatusBar
+---@field loops AnimationGroup[]
 local Example = {}
 
 ---@param bar StatusBar
 function Example:SetDurationBar(bar)
     bar:SetMinMaxValues(0, 1)
     bar:SetValue(EXAMPLE_LEFT)
+    self.bar = bar
 end
 
 ---@param text FontString
@@ -923,6 +931,22 @@ end
 ---@param group AnimationGroup
 function Example:AddAuraAssignedAnimation(group)
     group:Play()
+    self.loops[#self.loops + 1] = group
+end
+
+---@param parent Frame
+---@param level number above the parent's
+---@param spell number whose icon it shows
+---@return AddonTrackerExample
+local function ExampleButton(parent, level, spell)
+    local button = CreateFrame("Frame", nil, parent) --[[@as AddonTrackerExample]]
+    for name, method in pairs(Example) do
+        button[name] = method
+    end
+    button.spell, button.loops = spell, {}
+    button:SetAllPoints(parent)
+    button:SetFrameLevel(parent:GetFrameLevel() + level)
+    return button
 end
 
 ---The preview: the same slots on frames of the addon's own, of each buff the first variant.
@@ -934,16 +958,63 @@ local function DrawExample(build)
         local first = placed.buff.variants[1]
         BuffSlots(shapes[index], placed.buff, function(variant, count, draw)
             if variant ~= first and not SHARED[variant.key] then return end
-            local button = CreateFrame("Frame", nil, build) --[[@as AddonAuraButton]]
-            for name, method in pairs(Example) do
-                button[name] = method
-            end
-            button.spell = first.spells[1]
-            button:SetAllPoints(build)
-            button:SetFrameLevel(build:GetFrameLevel() + 2 + count * LEVELS)
-            draw(button)
+            draw(ExampleButton(build, 2 + count * LEVELS, first.spells[1]))
+        end)
+        AddWild(build, shapes[index], placed.buff, function(surge, variant, level, draw)
+            if variant == first then draw(ExampleButton(surge.frame, 2 + level, first.spells[1])) end
         end)
     end
+end
+
+---A seal's fill on a frame of the addon's own, to fade out in: the game hides a slot at once.
+---@param build AddonTrackerBuild
+---@param key string the seal's
+---@return AddonTrackerGhost? nil when the seal has no place
+local function Ghost(build, key)
+    local ghost = build.ghosts[key]
+    if ghost then return ghost end
+    for index, placed in ipairs(M.layout) do
+        if placed.buff.key == "seal" then
+            local frame = ExampleButton(build, 2, 0) -- below the slots
+            Fill(frame, frame, build.shapes[index], placed.buff, key)
+            local fade = frame:CreateAnimationGroup()
+            local alpha = fade:CreateAnimation("Alpha")
+            alpha:SetFromAlpha(M:Opacity("seal"))
+            alpha:SetToAlpha(0)
+            alpha:SetDuration(M.db.profile.appearTime)
+            fade:SetScript("OnFinished", function()
+                frame:Hide()
+            end)
+            ghost = {
+                frame = frame,
+                bar = frame.bar --[[@as StatusBar]],
+                fade = fade,
+            }
+            build.ghosts[key] = ghost
+            return ghost
+        end
+    end
+end
+
+local lastSeal, lastSealAt ---@type string?, number
+
+---You cast a seal: the one before fades out while the new one comes in.
+---@param key string
+function M:SealCast(key)
+    local old, now = lastSeal, GetTime()
+    local left = old and 1 - (now - lastSealAt) / Addon.SEAL_LASTS or 0
+    lastSeal, lastSealAt = key, now
+    if not old or old == key or left <= 0 or not self.build then return end
+    if self.db.profile.appear == self.NO_ANIMATION then return end
+    local ghost = Ghost(self.build, old)
+    if not ghost then return end
+    ghost.bar:SetValue(left)
+    ghost.frame:Show()
+    for _, loop in ipairs(ghost.frame.loops) do
+        loop:Play()
+    end
+    ghost.fade:Stop()
+    ghost.fade:Play()
 end
 
 ---What the drawing depends on, in one string.
@@ -960,6 +1031,7 @@ local function Signature()
         profile.smooth,
         profile.drain,
         profile.react,
+        profile.speed,
         profile.appearTime,
     }) do
         parts[#parts + 1] = tostring(value)
@@ -1004,7 +1076,7 @@ local function Renew(old, signature, DrawIn)
     Discard(old)
     local build = CreateFrame("Frame", nil, M.frame) --[[@as AddonTrackerBuild]]
     build:SetAllPoints(M.frame)
-    build.signature, build.surges = signature, {}
+    build.signature, build.surges, build.ghosts = signature, {}, {}
     -- What a patch changes about the containers must not take the rest of the addon along.
     local ok, problem = pcall(DrawIn, build)
     if not ok then Addon.Log("tracker", tostring(problem), "not drawn") end
@@ -1019,6 +1091,7 @@ function M:Draw()
     if self.sample then self.sample:SetShown(self.previewing) end
     self.build:SetShown(not self.previewing)
     self:Listen()
+    self:Rehearse()
 end
 
 ---Takes everything off the screen.
@@ -1027,6 +1100,7 @@ function M:Clear()
     Discard(self.sample)
     self.build, self.sample = nil, nil
     self:Listen()
+    self:Rehearse()
 end
 
 local swing = C_DurationUtil.CreateDuration() -- of the main hand, from its last hit to the next

@@ -32,7 +32,8 @@
         "path": [
             "modules",
             "CombatTracker"
-        ]
+        ],
+        "each": true
     },
     {
         "out": "media/options/what-to-press-next.svg",

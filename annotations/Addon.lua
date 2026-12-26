@@ -715,6 +715,8 @@
 ---@field defaults AceDB.Schema
 ---@field db AceDBObject-3.0 its own namespace in the saved data, set before its OnInitialize
 ---@field GetOptions fun(self: AddonModule): table an AceConfig group's args; the core adds the rest
+---@field previewing? boolean it shows an example while the options are open
+---@field SetPreview? fun(self: AddonModule, on: boolean)
 ---@field QueueUpdate fun(self: AddonModule) brings it in line with its settings, a little later
 
 ---What AceDB saves.
@@ -910,6 +912,9 @@
 ---@field WildLight fun(self: AddonCombatTracker, buff: AddonTrackerBuff, key: string): AddonTrackerLight?, string?
 ---@field Surge fun(self: AddonCombatTracker, build: AddonTrackerBuild, kind: string): AddonTrackerSurge
 ---@field Swung fun(self: AddonCombatTracker)
+---@field Rehearse fun(self: AddonCombatTracker)
+---@field SealCast fun(self: AddonCombatTracker, key: string)
+---@field SoundFile fun(name: string): (string|number)?
 ---@field Listen fun(self: AddonCombatTracker)
 ---@field SharedMedia fun(self: AddonCombatTracker): AddonLibSharedMedia?
 ---@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): string
@@ -975,6 +980,7 @@
 ---@field media string the name of a bar texture in LibSharedMedia
 ---@field motion string a motions value
 ---@field react boolean a texture that is alive reacts to the fight
+---@field speed number of the textures and their lights, 1 at first
 ---@field look string a looks value
 ---@field back string a backs value
 ---@field stacks string a stacks value
@@ -1050,8 +1056,15 @@
 ---@field energy number at that time, from 0 to 1
 ---@field at number
 
----@class AddonTextureCoordTranslation: Animation
----@field SetOffset fun(self: AddonTextureCoordTranslation, u: number, v: number)
+---The template of CombatTracker.xml.
+---@class AddonTrackerSlide: AnimationGroup
+---@field Slide Animation
+
+---A seal that fades out after a change to another.
+---@class AddonTrackerGhost
+---@field frame AddonTrackerExample
+---@field bar StatusBar
+---@field fade AnimationGroup
 
 ---@class AddonTrackerPlaced
 ---@field buff AddonTrackerBuff
@@ -1082,6 +1095,8 @@
 ---@field signature string what it was drawn from
 ---@field swing? StatusBar the swing timer
 ---@field surges table<string, AddonTrackerSurge> what reacts to the fight, by kind
+---@field ghosts table<string, AddonTrackerGhost> seals to fade out, by key
+---@field shapes AddonTrackerShape[]
 ---@field player? AddonAuraContainer
 ---@field target? AddonAuraContainer
 
