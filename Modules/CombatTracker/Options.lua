@@ -604,17 +604,17 @@ function M:GetOptions()
                     width = "full",
                     ---@return boolean
                     hidden = function()
-                        return not self.HasAuraBars()
+                        return not self.auraBars:IsThere()
                     end,
                     disabled = Locked,
                     ---@return boolean
                     get = function()
-                        return self:HidesOnAuraBars()
+                        return self.auraBars:IsOn()
                     end,
                     ---@param _ table AceConfig's info
                     ---@param on boolean
                     set = function(_, on)
-                        self:HideOnAuraBars(on)
+                        self.auraBars:Set(on)
                     end,
                 },
                 placeBox = Box(L.TRACKER_PLACE_BOX, 6, {

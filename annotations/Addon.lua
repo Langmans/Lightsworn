@@ -999,16 +999,12 @@
 ---@field Clear fun(self: AddonCombatTracker)
 ---@field FollowTarget fun(self: AddonCombatTracker)
 ---@field PLAYER_SWING fun(self: AddonCombatTracker, event: string, duration: number, hand: Enum.PlayerSwingType)
----@field HasAuraBars fun(): boolean
----@field HidesOnAuraBars fun(self: AddonCombatTracker): boolean
----@field UpdateAuraBars fun(self: AddonCombatTracker)
----@field RestoreAuraBars fun(self: AddonCombatTracker)
----@field HideOnAuraBars fun(self: AddonCombatTracker, on: boolean)
+---@field auraBars LibLeaveItOutList what the tracker shows, kept off ElvUI's aura bars
 
 ---@class AddonTrackerDB: AceDBObject-3.0
 ---@field profile AddonTrackerProfile
 ---@field char { places: table<string, string> } buff -> place, AUTO or NEVER
----@field global { auraBars: table<string, table<string, AddonAuraBarsBefore>> } ElvUI profile -> filter group -> what it had
+---@field global { auraBars: LibLeaveItOutSaved }
 
 ---@class AddonTrackerProfile
 ---@field show string a showModes value
@@ -1047,10 +1043,6 @@
 ---@field soundStack string the same for another stack
 ---@field soundLost string the same for when it goes
 ---@field own table<string, table<string, string>> buff -> setting -> its own value
-
----@class AddonAuraBarsBefore
----@field useBlocklist boolean
----@field blockList string
 
 ---@class AddonTrackerVariant
 ---@field key string also its colour's

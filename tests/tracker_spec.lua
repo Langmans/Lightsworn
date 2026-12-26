@@ -1280,8 +1280,8 @@ describe("ElvUI's aura bars", function()
         assert.is_false(options().auraBars.get())
         set(client, { "auraBars" }, true)
         assert.is_true(options().auraBars.get())
-        assert.are.equal("Lightsworn 1", groups.group1.blockList)
-        local spells = filters["Lightsworn 1"].spells
+        assert.are.equal("Shown elsewhere 1", groups.group1.blockList)
+        local spells = filters["Shown elsewhere 1"].spells
         assert.is_true(spells[20289].enable and spells[20375].enable and spells[20050].enable and spells[111].enable)
         assert.is_nil(spells[222])
         assert.is_nil(spells[20355], "a debuff of the target")
@@ -1292,7 +1292,7 @@ describe("ElvUI's aura bars", function()
 
         client.traits = { UNSEALED }
         client:fire("TRAIT_CONFIG_UPDATED"):advance(1)
-        spells = filters["Lightsworn 1"].spells
+        spells = filters["Shown elsewhere 1"].spells
         assert.is_true(spells[1311701].enable)
         assert.is_nil(spells[20050])
         assert.are.equal(2, client.elvUpdated)
@@ -1302,7 +1302,7 @@ describe("ElvUI's aura bars", function()
         set(client, { "auraBars" }, false)
         assert.are.equal("Blacklist", groups.group1.blockList)
         assert.is_true(groups.group1.useBlocklist)
-        assert.is_nil(filters["Lightsworn 1"])
+        assert.is_nil(filters["Shown elsewhere 1"])
         assert.are.same({}, client.errors)
         assert.is_truthy(module)
     end)
@@ -1316,41 +1316,22 @@ describe("ElvUI's aura bars", function()
         assert.are.equal("Blacklist", groups.group1.blockList)
         client.Addon:SetModuleOn("CombatTracker", true)
         client:advance(1)
-        assert.are.equal("Lightsworn 1", groups.group1.blockList)
-        assert.is_truthy(filters["Lightsworn 1"])
+        assert.are.equal("Shown elsewhere 1", groups.group1.blockList)
+        assert.is_truthy(filters["Shown elsewhere 1"])
     end)
 
-    it("keep the list you picked yourself since", function()
-        local client = login({ elvui = true })
-        local _, groups = elv(client)
-        set(client, { "auraBars" }, true)
-        groups.group1.blockList = "Mine"
-        set(client, { "auraBars" }, false)
-        assert.are.equal("Mine", groups.group1.blockList)
-        assert.is_true(groups.group1.useBlocklist)
-    end)
-
-    it("get ElvUI's own list back in a profile copied with the tracker's list in it", function()
+    it("move from the list the tracker had before the library", function()
         local client = login({ elvui = true })
         local filters, groups = elv(client)
+        client.Addon:GetModule("CombatTracker").db.global.auraBars.DPS =
+            { group1 = { useBlocklist = false, blockList = "Blacklist" } }
         groups.group1.useBlocklist, groups.group1.blockList = true, "Lightsworn 1"
-        filters["Lightsworn 1"] = { type = "Blacklist", spells = { [20050] = { enable = true, priority = 0 } } }
-        set(client, { "auraBars" }, true)
-        assert.is_nil(filters["Lightsworn 1"].spells[20050], "left from another build")
+        filters["Lightsworn 1"] = { type = "Blacklist", spells = {} }
+        client:fire("SPELLS_CHANGED"):advance(1)
+        assert.are.equal("Shown elsewhere 1", groups.group1.blockList)
+        assert.is_nil(filters["Lightsworn 1"])
         set(client, { "auraBars" }, false)
         assert.are.equal("Blacklist", groups.group1.blockList)
-        assert.is_false(groups.group1.useBlocklist)
-    end)
-
-    it("are set per ElvUI profile", function()
-        local client = login({ elvui = true })
-        local filters = elv(client)
-        set(client, { "auraBars" }, true)
-        client.elvProfile = "Healing"
-        assert.is_false(options().auraBars.get())
-        set(client, { "auraBars" }, true)
-        set(client, { "auraBars" }, false)
-        assert.is_truthy(filters["Lightsworn 1"], "the other profile still uses it")
     end)
 
     it("are no option without ElvUI or its unit frames", function()

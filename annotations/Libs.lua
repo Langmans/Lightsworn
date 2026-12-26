@@ -38,35 +38,12 @@
 ---@class ElvUIEngine
 ---@field media { bordercolor: number[], rgbvaluecolor: number[], backdropfadecolor: number[] }
 ---@field Media { Textures: { PlusButton: string, MinusButton: string } }
----@field GetModule fun(self: ElvUIEngine, name: string): ElvUISkins|ElvUIUnitFrames
+---@field GetModule fun(self: ElvUIEngine, name: string): ElvUISkins
 ---@field RegisterCooldown? fun(self: ElvUIEngine, cooldown: Cooldown, which: string)
 ---@field RegisteredCooldowns table<Cooldown, ElvUICooldown>
----How many filter groups an aura bar has; nil on a client whose ElvUI filters another way (Era).
----@field filterMax? number
----@field data { GetCurrentProfile: fun(self: table): string }
----@field public private { unitframe: { enable: boolean } }
----@field db { unitframe: { units: table<string, { aurabar: { friendlyFilter: { filterLists: table<string, ElvUIFilterGroup> } } }> } }
----@field global { unitframe: { aurafilters: table<string, ElvUIFilter> } }
 
 ---@class ElvUICooldown
 ---@field formatters? { text: NumericRuleFormatter }
-
----@class ElvUIFilterGroup
----@field enable boolean
----@field useBlocklist boolean
----@field blockList string an aura filter's name
-
----@class ElvUIFilterSpell
----@field enable boolean
----@field priority number
-
----@class ElvUIFilter
----@field type "Blacklist"|"Whitelist"
----@field spells table<number|string, ElvUIFilterSpell>
-
----ElvUI's UnitFrames module (E:GetModule("UnitFrames")).
----@class ElvUIUnitFrames
----@field CreateAndUpdateUF fun(self: ElvUIUnitFrames, unit: string)
 
 ---ElvUI's Skins module (E:GetModule("Skins")).
 ---@class ElvUISkins

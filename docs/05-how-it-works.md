@@ -62,7 +62,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\Sounds.lua` | the sounds of a seal: cast, about to run out, gone; muting the game's own; those of the other buffs |
 | `Modules\CombatTracker\AskSound.lua` | asks once whether each seal may have its own cast sound |
 | `Modules\CombatTracker\Weapon.lua`, `WeaponData.lua` | the swing and the blow of your weapon with a cast; the maces and polearms of another material than most (made by `tools/weapons.mjs`) |
-| `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | ElvUI's aura bars; the page in the options |
+| `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | which buffs to leave out of ElvUI's aura bars, by [LibLeaveItOut-1.0](https://github.com/Langmans/LibLeaveItOut-1.0); the page in the options |
 | `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
 | `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |
 | `Modules\Priority\Source.lua` | what every other addon that can say what is next shares; one that breaks costs only its own answer |

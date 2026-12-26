@@ -142,7 +142,7 @@ function M:UpdateTracker()
     Place()
     self:ReadLayout()
     self:Draw()
-    self:UpdateAuraBars()
+    self.auraBars:Update()
     self:UpdateSounds()
     self:UpdateShown()
 end
@@ -187,7 +187,7 @@ function M:OnDisable()
     self:ClearSounds()
     self:UnmuteGame()
     self.askAbout = nil
-    self:RestoreAuraBars()
+    self.auraBars:Rest()
     self.frame:Hide()
 end
 
