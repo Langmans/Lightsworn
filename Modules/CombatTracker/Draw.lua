@@ -1,8 +1,8 @@
 local _, ns = ...
 
--- Draws the layout. Behind every arc and ring (Shape.lua) lies a dark band with a grey rim, which always shows. On top
--- the game draws the buffs, in slots of its aura containers (Slots.lua). A slot is closed once it is made, so another
--- look means new containers.
+-- Draws the layout. Behind every arc, ring and bar (Shape.lua) lies a dark band with a grey rim, which always shows. On
+-- top the game draws the buffs, in slots of its aura containers (Slots.lua). A slot is closed once it is made, so
+-- another look means new containers.
 
 ---@type Addon
 local Addon = ns
@@ -94,7 +94,7 @@ end
 ---@return string
 local function Signature()
     local profile = M.db.profile
-    local parts = { profile.style, profile.back }
+    local parts = { profile.style, profile.back, profile.below }
     for _, value in ipairs({
         profile.time,
         profile.roundIcons,

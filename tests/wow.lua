@@ -1207,6 +1207,15 @@ function NewClient(opts)
         end
     end
     -- With eight numbers those are the four corners.
+    function Region:SetAllPoints(region)
+        self.allPoints = region
+    end
+    function Region:SetOrientation(orientation)
+        self.orientation = orientation
+    end
+    function Region:SetGradient(...)
+        self.gradient = { ... }
+    end
     function Region:SetTexCoord(...)
         self.crop = { ... }
     end
@@ -1344,6 +1353,10 @@ function NewClient(opts)
         if not keepOpen then dialog:Hide() end
         return self:advance(0.5)
     end
+    function CreateColor(r, g, b, a)
+        return { r = r, g = g, b = b, a = a }
+    end
+
     function CopyTable(source)
         local copy = {}
         for key, value in pairs(source) do

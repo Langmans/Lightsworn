@@ -48,18 +48,18 @@ function M:LightOf(buff, key)
     return self:Of(buff, "motion") == self.motions.alive and LIGHTS[key] or nil
 end
 
----Has a fill flow on: up along an arc or a bar, and round a ring.
+---Has a fill flow on: along an arc or a bar, and round a ring.
 ---@param button AddonAuraButton
 ---@param texture Texture
 ---@param shape AddonTrackerShape
----@param upright boolean it is a bar
+---@param straight boolean it is a bar
 ---@param light AddonTrackerLight?
-function M:Flow(button, texture, shape, upright, light)
+function M:Flow(button, texture, shape, straight, light)
     local seconds = (light and light.seconds or FLOW) / self.db.profile.speed
     -- Counterclockwise is up on the right.
     local degrees = (shape.side and WHEEL_TURN or RING_TURN) * (shape.side == 1 and 1 or -1)
     button:AddAuraAssignedAnimation(
-        upright and Alive:Slide(button, texture, seconds) or Alive:Turn(button, texture, degrees, seconds)
+        straight and Alive:Slide(button, texture, seconds) or Alive:Turn(button, texture, degrees, seconds)
     )
 end
 

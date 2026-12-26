@@ -626,10 +626,15 @@ function M:GetOptions()
             lookTab = Tab(L.TRACKER_LOOK, 11, {
                 lookBox = Box(L.TRACKER_LOOK, 3, {
                     look = Choice(self.LOOK_ORDER, "TRACKER_LOOK", { name = L.TRACKER_LOOK, order = 1 }),
+                    below = Choice(self.BELOW_ORDER, "TRACKER_BELOW", {
+                        name = L.TRACKER_PLACE_CENTER,
+                        desc = L.TRACKER_BELOW_DESC,
+                        order = 1.5,
+                    }),
                     style = Choice(self.STYLE_ORDER, "TRACKER_STYLE", {
                         name = L.TRACKER_STYLE,
                         order = 2,
-                        -- An upright bar has no circle to run along.
+                        -- A bar has no circle to run along.
                         ---@return boolean
                         disabled = function()
                             return not AnyOf("look", M.looks.bar, false)

@@ -1,7 +1,7 @@
 local _, ns = ...
 
--- What the tracker draws in: an arc beside the character or a ring below it. What the two have in common is in
--- Shape; an Arc and a Ring each say only what is their own, so that the slots need not ask which of them it is.
+-- What the tracker draws in: an arc beside the character, or a ring or a lying bar below it. What they have in common
+-- is in Shape; an Arc, a Ring and a Beam each say only what is their own, so that the slots need not ask which it is.
 
 ---@type Addon
 local Addon = ns
@@ -136,16 +136,16 @@ function Shape:PaintedPieces(key, part)
     return MATERIALS .. key .. (part == PARTS.rim and self.rimPieces or self.fillPieces) .. self:Ending()
 end
 
----Whether it is an upright bar.
+---Whether it is a straight bar.
 ---@return boolean
-function Shape:IsUpright()
+function Shape:IsBar()
     return false
 end
 
 ---Whether the fill runs out along the circle: its texture cannot move.
 ---@return boolean
 function Shape:RunsRound()
-    return not self.buff.timeless and M.db.profile.style == M.styles.round and not self:IsUpright()
+    return not self.buff.timeless and M.db.profile.style == M.styles.round and not self:IsBar()
 end
 
 ---The whole fill in one colour.
@@ -173,6 +173,18 @@ function Shape:RoundBar(bar, path, color)
     self:Limit(texture)
     texture:SetRadialProgressBarFeather(0)
     return texture
+end
+
+---How far the line along the border reaches above and below the middle, in R.
+---@return number
+function Shape:BorderReach()
+    return self.reach
+end
+
+---Turns a painting that moves, which runs up the right side: elsewhere it is mirrored.
+---@param texture Texture
+function Shape:Turn(texture)
+    if self.side ~= 1 then texture:SetTexCoord(1, 0, 0, 1) end
 end
 
 ---A bar that runs out straight down: unseen itself, it says how much of the fill shows.
@@ -230,11 +242,10 @@ end
 function Shape:MovingFill(button, parent, name, color, bright, light)
     local texture = parent:CreateTexture(nil, "ARTWORK", nil, light and 1 or 0)
     self:PutMoving(parent, texture, MATERIALS .. name)
-    -- The painting runs up the right side, so elsewhere it is mirrored.
-    if self.side ~= 1 then texture:SetTexCoord(1, 0, 0, 1) end
+    self:Turn(texture)
     texture:SetVertexColor(color[1] * bright, color[2] * bright, color[3] * bright)
     if light then texture:SetBlendMode("ADD") end
-    M:Flow(button, texture, self, self:IsUpright(), light)
+    M:Flow(button, texture, self, self:IsBar(), light)
     if light then M:Flicker(button, texture, light) end
     return texture
 end
@@ -281,7 +292,7 @@ local function NewArc(frame, buff, place)
     local arc =
         setmetatable({ frame = frame, buff = buff, side = place.side, radius = place.radius, x = 0, y = 0 }, Arc)
     local x = 0
-    if arc:IsUpright() then
+    if arc:IsBar() then
         x, arc.radius = place.side * (place.radius - BAR_RADIUS), BAR_RADIUS
     end
     frame:SetPoint("CENTER", frame:GetParent(), "CENTER", x, 0)
@@ -295,7 +306,7 @@ function Arc:Ending()
 end
 
 ---@return boolean
-function Arc:IsUpright()
+function Arc:IsBar()
     return self:Look().bar == true
 end
 
@@ -434,7 +445,7 @@ end
 ---@param art string
 function Arc:PutMoving(parent, texture, art)
     local radius, side = self.radius, self.side
-    if self:IsUpright() then
+    if self:IsBar() then
         texture:SetTexture(art .. "-strip", "CLAMP", "REPEAT")
         texture:SetSize((BAR_BOX.right - BAR_BOX.left) * radius, 2 * self.reach * radius)
         texture:SetPoint("CENTER", self.frame, "CENTER", side * (BAR_BOX.left + BAR_BOX.right) / 2 * radius, 0)
@@ -586,15 +597,197 @@ function Ring:PutIcon(box)
     return self.radius, self.frame
 end
 
+-- A lying bar -------------------------------------------------------------------------------------------------------
+
+-- In pixels before the scale. Its parts are from one height to another, from its middle.
+local BEAM = { width = 120, step = 38, y = -152, gap = 1 }
+local BEAM_FILL, BEAM_RIM = { -7, 7 }, { -12, -9 }
+local BEAM_PARTS = {
+    [PARTS.rim] = BEAM_RIM,
+    [PARTS.over] = { -2, 2 },
+    [PARTS.back] = { -3, 3 },
+    [PARTS.fill] = BEAM_FILL,
+}
+local BEAM_BAND, BEAM_WIDE = { -8, 8 }, { -13, 8 }
+local BEAM_WHOLE = {
+    [COLUMN.fill] = BEAM_FILL,
+    [COLUMN.band] = BEAM_BAND,
+    [COLUMN.faded] = BEAM_BAND,
+    [COLUMN.wideBand] = BEAM_WIDE,
+    [COLUMN.wideFaded] = BEAM_WIDE,
+}
+
+---@type AddonTrackerShape
+local Beam = setmetatable({ along = true }, Shape)
+Beam.__index = Beam
+
+---@param frame Frame
+---@param buff AddonTrackerBuff
+---@param y number
+---@return AddonTrackerShape
+local function NewBeam(frame, buff, y)
+    frame:SetPoint("CENTER", frame:GetParent(), "CENTER", 0, y)
+    frame:SetSize(1, 1)
+    return setmetatable({ frame = frame, buff = buff, radius = RING_RADIUS, x = 0, y = y }, Beam)
+end
+
+---A box in the bar.
+---@param parent Frame
+---@param shape AddonTrackerShape
+---@param path string
+---@param heights number[] of its lower and its upper edge
+---@param layer DrawLayer
+---@param color number[]
+---@param from number? where it begins, in pixels from the left end
+---@param to number?
+---@return Texture
+local function BeamBox(parent, shape, path, heights, layer, color, from, to)
+    from, to = from or 0, to or BEAM.width
+    local texture = parent:CreateTexture(nil, layer)
+    texture:SetTexture(path)
+    texture:SetVertexColor(color[1], color[2], color[3])
+    texture:SetSize(to - from, heights[2] - heights[1])
+    local x, y = (from + to - BEAM.width) / 2, (heights[1] + heights[2]) / 2
+    texture:SetPoint("CENTER", shape.frame, "CENTER", x, y)
+    return texture
+end
+
+---Lays a painting down: what runs up in its file runs to the right.
+---@param texture Texture
+---@param from number the part of its length it shows, from 0 to 1
+---@param to number
+local function Lay(texture, from, to)
+    texture:SetTexCoord(1, 1 - from, 0, 1 - from, 1, 1 - to, 0, 1 - to)
+end
+
+---@return boolean
+function Beam:IsBar()
+    return true
+end
+
+---@param key string
+---@return string
+function Beam:Painting(key)
+    return MATERIALS .. key .. "-strip"
+end
+
+---The pieces are cut from the whole.
+---@param key string
+---@param _part string
+---@return string
+function Beam:PaintedPieces(key, _part)
+    return self:Painting(key)
+end
+
+---From its left end.
+---@param bar StatusBar
+---@param fill Texture
+---@param _reach number?
+---@return MaskTexture
+function Beam:StraightBar(bar, fill, _reach)
+    bar:SetPoint("CENTER", fill, "CENTER")
+    local width, height = fill:GetSize()
+    bar:SetSize(width, height)
+    return Alive:Reveal(bar, fill, width, height, true)
+end
+
+---@param parent Frame
+---@param part string a PARTS value
+---@param column number
+---@param layer DrawLayer
+---@param color number[]
+---@return Texture
+function Beam:Whole(parent, part, column, layer, color)
+    local heights = part == PARTS.rim and BEAM_WHOLE[column] or BEAM_RIM
+    local around = heights[2] > BEAM_FILL[2] and 1 or 0 -- a band is wider than what lies on it
+    local texture = BeamBox(parent, self, WHITE, heights, layer, color, -around, BEAM.width + around)
+    if column == COLUMN.faded or column == COLUMN.wideFaded then
+        local r, g, b = color[1], color[2], color[3]
+        texture:SetGradient("VERTICAL", CreateColor(r, g, b, 1), CreateColor(r, g, b, 0.35))
+    end
+    return texture
+end
+
+---From the left.
+---@param parent Frame
+---@param part string a PARTS value
+---@param piece number
+---@param count number
+---@param layer DrawLayer
+---@param color number[]
+---@param painted string? in the texture of its buff
+---@return Texture
+function Beam:Piece(parent, part, piece, count, layer, color, painted)
+    local size = BEAM.width / count
+    local from = (piece - 1) * size + (piece > 1 and BEAM.gap or 0)
+    local to = piece * size - (piece < count and BEAM.gap or 0)
+    local texture = BeamBox(parent, self, painted or WHITE, BEAM_PARTS[part], layer, color, from, to)
+    if painted then Lay(texture, from / BEAM.width, to / BEAM.width) end
+    return texture
+end
+
+---@param parent Frame
+---@param path string
+---@param color number[]
+---@param _from number? the heights it is cut at, in R
+---@param _to number?
+---@return Texture
+function Beam:PaintedFill(parent, path, color, _from, _to)
+    local texture = BeamBox(parent, self, path, BEAM_FILL, "ARTWORK", color)
+    Lay(texture, 0, 1)
+    return texture
+end
+
+---It lies as this bar does.
+---@param parent Frame
+---@param path string
+---@param color number[]
+---@return Texture
+function Beam:SharedFill(parent, path, color)
+    return BeamBox(parent, self, path, BEAM_FILL, "ARTWORK", color)
+end
+
+---@param texture Texture
+function Beam:Turn(texture)
+    Lay(texture, 0, 1)
+end
+
+---@param _parent Frame
+---@param texture Texture
+---@param art string
+function Beam:PutMoving(_parent, texture, art)
+    texture:SetTexture(art .. "-strip", "CLAMP", "REPEAT")
+    texture:SetSize(BEAM.width, BEAM_FILL[2] - BEAM_FILL[1])
+    texture:SetPoint("CENTER", self.frame, "CENTER")
+end
+
+---At the left end.
+---@param box Frame
+---@return number size
+---@return Frame below what the time goes under
+function Beam:PutIcon(box)
+    local size = self:Look().icon
+    box:SetPoint("CENTER", self.frame, "CENTER", -BEAM.width / 2 - 4 - size / 2, 0)
+    return size, box
+end
+
 -- The layout --------------------------------------------------------------------------------------------------------
 
----The arc or ring for each buff of the layout, with its dark band and grey rim.
+---Whether a buff below the character is a lying bar: always, or when its look has bars.
+---@param buff AddonTrackerBuff
+---@return boolean
+local function Lies(buff)
+    local below = M.db.profile.below
+    return below == M.belows.bar or below == M.belows.look and LOOKS[M:Of(buff, "look")].bar == true
+end
+
+---The arc, ring or lying bar for each buff of the layout, with its dark band and grey rim.
 ---@param parent Frame
 ---@return AddonTrackerShape[]
 function M.NewShapes(parent)
-    local rings, ring = 0, 0
+    local rings, ring, beams = 0, 0, 0
     for _, placed in ipairs(M.layout) do
-        if not ARCS[placed.place] then rings = rings + 1 end
+        if not ARCS[placed.place] and not Lies(placed.buff) then rings = rings + 1 end
     end
     ---@type AddonTrackerShape[]
     local shapes = {}
@@ -604,6 +797,10 @@ function M.NewShapes(parent)
         frame:SetAlpha(M:Opacity(buff.key))
         if place then
             shapes[index] = NewArc(frame, buff, place)
+        elseif Lies(buff) then
+            -- One under the other, and under the rings.
+            shapes[index] = NewBeam(frame, buff, BEAM.y - beams * BEAM.step - (rings > 0 and RING_STEP or 0))
+            beams = beams + 1
         else
             ring = ring + 1
             shapes[index] = NewRing(frame, buff, ring, rings)

@@ -50,7 +50,7 @@ local function StacksFill(buff)
     return buff.max ~= nil and M:Of(buff, "stacks") == M.stacks.fill
 end
 
----The coloured arc or ring in a slot: running out with the time, or whole for a buff without one.
+---The coloured arc, ring or bar in a slot: running out with the time, or whole for a buff without one.
 ---@param button AddonAuraButton
 ---@param shape AddonTrackerShape
 ---@param key string the variant's
@@ -102,7 +102,7 @@ local function WildFill(button, shape, light)
     RunOut(button, bar)
 end
 
----The spell's icon, below the lower end of an arc or in a ring, and the time under it.
+---The spell's icon, below the lower end of an arc, in a ring or before a bar, and the time under it.
 ---@param button AddonAuraButton
 ---@param shape AddonTrackerShape
 local function IconAndTime(button, shape)
@@ -131,7 +131,7 @@ end
 ---@param shape AddonTrackerShape
 local function Appear(button, shape)
     local buff = shape.buff
-    -- Arcs grow from the character, a ring from its own middle.
+    -- Arcs grow from the character, what is below it from its own middle.
     local from = { x = shape.x, y = shape.y, opacity = M:Opacity(buff.key) }
     local group = Alive:Entrance(button, M:Of(buff, "appear"), M.db.profile.appearTime, from)
     if group then button:AddAuraAssignedAnimation(group) end
@@ -197,8 +197,8 @@ local function GlidingStack(button, shape, key, count, max)
     local piece, edge = Stack(button, bar, shape, key, count, max)
     bar:SetAllPoints(piece)
     local width, height = piece:GetSize()
-    Alive:Reveal(bar, piece, width, height)
-    if edge then Alive:Reveal(bar, edge, width, height) end
+    Alive:Reveal(bar, piece, width, height, shape.along)
+    if edge then Alive:Reveal(bar, edge, width, height, shape.along) end
     button:SetApplicationBar(bar, {
         minApplications = count - 1,
         maxApplications = count,

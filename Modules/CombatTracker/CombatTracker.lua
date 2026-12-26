@@ -34,6 +34,10 @@ M.motions = Addon.SelfKeyed(M.MOTION_ORDER)
 M.LOOK_ORDER = { "calm", "crescent", "band", "bar" }
 M.looks = Addon.SelfKeyed(M.LOOK_ORDER)
 
+-- What is below the character: as the look has it, a ring, or a lying bar.
+M.BELOW_ORDER = { "look", "ring", "bar" }
+M.belows = Addon.SelfKeyed(M.BELOW_ORDER)
+
 -- What stacks: pieces along the border, or lying over the fill; or the fill in pieces, and the time along the border.
 M.STACK_ORDER = { "rim", "over", "fill" }
 M.stacks = Addon.SelfKeyed(M.STACK_ORDER)
@@ -48,7 +52,7 @@ M.GAME_SOUND = "game" -- in place of a sound: what the game plays itself
 M.BACK_ORDER = { "faded", "even" }
 M.backs = Addon.SelfKeyed(M.BACK_ORDER)
 
--- Where a buff can be: an arc left or right of the character, or a ring below it. Or where its own first
+-- Where a buff can be: an arc left or right of the character, or below it. Or where its own first
 -- choice is, or nowhere.
 M.PLACE_ORDER = { "leftOuter", "leftInner", "rightOuter", "rightInner", "center" }
 M.places = Addon.SelfKeyed(M.PLACE_ORDER)
@@ -67,6 +71,7 @@ M.defaults = {
         reactGroup = true, -- in a group too
         speed = 1, -- of the textures and their lights
         look = M.looks.calm,
+        below = M.belows.look,
         back = M.backs.faded,
         stacks = M.stacks.rim,
         appear = "zoomIn", -- how a buff comes in: an animation of LibAnimate, or NO_ANIMATION

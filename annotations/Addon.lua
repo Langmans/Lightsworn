@@ -971,6 +971,8 @@
 ---@field STACK_ORDER string[]
 ---@field stacks table<string, string> where the stacks are: stacks.rim is "rim"
 ---@field NO_ANIMATION string
+---@field BELOW_ORDER string[]
+---@field belows table<string, string> what is below the character: belows.ring is "ring"
 ---@field BACK_ORDER string[]
 ---@field backs table<string, string> how the dark background is: backs.faded is "faded"
 ---@field PLACE_ORDER string[]
@@ -1026,6 +1028,7 @@
 ---@field speed number of the textures and their lights, 1 at first
 ---@field look string a looks value
 ---@field back string a backs value
+---@field below string a belows value
 ---@field stacks string a stacks value
 ---@field appear string an animation of LibAnimate, or NO_ANIMATION
 ---@field appearTime number
@@ -1128,7 +1131,7 @@
 ---@field RoundArt fun(self: AddonTrackerShape): string
 ---@field Painting fun(self: AddonTrackerShape, key: string): string
 ---@field PaintedPieces fun(self: AddonTrackerShape, key: string, part: string): string
----@field IsUpright fun(self: AddonTrackerShape): boolean
+---@field IsBar fun(self: AddonTrackerShape): boolean
 ---@field RunsRound fun(self: AddonTrackerShape): boolean
 ---@field PlainFill fun(self: AddonTrackerShape, parent: Frame, color: number[]): Texture
 ---@field RoundBar fun(self: AddonTrackerShape, bar: StatusBar, path: string, color: number[]): Texture
@@ -1144,9 +1147,11 @@
 ---@field PaintedFill fun(self: AddonTrackerShape, parent: Frame, path: string, color: number[], from: number?, to: number?): Texture the painted fill, or a level cut of an arc's, in R
 ---@field Limit fun(self: AddonTrackerShape, texture: Texture) has a round bar run only where the shape is
 ---@field Raise fun(self: AddonTrackerShape, texture: Texture) stands a shared bar up along it
+---@field Turn fun(self: AddonTrackerShape, texture: Texture)
 ---@field PutMoving fun(self: AddonTrackerShape, parent: Frame, texture: Texture, art: string) places a painting that moves, cut to the shape
 ---@field PutIcon fun(self: AddonTrackerShape, box: Frame): number, Frame places the box of the icon; its size, and what the time goes under
 ---@field frame Frame its middle is that of the circle
+---@field along? boolean it runs from left to right
 ---@field side? number -1 left of the character, 1 right
 ---@field radius number
 ---@field buff AddonTrackerBuff

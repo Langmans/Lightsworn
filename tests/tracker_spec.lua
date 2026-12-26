@@ -862,6 +862,116 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
+    describe("below the character", function()
+        ---The frame of a buff's bar and the bar itself.
+        local function lying(client, slot)
+            local bar = live(client).player.slots[slot].given.SetDurationBar.region
+            return bar, bar:GetWidth(), bar:GetHeight()
+        end
+
+        it("is a lying bar with upright bars, or whenever you want; else a ring", function()
+            local client = login({ traits = { RECKONING } })
+            set(client, { "motion" }, "still")
+            local drawn = newArt(client)
+            assert.is_truthy(drawn()["tracker-rings-calm"])
+            set(client, { "look" }, "bar")
+            local art = drawn()
+            assert.is_nil(art["tracker-rings-calm"])
+            assert.is_truthy(art["materials\\reckoning-strip"])
+            set(client, { "below" }, "ring")
+            assert.is_truthy(drawn()["tracker-rings-calm"])
+            set(client, { "below" }, "bar")
+            drawn()
+            set(client, { "look" }, "calm")
+            assert.is_nil(drawn()["tracker-rings-calm"])
+            assert.are.same({}, client.errors)
+        end)
+
+        it("runs out from right to left, also along the border, with the icon at its left end", function()
+            local client, module = login()
+            module:SetPlace("seal", "center")
+            set(client, { "below" }, "bar")
+            local bar, width, height = lying(client, "seal:fury")
+            assert.are.equal("HORIZONTAL", bar.orientation)
+            assert.is_true(width > 5 * height)
+            local icon = live(client).player.slots["seal:fury"].given.SetIcon.region.parent
+            assert.is_true(icon.points[1][4] < -width / 2)
+            set(client, { "swing" }, true)
+            assert.is_true(module.build.swing:GetHeight() < height)
+            assert.are.equal("HORIZONTAL", module.build.swing.orientation)
+            -- Along the circle there is nothing to run.
+            set(client, { "style" }, "round")
+            assert.is_nil(rawget(lying(client, "seal:fury"), "renderMode"))
+            assert.are.same({}, client.errors)
+        end)
+
+        it("has its stacks as pieces next to each other, in every way to show them", function()
+            local client = login({ traits = { RECKONING } })
+            set(client, { "below" }, "bar")
+            set(client, { "empty" }, true)
+            set(client, { "flash" }, false)
+            for _, stacks in ipairs({ "rim", "over", "fill" }) do
+                set(client, { "stacks" }, stacks)
+                local slots = live(client).player.slots
+                local before = -math.huge
+                for count = 2, 4 do
+                    local bar = slots["reckoning:reckoning:" .. count].given.SetApplicationBar.region
+                    assert.are.equal("HORIZONTAL", bar.orientation)
+                    local piece = bar.allPoints
+                    local left = piece.points[1][4] - piece:GetWidth() / 2
+                    assert.is_true(left > before)
+                    before = left + piece:GetWidth()
+                end
+            end
+            assert.are.same({}, client.errors)
+        end)
+
+        it("flows along the bar, and takes a shared texture as it is", function()
+            local client = login({ traits = { FAVOR } })
+            set(client, { "below" }, "bar")
+            local slot = live(client).player.slots["divineFavor:divineFavor"]
+            assert.are.equal("TextureCoordTranslation", slot.groups[1].animations[1].type)
+            local drawn = newArt(client)
+            drawn()
+            set(client, { "back" }, "even")
+            set(client, { "fill" }, "media")
+            local shared ---@type table?
+            for _, texture in ipairs(client.textures) do
+                if texture.texture == LibStub("LibSharedMedia-3.0"):Fetch("statusbar", "Blizzard") then
+                    shared = texture
+                end
+            end
+            assert.is_truthy(shared)
+            assert.is_nil(rawget(shared, "masks"))
+            assert.are.same({}, client.errors)
+        end)
+
+        it("has one under the other, and under the rings when one bar has another look", function()
+            local client, module = login({ traits = { FAVOR, RECKONING } })
+            module:SetPlace("seal", "center")
+            module.db.profile.own.divineFavor.look = "bar"
+            set(client, { "scale" }, 1)
+            set(client, { "look" }, "calm")
+            module:QueueUpdate()
+            client:advance(1)
+            local y = {}
+            for index, placed in ipairs(module.layout) do
+                y[placed.buff.key] = module.build.shapes[index].y
+            end
+            assert.is_true(y.divineFavor < y.reckoning)
+            set(client, { "below" }, "bar")
+            local seen = {}
+            for index, placed in ipairs(module.layout) do
+                if placed.place == "center" then
+                    local at = module.build.shapes[index].y
+                    assert.is_nil(seen[at])
+                    seen[at] = true
+                end
+            end
+            assert.are.same({}, client.errors)
+        end)
+    end)
+
     it("lays the stacks over the fill with a dark edge, above the fill of every count", function()
         local client, module = login({ traits = { VENGEANCE, RECKONING } })
         local drawn = newArt(client)

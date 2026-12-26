@@ -1,4 +1,4 @@
-// Draws the moving pictures of the Combat Tracker for its page, one per build and look, one with the four looks and one with ways a buff comes in, in media/tracker/. Needs LibAnimate in Libs/, ImageMagick
+// Draws the moving pictures of the Combat Tracker for its page, one per build and look, one with the four looks and one with ways a buff comes in, in media/tracker/. Needs LibAnimate and LibComeAlive in Libs/, ImageMagick
 // (`magick`), to cut the crescents out of Art/materials/, and a folder with the spells' icons as .tga, such as the game's
 // Interface/Icons with an icon pack in it. From the repository: node tools/tracker-drawings.mjs <folder of icons>
 import { execFileSync } from "node:child_process";
@@ -45,8 +45,44 @@ function wheel(key, look) {
     return `data:image/webp;base64,${image.toString("base64")}`;
 }
 
+// What moves, from the addon and its library themselves.
 const FLOW = 24; // as in Modules/CombatTracker/Motion.lua
-const turning = (degrees) => `<animateTransform attributeName="transform" type="rotate" from="0" to="${-degrees}" dur="${FLOW}s" repeatCount="indefinite"/>`;
+const numbers = (list) => list.split(",").map(Number);
+const LIGHTS = Object.fromEntries([...readFileSync("Modules/CombatTracker/Motion.lua", "utf8")
+    .matchAll(/(\w+) = \{ art = "(\w+)", color = \{([^}]*)\}, seconds = (\d+)(?:, rhythm = "(\w+)")? \}/g)]
+    .map(([, key, art, color, seconds, rhythm]) => [key, { art, color: numbers(color), seconds: +seconds, rhythm }]));
+const RHYTHMS = Object.fromEntries([...readFileSync("Libs/LibComeAlive-1.0/LibComeAlive-1.0.lua", "utf8")
+    .matchAll(/^ {4}(\w+) = \{ (\{.*\}) \},$/gm)]
+    .map(([, name, steps]) => [name, [...steps.matchAll(/\{([^}]*)\}/g)].map(([, step]) => numbers(step))]));
+const UNDER_LIGHT = 0.6; // as in Modules/CombatTracker/Slots.lua
+const MOTIONS = ["flow", "alive", "still"];
+
+const turning = (degrees) => (seconds) => `<animateTransform attributeName="transform" type="rotate" from="0" to="${-degrees}" dur="${seconds}s" repeatCount="indefinite"/>`;
+const sliding = (x, y) => (seconds) => `<animateTransform attributeName="transform" type="translate" from="0 0" to="${n(x)} ${n(y)}" dur="${seconds}s" repeatCount="indefinite"/>`;
+
+/** A light gets brighter and dimmer in its rhythm. */
+function beating(rhythm) {
+    const steps = RHYTHMS[rhythm];
+    if (!steps) return "";
+    const total = steps.reduce((sum, [, seconds]) => sum + seconds, 0);
+    let at = 0;
+    const times = steps.map(([, seconds]) => ((at += seconds) / total).toFixed(3));
+    return `<animate attributeName="opacity" dur="${n(total)}s" repeatCount="indefinite" keyTimes="0;${times.join(";")}" values="${steps.at(-1)[0]};${steps.map(([level]) => level).join(";")}"/>`;
+}
+
+/** The painting of a straight bar; `lies`: what runs up in it runs to the right. In the colour of a light, if it is one. */
+function moving(file, color, lies) {
+    // A light is white on black: as bright as it is, so much of its colour.
+    const source = `Art/materials/${file}.tga`;
+    const read = color ? ["(", source, "-alpha", "extract", ")", "(", source, "-alpha", "off", "-colorspace", "Gray", ")", "-compose", "multiply", "-composite", "-background", `rgb(${color.map((c) => Math.round(c * 255)).join(",")})`, "-alpha", "shape"] : [source];
+    const size = file.includes("-strip") ? [] : ["-resize", "50%"];
+    const image = execFileSync("magick", [...read, ...size, ...(lies ? ["-rotate", "90", "-flip"] : []), "-quality", "65", "webp:-"], { maxBuffer: 1e8 });
+    return `data:image/webp;base64,${image.toString("base64")}`;
+}
+
+// As BEAM in Modules/CombatTracker/Shape.lua, with y down.
+const BEAM = { w: 120, y: 152, fill: 7, band: [-8, 8], wideBand: [-8, 13], rim: [9, 12], gap: 1, icon: 18 };
+const BAR = { inner: 0.905, outer: 1, reach: Math.sin((48 * Math.PI) / 180) }; // the fill of an upright one, in R
 
 // The spells' icons, by the names in BUILDS.
 const ICON = {
@@ -195,6 +231,7 @@ const circle = (shape, x, y) => {
 /** A build's buffs in a look, with what they are beside them if `labels`. They come in in each of these ways, of which the picture shows one. */
 function scene(name, build, key, labels, ways = [APPEAR]) {
     const defs = [], body = [], images = new Set();
+    const motions = ways.length > 1; // then a picture has all of MOTIONS too
     const look = LOOKS[key], arcs = ARCS[key], rings = RINGS[look.rings];
     const image = (art, ring, piece) => {
         const id = `${name}-${art}` + (ring ? "-ring" : "") + (piece ? `-rim${ring ? piece : ""}` : "");
@@ -215,9 +252,10 @@ function scene(name, build, key, labels, ways = [APPEAR]) {
         const left = (piece, second) => !buff.lasts ? 1 : Math.max(0, 1 - (second - piece.start) / buff.lasts);
         const id = `${name}-${index}`;
         const ring = !place;
+        const lies = ring && look.bar; // below the character, as the look has it
         // Upright bars are all as high as the outer arcs, the inner ones further in.
         const radius = ring ? RING : look.bar ? OUTER : place.radius;
-        const x = CENTER.x + (look.bar && !ring ? place.side * (place.radius - OUTER) : 0), y = ring ? 312 : CENTER.y;
+        const x = CENTER.x + (look.bar && !ring ? place.side * (place.radius - OUTER) : 0), y = lies ? CENTER.y + BEAM.y : ring ? 312 : CENTER.y;
         const reach = ring ? 31.2 : radius * look.reach; // half the height that drains
 
         // The time: a rectangle over the fill that sinks.
@@ -238,22 +276,50 @@ function scene(name, build, key, labels, ways = [APPEAR]) {
         const drawn = (art) => ring
             ? `<use href="#${art}" x="${x - 31.2}" y="${y - 31.2}"/>`
             : `<use href="#${art}" transform="translate(${x} ${y}) scale(${-place.side * radius} ${radius}) translate(${ROUND_BOX.x} ${ROUND_BOX.y})"/>`;
-        let fill;
-        if (ring) {
-            fill = `<g transform="translate(${x} ${y}) scale(-1 1)"><g>${turning(180)}<use href="#${image(buff.art, ring)}" x="${-WHOLE / 2}" y="${-WHOLE / 2}"/></g></g>`;
-        } else if (look.bar) {
-            fill = drawn(image(buff.art));
-        } else {
-            const wheelId = `${name}-${buff.art}-wheel`;
-            if (!images.has(wheelId)) {
-                images.add(wheelId);
-                defs.push(`<image id="${wheelId}" x="${ROUND_BOX.x}" y="${ROUND_BOX.y}" width="${ROUND_BOX.w}" height="${ROUND_BOX.h}" href="${wheel(buff.art, key)}"/>`);
+        /** The picture of a painting that moves, or of a light, once. */
+        const picture = (art, kind, box, color) => {
+            const pictureId = `${name}-${art}-${kind}${color ? "-" + color.map((c) => Math.round(c * 9)).join("") : ""}${lies ? "-lies" : ""}`;
+            if (!images.has(pictureId)) {
+                images.add(pictureId);
+                const href = !color && kind === "wheel" ? wheel(art, key) : moving(`${art}-${kind}` + (kind === "strip" ? "" : "-" + look.rings), color, lies);
+                defs.push(`<image id="${pictureId}" ${box} preserveAspectRatio="none" href="${href}"/>`);
             }
+            return pictureId;
+        };
+        /** The fill, still, on the move and with its light, of which the style shows what is asked for. */
+        const layers = (kind, box, move, copies = [""]) => {
+            const put = (id) => copies.map((copy) => `<use href="#${id}"${copy}/>`).join("");
+            const main = put(picture(buff.art, kind, box));
+            const moves = `<g>${move(FLOW)}${main}</g>`;
+            if (!motions) return moves;
+            const light = LIGHTS[buff.art];
+            const over = put(picture(light.art, kind, box, light.color));
+            return `<g class="still">${main}</g><g class="moves">${moves}</g><g class="light"><g>${beating(light.rhythm)}<g>${move(light.seconds)}${over}</g></g></g>`;
+        };
+        let fill;
+        if (lies) {
+            const left = x - BEAM.w / 2, top = y - BEAM.fill, high = 2 * BEAM.fill;
+            defs.push(`<clipPath id="${id}-shape"><rect x="${left}" y="${top}" width="${BEAM.w}" height="${high}"/></clipPath>`);
+            const box = `x="${left}" y="${top}" width="${BEAM.w}" height="${high}"`;
+            fill = `<g clip-path="url(#${id}-shape)">${layers("strip", box, sliding(BEAM.w, 0), ["", ` x="${-BEAM.w}"`])}</g>`;
+        } else if (ring) {
+            const box = `x="${-WHOLE / 2}" y="${-WHOLE / 2}" width="${WHOLE}" height="${WHOLE}"`;
+            fill = `<g transform="translate(${x} ${y}) scale(-1 1)">${layers("ring", box, turning(180))}</g>`;
+        } else if (look.bar) {
+            const wide = (BAR.outer - BAR.inner) * OUTER, high = 2 * BAR.reach * OUTER;
+            const box = `x="${n(BAR.inner * OUTER)}" y="${n(-high / 2)}" width="${n(wide)}" height="${n(high)}"`;
+            defs.push(`<clipPath id="${id}-shape"><rect ${box}/></clipPath>`);
+            fill = `<g transform="translate(${x} ${y}) scale(${place.side} 1)"><g clip-path="url(#${id}-shape)">${layers("strip", box, sliding(0, -high), ["", ` y="${n(high)}"`])}</g></g>`;
+        } else {
+            const box = `x="${ROUND_BOX.x}" y="${ROUND_BOX.y}" width="${ROUND_BOX.w}" height="${ROUND_BOX.h}"`;
             defs.push(`<clipPath id="${id}-shape"><path d="${outline(arcs.fill, x, radius, place.side)}"/></clipPath>`);
-            fill = `<g clip-path="url(#${id}-shape)"><g transform="translate(${x} ${y}) scale(${place.side * radius} ${radius})"><g>${turning(120)}<use href="#${wheelId}"/></g></g></g>`;
+            fill = `<g clip-path="url(#${id}-shape)"><g transform="translate(${x} ${y}) scale(${place.side * radius} ${radius})">${layers("wheel", box, turning(120))}</g></g>`;
         }
         // The dark band, which always shows.
-        body.push(ring
+        const [bandTop, bandBottom] = buff.max ? BEAM.wideBand : BEAM.band;
+        body.push(lies
+            ? `<rect x="${x - BEAM.w / 2 - 1}" y="${y + bandTop}" width="${BEAM.w + 2}" height="${bandBottom - bandTop}" fill="#0b0c10" opacity=".6"/>`
+            : ring
             ? circle(buff.max ? rings.wideBand : rings.band, x, y)
             : `<path d="${outline(buff.max ? arcs.wideBand : arcs.band, x, radius, place.side)}" fill="#0b0c10" opacity=".6"/>`);
 
@@ -270,7 +336,11 @@ function scene(name, build, key, labels, ways = [APPEAR]) {
             });
             level.push([LOOP, level.at(-1)[1]]);
             let shape, span = [y - 31.2, y + 31.2];
-            if (ring) {
+            if (lies) {
+                const size = BEAM.w / buff.max, from = (piece - 1) * size + (piece > 1 ? BEAM.gap : 0), to = piece * size - (piece < buff.max ? BEAM.gap : 0);
+                span = BEAM.rim.map((edge) => y + edge);
+                shape = (color) => `<path d="M${n(x - BEAM.w / 2 + from)} ${span[0]}H${n(x - BEAM.w / 2 + to)}V${span[1]}H${n(x - BEAM.w / 2 + from)}z" fill="${color}"`;
+            } else if (ring) {
                 const gap = rings.gap, size = 360 / buff.max, [r, width] = stroke(rings.rim);
                 const at = (degrees) => `${n(x + r * Math.sin((degrees * Math.PI) / 180))} ${n(y - r * Math.cos((degrees * Math.PI) / 180))}`;
                 shape = (color) => `<path d="M${at((piece - 1) * size + gap)}A${r} ${r} 0 0 1 ${at(piece * size - gap)}" fill="none" stroke-width="${n(width)}" stroke="${color}"`;
@@ -281,9 +351,16 @@ function scene(name, build, key, labels, ways = [APPEAR]) {
                 shape = (color) => `<path d="${outline(arcs.rim, x, radius, place.side, from + arcs.gap, from + size - arcs.gap)}" fill="${color}"`;
             }
             body.push(shape("#4a4d58") + "/>");
-            const cell = image(buff.art, ring, piece);
-            let rim = drawn(cell);
-            if (!ring) {
+            let rim;
+            if (lies) {
+                // The painting, pressed flat along the border.
+                const flat = picture(buff.art, "strip");
+                defs.push(`<clipPath id="${id}-rim${piece}">${shape("#fff")}/></clipPath>`);
+                rim = `<g clip-path="url(#${id}-rim${piece})"><use href="#${flat}" y="${BEAM.rim[0] - 1}"/></g>`;
+            } else if (ring) {
+                rim = drawn(image(buff.art, ring, piece));
+            } else {
+                const cell = image(buff.art, ring, piece);
                 rim = `<use href="#${cell}" transform="translate(${x} ${y}) scale(${place.side * radius} ${radius}) translate(${BOX.x} ${BOX.y})"/>`;
                 defs.push(`<clipPath id="${id}-rim${piece}">${shape("#fff")}/></clipPath>`);
                 rim = `<g clip-path="url(#${id}-rim${piece})">${rim}</g>`;
@@ -298,8 +375,8 @@ function scene(name, build, key, labels, ways = [APPEAR]) {
             defs.push(`<image id="${iconId}" width="48" height="48" href="${iconImage(ICONS, ICON[buff.icon])}"/>`);
         }
         // The icon at the lower end with the time under it. The number is a column that moves one line a second.
-        const tipX = ring ? x : x + place.side * radius * look.tip, tipY = ring ? y : y + radius * look.reach;
-        const size = ring ? 0.6 : look.icon / 48;
+        const tipX = lies ? x - BEAM.w / 2 - 4 - BEAM.icon / 2 : ring ? x : x + place.side * radius * look.tip, tipY = ring ? y : y + radius * look.reach;
+        const size = lies ? BEAM.icon / 48 : ring ? 0.6 : look.icon / 48;
         on += `<g transform="translate(${n(tipX - 24 * size)} ${n(tipY - (ring ? 24 * size : 4))}) scale(${size})"><use href="#${iconId}"/><rect width="48" height="48" fill="none" stroke="#000" stroke-width="3"/></g>`;
         const lineY = ring ? y + 46 : tipY + look.icon + 10;
         const numbers = new Map();
@@ -329,7 +406,7 @@ function scene(name, build, key, labels, ways = [APPEAR]) {
         const labelX = ring ? 540 : CENTER.x + side * 180, labelY = ring ? 332 : place.radius === OUTER ? 100 : 190;
         const anchor = side < 0 ? ' text-anchor="end"' : "";
         body.push(text(labelX, labelY, buff.name, `class="n"${anchor}`), text(labelX, labelY + 17, buff.note, `class="s"${anchor}`));
-        const lineTo = ring ? x + 40 : look.bar ? x + side * (radius + 14) : x + side * (radius * Math.cos(Math.asin((y - labelY + 4) / radius)) + 14);
+        const lineTo = lies ? x + BEAM.w / 2 + 6 : ring ? x + 40 : look.bar ? x + side * (radius + 14) : x + side * (radius * Math.cos(Math.asin((y - labelY + 4) / radius)) + 14);
         body.push(`<path d="M${n(labelX - side * 6)} ${labelY - 4}H${n(lineTo)}" stroke="#5a6074"/>`);
     });
     return { defs, body };
@@ -416,14 +493,18 @@ function write(name, picture) {
 }
 
 /**
- * A build in a look, with every one of ENTRANCES in it: the end of its address says which, as in retribution.svg#fadeIn.
+ * A build in a look, with every one of ENTRANCES and MOTIONS in it: the end of its address says which, as in
+ * retribution.svg#fadeIn, retribution.svg#alive or retribution.svg#fadeIn-alive.
  */
 function drawBuild(name, build, key) {
     const ways = Object.keys(ENTRANCES);
     const { defs, body } = scene(name, build, key, true, ways.map((way) => ({ ...APPEAR, name: way })));
-    const chosen = ways.map((way) => `#${way}:target~.scene .${way}{display:inline}`).join("");
-    const css = `<style>.in{display:none}.${APPEAR.name}{display:inline}g:target~.scene .${APPEAR.name}{display:none}${chosen}</style>`;
-    return svg(370, build.title, [css, ...defs], [...ways.map((way) => `<g id="${way}"/>`), '<g class="scene">', PERSON, ...body, "</g>"]);
+    // What is in a <use> only gets a style by what it inherits.
+    const chosen = ways.filter((way) => way !== APPEAR.name).map((way) => `:is(#${way},[id^=${way}-]):target~.scene .in{display:none}:is(#${way},[id^=${way}-]):target~.scene .${way}{display:inline}`).join("");
+    const motion = `.scene{--still:none;--moves:inline;--light:none;--under:1}[id$=still]:target~.scene{--still:inline;--moves:none}[id$=alive]:target~.scene{--light:inline;--under:${UNDER_LIGHT}}.still{display:var(--still)}.moves{display:var(--moves);opacity:var(--under)}.light{display:var(--light);mix-blend-mode:plus-lighter}`;
+    const ids = [...ways, ...MOTIONS, ...ways.flatMap((way) => MOTIONS.map((one) => `${way}-${one}`))];
+    const css = `<style>.in{display:none}.${APPEAR.name}{display:inline}${chosen}${motion}</style>`;
+    return svg(370, build.title, [css, ...defs], [...ids.map((id) => `<g id="${id}"/>`), '<g class="scene">', PERSON, ...body, "</g>"]);
 }
 
 mkdirSync(OUT, { recursive: true });

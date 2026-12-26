@@ -3,7 +3,7 @@
 For paladins on Forever. Arcs left and right of your character, each on a dark band, run out with the time of
 a buff; the pieces along the rim count its stacks. The spell's icon and the time in numbers are at the lower end.
 
-Thirty seconds of a fight per build, in the bold crescents. The links under it show the other looks and other ways to come in; the addon starts out with *Calm* and *Zoom in*.
+Thirty seconds of a fight per build, in the bold crescents. The links under it show the other looks and other ways to come in and to move; the addon starts out with *Calm* and *Zoom in*.
 
 <details name="build" open>
 <summary>Retribution</summary>
@@ -13,6 +13,8 @@ Thirty seconds of a fight per build, in the bold crescents. The links under it s
 Look: [Calm](../../media/tracker/retribution-calm.svg) · [Crescents](../../media/tracker/retribution.svg) · [Bands](../../media/tracker/retribution-band.svg) · [Bars](../../media/tracker/retribution-bar.svg)
 
 How a buff comes in: [Zoom in](../../media/tracker/retribution.svg#zoomIn) · [Fade in](../../media/tracker/retribution.svg#fadeIn) · [Bounce in](../../media/tracker/retribution.svg#bounceIn) · [Slide in left](../../media/tracker/retribution.svg#slideInLeft) · [Fade in up](../../media/tracker/retribution.svg#fadeInUp) · [Heart beat](../../media/tracker/retribution.svg#heartBeat)
+
+What the texture does: [Flows](../../media/tracker/retribution.svg#flow) · [Comes alive](../../media/tracker/retribution.svg#alive) · [Stands still](../../media/tracker/retribution.svg#still)
 
 </details>
 <details name="build">
@@ -24,6 +26,8 @@ Look: [Calm](../../media/tracker/protection-calm.svg) · [Crescents](../../media
 
 How a buff comes in: [Zoom in](../../media/tracker/protection.svg#zoomIn) · [Fade in](../../media/tracker/protection.svg#fadeIn) · [Bounce in](../../media/tracker/protection.svg#bounceIn) · [Slide in left](../../media/tracker/protection.svg#slideInLeft) · [Fade in up](../../media/tracker/protection.svg#fadeInUp) · [Heart beat](../../media/tracker/protection.svg#heartBeat)
 
+What the texture does: [Flows](../../media/tracker/protection.svg#flow) · [Comes alive](../../media/tracker/protection.svg#alive) · [Stands still](../../media/tracker/protection.svg#still)
+
 </details>
 <details name="build">
 <summary>Holy</summary>
@@ -34,6 +38,8 @@ Look: [Calm](../../media/tracker/holy-calm.svg) · [Crescents](../../media/track
 
 How a buff comes in: [Zoom in](../../media/tracker/holy.svg#zoomIn) · [Fade in](../../media/tracker/holy.svg#fadeIn) · [Bounce in](../../media/tracker/holy.svg#bounceIn) · [Slide in left](../../media/tracker/holy.svg#slideInLeft) · [Fade in up](../../media/tracker/holy.svg#fadeInUp) · [Heart beat](../../media/tracker/holy.svg#heartBeat)
 
+What the texture does: [Flows](../../media/tracker/holy.svg#flow) · [Comes alive](../../media/tracker/holy.svg#alive) · [Stands still](../../media/tracker/holy.svg#still)
+
 </details>
 <details name="build">
 <summary>Shockadin</summary>
@@ -43,6 +49,8 @@ How a buff comes in: [Zoom in](../../media/tracker/holy.svg#zoomIn) · [Fade in]
 Look: [Calm](../../media/tracker/shockadin-calm.svg) · [Crescents](../../media/tracker/shockadin.svg) · [Bands](../../media/tracker/shockadin-band.svg) · [Bars](../../media/tracker/shockadin-bar.svg)
 
 How a buff comes in: [Zoom in](../../media/tracker/shockadin.svg#zoomIn) · [Fade in](../../media/tracker/shockadin.svg#fadeIn) · [Bounce in](../../media/tracker/shockadin.svg#bounceIn) · [Slide in left](../../media/tracker/shockadin.svg#slideInLeft) · [Fade in up](../../media/tracker/shockadin.svg#fadeInUp) · [Heart beat](../../media/tracker/shockadin.svg#heartBeat)
+
+What the texture does: [Flows](../../media/tracker/shockadin.svg#flow) · [Comes alive](../../media/tracker/shockadin.svg#alive) · [Stands still](../../media/tracker/shockadin.svg#still)
 
 </details>
 
@@ -57,8 +65,8 @@ How a buff comes in: [Zoom in](../../media/tracker/shockadin.svg#zoomIn) · [Fad
 
   Vengeance and the Judgement are off at first: set them to automatic under *What shows where* to have them as above.
   A mixed build works the same way: each buff you have the talent for takes the first of its places that is free.
-- **Or put it where you want it.** Each buff has a dropdown: automatic, never, one of the four arcs, or a ring below
-  the character. Per character. Divine Shield, Divine Protection and Templar's Bulwark show once you give them a place.
+- **Or put it where you want it.** Each buff has a dropdown: automatic, never, one of the four arcs, or below the
+  character. Per character. Divine Shield, Divine Protection and Templar's Bulwark show once you give them a place.
 - **A texture per buff,** in the mood of its icon: lightning on steel for Righteousness, sunfire for the Crusader, water
   for Wisdom. Or a solid colour per buff, which you can set.
 - **The textures move:** they flow up along the arcs and round the rings. Let them come alive and each has a light of its
@@ -70,6 +78,7 @@ How a buff comes in: [Zoom in](../../media/tracker/shockadin.svg#zoomIn) · [Fad
   `LibStub("LibSharedMedia-3.0"):Register("statusbar", "My texture", [[Interface\AddOns\MyPack\MyTexture]])`.
 - **Four looks:** see [the four looks](#the-four-looks). The dark background fades away inwards or is even, as dark as you
   like.
+- **Rings or lying bars below the character:** bars with the upright bars, rings with the other looks, or the one you pick.
 - **Stacks your way:** pieces along the border while the fill is the time, pieces on top of the fill, or the other way
   round: the fill is the stacks and the border the time. In the texture of the buff: an Echo has that of its seal. The
   stacks you do not have yet can be shown in grey.
@@ -117,7 +126,7 @@ Six of the 46 animations, slower here than the 0.4 seconds at first:
 
 ## Options
 
-![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Scale; Left or right; Down or up; Look; How the arcs run out; What the arcs are filled with; Background; Dark background; Round icons; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; What the texture does; Speed; When a buff comes; Seconds it takes; Light over a new stack; Smooth time; Lost stacks run empty; The seal runs out soon; Seconds before; The seal ran out; A buff comes; Another stack; A buff goes; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Bar; Reset, on six tabs](../../media/options/combat-tracker.svg)
+![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Scale; Left or right; Down or up; Look; Below the character; How the arcs run out; What the arcs are filled with; Background; Dark background; Round icons; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; What the texture does; Speed; When a buff comes; Seconds it takes; Light over a new stack; Smooth time; Lost stacks run empty; The seal runs out soon; Seconds before; The seal ran out; A buff comes; Another stack; A buff goes; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Bar; Reset, on six tabs](../../media/options/combat-tracker.svg)
 
 ## The textures
 
