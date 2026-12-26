@@ -48,11 +48,13 @@ local KIND_OF = {
 }
 local PACE = 1.6 -- how much faster than the calm light the wild one moves
 local PHYSICAL, HOLY = 1, 2 -- the schools of all that a paladin does
--- When a hit on the target can be yours, in seconds. A swing's lands about half a second after it, what a seal adds
--- with the swing or with its hit, and a spell's at once, or a moment before the game says that you cast it. The
--- server sends both the swing and its hit, so your ping does not matter; the room is for the spread from hit to hit.
-local SWING_FROM, SWING_TO = 0.3, 0.7
-local CAST_TO, CAST_LEAD = 0.15, 0.03
+-- When a hit on the target can be yours, in seconds. What a seal adds comes with the swing or with its hit, and a
+-- spell's hit at once, or a moment before the game says that you cast it. A swing's hit comes later, and how much
+-- later differs from one session to the next, so that is learned from the hits.
+local AT_ONCE, CAST_LEAD = 0.15, 0.03
+local ROOM = 0.2 -- how far from that a swing's hit may be
+local SOONEST, LATEST = 0.1, 1.2 -- what a hit is learned from
+local STEP, GROUP_STEP = 0.1, 0.03 -- how much one hit teaches; in a group it can be somebody else's
 -- The fight the preview plays: a swing, and one of the rest, in turns.
 local BEAT = 0.8 -- seconds between those
 local PLAYED = { "crit", "block", "struck", "casting", "holy", "healed", "bounce" }
@@ -93,6 +95,7 @@ local function Stir(moment)
 end
 
 local swungAt, castAt = 0, 0
+local swingLag = 0.47 -- how long after your swing its hit lands
 ---@type string?
 local early -- what a hit would have stirred that nothing of yours explained yet
 local earlyAt = 0
@@ -102,10 +105,20 @@ local earlyAt = 0
 ---@return boolean
 local function CanBeYours(school)
     local now = GetTime()
-    if now - castAt <= CAST_TO then return true end
+    if now - castAt <= AT_ONCE then return true end
     if not school then return false end
     local since = now - swungAt
-    return since <= SWING_TO and (school == HOLY or since >= SWING_FROM)
+    return math.abs(since - swingLag) <= ROOM or school == HOLY and since <= AT_ONCE
+end
+
+---Learns from a physical hit on the target how long a swing's takes. Each moves it a step at most, so it ends up where
+---as many land before as after: a few that are not yours, or one that is late, hardly matter.
+local function Learn()
+    local now = GetTime()
+    local since = now - swungAt
+    if since < SOONEST or since > LATEST or now - castAt <= AT_ONCE then return end
+    local step = IsInGroup() and GROUP_STEP or STEP
+    swingLag = swingLag + math.max(-step, math.min(step, since - swingLag))
 end
 
 ---A hit or a heal landed. The game does not say whose it is; alone it nearly always is yours.
@@ -146,6 +159,7 @@ end
 local function OnTarget(action, flag, school)
     if action == "HEAL" and flag == "CRITICAL" then Landed("healCrit") end
     if action ~= "WOUND" then return end
+    if school == PHYSICAL then Learn() end
     if flag == "CRITICAL" then
         Landed("crit", school)
     elseif school == HOLY then

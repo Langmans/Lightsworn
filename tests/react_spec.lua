@@ -212,6 +212,46 @@ describe("a bar that is alive reacts", function()
             assert.is_false(afterSwing(0.9, PHYSICAL))
         end)
 
+        it("to hits that land later than usual, once it has learned that", function()
+            assert.is_false(afterSwing(0.95, PHYSICAL))
+            client:combat(false):group({})
+            client:combat(true)
+            for _ = 1, 8 do
+                client:fire("PLAYER_SWING", 3.4, MAIN):advance(0.95)
+                client:fire("UNIT_COMBAT", "target", "WOUND", "", 50, PHYSICAL):advance(2.45)
+            end
+            client:combat(false):group({ { name = "Mage", class = "MAGE" } })
+            client:combat(true):advance(20)
+            assert.is_true(afterSwing(0.95, PHYSICAL))
+            assert.is_true(afterSwing(0.95, HOLY))
+            assert.is_false(afterSwing(0.4, PHYSICAL))
+        end)
+
+        it("learns in the group too, slower, for somebody else hits as well", function()
+            for _ = 1, 40 do
+                client:fire("PLAYER_SWING", 3.4, MAIN):advance(0.2)
+                client:fire("UNIT_COMBAT", "target", "WOUND", "", 50, PHYSICAL):advance(0.75)
+                client:fire("UNIT_COMBAT", "target", "WOUND", "", 50, PHYSICAL):advance(0.1)
+                client:fire("UNIT_COMBAT", "target", "WOUND", "", 50, PHYSICAL):advance(2.35)
+            end
+            client:advance(20)
+            assert.is_true(afterSwing(0.95, PHYSICAL))
+        end)
+
+        it("does not learn from a spell's hit", function()
+            client:combat(false):group({})
+            client:combat(true)
+            for _ = 1, 8 do
+                client:fire("PLAYER_SWING", 3.4, MAIN):advance(0.95)
+                cast()
+                client:fire("UNIT_COMBAT", "target", "WOUND", "", 50, PHYSICAL):advance(2.45)
+            end
+            client:combat(false):group({ { name = "Mage", class = "MAGE" } })
+            client:combat(true):advance(20)
+            assert.is_false(afterSwing(0.95, PHYSICAL))
+            assert.is_true(afterSwing(0.5, PHYSICAL))
+        end)
+
         it("to what a seal adds, at the swing or at its hit", function()
             assert.is_true(afterSwing(0, HOLY))
             assert.is_true(afterSwing(0.5, HOLY))

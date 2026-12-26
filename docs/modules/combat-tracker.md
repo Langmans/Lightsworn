@@ -157,7 +157,8 @@ fight, so you can see it without one.
 **Whose hit is it?** The game does not tell addons. Alone it is nearly always yours. In a group the addon goes by what it
 does know, your own swings and spells:
 
-- A swing's hit lands about half a second after the swing, so only one in that moment counts.
+- A swing's hit lands a while after the swing: often half a second, in some sessions nearly a whole one. The addon learns
+  that from your hits, quickest when you fight alone, and only a hit near that moment counts.
 - A spell's hit comes at once with the cast, and what a seal adds comes with the swing or with its hit.
 - A hit of another school than physical or holy is never a paladin's.
 
