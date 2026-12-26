@@ -59,12 +59,26 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\Draw.lua` | puts those together, and again when a setting changes |
 | `Modules\CombatTracker\Motion.lua` | how the textures move and which light each has; [LibComeAlive-1.0](https://github.com/Langmans/LibComeAlive-1.0) makes the animations, also how a buff comes in |
 | `Modules\CombatTracker\React.lua` | what each bar reacts to in the fight, and how wild that makes it |
-| `Modules\CombatTracker\Sounds.lua` | the sounds of a seal that runs out and of the other buffs |
+| `Modules\CombatTracker\Sounds.lua` | the sounds of a seal: cast, about to run out, gone; muting the game's own; those of the other buffs |
+| `Modules\CombatTracker\AskSound.lua` | asks once whether each seal may have its own cast sound |
+| `Modules\CombatTracker\Weapon.lua`, `WeaponData.lua` | the swing and the blow of your weapon with a cast; the maces and polearms of another material than most (made by `tools/weapons.mjs`) |
 | `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | ElvUI's aura bars; the page in the options |
 | `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
 | `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |
 | `Modules\Priority\Source.lua` | what every other addon that can say what is next shares; one that breaks costs only its own answer |
 | `Modules\Priority\Providers.lua`, `OtherAddons.lua` | choosing one, drawing its answer and hiding its icons; those that come with the addon |
+
+**Several of a kind share a base,** made with a metatable: the functions are in one table, and each object has only what
+is its own.
+
+- `Shape` in `Shape.lua` has what an arc and a ring both do, such as a bar that runs out. `Arc` and `Ring` look there
+  for what they do not have, and add how each is drawn, cut in pieces and where its icon goes. So `Slots.lua` draws in a
+  shape without asking which of the two it is.
+- `Source.lua` wraps the plain table with functions that another addon hands in, and asks those safely: an error goes to
+  the log once, and Lightsworn's own list shows.
+- What every module can do is a prototype in `Core\Modules.lua`.
+
+The metatable of a frame of the game is never replaced: the game finds its own functions with it.
 
 A module is `Addon:NewModule(name)` in a folder under `Modules\`, listed in `Modules\Modules.xml`, or for Forever
 alone in `Modules\Modules_Forever.xml`, with a `title`, a

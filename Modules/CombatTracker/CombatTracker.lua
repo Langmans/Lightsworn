@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- The buffs a paladin fights by, as arcs around the character that run out with the time: the seal, what
 -- the talents give, and the Judgement on the target. On WoW: Forever, which hides buffs from addons in
--- combat, so the game itself draws them (Draw.lua). Buffs.lua lists them, Layout.lua says which goes
+-- combat, so the game itself draws them (Slots.lua). Buffs.lua lists them, Layout.lua says which goes
 -- where, AuraBars.lua keeps them off ElvUI's aura bars.
 
 ---@type Addon
