@@ -1020,6 +1020,7 @@
 ---@field media string the name of a bar texture in LibSharedMedia
 ---@field motion string a motions value
 ---@field react boolean a texture that is alive reacts to the fight
+---@field reactGroup boolean in a group too
 ---@field speed number of the textures and their lights, 1 at first
 ---@field look string a looks value
 ---@field back string a backs value

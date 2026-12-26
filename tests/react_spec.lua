@@ -4,6 +4,7 @@
 local JUDGEMENT, UNSEALED, VENGEANCE, RECKONING = 20271, 1310735, 20049, 20177
 local HOLY_SHIELD, FAVOR, DIVINE_SHIELD = 20925, 20216, 642
 local MAIN = 0
+local PHYSICAL, HOLY, FROST = 1, 2, 16 -- schools
 
 local function login(opts)
     opts = opts or {}
@@ -175,19 +176,102 @@ describe("a bar that is alive reacts", function()
         assert.are.same({}, client.errors)
     end)
 
-    it("in a group to a hit on the target only when it can be yours: right after your swing or spell", function()
-        local client, module = login({ traits = { VENGEANCE } })
-        client:group({ { name = "Mage", class = "MAGE" } })
-        client:combat(true):advance(20)
-        client:fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 50, 1)
-        assert.are.equal(0, energy(client, module, "crit"), "someone else's")
-        client:fire("PLAYER_SWING", 3.4, MAIN):advance(0.5)
-        client:fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 50, 1)
-        assert.is_true(energy(client, module, "crit") > 0)
-        client:advance(20):fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", JUDGEMENT)
-        client:fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 50, 1)
-        assert.is_true(energy(client, module, "crit") > 0)
-        assert.are.same({}, client.errors)
+    describe("in a group", function()
+        local client, module
+        before_each(function()
+            client, module = login({ traits = { VENGEANCE, FAVOR } })
+            module:SetPlace("divineFavor", module.places.center)
+            client:group({ { name = "Mage", class = "MAGE" } })
+            client:combat(true):advance(20)
+        end)
+        ---Whether a critical hit of a school on the target makes Vengeance flare up. It has calmed down after.
+        local function flares(school)
+            client:fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 50, school)
+            local wild = energy(client, module, "crit") > 0
+            client:advance(20)
+            return wild
+        end
+        ---The same so long after your swing.
+        local function afterSwing(seconds, school)
+            client:fire("PLAYER_SWING", 3.4, MAIN):advance(seconds)
+            return flares(school)
+        end
+        local function cast()
+            return client:fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", JUDGEMENT)
+        end
+
+        it("not to a hit you had no part in", function()
+            assert.is_false(flares(PHYSICAL))
+            assert.is_false(flares(HOLY))
+        end)
+
+        it("to a swing's hit, which lands half a second after it", function()
+            assert.is_true(afterSwing(0.5, PHYSICAL))
+            assert.is_true(afterSwing(0.5, SECRET))
+            assert.is_false(afterSwing(0.1, PHYSICAL))
+            assert.is_false(afterSwing(0.9, PHYSICAL))
+        end)
+
+        it("to what a seal adds, at the swing or at its hit", function()
+            assert.is_true(afterSwing(0, HOLY))
+            assert.is_true(afterSwing(0.5, HOLY))
+            assert.is_false(afterSwing(0.9, HOLY))
+        end)
+
+        it("to a spell's hit, at once or a moment before the game says you cast it", function()
+            cast()
+            assert.is_true(flares(HOLY))
+            cast():advance(0.4)
+            assert.is_false(flares(HOLY))
+            client:fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 50, HOLY)
+            cast()
+            assert.is_true(energy(client, module, "crit") > 0)
+            client:advance(20):fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 50, HOLY)
+            client:advance(0.2)
+            cast()
+            assert.are.equal(0, energy(client, module, "crit"))
+        end)
+
+        it("never to a school no paladin has", function()
+            assert.is_false(afterSwing(0.5, FROST))
+            cast()
+            assert.is_false(flares(FROST))
+            client:fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 50, FROST)
+            cast()
+            assert.are.equal(0, energy(client, module, "crit"))
+        end)
+
+        it("to a critical heal only when you cast it", function()
+            for _, unit in ipairs({ "player", "target" }) do
+                client:fire("PLAYER_SWING", 3.4, MAIN):advance(0.5)
+                client:fire("UNIT_COMBAT", unit, "HEAL", "CRITICAL", 50, HOLY)
+                assert.are.equal(0, energy(client, module, "heal"))
+                cast():advance(20)
+                cast()
+                client:fire("UNIT_COMBAT", unit, "HEAL", "CRITICAL", 50, HOLY)
+                assert.is_true(energy(client, module, "heal") > 0)
+                client:advance(20)
+            end
+        end)
+
+        it("not at all when you want it calm there, but still in the preview", function()
+            assert.is_true(motionBox().reactGroup.get({ "reactGroup" }))
+            client:combat(false)
+            set(client, "reactGroup", false)
+            client:combat(true):fire("PLAYER_SWING", 3.4, MAIN)
+            assert.are.equal(0, energy(client, module, "swing"))
+            client:combat(false)
+            module:SetPreview(true)
+            client:advance(1)
+            assert.is_true(module.sample.surges.swing.energy > 0)
+            module:SetPreview(false)
+            client:group({})
+            client:combat(true):fire("PLAYER_SWING", 3.4, MAIN)
+            assert.is_true(energy(client, module, "swing") > 0, "alone it does")
+            set(client, "react", false)
+            assert.is_true(motionBox().reactGroup.disabled())
+            assert.are.same({}, client.errors)
+        end)
     end)
 
     it("takes hits that come at once as one", function()

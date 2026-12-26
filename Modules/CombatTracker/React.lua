@@ -47,8 +47,12 @@ local KIND_OF = {
     reckoning = "reckoning",
 }
 local PACE = 1.6 -- how much faster than the calm light the wild one moves
-local YOURS = 0.7 -- in a group: how long after your swing or spell a hit on the target can be yours; a swing's comes after half a second
-local HOLY = 2 -- the school of holy damage
+local PHYSICAL, HOLY = 1, 2 -- the schools of all that a paladin does
+-- When a hit on the target can be yours, in seconds. A swing's lands about half a second after it, what a seal adds
+-- with the swing or with its hit, and a spell's at once, or a moment before the game says that you cast it. The
+-- server sends both the swing and its hit, so your ping does not matter; the room is for the spread from hit to hit.
+local SWING_FROM, SWING_TO = 0.3, 0.7
+local CAST_TO, CAST_LEAD = 0.15, 0.03
 -- The fight the preview plays: a swing, and one of the rest, in turns.
 local BEAT = 0.8 -- seconds between those
 local PLAYED = { "crit", "block", "struck", "casting", "holy", "healed", "bounce" }
@@ -81,19 +85,46 @@ end
 ---@param moment string
 local function Stir(moment)
     local build = M.previewing and M.sample or M.build
-    if not build then return end
+    if not build or not M.previewing and IsInGroup() and not M.db.profile.reactGroup then return end
     for kind, surge in pairs(build.surges) do
         local more = KINDS[kind][moment] ---@type number?
         if more then surge:Stir(more) end
     end
 end
 
-local actedAt = 0 -- when you last swung or cast
+local swungAt, castAt = 0, 0
+---@type string?
+local early -- what a hit would have stirred that nothing of yours explained yet
+local earlyAt = 0
 
----Whether a hit on the target can be yours. The game does not say whose it is; alone it nearly always is.
+---Whether a hit or a heal that lands now can be yours.
+---@param school number? nil: a heal, which no swing brings
 ---@return boolean
-local function CanBeYours()
-    return not IsInGroup() or GetTime() - actedAt <= YOURS
+local function CanBeYours(school)
+    local now = GetTime()
+    if now - castAt <= CAST_TO then return true end
+    if not school then return false end
+    local since = now - swungAt
+    return since <= SWING_TO and (school == HOLY or since >= SWING_FROM)
+end
+
+---A hit or a heal landed. The game does not say whose it is; alone it nearly always is yours.
+---@param moment string
+---@param school number? nil: a heal
+local function Landed(moment, school)
+    local yours = school == nil or school == PHYSICAL or school == HOLY
+    if not IsInGroup() or yours and CanBeYours(school) then
+        Stir(moment)
+    elseif yours then
+        early, earlyAt = moment, GetTime()
+    end
+end
+
+---You cast a spell. What landed just before it was yours after all.
+local function Cast()
+    castAt = GetTime()
+    if early and castAt - earlyAt <= CAST_LEAD then Stir(early) end
+    early = nil
 end
 
 ---@param action string UNIT_COMBAT's
@@ -101,7 +132,7 @@ end
 local function OnYou(action, flag)
     if action == "HEAL" then
         Stir("healed")
-        if flag == "CRITICAL" and CanBeYours() then Stir("healCrit") end
+        if flag == "CRITICAL" then Landed("healCrit") end
         return
     end
     if action == "WOUND" then Stir("struck") end
@@ -111,21 +142,20 @@ end
 
 ---@param action string UNIT_COMBAT's
 ---@param flag string
----@param school number?
+---@param school number
 local function OnTarget(action, flag, school)
-    if not CanBeYours() then return end
-    if action == "HEAL" and flag == "CRITICAL" then Stir("healCrit") end
+    if action == "HEAL" and flag == "CRITICAL" then Landed("healCrit") end
     if action ~= "WOUND" then return end
     if flag == "CRITICAL" then
-        Stir("crit")
+        Landed("crit", school)
     elseif school == HOLY then
-        Stir("holy")
+        Landed("holy", school)
     end
 end
 
 ---You swung, and so hit or missed.
 function M:Swung()
-    actedAt = GetTime()
+    swungAt = GetTime()
     Stir("swing")
 end
 
@@ -142,7 +172,7 @@ local function OnEvent(_, event, unit, action, flag, _amount, school)
         return
     end
     if event == "UNIT_SPELLCAST_SUCCEEDED" then
-        actedAt = GetTime()
+        Cast()
         return
     end
     -- What the client hides is as good as not there.
@@ -151,7 +181,7 @@ local function OnEvent(_, event, unit, action, flag, _amount, school)
     if unit == "player" then
         OnYou(action, flag)
     else
-        OnTarget(action, flag, Addon.Readable(school) and school or nil)
+        OnTarget(action, flag, Addon.Readable(school) and school or PHYSICAL)
     end
 end
 

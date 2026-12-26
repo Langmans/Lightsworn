@@ -407,6 +407,12 @@ local function AnyOf(setting, value, is)
     return false
 end
 
+---Whether no buff that shows has a texture that is alive, so none reacts to the fight.
+---@return boolean
+local function NoneAlive()
+    return not AnyOf("fill", M.fills.texture, true) or not AnyOf("motion", M.motions.alive, true)
+end
+
 ---A Setting that is a slider.
 ---@param name string
 ---@param order number
@@ -675,11 +681,18 @@ function M:GetOptions()
                         name = L.TRACKER_REACT,
                         desc = L.TRACKER_REACT_DESC,
                         order = 4.6,
+                        hidden = NoneAlive,
+                    }),
+                    reactGroup = Setting({
+                        type = "toggle",
+                        name = L.TRACKER_REACT_GROUP,
+                        desc = L.TRACKER_REACT_GROUP_DESC,
+                        order = 4.65,
                         ---@return boolean
-                        hidden = function()
-                            return not AnyOf("fill", M.fills.texture, true)
-                                or not AnyOf("motion", M.motions.alive, true)
+                        disabled = function()
+                            return not M.db.profile.react
                         end,
+                        hidden = NoneAlive,
                     }),
                     speed = Setting({
                         type = "range",

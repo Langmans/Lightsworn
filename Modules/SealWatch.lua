@@ -13,18 +13,25 @@ local watch = LibStub("AceEvent-3.0"):Embed({}) --[[@as AddonSealWatch]]
 ---@type string?
 local seal -- the key of the one you cast last; nil when it is gone
 local on = false -- whether it was seen on you since that cast
+local hidden = false -- whether the game would not say since that cast
 local queued = false
 
 local function Look()
     queued = false
     if not seal then return end
     local usable, noMana = C_Spell.IsSpellUsable(JUDGEMENT)
-    if not Addon.Readable(usable) or not Addon.Readable(noMana) then return end
+    if not Addon.Readable(usable) or not Addon.Readable(noMana) then
+        if not hidden then Addon.Log("seal", seal, "hidden by the game") end
+        hidden = true
+        return
+    end
     if usable then
+        if not on then Addon.Log("seal", seal .. ": seen") end
         on = true
     elseif on and not noMana and not UnitIsDeadOrGhost("player") then
         local lost = seal
         seal = nil
+        Addon.Log("seal", lost .. ": lost")
         watch:SendMessage(Addon.messages.sealLost, lost)
     end
 end
@@ -42,7 +49,7 @@ end
 function watch:OnSpellCast(_, unit, _cast, spell)
     local cast = Addon.OwnSeal(unit, spell)
     if not cast or not C_SpellBook.IsSpellKnown(JUDGEMENT) then return end
-    seal, on = cast.key, false
+    seal, on, hidden = cast.key, false, false
     self:Queue()
 end
 

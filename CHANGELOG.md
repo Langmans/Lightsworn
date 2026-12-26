@@ -7,7 +7,8 @@
   cover none of its squares.
 - Modules: parts with a switch of their own. The first is the Combat Tracker, on Forever: your seal, the buffs of your
   talents and your Judgement as arcs around your character that run out with the time, each with a texture of its
-  own that flows along the arc and can come alive with a light that suits the buff and reacts to the fight, as fast as you like, a bar texture of
+  own that flows along the arc and can come alive with a light that suits the buff and reacts to the fight (in a group
+  to your own hits, or not at all), as fast as you like, a bar texture of
   SharedMedia or a solid colour, in four looks. It lays itself out by
   your talents, or as you set it, and can keep those buffs off ElvUI's aura bars. In a fight you hear when your seal is
   about to run out and when it has, or when it is purged; other buffs can have sounds too, for all bars or for one. Each seal has its own,

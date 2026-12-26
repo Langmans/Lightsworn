@@ -1769,6 +1769,33 @@ describe("the tracker's sounds", function()
                 client:fire("SPELL_UPDATE_USABLE"):advance(30)
                 assert.are.same({ SOON, GONE }, client.played)
             end)
+
+            it("say in the log once per cast what the game tells", function()
+                local lines = {}
+                _G.DLAPI = {
+                    DebugLog = function(_, _, text)
+                        lines[#lines + 1] = text
+                    end,
+                }
+                local client = sealed()
+                usable(client, true)
+                client:advance(1)
+                client.unusable[JUDGEMENT] = SECRET
+                client:fire("SPELL_UPDATE_USABLE"):advance(1)
+                client:fire("SPELL_UPDATE_USABLE"):advance(1)
+                usable(client, false)
+                client:advance(1)
+                _G.DLAPI = nil
+                local said = {}
+                for _, line in ipairs(lines) do
+                    if line:find("seal", 1, true) then said[#said + 1] = line end
+                end
+                assert.are.same({
+                    "seal~command: seen",
+                    "WARN~seal~hidden by the game: command",
+                    "seal~command: lost",
+                }, said)
+            end)
         end)
 
         it("start again with every seal cast, of the player's own", function()

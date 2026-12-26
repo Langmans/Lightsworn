@@ -154,8 +154,15 @@ buff, and it does not get the time to calm down.
 An Echo and a Judgement react as their seal does. *React to the fight*, among the options, switches it off. The preview plays a
 fight, so you can see it without one.
 
-**Whose hit is it?** The game does not tell addons. Alone it is nearly always yours. In a group a hit on your target counts
-only within 0.7 seconds of your own swing or spell, so now and then somebody else's slips through.
+**Whose hit is it?** The game does not tell addons. Alone it is nearly always yours. In a group the addon goes by what it
+does know, your own swings and spells:
+
+- A swing's hit lands about half a second after the swing, so only one in that moment counts.
+- A spell's hit comes at once with the cast, and what a seal adds comes with the swing or with its hit.
+- A hit of another school than physical or holy is never a paladin's.
+
+Somebody who hits at the very same moment with the same kind of damage can still slip through. Your swings, your blocks and
+the hits you take are always yours. *Also in a group* switches the reactions off while you are in one.
 
 <details>
 <summary>How they come alive</summary>
