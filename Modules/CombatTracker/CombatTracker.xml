@@ -1,13 +1,8 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-    <!-- A strip that slides on by its own length: the client has this animation's offset only from XML. -->
-    <AnimationGroup name="PaladinCombatTrackerSlide" looping="REPEAT" virtual="true">
-        <TextureCoordTranslation parentKey="Slide" duration="1" offsetU="0" offsetV="1"/>
-    </AnimationGroup>
     <!-- The module object first (CombatTracker.lua); every other file adds to it. -->
     <Script file="CombatTracker.lua"/>
     <Script file="Buffs.lua"/>
     <Script file="Layout.lua"/>
-    <Script file="Appear.lua"/>
     <Script file="Motion.lua"/>
     <Script file="React.lua"/>
     <Script file="Draw.lua"/>

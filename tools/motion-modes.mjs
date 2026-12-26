@@ -12,7 +12,7 @@ const motion = read("Motion"), react = read("React");
 const FLOW = number(motion, /^local FLOW = ([\d.]+)/m), PACE = number(react, /^local PACE = ([\d.]+)/m);
 const [, CALM, SWING] = react.match(/lightning = \{ calm = ([\d.]+), swing = ([\d.]+)/).map(Number);
 const LIGHT = number(motion, /righteousness = \{.*seconds = ([\d.]+)/);
-const FLICKER = [...motion.match(/^local FLICKER = \{ (.*) \}/m)[1].matchAll(/\{ ([\d.]+), ([\d.]+) \}/g)].map((step) => step.slice(1).map(Number));
+const FLICKER = [...readFileSync("Libs/LibComeAlive-1.0/LibComeAlive-1.0.lua", "utf8").match(/^    flicker = \{ (.*) \},$/m)[1].matchAll(/\{ ([\d.]+), ([\d.]+) \}/g)].map((step) => step.slice(1).map(Number));
 const COLOR = motion.match(/righteousness = \{.*color = \{ (.*?) \}/)[1].split(", ").map(Number);
 const MODES = ["Nothing", "Flow", "Alive", "Alive, in a fight"];
 const UNDER_LIGHT = 0.6, FPS = 10, SECONDS = 12, SWINGS = 2.4, FIRST = 2.4, LAST = 7.2; // of the loop, then it calms down

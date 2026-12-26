@@ -1,5 +1,5 @@
 // Draws the textures of the Combat Tracker as they move with a light over them, side by side, in
-// media/modules/tracker-motion.webp: the addon's own art, with the speeds and rhythms of Motion.lua. Needs
+// media/modules/tracker-motion.webp: the addon's own art, with the speeds of Motion.lua and the rhythms of LibComeAlive. Needs
 // ImageMagick 7's `magick` on the PATH. From the repository: node tools/motion-drawing.mjs
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -17,8 +17,8 @@ const BACK = [27, 29, 38];
 // What Motion.lua says, with each period made to fit the loop.
 const lua = readFileSync("Modules/CombatTracker/Motion.lua", "utf8");
 const numbers = (code) => [...code.matchAll(/\{ ([\d.]+), ([\d.]+) \}/g)].map((found) => [+found[1], +found[2]]);
-const rhythms = Object.fromEntries([...lua.matchAll(/^local ([A-Z]+) = \{ (\{.*\}) \}/gm)].map(([, name, code]) => [name, numbers(code)]));
-const lights = Object.fromEntries([...lua.matchAll(/^    (\w+) = \{ art = "(\w+)", color = \{ (.*?) \}, seconds = ([\d.]+)(?:, steps = (\w+))? \}/gm)].map(
+const rhythms = Object.fromEntries([...readFileSync("Libs/LibComeAlive-1.0/LibComeAlive-1.0.lua", "utf8").matchAll(/^    ([a-z]+) = \{ (\{.*\}) \},$/gm)].map(([, name, code]) => [name, numbers(code)]));
+const lights = Object.fromEntries([...lua.matchAll(/^    (\w+) = \{ art = "(\w+)", color = \{ (.*?) \}, seconds = ([\d.]+)(?:, rhythm = "(\w+)")? \}/gm)].map(
     ([, key, art, color, seconds, steps]) => [key, { art, color: color.split(", ").map(Number), rounds: Math.round(FLOW / seconds), steps: rhythms[steps] }]));
 
 const wheel = (name) => execFileSync("magick", [`Art/materials/${name}-wheel-bold.tga`, "-alpha", "off", "-depth", "8", "rgb:-"], { maxBuffer: 1 << 28 });

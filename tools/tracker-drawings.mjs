@@ -114,11 +114,11 @@ const BUILDS = {
 };
 
 const APPEAR = { name: "zoomIn", seconds: 0.4 }; // as `appear` and `appearTime` in Modules/CombatTracker/CombatTracker.lua
-const FARTHEST = 60; // as in Modules/CombatTracker/Appear.lua
+const FARTHEST = 60; // as in LibComeAlive
 const SMOOTH = { none: "0 0 1 1", in: ".42 0 1 1", out: "0 0 .58 1", inOut: ".42 0 .58 1" };
 const animations = readFileSync("Libs/LibAnimate/Animations.lua", "utf8");
 
-/** The steps of one of LibAnimate's animations, as M:Animation in Appear.lua reads them: what a step leaves out is as usual. */
+/** The steps of one of LibAnimate's animations, as LibComeAlive reads them: what a step leaves out is as usual. */
 function keyframes(name) {
     const source = animations.split(`RegisterAnimation("${name}", {`)[1]?.split("\n})")[0];
     if (!source) throw new Error(`LibAnimate has no ${name}`);

@@ -932,8 +932,6 @@
 ---@field STACK_ORDER string[]
 ---@field stacks table<string, string> where the stacks are: stacks.rim is "rim"
 ---@field NO_ANIMATION string
----@field AppearNames fun(self: AddonCombatTracker): table<string, string> animation -> its name in the options
----@field Animation fun(self: AddonCombatTracker, frame: Frame, name: string, seconds: number, x: number, y: number, opacity: number): AnimationGroup?
 ---@field BACK_ORDER string[]
 ---@field backs table<string, string> how the dark background is: backs.faded is "faded"
 ---@field PLACE_ORDER string[]
@@ -1029,7 +1027,7 @@
 ---@field art string
 ---@field color number[] red, green and blue
 ---@field seconds number in which it moves on by its own length
----@field steps? number[][] how bright it gets, and in how many seconds, over and over
+---@field rhythm? string how it beats, a name in LibComeAlive
 
 ---What a kind of bar reacts to: how much energy each gives, and in how many seconds all of it sinks away.
 ---@class AddonTrackerReaction
@@ -1045,18 +1043,8 @@
 ---@field casting number? you begin a spell
 
 ---The frame that holds the wild lights of a kind, and its energy.
----@class AddonTrackerSurge
----@field frame Frame
+---@class AddonTrackerSurge: LibComeAliveFlare
 ---@field containers table<string, AddonAuraContainer> by unit
----@field group AnimationGroup
----@field rise Alpha
----@field sink Alpha
----@field energy number at that time, from 0 to 1
----@field at number
-
----The template of CombatTracker.xml.
----@class AddonTrackerSlide: AnimationGroup
----@field Slide Animation
 
 ---A seal that fades out after a change to another.
 ---@class AddonTrackerGhost

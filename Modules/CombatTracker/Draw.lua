@@ -12,6 +12,7 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
+local Alive = LibStub("LibComeAlive-1.0") --[[@as LibComeAlive]]
 local LSM = LibStub("LibSharedMedia-3.0") --[[@as LibSharedMedia-3.0]]
 
 local Skin = Addon.Skin
@@ -286,25 +287,6 @@ local function RoundBar(bar, shape, path, color)
     return texture
 end
 
----Has a bar, unseen itself, say how much of a texture shows, from below. The mask is as large as the bar and sinks
----with its level: it never gets a height of nothing, which might not mask at all.
----@param bar StatusBar
----@param texture Texture
----@param width number of the bar
----@param height number
----@return MaskTexture
-local function Reveal(bar, texture, width, height)
-    bar:SetOrientation("VERTICAL")
-    bar:SetStatusBarTexture(WHITE)
-    bar:SetStatusBarColor(1, 1, 1, 0)
-    local mask = bar:CreateMaskTexture()
-    mask:SetTexture(WHITE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    mask:SetSize(width, height)
-    mask:SetPoint("TOP", bar:GetStatusBarTexture(), "TOP")
-    texture:AddMaskTexture(mask)
-    return mask
-end
-
 ---A bar that runs out straight down: unseen itself, it says how much of the fill shows.
 ---@param bar StatusBar
 ---@param shape AddonTrackerShape
@@ -316,7 +298,7 @@ local function StraightBar(bar, shape, fill, reach)
     bar:SetPoint("CENTER", fill, "CENTER")
     local width, height = fill:GetWidth(), 2 * reach * shape.radius
     bar:SetSize(width, height)
-    return Reveal(bar, fill, width, height)
+    return Alive:Reveal(bar, fill, width, height)
 end
 
 ---Has the game run a bar out with the time. Renewed, it glides back to full or is so at once.
@@ -526,8 +508,8 @@ end
 ---@param buff AddonTrackerBuff
 local function Appear(button, shape, buff)
     -- Arcs grow from the character, a ring from its own middle.
-    local name, opacity = M:Of(buff, "appear"), M:Opacity(buff.key)
-    local group = M:Animation(button, name, M.db.profile.appearTime, shape.x, shape.y, opacity)
+    local from = { x = shape.x, y = shape.y, opacity = M:Opacity(buff.key) }
+    local group = Alive:Entrance(button, M:Of(buff, "appear"), M.db.profile.appearTime, from)
     if group then button:AddAuraAssignedAnimation(group) end
 end
 
@@ -618,8 +600,8 @@ local function GlidingStack(button, shape, buff, key, count, max)
     local piece, edge = Stack(button, bar, shape, buff, key, count, max)
     bar:SetAllPoints(piece)
     local width, height = piece:GetSize()
-    Reveal(bar, piece, width, height)
-    if edge then Reveal(bar, edge, width, height) end
+    Alive:Reveal(bar, piece, width, height)
+    if edge then Alive:Reveal(bar, edge, width, height) end
     button:SetApplicationBar(bar, {
         minApplications = count - 1,
         maxApplications = count,

@@ -59,6 +59,7 @@ local function Choice(order, prefix, option)
     return Setting(option)
 end
 
+local Alive = LibStub("LibComeAlive-1.0") --[[@as LibComeAlive]]
 local LSM = LibStub("LibSharedMedia-3.0") --[[@as LibSharedMedia-3.0]]
 -- Dropdowns of LibTakeYourPick, which stay quick with hundreds of sounds and show what they list.
 local SOUND_PICKER, BAR_PICKER = "TakeYourPick-Sound", "TakeYourPick-Statusbar"
@@ -79,7 +80,7 @@ end
 ---@param own boolean? for one bar: also "as the others"
 ---@return table
 local function AppearOption(order, own)
-    local values = M:AppearNames()
+    local values = Alive:Entrances()
     ---@type string[]
     local sorting = {}
     for name in pairs(values) do

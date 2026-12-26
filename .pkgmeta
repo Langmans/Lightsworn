@@ -115,7 +115,11 @@ externals:
   Libs/LibTakeYourPick-1.0:
     url: https://github.com/Langmans/LibTakeYourPick-1.0.git
     tag: 3
-  # Forever only: the animations a buff comes in with in the Combat Tracker.
+  # Forever only: what makes the bars live; our own library; the tag is its MINOR.
+  Libs/LibComeAlive-1.0:
+    url: https://github.com/Langmans/LibComeAlive-1.0.git
+    tag: 1
+  # The ways a buff comes in, read by LibComeAlive.
   Libs/LibAnimate:
     url: https://github.com/Xerrion/LibAnimate.git
     tag: 3.6.2

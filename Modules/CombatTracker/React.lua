@@ -8,6 +8,7 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
+local Alive = LibStub("LibComeAlive-1.0") --[[@as LibComeAlive]]
 
 -- What a kind reacts to, and how much energy each gives of the 1 that fits. `calm`: in how many seconds all of it
 -- sinks away; with a long one a run of hits builds up a storm.
@@ -46,8 +47,6 @@ local KIND_OF = {
     reckoning = "reckoning",
 }
 local PACE = 1.6 -- how much faster than the calm light the wild one moves
-local RISE = 0.08 -- seconds in which it comes up
-local GAP = 0.15 -- seconds in which more hits count as one
 local YOURS = 0.7 -- in a group: how long after your swing or spell a hit on the target can be yours; a swing's comes after half a second
 local HOLY = 2 -- the school of holy damage
 -- The fight the preview plays: a swing, and one of the rest, in turns.
@@ -72,17 +71,8 @@ end
 function M:Surge(build, kind)
     local surge = build.surges[kind]
     if surge then return surge end
-    local frame = CreateFrame("Frame", nil, build)
-    frame:SetAllPoints(build)
-    frame:SetFrameLevel(build:GetFrameLevel())
-    frame:SetAlpha(0)
-    local group = frame:CreateAnimationGroup()
-    local rise, sink = group:CreateAnimation("Alpha"), group:CreateAnimation("Alpha")
-    rise:SetDuration(RISE)
-    rise:SetOrder(1)
-    sink:SetToAlpha(0)
-    sink:SetOrder(2)
-    surge = { frame = frame, group = group, rise = rise, sink = sink, energy = 0, at = 0, containers = {} }
+    surge = Alive:Surge(build, KINDS[kind].calm) --[[@as AddonTrackerSurge]]
+    surge.containers = {}
     build.surges[kind] = surge
     return surge
 end
@@ -92,21 +82,9 @@ end
 local function Stir(moment)
     local build = M.previewing and M.sample or M.build
     if not build then return end
-    local now = GetTime()
     for kind, surge in pairs(build.surges) do
-        local reaction, since = KINDS[kind], now - surge.at
-        local more = reaction[moment] ---@type number?
-        if more and since >= GAP then
-            local left = math.max(0, surge.energy - since / reaction.calm)
-            local energy = math.min(1, left + more)
-            surge.energy, surge.at = energy, now
-            surge.group:Stop()
-            surge.rise:SetFromAlpha(left)
-            surge.rise:SetToAlpha(energy)
-            surge.sink:SetFromAlpha(energy)
-            surge.sink:SetDuration(energy * reaction.calm)
-            surge.group:Play()
-        end
+        local more = KINDS[kind][moment] ---@type number?
+        if more then surge:Stir(more) end
     end
 end
 

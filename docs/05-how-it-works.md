@@ -54,7 +54,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\CombatTracker.lua` | the module: its settings, when it shows |
 | `Modules\CombatTracker\Buffs.lua`, `Layout.lua` | the buffs, their spell IDs and colours; which goes where |
 | `Modules\CombatTracker\Draw.lua` | the arcs and rings, which the game fills; the preview |
-| `Modules\CombatTracker\Motion.lua`, `Appear.lua` | how the textures move and which light each has; how a buff comes in |
+| `Modules\CombatTracker\Motion.lua` | how the textures move and which light each has; [LibComeAlive-1.0](https://github.com/Langmans/LibComeAlive-1.0) makes the animations, also how a buff comes in |
 | `Modules\CombatTracker\React.lua` | what each bar reacts to in the fight, and how wild that makes it |
 | `Modules\CombatTracker\Sounds.lua` | the sounds of a seal that runs out and of the other buffs |
 | `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | ElvUI's aura bars; the page in the options |
