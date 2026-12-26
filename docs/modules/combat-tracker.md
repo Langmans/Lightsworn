@@ -49,8 +49,8 @@ Thirty seconds of a fight per build, in the bold crescents:
   own over it, or keep them still; for all bars or for one. See [how they move](#how-they-move).
 - **They react to the fight:** a texture that is alive gets wilder by your swings, your crits, your blocks, whatever suits
   that bar. See [what they react to](#what-they-react-to).
-- **Or any bar texture of SharedMedia,** cut to the shape of the arc and in the colour of the buff, once one of your
-  addons brings that library (ElvUI and Details do). A texture pack is a small addon that registers its own:
+- **Or any bar texture of SharedMedia,** cut to the shape of the arc and in the colour of the buff. You see
+  each in the list, and those of your other addons are in it too. A texture pack is a small addon that registers its own:
   `LibStub("LibSharedMedia-3.0"):Register("statusbar", "My texture", [[Interface\AddOns\MyPack\MyTexture]])`.
 - **Four looks:** see [the four looks](#the-four-looks). The dark background fades away inwards or is even, as dark as you
   like.
@@ -58,9 +58,9 @@ Thirty seconds of a fight per build, in the bold crescents:
   round: the fill is the stacks and the border the time. In the texture of the buff: an Echo has that of its seal. The
   stacks you do not have yet can be shown in grey.
 - **Sounds.** In a fight you hear when your seal is about to run out, as many seconds before as you set, and when it
-  has. For the other buffs there can be one when it comes, stacks or goes; those are off at first. You hear a sound when
-  you pick it, and again with the speaker next to it. Five sounds come
-  with the addon, and it takes any your addons share through SharedMedia.
+  has. For the other buffs there can be one when it comes, stacks or goes; those are off at first. Every
+  sound in the list has a speaker, to hear it before you pick it. Five sounds come with the addon, and the list has all
+  your addons share through SharedMedia; the five are there for those addons too.
 - **A buff comes in with an animation,** one of the 46 of
   [LibAnimate](https://www.curseforge.com/wow/addons/libanimate): fading and growing at first, or bouncing, sliding,
   a heartbeat, or at once. As long as you like, and one bar can have another one. See [how a buff comes in](#how-a-buff-comes-in).

@@ -727,6 +727,12 @@ function NewClient(opts)
         StatusBarInterpolation = { Immediate = 0, ExponentialEaseOut = 1 },
         PlayerSwingType = { MainHand = 0, OffHand = 1, Ranged = 2 },
     }
+    -- LibSharedMedia asks it of every file that is shared.
+    C_UIFileAsset = {
+        IsKnownFile = function()
+            return true
+        end,
+    }
     C_DurationUtil = {
         CreateDuration = function()
             return {
@@ -1208,7 +1214,7 @@ function NewClient(opts)
         end
         if name then _G[name] = frame end
         for _, suffix in ipairs(name and TEMPLATE_CHILDREN[template] or {}) do
-            _G[name .. suffix] = newRegion({ name = name .. suffix })
+            _G[name .. suffix] = newRegion({ name = name .. suffix, parent = frame })
         end
         if template and template:find("SecureActionButtonTemplate", 1, true) then
             local up = frame

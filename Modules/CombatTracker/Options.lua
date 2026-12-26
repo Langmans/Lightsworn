@@ -59,29 +59,16 @@ local function Choice(order, prefix, option)
     return Setting(option)
 end
 
----LibSharedMedia, when another addon brings it.
----@return AddonLibSharedMedia?
-function M:SharedMedia()
-    return LibStub("LibSharedMedia-3.0", true) --[[@as AddonLibSharedMedia?]]
-end
-
--- Dropdowns for LibSharedMedia, of AceGUI-3.0-SharedMediaWidgets, which many addons bring. They make their
--- list only when opened: an ordinary dropdown makes a row for each of hundreds of sounds whenever the page is drawn.
-local SOUND_PICKER, BAR_PICKER = "LSM30_Sound", "LSM30_Statusbar"
-
----@param widget string
----@return string? widget nil when no addon brings it
-local function Picker(widget)
-    return LibStub("AceGUI-3.0"):GetWidgetVersion(widget) and M:SharedMedia() and widget or nil
-end
+local LSM = LibStub("LibSharedMedia-3.0") --[[@as LibSharedMedia-3.0]]
+-- Dropdowns of LibTakeYourPick, which stay quick with hundreds of sounds and show what they list.
+local SOUND_PICKER, BAR_PICKER = "TakeYourPick-Sound", "TakeYourPick-Statusbar"
 
 ---The bar textures of LibSharedMedia, by name.
 ---@return table<string, string>
 local function MediaNames()
     ---@type table<string, string>
     local names = {}
-    local library = M:SharedMedia()
-    for name in pairs(library and library:HashTable("statusbar") or {}) do
+    for name in pairs(LSM:HashTable("statusbar")) do
         names[name] = name
     end
     return names
@@ -115,34 +102,6 @@ local function AppearOption(order, own)
     }
 end
 
----Leaves the bar textures of LibSharedMedia out of a dropdown of fills while no addon brings that library.
----@param option table
----@return table
-local function WithMedia(option)
-    local names = option.values --[[@as table<string, string>]]
-    local all = option.sorting --[[@as string[] ]]
-    ---@return string[]
-    option.sorting = function()
-        ---@type string[]
-        local order = {}
-        for _, fill in ipairs(all) do
-            if fill ~= M.fills.media or M:SharedMedia() then order[#order + 1] = fill end
-        end
-        return order
-    end
-    ---@return table<string, string>
-    option.values = function()
-        ---@type table<string, string>
-        local values = {}
-        local order = option.sorting() --[[@as string[] ]]
-        for _, fill in ipairs(order) do
-            values[fill] = names[fill]
-        end
-        return values
-    end
-    return option
-end
-
 ---Which bar texture of LibSharedMedia.
 ---@return table
 local function MediaOption()
@@ -153,9 +112,9 @@ local function MediaOption()
         order = 4,
         ---@return boolean
         hidden = function()
-            return M.db.profile.fill ~= M.fills.media or not M:SharedMedia()
+            return M.db.profile.fill ~= M.fills.media
         end,
-        dialogControl = Picker(BAR_PICKER),
+        dialogControl = BAR_PICKER,
         values = MediaNames,
     })
 end
@@ -238,94 +197,34 @@ local function OwnOpacity()
     }
 end
 
-local SPEAKER = "|TInterface\\Common\\VoiceChat-Speaker:16|t"
 local SHARED_SILENCE = "None" -- LibSharedMedia's own "no sound"; the dropdowns have one already
 
----What a sound is called in the dropdowns.
----@param name string
----@return string
-local function SoundTitle(name)
-    if name == AS_ALL then return L.TRACKER_OWN_NONE end
-    if name == M.NO_SOUND then return L.TRACKER_NO_SOUND end
-    local title = M.SOUNDS[name]
-    return title and Addon.NAME .. ": " .. title or name
-end
-
----The addon's own sounds and those of LibSharedMedia, in the order of a dropdown.
----@param own boolean? for one bar: also "as the others"
----@return string[]
-local function SoundNames(own)
-    ---@type string[]
-    local names = {}
-    local library = M:SharedMedia()
-    for name in pairs(library and library:HashTable("sound") or {}) do
-        if name ~= SHARED_SILENCE then names[#names + 1] = name end
-    end
-    for name in pairs(M.SOUNDS) do
-        names[#names + 1] = name
-    end
-    table.sort(names)
-    table.insert(names, 1, M.NO_SOUND)
-    if own then table.insert(names, 1, AS_ALL) end
-    return names
-end
-
----Has a dropdown of sounds use the picker, which knows a sound by its title: that is its text and its value.
----@param option table
----@param own boolean?
-local function WithPicker(option, own)
-    option.dialogControl, option.sorting = SOUND_PICKER, nil
-    ---@return table<string, string|number>
-    option.values = function()
-        ---@type table<string, string|number>
-        local files = {}
-        for _, name in ipairs(SoundNames(own)) do
-            files[SoundTitle(name)] = M.SoundFile(name) or SoundTitle(name)
-        end
-        return files
-    end
-    local Get = option.get --[[@as fun(info: table): string]]
-    local Set = option.set --[[@as fun(info: table, name: string)]]
-    ---@param info table AceConfig's info
-    ---@return string
-    option.get = function(info)
-        return SoundTitle(Get(info))
-    end
-    ---@param info table
-    ---@param title string
-    option.set = function(info, title)
-        for _, name in ipairs(SoundNames(own)) do
-            if SoundTitle(name) == title then
-                Set(info, name)
-                return
-            end
-        end
-    end
-end
-
----Adds a dropdown of sounds, and a speaker next to it unless the picker has one. Picking a sound plays it.
----@param args table<string, table>
+---A dropdown of the sounds addons share, ours among them; picking one plays it.
 ---@param setting string
 ---@param order number
 ---@param own boolean? for one bar: also "as the others"
-local function AddSound(args, setting, order, own)
-    local picker = Picker(SOUND_PICKER) ~= nil
-    local option = {
-        type = "select",
-        name = L["TRACKER_" .. setting:upper()],
-        order = order,
-        width = not picker and 0.75 or nil,
-    }
+---@return table
+local function SoundOption(setting, order, own)
+    local option =
+        { type = "select", name = L["TRACKER_" .. setting:upper()], order = order, dialogControl = SOUND_PICKER }
     ---@return string[]
     option.sorting = function()
-        return SoundNames(own)
+        ---@type string[]
+        local names = {}
+        for name in pairs(LSM:HashTable("sound")) do
+            if name ~= SHARED_SILENCE then names[#names + 1] = name end
+        end
+        table.sort(names)
+        table.insert(names, 1, M.NO_SOUND)
+        if own then table.insert(names, 1, AS_ALL) end
+        return names
     end
     ---@return table<string, string>
     option.values = function()
         ---@type table<string, string>
-        local values = {}
-        for _, name in ipairs(SoundNames(own)) do
-            values[name] = SoundTitle(name)
+        local values = { [M.NO_SOUND] = L.TRACKER_NO_SOUND, [AS_ALL] = own and L.TRACKER_OWN_NONE or nil }
+        for name in pairs(LSM:HashTable("sound")) do
+            if name ~= SHARED_SILENCE then values[name] = name end
         end
         return values
     end
@@ -345,29 +244,7 @@ local function AddSound(args, setting, order, own)
         Save(info, name)
         M:PlaySound(name)
     end
-    if picker then WithPicker(option, own) end
-    args[setting] = option
-    if picker then return end
-    ---@return string
-    local function Chosen()
-        local buff = own and OwnBuff()
-        return buff and M:Of(buff, setting) or M.db.profile[setting] --[[@as string]]
-    end
-    args[setting .. "Play"] = {
-        type = "execute",
-        name = SPEAKER,
-        desc = L.TRACKER_LISTEN,
-        order = order + 0.5,
-        width = 0.25,
-        hidden = option.hidden,
-        ---@return boolean
-        disabled = function()
-            return Chosen() == M.NO_SOUND
-        end,
-        func = function()
-            M:PlaySound(Chosen())
-        end,
-    }
+    return option
 end
 
 ---The settings one bar has of its own: first which bar, then what is different there.
@@ -403,20 +280,20 @@ local function OwnOptions()
             end,
         },
         look = OwnChoice(M.LOOK_ORDER, "TRACKER_LOOK", { name = L.TRACKER_LOOK, order = 2 }),
-        fill = WithMedia(OwnChoice(M.FILL_ORDER, "TRACKER_FILL", { name = L.TRACKER_FILL, order = 3 })),
+        fill = OwnChoice(M.FILL_ORDER, "TRACKER_FILL", { name = L.TRACKER_FILL, order = 3 }),
         media = Own(
             {
                 type = "select",
                 name = L.TRACKER_MEDIA,
                 desc = L.TRACKER_MEDIA_DESC,
                 order = 4,
-                dialogControl = Picker(BAR_PICKER),
+                dialogControl = BAR_PICKER,
                 values = MediaNames,
             },
             ---@param buff AddonTrackerBuff
             ---@return boolean
             function(buff)
-                return M.db.profile.own[buff.key].fill ~= M.fills.media or not M:SharedMedia()
+                return M.db.profile.own[buff.key].fill ~= M.fills.media
             end
         ),
         motion = OwnChoice(
@@ -443,7 +320,7 @@ local function OwnOptions()
     args.appear = Own(AppearOption(5.5, true))
     args.opacity = OwnOpacity()
     for index, setting in ipairs(M.SOUND_ORDER) do
-        AddSound(args, setting, 5 + index, true)
+        args[setting] = SoundOption(setting, 5 + index, true)
     end
     return args
 end
@@ -597,12 +474,11 @@ function M:GetOptions()
         places[buff.key] = PlaceOption(buff, order)
     end
     local sounds = { desc = { type = "description", name = L.TRACKER_SOUNDS_DESC, order = 0 } }
-    AddSound(sounds, "sealSoon", 1)
-    AddSound(sounds, "sealGone", 3)
+    sounds.sealSoon, sounds.sealGone = SoundOption("sealSoon", 1), SoundOption("sealGone", 3)
     sounds.soonSeconds = Slider(L.TRACKER_SOONSECONDS, 2, 1, 15, 1)
     sounds.all = { type = "header", name = L.TRACKER_SOUNDS_ALL, order = 4 }
     for order, setting in ipairs(self.SOUND_ORDER) do
-        AddSound(sounds, setting, 4 + order)
+        sounds[setting] = SoundOption(setting, 4 + order)
     end
     return {
         childGroups = "tab",
@@ -668,11 +544,11 @@ function M:GetOptions()
                             return not AnyOf("look", M.looks.bar, false)
                         end,
                     }),
-                    fill = WithMedia(Choice(self.FILL_ORDER, "TRACKER_FILL", {
+                    fill = Choice(self.FILL_ORDER, "TRACKER_FILL", {
                         name = L.TRACKER_FILL,
                         desc = L.TRACKER_FILL_DESC,
                         order = 3,
-                    })),
+                    }),
                     media = MediaOption(),
                     back = Choice(self.BACK_ORDER, "TRACKER_BACK", { name = L.TRACKER_BACK, order = 5 }),
                     band = Slider(L.TRACKER_BAND, 6, 0, 1, 0.05),

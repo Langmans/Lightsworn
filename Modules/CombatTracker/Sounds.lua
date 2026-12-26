@@ -18,14 +18,18 @@ local TRIGGERS = {
     soundStack = Enum.UnitAuraSoundTrigger.ApplicationsIncreased,
     soundLost = Enum.UnitAuraSoundTrigger.Removed,
 }
--- The addon's own sounds, made by tools/sounds.mjs: file in Sounds/ -> name.
-M.SOUNDS = {
+local LSM = LibStub("LibSharedMedia-3.0") --[[@as LibSharedMedia-3.0]]
+-- The addon's own sounds, made by tools/sounds.mjs, shared with every addon that has a list of sounds.
+for file, name in pairs({
     ["holy-chime"] = "Holy chime",
     shimmer = "Shimmer",
     ["soft-tick"] = "Soft tick",
     ["fading-light"] = "Fading light",
     ["low-bell"] = "Low bell",
-}
+}) do
+    local path = "Interface\\AddOns\\" .. Addon.NAME .. "\\Sounds\\" .. file .. ".ogg"
+    LSM:Register("sound", Addon.NAME .. ": " .. name, path)
+end
 
 ---@type number[]
 local set = {} -- the game's IDs of the sounds that are set
@@ -40,14 +44,11 @@ function M:CanSound(buff, setting)
     return buff.key ~= "seal" or setting ~= "soundLost"
 end
 
----The file of a sound, the addon's own or one of LibSharedMedia; nil for none, or when it is gone.
+---The file of a sound; nil for none, or when its addon is gone.
 ---@param name string
 ---@return (string|number)? file its path, or its ID: LibSharedMedia has both
 function M.SoundFile(name)
-    if M.SOUNDS[name] then return "Interface\\AddOns\\" .. Addon.NAME .. "\\Sounds\\" .. name .. ".ogg" end
-    local library = M:SharedMedia()
-    if not library or name == M.NO_SOUND then return end
-    return library:Fetch("sound", name, true) --[[@as (string|number)?]]
+    return LSM:Fetch("sound", name, true) --[[@as (string|number)?]]
 end
 
 ---Plays a sound now.

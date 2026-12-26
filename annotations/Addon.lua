@@ -916,13 +916,11 @@
 ---@field SealCast fun(self: AddonCombatTracker, key: string)
 ---@field SoundFile fun(name: string): (string|number)?
 ---@field Listen fun(self: AddonCombatTracker)
----@field SharedMedia fun(self: AddonCombatTracker): AddonLibSharedMedia?
 ---@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): string
 ---@field Opacity fun(self: AddonCombatTracker, key: string): number
 ---@field NO_SOUND string
 ---@field SOUND_ORDER string[] the settings of the sounds
 ---@field CanSound fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): boolean
----@field SOUNDS table<string, string> file in Sounds -> name
 ---@field PlaySound fun(self: AddonCombatTracker, name: string)
 ---@field OnSpellCast fun(self: AddonCombatTracker, event: string, unit: string, cast: string, spell: number)
 ---@field UpdateSounds fun(self: AddonCombatTracker)
@@ -999,7 +997,7 @@
 ---@field y number
 ---@field band number how dark the background is
 ---@field colors table<string, number[]> red, green and blue by colour key
----@field sealSoon string a file of SOUNDS or a name in LibSharedMedia, for a seal that is about to run out
+---@field sealSoon string a name in LibSharedMedia, for a seal that is about to run out
 ---@field soonSeconds number how long before that sounds
 ---@field sealGone string the same for a seal that ran out
 ---@field soundGain string the same for when a buff comes

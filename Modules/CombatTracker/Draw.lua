@@ -12,6 +12,7 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
+local LSM = LibStub("LibSharedMedia-3.0") --[[@as LibSharedMedia-3.0]]
 
 local Skin = Addon.Skin
 local ART = Skin.ART
@@ -332,9 +333,8 @@ end
 ---@param buff AddonTrackerBuff
 ---@return string?
 local function SharedBar(buff)
-    local library = M:SharedMedia()
-    if not library or M:Of(buff, "fill") ~= M.fills.media then return end
-    return library:Fetch("statusbar", M:Of(buff, "media"), true)
+    if M:Of(buff, "fill") ~= M.fills.media then return end
+    return LSM:Fetch("statusbar", M:Of(buff, "media"), true) --[[@as string?]]
 end
 
 ---Shows of a texture only what is in the shape.

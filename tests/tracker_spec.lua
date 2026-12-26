@@ -778,18 +778,9 @@ describe("what the game draws", function()
 
     describe("with a bar texture of SharedMedia", function()
         local PATH = "Interface\\AddOns\\Pack\\Smooth"
-        ---LibSharedMedia as another addon brings it, with one texture.
+        ---Another addon shares a texture.
         local function share()
-            local library = LibStub:NewLibrary("LibSharedMedia-3.0", 1)
-            local bars = { Smooth = PATH }
-            function library:Fetch(kind, name, noDefault)
-                assert(kind == "statusbar" and noDefault)
-                return bars[name]
-            end
-            function library:HashTable(kind)
-                assert(kind == "statusbar")
-                return bars
-            end
+            LibStub("LibSharedMedia-3.0"):Register("statusbar", "Smooth", PATH)
         end
         ---The textures made since number `from` that show the shared bar, or cut its shape out.
         local function made(client, from)
@@ -841,20 +832,16 @@ describe("what the game draws", function()
             assert.is_true(#client.textures > before)
         end)
 
-        it("is a choice only with the library, and its list only when chosen", function()
+        it("is picked from a list that shows them, once that is the fill", function()
             local client = login()
-            local args = options()
-            assert.is_nil(args.fill.values().media)
-            assert.are.same({ "texture", "solid" }, args.fill.sorting())
-            assert.is_true(args.media.hidden())
-            assert.are.same({}, args.media.values())
+            local media = options().media
+            assert.are.equal("TakeYourPick-Statusbar", media.dialogControl)
+            assert.is_truthy(LibStub("AceGUI-3.0"):GetWidgetVersion(media.dialogControl))
             share()
-            assert.is_string(args.fill.values().media)
-            assert.are.same({ "texture", "media", "solid" }, args.fill.sorting())
-            assert.are.same({ Smooth = "Smooth" }, args.media.values())
-            assert.is_true(args.media.hidden())
+            assert.are.equal("Smooth", media.values().Smooth)
+            assert.is_true(media.hidden())
             set(client, { "fill" }, "media")
-            assert.is_false(args.media.hidden())
+            assert.is_false(media.hidden())
         end)
     end)
 
@@ -981,14 +968,10 @@ describe("what the game draws", function()
     it("lets one bar have its own shared texture", function()
         local client, module = login({ traits = { VENGEANCE } })
         set(client, { "ownBox", "buff" }, "vengeance")
-        assert.is_nil(options().ownBox.args.fill.values().media)
-        local library = LibStub:NewLibrary("LibSharedMedia-3.0", 1)
-        function library:HashTable()
-            return { Smooth = "Smooth.tga", Rough = "Rough.tga" }
-        end
-        function library:Fetch(_, name)
-            return self:HashTable()[name]
-        end
+        local library = LibStub("LibSharedMedia-3.0")
+        local ROUGH = "Interface\\AddOns\\Pack\\Rough"
+        library:Register("statusbar", "Rough", ROUGH)
+        assert.are.equal("TakeYourPick-Statusbar", options().ownBox.args.media.dialogControl)
         assert.is_true(options().ownBox.args.media.hidden())
         set(client, { "ownBox", "fill" }, "media")
         assert.is_false(options().ownBox.args.media.hidden())
@@ -997,7 +980,7 @@ describe("what the game draws", function()
         set(client, { "ownBox", "media" }, "Rough")
         local found = 0
         for index = before + 1, #client.textures do
-            if client.textures[index].texture == "Rough.tga" then found = found + 1 end
+            if client.textures[index].texture == ROUGH then found = found + 1 end
         end
         assert.are.equal(5, found)
         assert.are.equal("Blizzard", module.db.profile.media)
@@ -1380,19 +1363,13 @@ describe("ElvUI's aura bars", function()
 end)
 
 describe("the tracker's sounds", function()
-    local FILES = { Bell = "Bell.ogg", Gong = "Gong.ogg" }
+    local BELL, GONG = "Interface\\AddOns\\Pack\\Bell.ogg", "Interface\\AddOns\\Pack\\Gong.ogg"
+    local FILES = { Bell = BELL, Gong = GONG }
     local ADDED, STACKED, REMOVED = 0, 1, 2
 
     local function share(files)
-        files = files or FILES
-        local library = LibStub:NewLibrary("LibSharedMedia-3.0", 1)
-        function library:Fetch(kind, name)
-            assert(kind == "sound")
-            return files[name]
-        end
-        function library:HashTable(kind)
-            assert(kind == "sound")
-            return files
+        for name, file in pairs(files or FILES) do
+            LibStub("LibSharedMedia-3.0"):Register("sound", name, file)
         end
     end
 
@@ -1408,21 +1385,26 @@ describe("the tracker's sounds", function()
         return found
     end
 
-    it("are off at first but for the seal, with sounds of the addon's own without SharedMedia", function()
+    it("are off at first but for the seal, with sounds of the addon's own that others can use too", function()
         local client = login({ traits = { VENGEANCE } })
         assert.are.same({}, client.auraSounds)
         local box = options().soundsBox.args
-        local names = box.sealGone.values()
-        assert.are.equal("Lightsworn: Low bell", names["low-bell"])
-        assert.are.equal("low-bell", box.sealGone.get({ "soundsBox", "sealGone" }))
-        assert.are.same(
-            { "none", "fading-light", "holy-chime", "low-bell", "shimmer", "soft-tick" },
-            box.sealSoon.sorting()
-        )
-        for _, name in ipairs(box.sealSoon.sorting()) do
-            if name ~= "none" then assert(io.open("Sounds/" .. name .. ".ogg", "rb"), name):close() end
+        assert.are.equal("Lightsworn: Low bell", box.sealGone.get({ "soundsBox", "sealGone" }))
+        assert.are.equal("Lightsworn: Fading light", box.sealSoon.get({ "soundsBox", "sealSoon" }))
+        assert.are.same({
+            "none",
+            "Lightsworn: Fading light",
+            "Lightsworn: Holy chime",
+            "Lightsworn: Low bell",
+            "Lightsworn: Shimmer",
+            "Lightsworn: Soft tick",
+        }, box.sealSoon.sorting())
+        local library = LibStub("LibSharedMedia-3.0")
+        for index, name in ipairs(box.sealSoon.sorting()) do
+            local file = index > 1 and library:Fetch("sound", name, true):match("Sounds\\(.+)$")
+            if file then assert(io.open("Sounds/" .. file, "rb"), name):close() end
         end
-        set(client, { "soundsBox", "soundGain" }, "shimmer")
+        set(client, { "soundsBox", "soundGain" }, "Lightsworn: Shimmer")
         assert.are.same({ "Interface\\AddOns\\Lightsworn\\Sounds\\shimmer.ogg Master" }, client.played)
         assert.is_truthy(next(client.auraSounds))
     end)
@@ -1501,13 +1483,13 @@ describe("the tracker's sounds", function()
         local client = login({ traits = { VENGEANCE, JUDGEMENT } })
         share()
         set(client, { "soundsBox", "soundGain" }, "Bell")
-        assert.are.same({ "Bell.ogg Master" }, client.played)
-        local found = sounding(client)["Bell.ogg " .. ADDED]
+        assert.are.same({ BELL .. " Master" }, client.played)
+        local found = sounding(client)[BELL .. " " .. ADDED]
         assert.is_true(found[20050] and found[20375])
         assert.is_nil(found[20184], "a judgement may be another paladin's")
         assert.is_nil(found[20925], "Holy Shield is not in this layout")
         set(client, { "soundsBox", "soundStack" }, "Gong")
-        assert.are.same({ [20050] = true }, sounding(client)["Gong.ogg " .. STACKED])
+        assert.are.same({ [20050] = true }, sounding(client)[GONG .. " " .. STACKED])
         set(client, { "soundsBox", "soundGain" }, "none")
         set(client, { "soundsBox", "soundStack" }, "none")
         assert.are.same({}, client.auraSounds)
@@ -1515,58 +1497,24 @@ describe("the tracker's sounds", function()
         assert.are.same({}, client.errors)
     end)
 
-    it("can be heard with the speaker next to it, and say in the log when the game has no such file", function()
-        local client, module = login({ traits = { VENGEANCE } })
-        local box = options().soundsBox.args
-        assert.is_true(box.soundGainPlay.disabled(), "there is none to hear")
-        box.sealSoonPlay.func()
-        assert.are.equal(1, #client.played)
-        assert.is_truthy(client.played[1]:find("fading-light", 1, true))
-        set(client, { "ownBox", "buff" }, "vengeance")
-        assert.is_false(options().ownBox.args.soundStackPlay.hidden())
-        set(client, { "ownBox", "buff" }, "judgement")
-        assert.is_true(options().ownBox.args.soundStackPlay.hidden())
-        set(client, { "ownBox", "buff" }, "seal")
-        set(client, { "soundsBox", "soundGain" }, "shimmer")
-        options().ownBox.args.soundGainPlay.func()
-        assert.are.equal(3, #client.played)
+    it("are in a list with a speaker for each, and the log says when the game has no such file", function()
+        local client, module = login()
+        local control = options().soundsBox.args.soundGain.dialogControl
+        assert.are.equal("TakeYourPick-Sound", control)
+        assert.is_truthy(LibStub("AceGUI-3.0"):GetWidgetVersion(control))
         client.noFile = true
         local logged
         client.Addon.Log = function(_, ...)
             logged = table.concat({ ... }, " ")
         end
-        module:PlaySound("shimmer")
+        module:PlaySound("Lightsworn: Shimmer")
         assert.is_truthy(logged:find("shimmer", 1, true))
-        assert.are.same({}, client.errors)
-    end)
-
-    it("are picked by title in the widget other addons bring, which makes its list when opened", function()
-        local client, module = login({ traits = { VENGEANCE } })
-        share()
-        LibStub("AceGUI-3.0"):RegisterWidgetType("LSM30_Sound", function() end, 1)
-        local gain = options().soundsBox.args.soundGain
-        assert.are.equal("LSM30_Sound", gain.dialogControl)
-        assert.is_nil(options().soundsBox.args.soundGainPlay, "it has a speaker of its own")
-        assert.is_nil(gain.sorting)
-        local files = gain.values()
-        assert.are.equal("Bell.ogg", files.Bell)
-        assert.is_truthy(files["Lightsworn: Shimmer"]:find("shimmer.ogg", 1, true))
-        assert.are.equal("No sound", gain.get({ "soundsBox", "soundGain" }))
-        set(client, { "soundsBox", "soundGain" }, "Lightsworn: Shimmer")
-        assert.are.equal("shimmer", module.db.profile.soundGain)
-        assert.are.equal("Lightsworn: Shimmer", options().soundsBox.args.soundGain.get({ "soundsBox", "soundGain" }))
-        assert.are.equal(1, #client.played)
-        set(client, { "ownBox", "buff" }, "vengeance")
-        set(client, { "ownBox", "soundGain" }, "Bell")
-        assert.are.equal("Bell", module.db.profile.own.vengeance.soundGain)
-        set(client, { "ownBox", "soundGain" }, "As the others")
-        assert.is_nil(module.db.profile.own.vengeance.soundGain)
         assert.are.same({}, client.errors)
     end)
 
     it("can be one that is shared as a file ID, and leave out the library's own silence", function()
         local client = login({ traits = { VENGEANCE } })
-        share({ None = 1, Horn = 567482 })
+        share({ Horn = 567482 })
         assert.is_nil(options().soundsBox.args.soundGain.values().None)
         set(client, { "soundsBox", "soundGain" }, "Horn")
         local _, sound = next(client.auraSounds)
@@ -1582,16 +1530,16 @@ describe("the tracker's sounds", function()
         set(client, { "ownBox", "buff" }, "vengeance")
         local own = options().ownBox.args.soundLost
         assert.are.equal("", own.get({ "ownBox", "soundLost" }))
-        assert.are.same({ "", "none", "Bell", "Gong", "fading-light" }, { unpack(own.sorting(), 1, 5) })
+        assert.are.same({ "", "none", "Bell", "Gong", "Lightsworn: Fading light" }, { unpack(own.sorting(), 1, 5) })
         assert.are.equal("Bell", own.values().Bell)
         set(client, { "ownBox", "soundLost" }, "Gong")
-        assert.are.same({ [20050] = true }, sounding(client)["Gong.ogg " .. REMOVED])
-        assert.is_true(sounding(client)["Bell.ogg " .. REMOVED][20925])
-        assert.is_nil(sounding(client)["Bell.ogg " .. REMOVED][20375], "the seal has a clock of its own")
+        assert.are.same({ [20050] = true }, sounding(client)[GONG .. " " .. REMOVED])
+        assert.is_true(sounding(client)[BELL .. " " .. REMOVED][20925])
+        assert.is_nil(sounding(client)[BELL .. " " .. REMOVED][20375], "the seal has a clock of its own")
         set(client, { "ownBox", "soundLost" }, "none")
-        assert.is_nil(sounding(client)["Gong.ogg " .. REMOVED])
+        assert.is_nil(sounding(client)[GONG .. " " .. REMOVED])
         set(client, { "ownBox", "soundLost" }, "")
-        assert.is_true(sounding(client)["Bell.ogg " .. REMOVED][20050])
+        assert.is_true(sounding(client)[BELL .. " " .. REMOVED][20050])
         set(client, { "ownBox", "buff" }, "seal")
         assert.is_true(options().ownBox.args.soundStack.hidden())
         assert.is_true(options().ownBox.args.soundLost.hidden())

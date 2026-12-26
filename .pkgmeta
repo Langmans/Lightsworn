@@ -106,6 +106,15 @@ externals:
     url: https://github.com/BigWigsMods/LibSpecialization.git
     commit: cb0fbc331b2ad63bc117228ac522ec984f9db0e1
     path: LibSpecialization
+  # The bar textures and sounds addons share; only in CurseForge's svn. For the Combat Tracker, so on Forever only.
+  Libs/LibSharedMedia-3.0:
+    url: https://repos.curseforge.com/wow/libsharedmedia-3-0/trunk/LibSharedMedia-3.0
+    tag: v12.1.3
+    type: svn
+  # The lists to pick those from; our own library; the tag is its MINOR.
+  Libs/LibTakeYourPick-1.0:
+    url: https://github.com/Langmans/LibTakeYourPick-1.0.git
+    tag: 3
   # Forever only: the animations a buff comes in with in the Combat Tracker.
   Libs/LibAnimate:
     url: https://github.com/Xerrion/LibAnimate.git

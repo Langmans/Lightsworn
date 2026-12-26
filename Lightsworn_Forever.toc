@@ -13,6 +13,8 @@
 
 embeds.xml
 Libs\LibSpecialization\LibSpecialization.lua
+Libs\LibSharedMedia-3.0\lib.xml
+Libs\LibTakeYourPick-1.0\lib.xml
 Libs\LibAnimate\LibAnimate.lua
 Libs\LibAnimate\Animations.lua
 Locales\enUS.lua
