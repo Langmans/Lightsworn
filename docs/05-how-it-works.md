@@ -60,7 +60,8 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | ElvUI's aura bars; the page in the options |
 | `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
 | `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |
-| `Modules\Priority\Providers.lua` | the other addons that can say what is next, and hiding their icons |
+| `Modules\Priority\Source.lua` | what every other addon that can say what is next shares; one that breaks costs only its own answer |
+| `Modules\Priority\Providers.lua`, `OtherAddons.lua` | choosing one, drawing its answer and hiding its icons; those that come with the addon |
 
 A module is `Addon:NewModule(name)` in a folder under `Modules\`, listed in `Modules\Modules.xml`, or for Forever
 alone in `Modules\Modules_Forever.xml`, with a `title`, a

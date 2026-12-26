@@ -799,7 +799,9 @@
 ---@field SMALL number
 ---@field GAP number
 ---@field OWN string the setting for the own list
----@field providers AddonPriorityProvider[]
+---@field providers AddonPrioritySource[]
+---@field PLACES number the big icon and what comes after it
+---@field NewSource fun(provider: AddonPriorityProvider): AddonPrioritySource
 ---@field picks AddonPriorityPick[] the big one first
 ---@field ticker? FunctionContainer looks at the spells while it shows
 ---@field queued? boolean
@@ -813,8 +815,8 @@
 ---@field QueueKeys fun(self: AddonPriority)
 ---@field OnMacros fun(self: AddonPriority)
 ---@field RegisterProvider fun(self: AddonPriority, provider: AddonPriorityProvider)
----@field Provider fun(self: AddonPriority): AddonPriorityProvider?
----@field Connect fun(self: AddonPriority, provider: AddonPriorityProvider?)
+---@field Provider fun(self: AddonPriority): AddonPrioritySource?
+---@field Connect fun(self: AddonPriority, provider: AddonPrioritySource?)
 ---@field HideTheirs fun(self: AddonPriority)
 ---@field MakePicks fun(self: AddonPriority)
 ---@field DrawPicks fun(self: AddonPriority, now: number): boolean
@@ -849,6 +851,21 @@
 ---@field GetIcon fun(place: number): AddonPriorityTexture?, number?, number? the texture, when its time is (GetTime), its spell ID for the key
 ---@field Start? fun() when it is chosen
 ---@field Stop? fun() when it no longer is
+
+---A provider as this addon asks it: what breaks in it stays there.
+---@class AddonPrioritySource
+---@field __index AddonPrioritySource
+---@field provider AddonPriorityProvider
+---@field key string
+---@field name string
+---@field frame? string
+---@field broken table<string, boolean> its functions that broke the last time
+---@field Ask fun(self: AddonPrioritySource, name: string, ...: GameValue): boolean, GameValue ...
+---@field IsAvailable fun(self: AddonPrioritySource): boolean
+---@field IsReady fun(self: AddonPrioritySource): boolean
+---@field GetIcon fun(self: AddonPrioritySource, place: number): boolean, AddonPriorityTexture?, number?, number? whether it did not break, and what the provider gives
+---@field Start fun(self: AddonPrioritySource)
+---@field Stop fun(self: AddonPrioritySource)
 
 ---@class AddonPriorityPick
 ---@field box Frame

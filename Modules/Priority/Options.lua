@@ -96,7 +96,7 @@ function M:GetOptions()
         sorting = function()
             local keys = { self.OWN }
             for _, provider in ipairs(self.providers) do
-                if provider.IsAvailable() then keys[#keys + 1] = provider.key end
+                if provider:IsAvailable() then keys[#keys + 1] = provider.key end
             end
             return keys
         end,
@@ -104,7 +104,7 @@ function M:GetOptions()
         values = function()
             local names = { [self.OWN] = Addon.NAME }
             for _, provider in ipairs(self.providers) do
-                if provider.IsAvailable() then names[provider.key] = provider.name end
+                if provider:IsAvailable() then names[provider.key] = provider.name end
             end
             return names
         end,

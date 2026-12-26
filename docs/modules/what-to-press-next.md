@@ -52,6 +52,8 @@ if priority then
 end
 ```
 
+When one of these gives an error, Lightsworn's own list shows, and the error is in the log of _DebugLog.
+
 ## Options
 
 ![The options of Lightsworn: What to press next: Switched on; Preview; Show it; All spells in small below it; Show the key; Scale; Left or right; Down or up; Automatic; Reset](../../media/options/what-to-press-next.svg)

@@ -201,6 +201,61 @@ describe("who says what to press next", function()
         assert.are.equal("mine", module.db.profile.source, "the choice stays for when it is back")
     end)
 
+    it("costs only the answer of an addon that breaks, and says so once in the log", function()
+        login()
+        local lines = {}
+        _G.DLAPI = {
+            DebugLog = function(_, _, line)
+                lines[#lines + 1] = line
+            end,
+        }
+        finally(function()
+            _G.DLAPI = nil
+        end)
+        local broken = {}
+        local function Part(name, answer)
+            return function(place)
+                if broken[name] then error(name .. " broke") end
+                return place == nil and answer or place == 1 and answer or nil
+            end
+        end
+        module:RegisterProvider({
+            key = "mine",
+            name = "My rotation",
+            IsAvailable = Part("IsAvailable", true),
+            IsReady = Part("IsReady", true),
+            GetIcon = Part("GetIcon", ICON + STRIKE),
+            Start = Part("Start"),
+            Stop = Part("Stop"),
+        })
+        broken.Start, broken.Stop = true, true
+        choose("mine")
+        client:combat(true)
+        assert.are.same({ STRIKE }, picks(), "all but its start works")
+        for _, name in ipairs({ "GetIcon", "IsReady", "IsAvailable" }) do
+            wipe(lines)
+            broken[name] = true
+            client:advance(1)
+            module:QueueUpdate()
+            client:advance(1)
+            assert.is_nil(picks(), name)
+            assert.is_true(module.listFrame:IsShown(), name)
+            local said = 0
+            for _, line in ipairs(lines) do
+                if line:find("mine " .. name, 1, true) then said = said + 1 end
+            end
+            assert.are.equal(1, said, name)
+            broken[name] = nil
+            module:QueueUpdate()
+            client:advance(1)
+            assert.are.same({ STRIKE }, picks(), name .. " works again")
+        end
+        broken.IsAvailable = true
+        assert.are.same({ own = "Lightsworn" }, options().source.values())
+        choose("own")
+        assert.are.same({}, client.errors)
+    end)
+
     it("leaves a display alone that the game locks in combat", function()
         login(maxDps)
         MaxDpsSpellFrame.protected = true
