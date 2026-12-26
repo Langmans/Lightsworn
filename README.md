@@ -121,4 +121,4 @@ PallyBuffs, HolyOrders and Dalorrian's Blessings & Buffs.
 
 ## License
 
-MIT. Libraries keep their own.
+MIT. Libraries keep their own. Most sounds are made from CC0 ones on Freesound: [who made them](Sounds/CREDITS.md).

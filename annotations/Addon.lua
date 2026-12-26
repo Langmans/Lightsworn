@@ -70,6 +70,7 @@
 ---@field showModes table<string, string> when a module's icons show: showModes.combat is "combat"
 ---@field ShowsNow fun(mode: string, fighting: boolean?): boolean
 ---@field SEALS AddonTrackerVariant[]
+---@field ODD_WEAPONS number[] the maces and polearms that are of another material than most
 ---@field sealBySpell table<number, AddonTrackerVariant> the seal of every rank's spell ID
 ---@field SEAL_LASTS number
 ---@field orderedModules AddonModule[] AceAddon's list, in the order they were made
@@ -919,13 +920,26 @@
 ---@field Of fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): string
 ---@field Opacity fun(self: AddonCombatTracker, key: string): number
 ---@field NO_SOUND string
+---@field EACH_SEAL string
+---@field GAME_SOUND string
+---@field VARIED string
+---@field OwnSound fun(seal: string, setting: string): string
+---@field PlayWeapon fun(self: AddonCombatTracker)
+---@field AskSound fun(self: AddonCombatTracker, seal: string?)
+---@field askAbout? string the key of the seal that was cast last
+---@field asked? boolean which sound a cast has was asked since login
+---@field PlaySeal fun(self: AddonCombatTracker, seal: string, setting: string)
+---@field muteEnds? number when the game's own sound for a seal comes back, by GetTime
+---@field UnmuteGame fun(self: AddonCombatTracker)
 ---@field SOUND_ORDER string[] the settings of the sounds
 ---@field CanSound fun(self: AddonCombatTracker, buff: AddonTrackerBuff, setting: string): boolean
 ---@field PlaySound fun(self: AddonCombatTracker, name: string)
+---@field OnSpellSent fun(self: AddonCombatTracker, event: string, unit: string, target: string?, cast: string, spell: number)
 ---@field OnSpellCast fun(self: AddonCombatTracker, event: string, unit: string, cast: string, spell: number)
 ---@field UpdateSounds fun(self: AddonCombatTracker)
 ---@field ClearSounds fun(self: AddonCombatTracker)
 ---@field ownBuff? string the buff whose own settings the options show
+---@field soundSeal string the seal whose own sounds they show
 ---@field fills table<string, string> what an arc is filled with: fills.solid is "solid"
 ---@field LOOK_ORDER string[]
 ---@field looks table<string, string> the shape of it all: looks.calm is "calm"
@@ -995,9 +1009,13 @@
 ---@field y number
 ---@field band number how dark the background is
 ---@field colors table<string, number[]> red, green and blue by colour key
----@field sealSoon string a name in LibSharedMedia, for a seal that is about to run out
+---@field sealCast string a name in LibSharedMedia for casting a seal, or EACH_SEAL or GAME_SOUND
+---@field sealWeapon boolean the weapon in your hand sounds with a cast
+---@field castAsked boolean whether the player was asked about that
+---@field sealSoon string a name in LibSharedMedia, for a seal that is about to run out, or EACH_SEAL
 ---@field soonSeconds number how long before that sounds
 ---@field sealGone string the same for a seal that ran out
+---@field sealSounds table<string, table<string, string>> seal -> its own sealCast, sealSoon and sealGone
 ---@field soundGain string the same for when a buff comes
 ---@field soundStack string the same for another stack
 ---@field soundLost string the same for when it goes

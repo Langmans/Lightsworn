@@ -9,8 +9,7 @@ are in [`../materials.mjs`](../materials.mjs), a line per buff plus the text the
 ## Painting them again
 
 They were painted on a computer at home with [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) (Apache 2.0)
-through [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), about 13 seconds each on an RTX 3070 with
-8 GB. No art from the game or from another addon went in.
+through [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp). No art from the game or from another addon went in.
 
 One folder holds:
 

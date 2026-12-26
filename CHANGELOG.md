@@ -10,8 +10,8 @@
   own that flows along the arc and can come alive with a light that suits the buff and reacts to the fight, as fast as you like, a bar texture of
   SharedMedia or a solid colour, in four looks. It lays itself out by
   your talents, or as you set it, and can keep those buffs off ElvUI's aura bars. In a fight you hear when your seal is
-  about to run out and when it has; other buffs can have sounds too, for all bars or for one. Seventeen sounds come
-  with it, twelve of them for Righteousness and Command, in stereo. A swing timer can run
+  about to run out and when it has; other buffs can have sounds too, for all bars or for one. Each seal has its own,
+  or one for all, and one for the cast in place of the game's if you want (it asks); and the weapon in your hand sounds with it; seventy-eight sounds come with it, most of them in stereo. A swing timer can run
   along the border of your seal. A buff comes in with an animation of LibAnimate, a light runs over each new stack, a renewed bar glides back to full and a lost stack runs empty, all of it or one bar can be see-through, and
   with ElvUI's look the time is written as ElvUI writes its countdowns.
 - Each module has a button that puts its settings back to how they were at first.

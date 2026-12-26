@@ -19,8 +19,7 @@ local TRIGGERS = {
     soundLost = Enum.UnitAuraSoundTrigger.Removed,
 }
 local LSM = LibStub("LibSharedMedia-3.0") --[[@as LibSharedMedia-3.0]]
--- The addon's own sounds, shared with every addon that has a list of sounds: made by tools/sounds.mjs, and those of
--- a seal by tools/sounds/.
+-- The addon's own sounds, shared with every addon that has a list of sounds. How they are made: tools/sounds/README.md.
 ---@type table<string, string>
 local OWN = {
     ["holy-chime"] = "Holy chime",
@@ -28,17 +27,45 @@ local OWN = {
     ["soft-tick"] = "Soft tick",
     ["fading-light"] = "Fading light",
     ["low-bell"] = "Low bell",
+    ["bright-blade"] = "Bright blade",
+    doomgong = "Doomgong",
+    fervor = "Fervor",
+    icefall = "Icefall",
+    mending = "Mending",
+    quake = "Quake",
+    rime = "Rime",
+    thunderhead = "Thunderhead",
+    volley = "Volley",
+    ["war-drum"] = "War drum",
 }
-for _, seal in ipairs({ "Righteousness", "Command" }) do
-    for try = 1, 3 do
-        OWN[("%s-soon-%d"):format(seal:lower(), try)] = ("%s, fading %d"):format(seal, try)
-        OWN[("%s-gone-%d"):format(seal:lower(), try)] = ("%s, gone %d"):format(seal, try)
+local TRIES = 3
+---@type table<string, table<string, string[]>>
+local tries = {} -- seal -> setting -> the names of its sounds
+for _, seal in ipairs(Addon.SEALS) do
+    local own = { sealCast = {}, sealSoon = {}, sealGone = {} }
+    local title = seal.key:gsub("^%l", string.upper)
+    for try = 1, TRIES do
+        for setting, words in pairs({
+            sealCast = { "cast", "cast" },
+            sealSoon = { "soon", "fading" },
+            sealGone = { "gone", "gone" },
+        }) do
+            local name = ("%s, %s %d"):format(title, words[2], try)
+            OWN[("%s-%s-%d"):format(seal.key, words[1], try)] = name
+            own[setting][try] = Addon.NAME .. ": " .. name
+        end
     end
+    tries[seal.key] = own
+    -- A cast comes often, so it varies; a warning is known by its one sound.
+    M.defaults.profile.sealSounds[seal.key] =
+        { sealCast = M.VARIED, sealSoon = own.sealSoon[1], sealGone = own.sealGone[1] }
 end
 for file, name in pairs(OWN) do
     local path = "Interface\\AddOns\\" .. Addon.NAME .. "\\Sounds\\" .. file .. ".ogg"
     LSM:Register("sound", Addon.NAME .. ": " .. name, path)
 end
+
+M.soundSeal = Addon.SEALS[1].key -- the seal whose own sounds the options show
 
 ---@type number[]
 local set = {} -- the game's IDs of the sounds that are set
@@ -123,15 +150,88 @@ function M:UpdateSounds()
     if not refused then setFrom = from end
 end
 
+-- What the game plays for every seal, one of the three each time. Other spells have it too, Inner Fire and Sweeping
+-- Strikes among them, so it is muted only around the player's own cast.
+local GAME_FILES = { 567953, 568511, 569015 }
+local MUTED = 3 -- seconds; the longest of the three takes 2.5
+
+---Lets the game's own sound for a seal be heard again. A mute outlives a reload, so the module starts with this too.
+function M:UnmuteGame()
+    self.muteEnds = nil
+    for _, file in ipairs(GAME_FILES) do
+        UnmuteSoundFile(file)
+    end
+end
+
+local function UnmuteWhenDone()
+    if M.muteEnds and GetTime() >= M.muteEnds then M:UnmuteGame() end
+end
+
+---Whether the seal has a place in the tracker.
+---@return boolean
+local function ShowsSeal()
+    for _, placed in ipairs(M.layout) do
+        if placed.buff.key == "seal" then return true end
+    end
+    return false
+end
+
+---The player's own seal of a spell.
+---@param unit string
+---@param spell number
+---@return AddonTrackerVariant?
+local function OwnSeal(unit, spell)
+    if unit == "player" and Addon.Readable(spell) then return Addon.sealBySpell[spell] end
+end
+
+---A seal is on its way: the game's sound has to be off before it is there.
+---@param _ string the event
+---@param unit string
+---@param _target string?
+---@param _cast string
+---@param spell number
+function M:OnSpellSent(_, unit, _target, _cast, spell)
+    if not OwnSeal(unit, spell) or self.db.profile.sealCast == self.GAME_SOUND or not ShowsSeal() then return end
+    for _, file in ipairs(GAME_FILES) do
+        MuteSoundFile(file)
+    end
+    self.muteEnds = GetTime() + MUTED
+    C_Timer.After(MUTED, UnmuteWhenDone)
+end
+
+local lastTry = 1 -- of a sound that varies
+
+---The sound a seal has of its own; of one that varies, another try than the last.
+---@param seal string its key
+---@param setting string sealCast, sealSoon or sealGone
+---@return string name
+function M.OwnSound(seal, setting)
+    local name = M.db.profile.sealSounds[seal][setting]
+    if name ~= M.VARIED then return name end
+    lastTry = (lastTry + math.random(TRIES - 1) - 1) % TRIES + 1
+    return tries[seal][setting][lastTry]
+end
+
+---Plays what is set for a seal.
+---@param seal string its key
+---@param setting string sealCast, sealSoon or sealGone
+function M:PlaySeal(seal, setting)
+    local name = self.db.profile[setting] --[[@as string]]
+    if name == self.EACH_SEAL then name = self.OwnSound(seal, setting) end
+    self:PlaySound(name)
+    if setting == "sealCast" and name ~= self.GAME_SOUND and name ~= self.NO_SOUND then self:PlayWeapon() end
+end
+
 local casts = 0 -- of seals: a clock only goes on while its cast is the last
 
----Plays the sound of a setting so many seconds from now, when that is in a fight and no seal was cast since.
+---Plays a seal's sound so many seconds from now, when that is in a fight and no seal was cast since.
+---@param seal string its key
 ---@param setting "sealSoon"|"sealGone"
 ---@param delay number
-local function SealSound(setting, delay)
+local function SealSound(seal, setting, delay)
     local cast = casts
     C_Timer.After(delay, function()
-        if cast == casts and M.fighting and M:IsEnabled() then M:PlaySound(M.db.profile[setting]) end
+        if cast == casts and M.fighting and M:IsEnabled() then M:PlaySeal(seal, setting) end
     end)
 end
 
@@ -140,14 +240,13 @@ end
 ---@param _cast string
 ---@param spell number
 function M:OnSpellCast(_, unit, _cast, spell)
-    local seal = unit == "player" and Addon.Readable(spell) and Addon.sealBySpell[spell]
+    local seal = OwnSeal(unit, spell)
     if not seal then return end
     self:SealCast(seal.key)
     casts = casts + 1
-    for _, placed in ipairs(self.layout) do
-        if placed.buff.key == "seal" then
-            SealSound("sealSoon", Addon.SEAL_LASTS - self.db.profile.soonSeconds)
-            SealSound("sealGone", Addon.SEAL_LASTS)
-        end
-    end
+    if not ShowsSeal() then return end
+    self:PlaySeal(seal.key, "sealCast")
+    self:AskSound(seal.key)
+    SealSound(seal.key, "sealSoon", Addon.SEAL_LASTS - self.db.profile.soonSeconds)
+    SealSound(seal.key, "sealGone", Addon.SEAL_LASTS)
 end

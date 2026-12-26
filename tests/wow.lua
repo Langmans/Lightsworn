@@ -437,6 +437,13 @@ function NewClient(opts)
         table.insert(client.played, path .. " " .. channel)
         return not client.noFile
     end
+    client.muted = {}
+    function MuteSoundFile(file)
+        client.muted[file] = true
+    end
+    function UnmuteSoundFile(file)
+        client.muted[file] = nil
+    end
     C_UnitAuras = {
         AddAuraSound = function(trigger, sound)
             assert(not client.inCombat, "sounds are set out of combat")
@@ -627,7 +634,19 @@ function NewClient(opts)
             return { spellID = client.traits[definition] }
         end,
     }
+    -- client.weapon: { item ID, weapon subclass } in the main hand; client.kits: the game's sounds that were played.
+    client.kits, INVSLOT_MAINHAND = {}, 16
+    function PlaySound(kit, channel)
+        table.insert(client.kits, kit .. " " .. (channel or "SFX"))
+        return true
+    end
+    function GetInventoryItemID(_, slot)
+        return slot == 16 and client.weapon and client.weapon[1] or nil
+    end
     C_Item = {
+        GetItemInfoInstant = function(item)
+            return item, "Weapon", "", "", 0, 2, client.weapon[2]
+        end,
         GetItemCount = function(id)
             assert(id == 21177, "only Symbols of Kings are counted")
             return client.symbols
@@ -725,6 +744,15 @@ function NewClient(opts)
         UnitAuraSoundTrigger = { Added = 0, ApplicationsIncreased = 1, Removed = 2 },
         StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 },
         StatusBarInterpolation = { Immediate = 0, ExponentialEaseOut = 1 },
+        ItemWeaponSubclass = {
+            Axe1H = 0,
+            Axe2H = 1,
+            Mace1H = 4,
+            Mace2H = 5,
+            Polearm = 6,
+            Sword1H = 7,
+            Sword2H = 8,
+        },
         PlayerSwingType = { MainHand = 0, OffHand = 1, Ranged = 2 },
     }
     -- LibSharedMedia asks it of every file that is shared.
@@ -1310,8 +1338,8 @@ function NewClient(opts)
     function client:choose(index)
         local dialog = self.popup
         assert(dialog.info.selectCallbackByIndex, "its third button would do nothing")
-        dialog.info["OnButton" .. index](dialog, dialog.data, "clicked")
-        dialog:Hide()
+        local keepOpen = dialog.info["OnButton" .. index](dialog, dialog.data, "clicked")
+        if not keepOpen then dialog:Hide() end
         return self:advance(0.5)
     end
     function CopyTable(source)

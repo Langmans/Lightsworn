@@ -1389,30 +1389,93 @@ describe("the tracker's sounds", function()
         local client = login({ traits = { VENGEANCE } })
         assert.are.same({}, client.auraSounds)
         local box = options().soundsBox.args
-        assert.are.equal("Lightsworn: Low bell", box.sealGone.get({ "soundsBox", "sealGone" }))
-        assert.are.equal("Lightsworn: Fading light", box.sealSoon.get({ "soundsBox", "sealSoon" }))
+        assert.are.equal("each", box.sealGone.get({ "soundsBox", "sealGone" }))
+        assert.are.equal("each", box.sealSoon.get({ "soundsBox", "sealSoon" }))
+        assert.are.equal("Each seal its own", box.sealSoon.values().each)
+        assert.are.same({ "each", "none" }, { unpack(box.sealSoon.sorting(), 1, 2) })
         assert.are.same({
             "none",
+            "Lightsworn: Bright blade",
+            "Lightsworn: Command, cast 1",
+            "Lightsworn: Command, cast 2",
+            "Lightsworn: Command, cast 3",
             "Lightsworn: Command, fading 1",
             "Lightsworn: Command, fading 2",
             "Lightsworn: Command, fading 3",
             "Lightsworn: Command, gone 1",
             "Lightsworn: Command, gone 2",
             "Lightsworn: Command, gone 3",
+            "Lightsworn: Crusader, cast 1",
+            "Lightsworn: Crusader, cast 2",
+            "Lightsworn: Crusader, cast 3",
+            "Lightsworn: Crusader, fading 1",
+            "Lightsworn: Crusader, fading 2",
+            "Lightsworn: Crusader, fading 3",
+            "Lightsworn: Crusader, gone 1",
+            "Lightsworn: Crusader, gone 2",
+            "Lightsworn: Crusader, gone 3",
+            "Lightsworn: Doomgong",
             "Lightsworn: Fading light",
+            "Lightsworn: Fervor",
+            "Lightsworn: Fury, cast 1",
+            "Lightsworn: Fury, cast 2",
+            "Lightsworn: Fury, cast 3",
+            "Lightsworn: Fury, fading 1",
+            "Lightsworn: Fury, fading 2",
+            "Lightsworn: Fury, fading 3",
+            "Lightsworn: Fury, gone 1",
+            "Lightsworn: Fury, gone 2",
+            "Lightsworn: Fury, gone 3",
             "Lightsworn: Holy chime",
+            "Lightsworn: Icefall",
+            "Lightsworn: Justice, cast 1",
+            "Lightsworn: Justice, cast 2",
+            "Lightsworn: Justice, cast 3",
+            "Lightsworn: Justice, fading 1",
+            "Lightsworn: Justice, fading 2",
+            "Lightsworn: Justice, fading 3",
+            "Lightsworn: Justice, gone 1",
+            "Lightsworn: Justice, gone 2",
+            "Lightsworn: Justice, gone 3",
+            "Lightsworn: Light, cast 1",
+            "Lightsworn: Light, cast 2",
+            "Lightsworn: Light, cast 3",
+            "Lightsworn: Light, fading 1",
+            "Lightsworn: Light, fading 2",
+            "Lightsworn: Light, fading 3",
+            "Lightsworn: Light, gone 1",
+            "Lightsworn: Light, gone 2",
+            "Lightsworn: Light, gone 3",
             "Lightsworn: Low bell",
+            "Lightsworn: Mending",
+            "Lightsworn: Quake",
+            "Lightsworn: Righteousness, cast 1",
+            "Lightsworn: Righteousness, cast 2",
+            "Lightsworn: Righteousness, cast 3",
             "Lightsworn: Righteousness, fading 1",
             "Lightsworn: Righteousness, fading 2",
             "Lightsworn: Righteousness, fading 3",
             "Lightsworn: Righteousness, gone 1",
             "Lightsworn: Righteousness, gone 2",
             "Lightsworn: Righteousness, gone 3",
+            "Lightsworn: Rime",
             "Lightsworn: Shimmer",
             "Lightsworn: Soft tick",
-        }, box.sealSoon.sorting())
+            "Lightsworn: Thunderhead",
+            "Lightsworn: Volley",
+            "Lightsworn: War drum",
+            "Lightsworn: Wisdom, cast 1",
+            "Lightsworn: Wisdom, cast 2",
+            "Lightsworn: Wisdom, cast 3",
+            "Lightsworn: Wisdom, fading 1",
+            "Lightsworn: Wisdom, fading 2",
+            "Lightsworn: Wisdom, fading 3",
+            "Lightsworn: Wisdom, gone 1",
+            "Lightsworn: Wisdom, gone 2",
+            "Lightsworn: Wisdom, gone 3",
+        }, box.soundGain.sorting())
         local library = LibStub("LibSharedMedia-3.0")
-        for index, name in ipairs(box.sealSoon.sorting()) do
+        for index, name in ipairs(box.soundGain.sorting()) do
             local file = index > 1 and library:Fetch("sound", name, true):match("Sounds\\(.+)$")
             if file then assert(io.open("Sounds/" .. file, "rb"), name):close() end
         end
@@ -1422,11 +1485,219 @@ describe("the tracker's sounds", function()
     end)
 
     describe("for the seal", function()
-        local SOON = "Interface\\AddOns\\Lightsworn\\Sounds\\fading-light.ogg Master"
-        local GONE = "Interface\\AddOns\\Lightsworn\\Sounds\\low-bell.ogg Master"
+        ---@param file string in Sounds
+        local function played(file)
+            return "Interface\\AddOns\\Lightsworn\\Sounds\\" .. file .. ".ogg Master"
+        end
+        local SOON, GONE = played("command-soon-1"), played("command-gone-1")
+        local GAME = { [567953] = true, [568511] = true, [569015] = true } -- the game's own, one for every seal
         local function cast(client, spell, unit)
             client:fire("UNIT_SPELLCAST_SUCCEEDED", unit or "player", "cast", spell)
         end
+        ---@return table client where every seal has its own sound when it is cast
+        local function voiced()
+            local client, module = login()
+            set(client, { "soundsBox", "sealCast" }, "each")
+            return client, module
+        end
+        ---@return boolean whether the question is up
+        local function asks(client)
+            return client.popup ~= nil and client.popup.shown
+        end
+
+        it("sound as in the game until you say otherwise: it asks after the first one", function()
+            local client = login()
+            cast(client, JUDGEMENT)
+            assert.is_false(asks(client))
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+            cast(client, 20375)
+            assert.are.same({}, client.muted)
+            assert.are.same({}, client.played)
+            assert.is_true(asks(client))
+            assert.is_truthy(client.popup.said:find("Lightsworn can give each seal its own", 1, true))
+            assert.are.equal("Lightsworn's", client.popup.info.button1)
+            client:choose(3)
+            assert.is_truthy(client.played[1]:find("command%-cast%-[123]%.ogg"), "to hear it first")
+            assert.is_true(asks(client), "and choose after")
+            client:choose(1)
+            assert.is_false(asks(client))
+            assert.are.equal("each", options().soundsBox.args.sealCast.get({ "soundsBox", "sealCast" }))
+            client.popup = nil
+            cast(client, 20375)
+            assert.is_false(asks(client))
+        end)
+
+        it("are asked about after the fight, and not again when you keep the game's", function()
+            local client = login()
+            client:combat(true)
+            cast(client, 20375)
+            assert.is_false(asks(client))
+            client:combat(false)
+            assert.is_true(asks(client))
+            client:choose(2)
+            client.popup = nil
+            cast(client, 20375)
+            client:combat(true)
+            client:combat(false)
+            assert.is_false(asks(client))
+            assert.are.equal("game", options().soundsBox.args.sealCast.get({ "soundsBox", "sealCast" }))
+        end)
+
+        it("are not asked about when you chose already, or with the module off", function()
+            local client = voiced()
+            cast(client, 20375)
+            assert.is_false(asks(client))
+            local other, module = login()
+            other:combat(true)
+            cast(other, 20375)
+            module:Disable()
+            other:combat(false)
+            assert.is_false(asks(other))
+        end)
+
+        it("have one of their own for the cast, in place of the game's", function()
+            local client = voiced()
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+            assert.are.same(GAME, client.muted)
+            assert.are.same({}, client.played)
+            cast(client, 20375)
+            assert.are.equal(1, #client.played)
+            assert.is_truthy(client.played[1]:find("command%-cast%-[123]%.ogg"))
+            client:advance(2)
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20166)
+            client:advance(2)
+            assert.are.same(GAME, client.muted, "the last cast counts")
+            client:advance(2)
+            assert.are.same({}, client.muted, "others may be heard again")
+        end)
+
+        it("leave the game's when you want that, for other spells, and for a seal that does not show", function()
+            local client = login()
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", JUDGEMENT)
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", SECRET)
+            assert.are.same({}, client.muted)
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+            cast(client, 20375)
+            assert.are.same({}, client.muted)
+            set(client, { "soundsBox", "sealCast" }, "each")
+            set(client, { "placesBox", "seal" }, "never")
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+            cast(client, 20375)
+            assert.are.same({}, client.muted)
+            assert.are.same({}, client.played)
+        end)
+
+        it("vary with every cast, never the same twice in a row, or are the one you pick", function()
+            local client = voiced()
+            local box = function()
+                return options().soundsBox.args.eachBox.args
+            end
+            for _ = 1, 40 do
+                cast(client, 20375)
+            end
+            local heard, last = {}, nil
+            for _, file in ipairs(client.played) do
+                assert.are_not.equal(last, file)
+                heard[file], last = true, file
+            end
+            assert.are.same({
+                [played("command-cast-1")] = true,
+                [played("command-cast-2")] = true,
+                [played("command-cast-3")] = true,
+            }, heard)
+            set(client, { "soundsBox", "eachBox", "seal" }, "command")
+            assert.are.equal("varied", box().sealCast.get())
+            assert.are.equal("A different one each time", box().sealCast.values().varied)
+            assert.are.equal("Lightsworn: Command, fading 1", box().sealSoon.get(), "a warning is always the same")
+            set(client, { "soundsBox", "eachBox", "sealCast" }, "Lightsworn: Command, cast 2")
+            client.played = {}
+            cast(client, 20375)
+            cast(client, 20375)
+            assert.are.same({ played("command-cast-2"), played("command-cast-2") }, client.played)
+            client.played = {}
+            set(client, { "soundsBox", "eachBox", "sealGone" }, "varied")
+            assert.is_truthy(client.played[1]:find("command%-gone%-[123]%.ogg"), "picking plays one")
+        end)
+
+        it("have the weapon in your hand in the cast: its swing, and then its blow", function()
+            local client = voiced()
+            local SUBCLASS = Enum.ItemWeaponSubclass
+            for name, case in pairs({
+                ["a wooden two-handed mace"] = { 6953, SUBCLASS.Mace2H, 237, 953 },
+                ["a metal one"] = { 17182, SUBCLASS.Mace2H, 237, 981 },
+                ["a two-handed axe"] = { 12784, SUBCLASS.Axe2H, 237, 159 },
+                ["a two-handed sword"] = { 19364, SUBCLASS.Sword2H, 237, 131 },
+                ["a one-handed sword"] = { 1, SUBCLASS.Sword1H, 235, 145 },
+                ["a one-handed axe"] = { 1, SUBCLASS.Axe1H, 235, 173 },
+                ["a one-handed mace"] = { 1, SUBCLASS.Mace1H, 235, 939 },
+                ["a polearm"] = { 1, SUBCLASS.Polearm, 237, 131 },
+            }) do
+                client.weapon, client.kits = { case[1], case[2] }, {}
+                cast(client, 20375)
+                assert.are.same({ case[3] .. " Master" }, client.kits, name)
+                client:advance(0.5)
+                assert.are.same({ case[3] .. " Master", case[4] .. " Master" }, client.kits, name)
+            end
+        end)
+
+        it("leave the weapon out when you want that, without one, and with the game's sound", function()
+            local client = voiced()
+            client.kits = {}
+            cast(client, 20375)
+            client.weapon = { 1, 10 } -- a staff
+            cast(client, 20375)
+            client.weapon = { 19364, Enum.ItemWeaponSubclass.Sword2H }
+            assert.is_true(options().soundsBox.args.sealWeapon.get({ "soundsBox", "sealWeapon" }))
+            set(client, { "soundsBox", "sealWeapon" }, false)
+            cast(client, 20375)
+            set(client, { "soundsBox", "sealWeapon" }, true)
+            for _, sound in ipairs({ "game", "none" }) do
+                set(client, { "soundsBox", "sealCast" }, sound)
+                assert.is_true(options().soundsBox.args.sealWeapon.hidden())
+                cast(client, 20375)
+            end
+            client:advance(1)
+            assert.are.same({}, client.kits)
+        end)
+
+        it("leave the weapon out for a seal that has no sound of its own", function()
+            local client = voiced()
+            client.weapon, client.kits = { 19364, Enum.ItemWeaponSubclass.Sword2H }, {}
+            set(client, { "soundsBox", "eachBox", "seal" }, "command")
+            set(client, { "soundsBox", "eachBox", "sealCast" }, "none")
+            client.kits = {}
+            cast(client, 20375)
+            client:advance(1)
+            assert.are.same({}, client.kits)
+        end)
+
+        it("have the weapon in what you listen to", function()
+            local client = login()
+            client.weapon = { 19364, Enum.ItemWeaponSubclass.Sword2H }
+            cast(client, 20375)
+            assert.are.same({}, client.kits)
+            client:choose(3)
+            assert.are.same({ "237 Master", "131 Master" }, client.kits)
+        end)
+
+        it("can be cast in silence", function()
+            local client = login()
+            set(client, { "soundsBox", "sealCast" }, "none")
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+            cast(client, 20375)
+            assert.are.same(GAME, client.muted)
+            assert.are.same({}, client.played)
+        end)
+
+        it("give the game's back with the module off, and after a reload in between", function()
+            local client, module = voiced()
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+            module:Disable()
+            assert.are.same({}, client.muted)
+            client.muted = { [567953] = true }
+            module:Enable()
+            assert.are.same({}, client.muted)
+        end)
 
         it("warn before it runs out and when it has, in a fight", function()
             local client = login()
@@ -1452,7 +1723,7 @@ describe("the tracker's sounds", function()
             cast(client, JUDGEMENT)
             cast(client, SECRET)
             client:advance(6)
-            assert.are.same({ SOON }, client.played)
+            assert.are.same({ played("crusader-soon-1") }, client.played)
         end)
 
         it("are silent out of a fight, for a seal that does not show, and with the module off", function()
@@ -1488,6 +1759,41 @@ describe("the tracker's sounds", function()
             cast(client, 20375)
             client:advance(31)
             assert.are.same({ SOON }, client.played)
+        end)
+
+        it("are each seal's own, which you can change, or one for all", function()
+            local client = login()
+            local box = function()
+                return options().soundsBox.args
+            end
+            assert.are.equal("righteousness", box().eachBox.args.seal.get())
+            set(client, { "soundsBox", "eachBox", "seal" }, "command")
+            assert.are.equal("Lightsworn: Command, gone 1", box().eachBox.args.sealGone.get())
+            set(client, { "soundsBox", "eachBox", "sealGone" }, "Lightsworn: Shimmer")
+            assert.are.same({ played("shimmer") }, client.played, "picking plays it")
+            set(client, { "soundsBox", "eachBox", "sealSoon" }, "none")
+            client.played = {}
+            client:combat(true)
+            cast(client, 20375)
+            client:advance(31)
+            assert.are.same({ played("shimmer") }, client.played)
+            cast(client, 20166)
+            client:advance(31)
+            assert.are.same({ played("shimmer"), played("wisdom-soon-1"), played("wisdom-gone-1") }, client.played)
+            client:combat(false)
+            assert.are.equal("As in the game", box().sealCast.values().game)
+            assert.is_true(box().eachBox.args.sealCast.hidden())
+            assert.is_false(box().eachBox.hidden())
+            set(client, { "soundsBox", "sealGone" }, "Lightsworn: Low bell")
+            assert.is_true(box().eachBox.args.sealGone.hidden())
+            assert.is_false(box().eachBox.args.sealSoon.hidden())
+            set(client, { "soundsBox", "sealSoon" }, "none")
+            assert.is_true(box().eachBox.hidden())
+            client.played = {}
+            client:combat(true)
+            cast(client, 20166)
+            client:advance(31)
+            assert.are.same({ played("low-bell") }, client.played)
         end)
     end)
 
@@ -1542,10 +1848,7 @@ describe("the tracker's sounds", function()
         set(client, { "ownBox", "buff" }, "vengeance")
         local own = options().ownBox.args.soundLost
         assert.are.equal("", own.get({ "ownBox", "soundLost" }))
-        assert.are.same(
-            { "", "none", "Bell", "Gong", "Lightsworn: Command, fading 1" },
-            { unpack(own.sorting(), 1, 5) }
-        )
+        assert.are.same({ "", "none", "Bell", "Gong", "Lightsworn: Bright blade" }, { unpack(own.sorting(), 1, 5) })
         assert.are.equal("Bell", own.values().Bell)
         set(client, { "ownBox", "soundLost" }, "Gong")
         assert.are.same({ [20050] = true }, sounding(client)[GONG .. " " .. REMOVED])
