@@ -762,6 +762,23 @@ function NewClient(opts)
             Sword2H = 8,
         },
         PlayerSwingType = { MainHand = 0, OffHand = 1, Ranged = 2 },
+        CombatLogMessageOrder = { Newest = 0, Oldest = 1 },
+    }
+    -- The combat log with its window closed and the game's own filter, "My actions".
+    COMBATLOG_FILTER_MINE = 0x511
+    Blizzard_CombatLog_CurrentSettings = { filters = { { sourceFlags = { [COMBATLOG_FILTER_MINE] = true } } } }
+    C_CombatLog = {
+        AreFilteredEventsEnabled = function()
+            return client.logLines or false
+        end,
+        SetFilteredEventsEnabled = function(on)
+            client.logLines = on
+        end,
+    }
+    COMBATLOG = {
+        IsShown = function()
+            return false
+        end,
     }
     -- LibSharedMedia asks it of every file that is shared.
     C_UIFileAsset = {

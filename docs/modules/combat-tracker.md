@@ -189,6 +189,9 @@ own swings and spells:
 - A swing's hit lands a while after the swing: often half a second, in some sessions nearly a whole one. It learns
   that from your hits, quickest when you fight alone, and only a hit near that moment counts.
 - A spell's hit comes at once with the cast, and what a seal adds comes with the swing or with its hit.
+- What comes at a time of its own, such as a spell that flies or damage over time, it knows by the game's Combat Log: with
+  the filter on *My actions*, as it is at first, a line that comes is of something you did. With a filter that shows
+  others too it goes by the swings and spells alone.
 - A hit of another school than physical or holy is never a paladin's, and one on a friend is never yours.
 
 Somebody who hits at the very same moment with the same kind of damage can still slip through. Your swings, your blocks and

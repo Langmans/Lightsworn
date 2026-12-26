@@ -290,6 +290,13 @@ describe("a bar that is alive reacts", function()
             assert.are.equal(0, energy(client, module, "crit"))
         end)
 
+        it("to what comes at a time of its own, when the combat log has a line for it", function()
+            assert.is_true(client.logLines)
+            client:fire("COMBAT_LOG_MESSAGE", SECRET, 1, 1, 1, Enum.CombatLogMessageOrder.Newest)
+            assert.is_true(flares(HOLY))
+            assert.is_false(flares(HOLY))
+        end)
+
         it("never to a school no paladin has", function()
             assert.is_false(afterSwing(0.5, FROST))
             cast()
