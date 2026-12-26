@@ -10,7 +10,8 @@ another name here.
 | Righteousness 1 | [Electro_Hit_02](https://freesound.org/people/doudar41/sounds/535954/) | [doudar41](https://freesound.org/people/doudar41/) |
 | Righteousness 2 | [Electro_Hit_03](https://freesound.org/people/doudar41/sounds/535953/) | [doudar41](https://freesound.org/people/doudar41/) |
 | Righteousness 3 | [Electro_Hit_04](https://freesound.org/people/doudar41/sounds/535952/) | [doudar41](https://freesound.org/people/doudar41/) |
-| Crusader | [Magic Spell Cast](https://freesound.org/people/Qvantor/sounds/880759/) | [Qvantor](https://freesound.org/people/Qvantor/) |
+| Crusader | [Magic Smite](https://freesound.org/people/spookymodem/sounds/249819/) | [spookymodem](https://freesound.org/people/spookymodem/) |
+| Crusader, over it | [Nice anime sword hit](https://freesound.org/people/xkeril/sounds/706204/) | [xkeril](https://freesound.org/people/xkeril/) |
 | Command 1 | [Sound Design Elements Impact SFX PS 012](https://freesound.org/people/AudioPapkin/sounds/751843/) | [AudioPapkin](https://freesound.org/people/AudioPapkin/) |
 | Command 2 | [Sound Design Elements Impact SFX PS 019](https://freesound.org/people/AudioPapkin/sounds/755056/) | [AudioPapkin](https://freesound.org/people/AudioPapkin/) |
 | Command 3 | [Sound Design Elements Impact SFX PS 011](https://freesound.org/people/AudioPapkin/sounds/751356/) | [AudioPapkin](https://freesound.org/people/AudioPapkin/) |
@@ -19,6 +20,7 @@ another name here.
 | Wisdom | [Magic spell (small positive)](https://freesound.org/people/Nakhas/sounds/506939/) | [Nakhas](https://freesound.org/people/Nakhas/) |
 | Justice | [Magic Strike](https://freesound.org/people/Aleks41/sounds/406063/) | [Aleks41](https://freesound.org/people/Aleks41/) |
 | Bright blade | [Nice anime sword hit](https://freesound.org/people/xkeril/sounds/706204/) | [xkeril](https://freesound.org/people/xkeril/) |
+| Daybreak | [Magic Spell Cast](https://freesound.org/people/Qvantor/sounds/880759/) | [Qvantor](https://freesound.org/people/Qvantor/) |
 | Doomgong | [FragSound Gong](https://freesound.org/people/obstgegenrechz/sounds/267980/) | [obstgegenrechz](https://freesound.org/people/obstgegenrechz/) |
 | Fervor | [Magic SFX for Games](https://freesound.org/people/suntemple/sounds/241809/) | [suntemple](https://freesound.org/people/suntemple/) |
 | Icefall | [Ice Spell Freeze](https://freesound.org/people/Qvantor/sounds/880760/) | [Qvantor](https://freesound.org/people/Qvantor/) |

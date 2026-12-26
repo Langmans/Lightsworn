@@ -1,7 +1,7 @@
 # The sounds
 
-Seventy-three sounds for the Combat Tracker, in `Sounds/`: a seal that is cast, one that is about to run out and one that
-has, three tries of each, for all seven seals, and ten that belong to no seal. The plain five come from
+Seventy-four sounds for the Combat Tracker, in `Sounds/`: a seal that is cast, one that is about to run out and one that
+has, three tries of each, for all seven seals, and eleven that belong to no seal. The plain five come from
 [`../sounds.mjs`](../sounds.mjs).
 
 They are made of the spells in `found/`: those of Freesound, all CC0, are the site's preview files, and

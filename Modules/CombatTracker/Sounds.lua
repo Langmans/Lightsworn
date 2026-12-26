@@ -28,6 +28,7 @@ local OWN = {
     ["fading-light"] = "Fading light",
     ["low-bell"] = "Low bell",
     ["bright-blade"] = "Bright blade",
+    daybreak = "Daybreak",
     doomgong = "Doomgong",
     fervor = "Fervor",
     icefall = "Icefall",

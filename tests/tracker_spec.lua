@@ -1414,6 +1414,7 @@ describe("the tracker's sounds", function()
             "Lightsworn: Crusader, gone 1",
             "Lightsworn: Crusader, gone 2",
             "Lightsworn: Crusader, gone 3",
+            "Lightsworn: Daybreak",
             "Lightsworn: Doomgong",
             "Lightsworn: Fading light",
             "Lightsworn: Fervor",

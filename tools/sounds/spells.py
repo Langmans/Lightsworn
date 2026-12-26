@@ -16,7 +16,7 @@ PITCH = [1, 0.92, 1.08]
 # be there at once.
 SEALS = {
     "righteousness": ([("electro-hit-02", 1), ("electro-hit-03", 1), ("electro-hit-04", 1)], 0.25),
-    "crusader": ([("magic-spell-cast", pitch) for pitch in PITCH], 0.1),
+    "crusader": ([("magic-smite", 1.35 * pitch) for pitch in PITCH], 0.8),
     "command": ([("impact-sfx-ps-012", 1), ("impact-sfx-ps-019", 1), ("impact-sfx-ps-011", 1)], 0.05),
     "fury": ([("magic-smite", pitch) for pitch in PITCH], 0.8),
     "light": ([("healing-spell", pitch) for pitch in PITCH], 0.2),
@@ -24,9 +24,12 @@ SEALS = {
     "justice": ([("magic-strike", pitch) for pitch in PITCH], 0.25),
 }
 
+# A second spell over that of a seal, with its pitch and how loud it is beside the first: a bright blow in the fire.
+OVER = {"crusader": ("nice-anime-sword-hit", 0.7, 0.3)}
 # Sounds that belong to no seal, for whoever wants another: a name of our own -> its spell, and what is left out.
 MORE = {
     "bright-blade": ("nice-anime-sword-hit", 0),
+    "daybreak": ("magic-spell-cast", 0.1),
     "doomgong": ("fragsound-gong", 0),
     "fervor": ("magic-sfx-for-games", 0),
     "icefall": ("ice-spell-freeze", 0),
@@ -90,6 +93,10 @@ def together(*parts):
 for seal, (sources, start) in SEALS.items():
     for number, (name, pitch) in enumerate(sources, 1):
         sound = spell(name, pitch, start)
+        if seal in OVER:
+            second, its_pitch, loud = OVER[seal]
+            second = spell(second, its_pitch * PITCH[number - 1], 0)
+            sound = together((0, sound / abs(sound).max()), (0, second / abs(second).max() * loud))
         made = {
             "cast": hit(sound, 2.6),
             "soon": together((0, hit(sound, 0.9)), (0.75, hit(sound, 1.4, 0.6, 3500))),
