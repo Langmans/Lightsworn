@@ -199,6 +199,7 @@ The light, its colour and its rhythm per buff are a table in
 [`Motion.lua`](../../Modules/CombatTracker/Motion.lua), and the wheels come from [`tools/bend.mjs`](../../tools/bend.mjs).
 
 </details>
+
 ### How the textures were made
 
 ![A straight painting of lightning on steel, and what it becomes: an arc in each of the four looks and a ring. Below it the same for Redoubt, iron plates with a blue glow between them](../../media/modules/tracker-making.webp)
