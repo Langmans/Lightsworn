@@ -41,5 +41,12 @@
             "modules",
             "Priority"
         ]
+    },
+    {
+        "out": "media/options/dispels.svg",
+        "path": [
+            "modules",
+            "Dispels"
+        ]
     }
 ]

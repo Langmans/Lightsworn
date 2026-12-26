@@ -796,6 +796,45 @@
 ---@field db { profile: { remindSymbols: boolean, symbolsLow: number, buySymbols: boolean, symbolsTo: number, route: string } }
 ---@field OnMerchant fun(self: AddonSymbols)
 
+---Who has something you can take off (Modules\Dispels).
+---@class AddonDispels: AddonModule
+---@field db { profile: AddonDispelsProfile }
+---@field SHOW_ORDER string[]
+---@field showModes table<string, string>
+---@field RAID_ORDER string[]
+---@field raidModes table<string, string>
+---@field frame Frame holds the squares; made when it first starts
+---@field squares table<string, AddonDispelSquare> every one made, by unit
+---@field shown AddonDispelSquare[] those of the group as it is now, first to last
+---@field late boolean something changed in a fight, for once it is over
+---@field Arrange fun(self: AddonDispels)
+---@field SetPreview fun(self: AddonDispels, on: boolean)
+---@field OnFight fun(self: AddonDispels)
+---@field OnPeace fun(self: AddonDispels)
+---@field OnRoster fun(self: AddonDispels)
+
+---@class AddonDispelsProfile
+---@field show string an AddonDispels.showModes value
+---@field raid string an AddonDispels.raidModes value
+---@field size number
+---@field perRow number
+---@field empty boolean a square shows without a debuff too
+---@field x number
+---@field y number
+
+---@class AddonDispelSpell
+---@field id number
+---@field types table<string, boolean> of debuff, by the game's names
+
+---@class AddonDispelSquare
+---@field unit string
+---@field button Button casts on the unit
+---@field back Frame the box and the name, for when there is no debuff
+---@field name FontString
+---@field example Texture a debuff of the preview
+---@field spell? AddonDispelSpell what it casts and its container looks for
+---@field container? AddonAuraContainer nil when the game refused it
+
 ---What to press next (Modules\Priority).
 ---@class AddonPriority: AddonModule
 ---@field db AddonPriorityDB
@@ -1208,6 +1247,7 @@
 ---@field SetDurationBar fun(self: AddonAuraButton, bar: StatusBar, options: { direction: number })
 ---@field SetApplicationBar fun(self: AddonAuraButton, bar: StatusBar, options: { minApplications: number, maxApplications: number, interpolation: Enum.StatusBarInterpolation? })
 ---@field AddAuraAssignedAnimation fun(self: AddonAuraButton, group: AnimationGroup) plays each time the slot gets a buff
+---@field AddDispelTypeTexture fun(self: AddonAuraButton, texture: Texture, options: { style: number, showWhenHarmful: boolean }) in the colour of the debuff's type
 
 ---@class AddonDB: AceDBObject-3.0
 ---@field profile AddonProfile

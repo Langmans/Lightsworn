@@ -68,6 +68,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |
 | `Modules\Priority\Source.lua` | what every other addon that can say what is next shares; one that breaks costs only its own answer |
 | `Modules\Priority\Providers.lua`, `OtherAddons.lua` | choosing one, drawing its answer and hiding its icons; those that come with the addon |
+| `Modules\Dispels\Dispels.lua`, `Options.lua` | a square per player on which the game draws what you can take off, and that casts; its page |
 
 **Several of a kind share a base,** made with a metatable: the functions are in one table, and each object has only what
 is its own.

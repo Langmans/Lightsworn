@@ -709,6 +709,23 @@ L.TRACKER_APPEAR_BOX = "Animation"
 L.TRACKER_PLACE_BOX = "Place and size"
 L.TRACKER_COLORS_DESC = "An Echo and a Judgement have the color of their seal."
 
+-- The Dispels module: a square per player that shows a debuff you can take off and casts with a click.
+L.DISPELS = "Dispels"
+L.DISPELS_DESC = "A square for each player that shows a debuff you can take off. A click casts your spell for it on them, without changing your target. Unit frames such as ElvUI's may show the same."
+L.DISPELS_PREVIEW_DESC = "Shows every square, two of them with a debuff, while you set up their place. Ends when you close the options or a fight begins."
+L.DISPELS_SHOW_GROUP = "In a group"
+L.DISPELS_SHOW_ALWAYS = "Always"
+L.DISPELS_SHOW_COMBAT = "In combat"
+-- A dropdown: whose squares there are in a raid.
+L.DISPELS_RAID = "In a raid"
+L.DISPELS_RAID_ALL = "Everyone"
+L.DISPELS_RAID_OWN = "Your own raid group"
+L.DISPELS_RAID_NEVER = "Nobody"
+L.DISPELS_EMPTY = "Squares without a debuff"
+L.DISPELS_EMPTY_DESC = "With the player's name below. Off, you see only the debuffs. The squares are still there: a click on that spot casts and does not reach what is behind it."
+L.DISPELS_SIZE = "Size of a square"
+L.DISPELS_PER_ROW = "Squares per row"
+
 L.PRIORITY = "What to press next"
 L.PRIORITY_DESC = "One icon for the next spell of your rotation that is ready, on a target you fight."
 L.PRIORITY_PREVIEW_DESC = "Shows the first icon while you set up its place. Ends when you close the options or a fight begins."

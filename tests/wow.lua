@@ -407,6 +407,10 @@ function NewClient(opts)
     function IsInRaid()
         return client.raid
     end
+    ---The player is raid1 here.
+    function UnitInRaid(token)
+        return client.raid and token == "player" and 1 or nil
+    end
     function GetRaidRosterInfo(index)
         local unit = unitOf("raid" .. index)
         if not unit then return nil end
@@ -751,6 +755,7 @@ function NewClient(opts)
         StatusBarRenderMode = { Linear = 0, Radial = 1 },
         LuaCurveType = { Linear = 0, Step = 1 },
         UnitAuraSoundTrigger = { Added = 0, ApplicationsIncreased = 1, Removed = 2 },
+        CustomAuraButtonDispelTypeTextureStyle = { PreserveAsset = 3 },
         StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 },
         StatusBarInterpolation = { Immediate = 0, ExponentialEaseOut = 1 },
         ItemWeaponSubclass = {
@@ -1024,6 +1029,9 @@ function NewClient(opts)
             return 0
         end
     end
+    function Region:SetClampedToScreen(on)
+        self.clamped = on
+    end
     function Region:SetFrameLevel(level)
         self.level = level
     end
@@ -1294,6 +1302,23 @@ function NewClient(opts)
         end
         return frame
     end
+    -- What has the game show and hide protected frames, in combat too. frame.drivers: state -> its conditions; a
+    -- watched frame shows while the unit in its attribute is there, as it was at the last roster event.
+    function RegisterStateDriver(frame, state, conditions)
+        guard(frame, "RegisterStateDriver")
+        frame.drivers = rawget(frame, "drivers") or {}
+        frame.drivers[state] = conditions
+    end
+    client.watched = {}
+    function RegisterUnitWatch(frame)
+        guard(frame, "RegisterUnitWatch")
+        client.watched[frame] = true
+        frame:SetShown(UnitExists(frame:GetAttribute("unit")))
+    end
+    function UnregisterUnitWatch(frame)
+        guard(frame, "UnregisterUnitWatch")
+        client.watched[frame] = nil
+    end
     UIParent = newRegion({ name = "UIParent", width = 1920, height = 1080 })
     WorldFrame = newRegion()
     SettingsPanel = newRegion({ name = "SettingsPanel", shown = false })
@@ -1400,6 +1425,7 @@ function NewClient(opts)
     -- Global strings and constants the Ace3 GUI and the addon read.
     FONT_COLOR_CODE_CLOSE, NORMAL_FONT_COLOR_CODE = "|r", "|cffffd200"
     NORMAL_FONT_COLOR = { r = 1, g = 0.82, b = 0 }
+    HIGHLIGHT_FONT_COLOR = { r = 1, g = 1, b = 1 }
     STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
     ACCEPT, CANCEL, CLOSE, OKAY, NOT_BOUND, YES, NO = "Accept", "Cancel", "Close", "Okay", "Not Bound", "Yes", "No"
     LOCALIZED_CLASS_NAMES_MALE, RAID_CLASS_COLORS, CLASS_ICON_TCOORDS = {}, {}, {}
@@ -1744,6 +1770,9 @@ function NewClient(opts)
         for i, member in ipairs(members) do
             member.level = member.level or 60
             self.units[raid and ("raid" .. (i + 1)) or ("party" .. i)] = member
+        end
+        for frame in pairs(self.watched) do
+            frame.shown = UnitExists(frame:GetAttribute("unit"))
         end
         self:fire("GROUP_ROSTER_UPDATE")
         return self:advance(1)

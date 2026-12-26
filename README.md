@@ -20,8 +20,10 @@ and PallyPower can stay.
 - **You hear it** when your seal is about to run out.
 - **[What to press next](docs/modules/what-to-press-next.md):** the first spell of your rotation that is ready, with its
   key. In your own order, or as Hekili Forever, MaxDps or the game says. Off at first.
+- **[Dispels](docs/modules/dispels.md):** a square per player that shows a debuff you can take off. A click casts Cleanse
+  or Purify on them, and your target stays. Off at first.
 
-Both are for Forever only.
+These are for Forever only.
 
 ## The blessings
 
@@ -47,6 +49,7 @@ need another, the blessings: they cast with their bar and key.
 |---|---|---|
 | [Combat Tracker](docs/modules/combat-tracker.md) | paladins, Forever | your seal, procs and stacks as arcs around your character |
 | [What to press next](docs/modules/what-to-press-next.md) | paladins, Forever, off at first | the next spell of your rotation |
+| [Dispels](docs/modules/dispels.md) | paladins, Forever, off at first | who has something you can take off; a click casts it on them |
 | [Blessings](docs/01-blessings.md) | every class | who gives which blessing, a bar that casts, PallyPower |
 | [Group check](docs/modules/group-check.md) | every class | who misses other classes' buffs, a flask or food, a boss mod or whole gear |
 | [Passers-by](docs/modules/passers-by.md) | paladins | blessings for who isn't in your group |

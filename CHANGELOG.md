@@ -24,6 +24,8 @@
 - What to press next, a module on Forever, off at first: the first spell of your rotation that is ready, in the
   order of your build or your own. Hekili Forever, MaxDps or the game's own helper can say it instead, with their own
   icons hidden. The key to press is on the icon, also for a spell in a macro.
+- Dispels, a module on Forever, off at first: a square per player that shows a debuff you can take off with Cleanse or
+  Purify, in combat too. A click casts it on them without changing your target.
 - As the only paladin of a group you are assigned everything by itself; in a battleground or finder group what no
   other paladin gives.
 - Options for what Auto-assign hands out: a class's first blessing, the first aura, and blessings it never gives.

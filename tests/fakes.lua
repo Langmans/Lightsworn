@@ -29,10 +29,11 @@ local DRAWN = {
     SetDurationBar = "StatusBar",
     SetApplicationBar = "StatusBar",
     AddAuraAssignedAnimation = "AnimationGroup",
+    AddDispelTypeTexture = "Texture",
 }
 
 ---Forever's aura containers (CustomAuraContainerTemplate): client.containers lists them, each with its
----`unit`, `on`, `updates` and `slots`: key -> the button, which keeps its `filter`, its `spells` and what it
+---`unit`, `on`, `updates` and `slots`: key -> the button, which keeps its `filter`, its `spells` or `types` and what it
 ---was given to draw in by the method's name, and in `groups` every animation. As in the game a slot cannot be made twice or in combat's
 ---lockdown of the test, and its button is closed to the addon once AddAuraSlot is done.
 function FakeAuraContainer(client, container)
@@ -53,6 +54,7 @@ function FakeAuraContainer(client, container)
         self.onBeforeSlots = self.onBeforeSlots or self.on
         local button = CreateFrame("AuraButton", nil, self)
         button.filter, button.spells = filter, options.candidateFilters.includeSpellIDs
+        button.types = options.candidateFilters.includeDispelTypes
         for method, kind in pairs(DRAWN) do
             button[method] = function(_, region, how)
                 assert(not button.closed, method .. " after the slot was made")

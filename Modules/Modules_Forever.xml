@@ -4,4 +4,5 @@
     <Script file="SealWatch.lua"/>
     <Include file="CombatTracker\CombatTracker.xml"/>
     <Include file="Priority\Priority.xml"/>
+    <Include file="Dispels\Dispels.xml"/>
 </Ui>

@@ -28,6 +28,6 @@ pick one to end it.
 Without **Blessings** the pages Bar and Auto-assign go too, and so do the options about them on General and
 Reminders. Passers-by and Cast key wait until they are back: they cast with the bar and its key.
 
-![The options window on its Modules page: at the left the seven modules, What to press next in grey; at the right Group check with its switch, other classes' buffs, boss mods and repairs in a raid, flasks and food, and showing them on the bar](../media/options-modules.svg)
+![The options window on its Modules page: at the left the eight modules, What to press next and Dispels in grey; at the right Group check with its switch, other classes' buffs, boss mods and repairs in a raid, flasks and food, and showing them on the bar](../media/options-modules.svg)
 
 **Profiles** keeps different settings per character or shares them.
