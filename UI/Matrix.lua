@@ -805,6 +805,7 @@ function Addon:SetupMatrix()
     end)
     local options = AddButton(window, "options", L.OPTIONS, nil, setups, function()
         self:OpenOptions()
+        self.tour:Did(self.tourSteps.options)
     end)
     local chat ---@type Button
     chat = AddButton(window, "chat", L.TO_CHAT, L.TO_CHAT_TIP, options, function()

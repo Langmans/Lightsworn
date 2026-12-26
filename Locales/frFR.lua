@@ -160,6 +160,9 @@ L.TOUR_CAST = "Voici la barre. Les cases au bord doré sont les vôtres : clique
 L.TOUR_DRAG = "Glissez la barre par ce carré là où vous la voulez. Plus tard, le carré apparaît quand la barre est déverrouillée (/%s unlock) et que la souris est dessus."
 L.TOUR_KEY_TITLE = "Votre touche"
 L.TOUR_KEY = "Une seule touche peut lancer ce qui est le plus urgent. Choisissez-la dans les options, sous %s : « %s »."
+L.TOUR_EXAMPLE = "Ceci est un exemple ; en combat, vous verrez le vrai."
+L.TOUR_OPTIONS = "Tout le reste est dans les options. Sous %s, chaque partie de l'addon a son interrupteur et ses réglages."
+L.TOUR_OFF_AT_FIRST = "%s est désactivé tant que vous ne l'activez pas là."
 L.TOUR_AGAIN = "Visite : /%s tutorial. Guide : /%s guide."
 
 L.GUIDE_START = "Pour commencer"

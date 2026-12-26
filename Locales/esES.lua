@@ -162,6 +162,9 @@ L.TOUR_CAST = "Esta es la barra. Las casillas con borde dorado son las tuyas: ha
 L.TOUR_DRAG = "Arrastra la barra por este cuadrado adonde la quieras. Después el cuadrado aparece cuando la barra está desbloqueada (/%s unlock) y el ratón está sobre ella."
 L.TOUR_KEY_TITLE = "Tu tecla"
 L.TOUR_KEY = "Una sola tecla puede lanzar lo más necesario. Elígela en las opciones, en %s: \"%s\"."
+L.TOUR_EXAMPLE = "Esto es un ejemplo; en combate verás lo real."
+L.TOUR_OPTIONS = "Todo lo demás está en las opciones. En %s, cada parte del addon tiene su interruptor y sus ajustes."
+L.TOUR_OFF_AT_FIRST = "%s está desactivado hasta que lo actives ahí."
 L.TOUR_AGAIN = "Recorrido: /%s tutorial. Guía: /%s guide."
 
 L.GUIDE_START = "Para empezar"

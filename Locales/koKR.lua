@@ -161,6 +161,9 @@ L.TOUR_CAST = "이것이 바입니다. 금색 테두리가 있는 칸이 당신�
 L.TOUR_DRAG = "이 작은 사각형을 잡고 바를 원하는 곳으로 끄세요. 나중에는 바 잠금이 풀려 있고(/%s unlock) 마우스가 바 위에 있을 때 사각형이 보입니다."
 L.TOUR_KEY_TITLE = "나의 키"
 L.TOUR_KEY = "키 하나로 가장 필요한 것을 시전할 수 있습니다. 설정의 %s 항목에서 지정하세요: \"%s\"."
+L.TOUR_EXAMPLE = "이것은 예시이며, 전투 중에는 실제 상태가 보입니다."
+L.TOUR_OPTIONS = "나머지는 모두 설정에 있습니다. %s에서 애드온의 각 부분을 켜고 끄고 설정할 수 있습니다."
+L.TOUR_OFF_AT_FIRST = "%s: 그곳에서 켜기 전에는 꺼져 있습니다."
 L.TOUR_AGAIN = "둘러보기: /%s tutorial. 안내서: /%s guide."
 
 L.GUIDE_START = "빠른 시작"

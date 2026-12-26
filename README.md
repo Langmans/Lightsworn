@@ -56,7 +56,8 @@ need another, the blessings: they cast with their bar and key.
 ## Getting started
 
 - **New here:** the first time the window opens it asks whether you want a tour. An arrow then points at
-  what to click, from the window to the bar and your key, and goes on once you did it. Who would rather
+  what to click, from the window to the bar and your key, and goes on once you did it. Then it shows an
+  example of the Combat Tracker, and where to switch each part on or off. Who would rather
   read gets the guide: pages on who gets what, the window, the bar, the auras, other paladins and the modules. Both are
   in the options and behind `/lightsworn tutorial` and `/lightsworn guide`; the `?` in the window opens the
   guide. They come from [LibShowMe](https://github.com/Langmans/LibShowMe-1.0).

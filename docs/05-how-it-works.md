@@ -41,7 +41,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `UI\Skin.lua` | the look, plain or ElvUI's |
 | `UI\Common.lua` | names, colours and tooltips both frames use |
 | `UI\Matrix.lua`, `UI\Bar.lua` | the window; the bar and the key |
-| `UI\Tutorial.lua`, `UI\Guide.lua` | the tour that points at what to click; the pages to read |
+| `UI\Tutorial.lua`, `UI\Guide.lua` | the tour that points at what to click, with a step for each module that has a `PreviewArea`; the pages to read |
 | `Modules\Symbols\` | the Symbols of Kings: whether there are few, the way to a vendor, buying them |
 | `Modules\Blessings\Blessings.lua` | the switch of the blessings |
 | `Modules\GroupCheck\GroupCheck.lua` | the module: when it looks, its toast and options |

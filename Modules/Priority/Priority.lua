@@ -376,6 +376,12 @@ function M:SetPreview(on)
     self:Update()
 end
 
+---Where the tour points.
+---@return Frame
+function M:PreviewArea()
+    return self.frame
+end
+
 function M:OnEnable()
     if not self.frame then
         self.frame = CreateFrame("Frame", nil, UIParent)

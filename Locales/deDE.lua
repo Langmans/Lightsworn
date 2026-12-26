@@ -160,6 +160,9 @@ L.TOUR_CAST = "Das ist die Leiste. Felder mit goldenem Rand sind deine: klicke a
 L.TOUR_DRAG = "Ziehe die Leiste an diesem Quadrat dorthin, wo du sie haben willst. Später ist es zu sehen, wenn die Leiste entsperrt ist (/%s unlock) und die Maus auf ihr ist."
 L.TOUR_KEY_TITLE = "Deine Taste"
 L.TOUR_KEY = "Eine einzige Taste kann immer das Nötigste wirken. Lege sie in den Optionen fest, unter %s: \"%s\"."
+L.TOUR_EXAMPLE = "Das ist ein Beispiel; im Kampf siehst du das Echte."
+L.TOUR_OPTIONS = "Alles Weitere steht in den Optionen. Unter %s hat jeder Teil des Addons einen eigenen Schalter und eigene Einstellungen."
+L.TOUR_OFF_AT_FIRST = "%s ist aus, bis du es dort einschaltest."
 L.TOUR_AGAIN = "Tour: /%s tutorial. Anleitung: /%s guide."
 
 L.GUIDE_START = "Schnellstart"

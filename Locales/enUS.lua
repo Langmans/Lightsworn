@@ -199,6 +199,11 @@ L.TOUR_DRAG = "Drag the bar by this square to where you want it. Later the squar
 -- %s is the addon's name, then what the key is called there.
 L.TOUR_KEY_TITLE = "Your key"
 L.TOUR_KEY = "One key can cast whatever is needed most. Set it in the options, under %s: \"%s\"."
+-- After what a module does, next to its example.
+L.TOUR_EXAMPLE = "This is an example; in a fight it shows the real thing."
+-- %s is what the page with the modules is called, then the name of a module.
+L.TOUR_OPTIONS = "Everything else is in the options. Under %s each part of the addon has a switch and settings of its own."
+L.TOUR_OFF_AT_FIRST = "%s is off until you switch it on there."
 -- In the chat when the tour is over; %s is the slash command, twice.
 L.TOUR_AGAIN = "Tour: /%s tutorial. Guide: /%s guide."
 

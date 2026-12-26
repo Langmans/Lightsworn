@@ -112,6 +112,7 @@ M.defaults = {
     global = { auraBars = {} },
 }
 
+local AREA = { width = 320, top = 135, bottom = -200 } -- around the arcs and what is below the character
 local UPDATE_DELAY = 0.2 -- seconds to gather a burst of changes into one update
 -- What can change the talents or the spells.
 local LEARNED = { "SPELLS_CHANGED", "TRAIT_CONFIG_UPDATED" }
@@ -171,11 +172,20 @@ function M:SetPreview(on)
     self:UpdateTracker()
 end
 
+---Where the tour points; nowhere while nothing has a place.
+---@return Frame?
+function M:PreviewArea()
+    return #self.layout > 0 and self.area or nil
+end
+
 function M:OnEnable()
     if not self.frame then
         self.frame = CreateFrame("Frame", nil, UIParent)
         self.frame:SetSize(1, 1)
         self.frame:SetFrameStrata("LOW")
+        self.area = CreateFrame("Frame", nil, self.frame)
+        self.area:SetSize(AREA.width, AREA.top - AREA.bottom)
+        self.area:SetPoint("TOP", self.frame, "CENTER", 0, AREA.top)
     end
     self.frame:Show()
     self.fighting, self.previewing = InCombatLockdown(), false

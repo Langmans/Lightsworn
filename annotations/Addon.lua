@@ -211,6 +211,7 @@
 ---@field SetupOptions fun(self: Addon)
 ---@field ApplySettings fun(self: Addon)
 ---@field OpenOptions fun(self: Addon)
+---@field EndPreviews fun(self: Addon)
 ---@field DevOptions? fun(self: Addon): table the development box of the options, only in a copy from the repository
 ---@field Skin AddonSkin
 ---@field STATUS_COLORS table<string, number[]>
@@ -724,8 +725,9 @@
 ---@field defaults AceDB.Schema
 ---@field db AceDBObject-3.0 its own namespace in the saved data, set before its OnInitialize
 ---@field GetOptions fun(self: AddonModule): table an AceConfig group's args; the core adds the rest
----@field previewing? boolean it shows an example while the options are open
+---@field previewing? boolean it shows an example while the options are open, or the tour is there
 ---@field SetPreview? fun(self: AddonModule, on: boolean)
+---@field PreviewArea? fun(self: AddonModule): Frame? where that shows, for the tour to point at; nil when there is nothing
 ---@field QueueUpdate fun(self: AddonModule) brings it in line with its settings, a little later
 
 ---What AceDB saves.
@@ -987,6 +989,7 @@
 ---@field COLOR_ORDER string[]
 ---@field layout AddonTrackerPlaced[] what shows where now, in the buffs' order
 ---@field frame Frame holds everything it draws; made when it first starts
+---@field area Frame what its drawing covers
 ---@field build? AddonTrackerBuild what the game fills in
 ---@field sample? AddonTrackerBuild the preview
 ---@field previewing? boolean

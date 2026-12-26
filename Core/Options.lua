@@ -57,9 +57,9 @@ local ACEGUI_MIN_WIDTH, ACEGUI_MIN_HEIGHT = 400, 200
 ---@type table<Frame, true>
 local hookedFrames = {}
 
----Ends what a module shows only while you set it up.
-local function EndPreviews()
-    for _, module in ipairs(Addon.orderedModules) do
+---Ends what a module shows only while you set it up, or while the tour is there.
+function Addon:EndPreviews()
+    for _, module in ipairs(self.orderedModules) do
         if module.previewing and module.SetPreview then module:SetPreview(false) end
     end
 end
@@ -68,7 +68,7 @@ end
 ---@param frame Frame
 local function OnWindowClosed(frame)
     frame:SetResizeBounds(ACEGUI_MIN_WIDTH, ACEGUI_MIN_HEIGHT)
-    EndPreviews()
+    Addon:EndPreviews()
 end
 
 ---Whether you are no paladin: hides what is only for one.
@@ -956,7 +956,9 @@ function Addon:SetupOptions()
             dialog:AddToBlizOptions(addonName, pages[page].name, addonName, page)
         end
     end
-    if SettingsPanel then SettingsPanel:HookScript("OnHide", EndPreviews) end
+    if SettingsPanel then SettingsPanel:HookScript("OnHide", function()
+        Addon:EndPreviews()
+    end) end
     for _, change in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
         self.db.RegisterCallback(self, change, "ApplySettings")
     end

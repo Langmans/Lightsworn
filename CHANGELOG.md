@@ -88,7 +88,8 @@
 - Paladins without an addon can be whispered their part by itself after your changes, with a countdown in the button.
 - For a raid leader of any class too: the window and the toasts at a ready check need no paladin.
 - Your Symbols of Kings on the bar, a toast in town when there are few, and buying them at a vendor if you want.
-- A tour that points at what to click, offered the first time the window opens, and a guide to read.
+- A tour that points at what to click, offered the first time the window opens, and a guide to read. The tour also
+  shows an example of the Combat Tracker and points at where to switch each part on or off.
 - Classic Era: a Feral druid, Enhancement shaman or Protection or Retribution paladin gets Might first there too, when
   you both have an addon with LibClassicInspector, such as TacoTip.
 - ElvUI's look when ElvUI is loaded, and an option to switch that off. Its toasts have the shadow of Eltruism or
