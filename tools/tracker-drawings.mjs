@@ -19,7 +19,7 @@ const LOOKS = {
     band: { rings: "bold", icon: 24, time: 12, reach: 0.833, tip: 0.63, title: "Bands", note: "bold, even, square ends" },
     bar: { rings: "calm", icon: 18, time: 11, reach: 0.744, tip: 0.95, title: "Bars", note: "upright, all as high", bar: true },
 };
-const FIRST = "crescent"; // the look at first; its drawing of a build has the plain name
+const SHOWN = "crescent"; // the look a page shows first; its drawing of a build has the plain name
 const WHOLE = 24 * ROUND_BOX.w; // a whole ring; its pieces have a wider box, for they lie round it
 const FILL = { w: ROUND_BOX.w / 4, h: ROUND_BOX.h }; // the box of that arc, from the left of ROUND_BOX
 const CELL = { w: 128, h: 512 }; // of a painted fill: its left arc; the rim is drawn for the right
@@ -320,10 +320,10 @@ function scene(name, build, key, labels, appear = APPEAR) {
         if (!labels) return;
         // What it is, beside it.
         const side = place?.side ?? 1;
-        const labelX = ring ? 540 : CENTER.x + side * 180, labelY = ring ? 332 : radius === OUTER ? 100 : 190;
+        const labelX = ring ? 540 : CENTER.x + side * 180, labelY = ring ? 332 : place.radius === OUTER ? 100 : 190;
         const anchor = side < 0 ? ' text-anchor="end"' : "";
         body.push(text(labelX, labelY, buff.name, `class="n"${anchor}`), text(labelX, labelY + 17, buff.note, `class="s"${anchor}`));
-        const lineTo = ring ? x + 40 : x + side * (radius * Math.cos(Math.asin((y - labelY + 4) / radius)) + 14);
+        const lineTo = ring ? x + 40 : look.bar ? x + side * (radius + 14) : x + side * (radius * Math.cos(Math.asin((y - labelY + 4) / radius)) + 14);
         body.push(`<path d="M${n(labelX - side * 6)} ${labelY - 4}H${n(lineTo)}" stroke="#5a6074"/>`);
     });
     return { defs, body };
@@ -413,7 +413,7 @@ mkdirSync(OUT, { recursive: true });
 for (const [name, build] of Object.entries(BUILDS)) {
     for (const key of Object.keys(LOOKS)) {
         const { defs, body } = scene(name, build, key, true);
-        write(name + (key === FIRST ? "" : `-${key}`), svg(370, build.title, defs, [PERSON, ...body]));
+        write(name + (key === SHOWN ? "" : `-${key}`), svg(370, build.title, defs, [PERSON, ...body]));
     }
 }
 write("looks", drawLooks());

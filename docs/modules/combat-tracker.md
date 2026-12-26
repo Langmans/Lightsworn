@@ -3,7 +3,7 @@
 For paladins on Forever. Arcs left and right of your character, each on a dark band, run out with the time of
 a buff; the pieces along the rim count its stacks. The spell's icon and the time in numbers are at the lower end.
 
-Thirty seconds of a fight per build, in the bold crescents it starts out with. The links under it show the other looks.
+Thirty seconds of a fight per build, in the bold crescents. The links under it show the other looks; the addon starts out with *Calm*.
 
 <details name="build" open>
 <summary>Retribution</summary>
