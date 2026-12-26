@@ -10,9 +10,10 @@ fills you up to the number you set whenever you open a vendor who sells them, as
 with a line in the chat; it is off at first. A click on the toast, or a left-click on the count, shows
 the way to the nearest vendor of your faction, in the route or waypoint addon you have
 ([LibGoThere](https://github.com/Langmans/LibGoThere-1.0) knows Shortest Path Forever, PathLab, Polestar, TomTom
-and others; without one the game's own pin, or on Classic Era the zone and coordinates in the chat). With Forever's Legacy talent Reagent Economy you need none:
+and others; without one the game's own pin, or on Classic Era the zone and coordinates in the chat). With "Route addon" you choose which one; if you remove that addon, the best
+of the others takes over until it is back. With Forever's Legacy talent Reagent Economy you need none:
 the count and the toast stay away, and the bar casts greater blessings without them.
 
 ## Options
 
-![The options of Lightsworn: Symbols of Kings: Switched on; Say when I have few; Few is fewer than; Buy them at a vendor; Until I have; Reset](../../media/options/symbols-of-kings.svg)
+![The options of Lightsworn: Symbols of Kings: Switched on; Say when I have few; Few is fewer than; Buy them at a vendor; Until I have; Route addon; Reset](../../media/options/symbols-of-kings.svg)

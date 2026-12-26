@@ -166,6 +166,16 @@ describe("the Symbols of Kings", function()
             return byName
         end
 
+        it("is by the route addon chosen on the module's page", function()
+            local option =
+                LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.Symbols.args.route
+            assert.are.equal("select", option.type)
+            assert.are.equal("auto", client.routeChoice("Lightsworn"))
+            option.set({}, "tomtom")
+            assert.are.equal("tomtom", client.routeChoice("Lightsworn"))
+            assert.are.equal("tomtom", Addon:GetModule("Symbols").db.profile.route)
+        end)
+
         it("is shown at a click on the toast", function()
             client.resting = true
             carry(3)

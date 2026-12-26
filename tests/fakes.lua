@@ -107,10 +107,29 @@ FAKE_LIBS = {
             end
         end,
     },
-    -- client.wentTo: { owner, spots } of the last way asked for.
+    -- client.wentTo: { owner, spots } of the last way asked for. client.routeChoice(owner): the route
+    -- addon chosen there.
     ["LibGoThere-1.0"] = {
         name = "LibGoThere-1.0",
         make = function(client, lib)
+            local chosen = {}
+            function client.routeChoice(owner)
+                return chosen[owner]()
+            end
+            function lib:Prefer(owner, Get)
+                chosen[owner] = Get
+            end
+            function lib:Option(owner, Set)
+                return {
+                    type = "select",
+                    name = "Route addon",
+                    values = { auto = "The best one I have", tomtom = "TomTom" },
+                    get = chosen[owner],
+                    set = function(_, id)
+                        Set(id)
+                    end,
+                }
+            end
             function lib:NavigateNearest(owner, points)
                 client.wentTo = { owner, points }
                 return "waypoint", 1

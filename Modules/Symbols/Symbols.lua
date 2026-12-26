@@ -17,10 +17,16 @@ M.defaults = {
         symbolsLow = 20,
         buySymbols = false,
         symbolsTo = 40,
+        route = "auto", -- which addon shows the way: a provider's id of LibGoThere
     },
 }
 M.moved = { "remindSymbols", "symbolsLow", "buySymbols", "symbolsTo" }
 M.answers = {}
+
+local GoThere = LibStub("LibGoThere-1.0") --[[@as LibGoThere]]
+GoThere:Prefer(Addon.NAME, function()
+    return M.db.profile.route
+end)
 
 local AGAIN = 1800 -- seconds until the toast comes again: you may stay in town
 
@@ -91,8 +97,7 @@ function M.answers.GoToSymbols()
     for _, vendor in ipairs(Addon.SYMBOL_VENDORS) do
         if not vendor.side or vendor.side == side then spots[#spots + 1] = vendor end
     end
-    local goThere = LibStub("LibGoThere-1.0") --[[@as LibGoThere]]
-    goThere:NavigateNearest(Addon.NAME, spots)
+    GoThere:NavigateNearest(Addon.NAME, spots)
 end
 
 Addon:AddReminder({
@@ -136,8 +141,13 @@ function M:GetOptions()
     local function Setting(option)
         return Addon.ModuleSetting(self, option)
     end
+    local route = GoThere:Option(Addon.NAME, function(id)
+        self.db.profile.route = id
+    end)
+    route.order, route.width = 5, "double"
     return {
         args = {
+            route = route,
             remindSymbols = Setting({
                 type = "toggle",
                 name = L.REMIND_SYMBOLS,

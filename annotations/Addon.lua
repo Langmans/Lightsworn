@@ -782,7 +782,7 @@
 
 ---The Symbols of Kings (Modules\Symbols).
 ---@class AddonSymbols: AddonModule
----@field db { profile: { remindSymbols: boolean, symbolsLow: number, buySymbols: boolean, symbolsTo: number } }
+---@field db { profile: { remindSymbols: boolean, symbolsLow: number, buySymbols: boolean, symbolsTo: number, route: string } }
 ---@field OnMerchant fun(self: AddonSymbols)
 
 ---What to press next (Modules\Priority).
