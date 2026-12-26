@@ -1,5 +1,5 @@
 // Draws the Combat Tracker's plain arcs and rings, white on transparent, as TGAs in Art/;
-// Modules/CombatTracker/Draw.lua colours them and cuts out the piece it needs. shapes.mjs has the shapes.
+// Modules/CombatTracker/Shape.lua colours them and cuts out the piece it needs. shapes.mjs has the shapes.
 //
 //   node tools/arcs.mjs        (needs ImageMagick 7's `magick` on the PATH)
 

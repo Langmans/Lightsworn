@@ -986,6 +986,16 @@
 ---@field ReadLayout fun(self: AddonCombatTracker)
 ---@field SetPlace fun(self: AddonCombatTracker, key: string, place: string)
 ---@field Draw fun(self: AddonCombatTracker)
+---@field PARTS table<string, string> the sheets of a shape: PARTS.rim, over, back and fill
+---@field LEVELS number frame levels a count needs for itself
+---@field Above fun(parent: Frame, level: number): Frame
+---@field NewShapes fun(parent: Frame): AddonTrackerShape[]
+---@field SharedBar fun(self: AddonCombatTracker, buff: AddonTrackerBuff): string?
+---@field Fill fun(self: AddonCombatTracker, button: AddonAuraButton, parent: Frame, shape: AddonTrackerShape, key: string, count: number?)
+---@field AddSwing fun(self: AddonCombatTracker, build: AddonTrackerBuild, shapes: AddonTrackerShape[], left: number)
+---@field AddSlots fun(self: AddonCombatTracker, shape: AddonTrackerShape, AddSlot: fun(variant: AddonTrackerVariant, count: number, draw: fun(button: AddonAuraButton)))
+---@field AddWildSlots fun(self: AddonCombatTracker, build: AddonTrackerBuild, shape: AddonTrackerShape, AddIn: fun(surge: AddonTrackerSurge, variant: AddonTrackerVariant, level: number, draw: fun(button: AddonAuraButton)))
+---@field DrawExample fun(build: AddonTrackerBuild)
 ---@field Clear fun(self: AddonCombatTracker)
 ---@field FollowTarget fun(self: AddonCombatTracker)
 ---@field PLAYER_SWING fun(self: AddonCombatTracker, event: string, duration: number, hand: Enum.PlayerSwingType)
@@ -1103,8 +1113,38 @@
 ---@field gap number half of what is between two pieces of the fill, in R
 ---@field bar boolean? upright bars in place of arcs
 
----An arc (side) or a ring (none).
+---An arc (side) or a ring (none): Shape.lua. `parent` is what a texture hangs in, `color` red, green and blue.
 ---@class AddonTrackerShape
+---@field __index AddonTrackerShape
+---@field kind string as its art is called: "arc" or "ring"
+---@field sheets string what the names of its sheets begin with
+---@field fillPieces string the same for its painted pieces of the fill
+---@field rimPieces string and of the rim
+---@field reach number how far the fill reaches above and below the middle, in R
+---@field Look fun(self: AddonTrackerShape): AddonTrackerLook
+---@field Ending fun(self: AddonTrackerShape): string
+---@field Sheet fun(self: AddonTrackerShape, part: string): string
+---@field RoundArt fun(self: AddonTrackerShape): string
+---@field Painting fun(self: AddonTrackerShape, key: string): string
+---@field PaintedPieces fun(self: AddonTrackerShape, key: string, part: string): string
+---@field IsUpright fun(self: AddonTrackerShape): boolean
+---@field RunsRound fun(self: AddonTrackerShape): boolean
+---@field PlainFill fun(self: AddonTrackerShape, parent: Frame, color: number[]): Texture
+---@field RoundBar fun(self: AddonTrackerShape, bar: StatusBar, path: string, color: number[]): Texture
+---@field StraightBar fun(self: AddonTrackerShape, bar: StatusBar, fill: Texture, reach: number?): MaskTexture
+---@field BorderBar fun(self: AddonTrackerShape, parent: Frame): StatusBar
+---@field CutOut fun(self: AddonTrackerShape, parent: Frame, texture: Texture)
+---@field SharedFill fun(self: AddonTrackerShape, parent: Frame, path: string, color: number[]): Texture
+---@field MovingFill fun(self: AddonTrackerShape, button: AddonAuraButton, parent: Frame, name: string, color: number[], bright: number, light: AddonTrackerLight?, count: number?): Texture
+---@field DrawBack fun(self: AddonTrackerShape)
+---@field BorderReach fun(self: AddonTrackerShape): number how far its rim reaches, in R
+---@field Whole fun(self: AddonTrackerShape, parent: Frame, part: string, column: number, layer: DrawLayer, color: number[]): Texture all of it: the fill, one of the bands, or the rim
+---@field Piece fun(self: AddonTrackerShape, parent: Frame, part: string, piece: number, count: number, layer: DrawLayer, color: number[], painted: string?): Texture one of the pieces for a count; `painted`: in its buff's texture
+---@field PaintedFill fun(self: AddonTrackerShape, parent: Frame, path: string, color: number[], from: number?, to: number?): Texture the painted fill, or a level cut of an arc's, in R
+---@field Limit fun(self: AddonTrackerShape, texture: Texture) has a round bar run only where the shape is
+---@field Raise fun(self: AddonTrackerShape, texture: Texture) stands a shared bar up along it
+---@field PutMoving fun(self: AddonTrackerShape, parent: Frame, texture: Texture, art: string) places a painting that moves, cut to the shape
+---@field PutIcon fun(self: AddonTrackerShape, box: Frame): number, Frame places the box of the icon; its size, and what the time goes under
 ---@field frame Frame its middle is that of the circle
 ---@field side? number -1 left of the character, 1 right
 ---@field radius number

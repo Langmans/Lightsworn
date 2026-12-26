@@ -10,7 +10,7 @@ const NAMES = {
     holyShield: "Holy Shield", redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of Light", defensive: "Divine Shield", vengeance: "Vengeance", reckoning: "Reckoning",
 };
 const COUNTED = { vengeance: [0.95, 0.2, 0.15], reckoning: [0.36, 0.79, 0.65] };
-const FLOW = 24, UNDER_LIGHT = 0.6, FPS = 8, // as in Motion.lua and Draw.lua
+const FLOW = 24, UNDER_LIGHT = 0.6, FPS = 8, // as in Motion.lua and Slots.lua
      R = 112, TILE = { w: 112, h: 208 }, ACROSS = 8, SIDE = 512, S = 2;
 const BACK = [27, 29, 38];
 

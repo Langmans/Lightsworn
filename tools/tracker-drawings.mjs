@@ -12,7 +12,7 @@ const OUT = "media/tracker/";
 const CENTER = { x: 360, y: 158 };
 const OUTER = 150, INNER = 110;
 const RING = 24;
-// As LOOKS in Modules/CombatTracker/Draw.lua. `tip`: how far out the icon is.
+// As LOOKS in Modules/CombatTracker/Shape.lua. `tip`: how far out the icon is.
 const LOOKS = {
     calm: { rings: "calm", icon: 18, time: 11, reach: 0.752, tip: 0.67, title: "Calm", note: "thin, small icons" },
     crescent: { rings: "bold", icon: 24, time: 12, reach: 0.763, tip: 0.67, title: "Crescents", note: "bold, to a point" },

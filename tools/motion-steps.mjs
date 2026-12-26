@@ -3,7 +3,7 @@
 // From the repository: node tools/motion-steps.mjs
 import { execFileSync } from "node:child_process";
 
-const SIZE = 250, BACK = "#1b1d26", UNDER_LIGHT = 60; // percent, as in Modules/CombatTracker/Draw.lua
+const SIZE = 250, BACK = "#1b1d26", UNDER_LIGHT = 60; // percent, as in Modules/CombatTracker/Slots.lua
 const art = (name) => ["(", `Art/${name}.tga`, "-resize", `${SIZE}x${SIZE}`, ")"];
 const wheel = art("materials/righteousness-wheel-bold"), light = art("materials/lightning-wheel-bold");
 const shape = ["(", ...art("tracker-round-arc-crescent"), "-alpha", "extract", ")"];

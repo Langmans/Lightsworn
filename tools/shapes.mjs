@@ -1,5 +1,5 @@
 // The shapes of the Combat Tracker's arcs and rings, for arcs.mjs (the plain art) and bend.mjs (the painted).
-// Modules/CombatTracker/Draw.lua places and cuts them, so the sizes here must match the ones there. Everything
+// Modules/CombatTracker/Shape.lua places and cuts them, so the sizes here must match the ones there. Everything
 // is measured in R, the outer edge of the fill; angles in degrees, counted from the right, upwards.
 
 export const SPAN = 48; // how far an arc reaches above and below the middle

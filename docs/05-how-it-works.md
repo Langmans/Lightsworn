@@ -53,7 +53,10 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\Shared.lua` | what both modules below go by: the seals, and when something shows |
 | `Modules\CombatTracker\CombatTracker.lua` | the module: its settings, when it shows |
 | `Modules\CombatTracker\Buffs.lua`, `Layout.lua` | the buffs, their spell IDs and colours; which goes where |
-| `Modules\CombatTracker\Draw.lua` | the arcs and rings, which the game fills; the preview |
+| `Modules\CombatTracker\Shape.lua` | the arcs and the rings: what they share, and what is each its own |
+| `Modules\CombatTracker\Slots.lua` | what the game fills for a buff: the fill, the time, the stacks |
+| `Modules\CombatTracker\Example.lua` | the preview, and the seal that fades out |
+| `Modules\CombatTracker\Draw.lua` | puts those together, and again when a setting changes |
 | `Modules\CombatTracker\Motion.lua` | how the textures move and which light each has; [LibComeAlive-1.0](https://github.com/Langmans/LibComeAlive-1.0) makes the animations, also how a buff comes in |
 | `Modules\CombatTracker\React.lua` | what each bar reacts to in the fight, and how wild that makes it |
 | `Modules\CombatTracker\Sounds.lua` | the sounds of a seal that runs out and of the other buffs |

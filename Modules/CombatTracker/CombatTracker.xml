@@ -5,6 +5,9 @@
     <Script file="Layout.lua"/>
     <Script file="Motion.lua"/>
     <Script file="React.lua"/>
+    <Script file="Shape.lua"/>
+    <Script file="Slots.lua"/>
+    <Script file="Example.lua"/>
     <Script file="Draw.lua"/>
     <Script file="AuraBars.lua"/>
     <Script file="WeaponData.lua"/>
