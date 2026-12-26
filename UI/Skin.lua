@@ -229,7 +229,8 @@ end
 function Skin.RoundIcon(frame, size)
     local color = E and E.media.bordercolor or BLACK
     local disc = frame:CreateTexture(nil, "BACKGROUND")
-    disc:SetColorTexture(color[1], color[2], color[3])
+    disc:SetTexture("Interface\\Buttons\\WHITE8X8") -- a file, for the mask to cut
+    disc:SetVertexColor(color[1], color[2], color[3])
     disc:SetSize(size, size)
     disc:SetPoint("CENTER")
     Round(frame, disc)
@@ -237,6 +238,41 @@ function Skin.RoundIcon(frame, size)
     icon:SetPoint("CENTER")
     Round(frame, icon)
     return icon
+end
+
+-- Without another addon's shadows to go by.
+local SHADOW = { size = 4, color = { 0, 0, 0, 0.8 } }
+-- What the player's own shadows are read from: never seen.
+local shaded ---@type Frame?
+
+---How wide the player's shadows are and in which colour: those of Eltruism or WindTools with ElvUI's look, else a soft
+---black. Nil while such an addon has them off.
+---@return number? size
+---@return number[]? color
+local function ShadowLook()
+    local Look = LibStub("LibElvLook-1.0") --[[@as LibElvLook]]
+    if not E or not Look:HasShadowAddon() then return SHADOW.size, SHADOW.color end
+    if not shaded then
+        shaded = CreateFrame("Frame", nil, UIParent)
+        shaded:Hide()
+    end
+    if not Look:SetShadow(shaded) then return end
+    local shadow = (shaded --[[@as LibElvLookFrame]]).shadow --[[@as BackdropTemplate]]
+    return shadow:GetBackdrop().edgeSize, { shadow:GetBackdropBorderColor() }
+end
+
+---Lays a shadow behind an icon, as the player has them round other frames.
+---@param frame Frame
+---@param size number the icon's
+---@param round boolean
+function Skin.Shadow(frame, size, round)
+    local wide, color = ShadowLook()
+    if not wide or not color then return end
+    local texture = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+    texture:SetTexture(Skin.ART .. (round and "shadow-round" or "shadow-square"))
+    texture:SetVertexColor(color[1], color[2], color[3], color[4])
+    texture:SetSize(size + 2 * wide, size + 2 * wide)
+    texture:SetPoint("CENTER")
 end
 
 ---Gives a texture the minus of what is folded out, or the plus of what is folded in.

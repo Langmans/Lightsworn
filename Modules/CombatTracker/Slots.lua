@@ -109,8 +109,10 @@ local function IconAndTime(button, shape)
     local box = CreateFrame("Frame", nil, button, "BackdropTemplate")
     local size, above = shape:PutIcon(box)
     box:SetSize(size, size)
+    local round = shape:HasRoundIcon()
+    if M.db.profile.shadow then Skin.Shadow(box, size, round) end
     local icon
-    if M.db.profile.roundIcons then
+    if round then
         icon = Skin.RoundIcon(box, size)
     else
         Skin.ClosedBox(box)

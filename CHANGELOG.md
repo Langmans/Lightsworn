@@ -13,7 +13,7 @@
   your talents, or as you set it, and can keep those buffs off ElvUI's aura bars. In a fight you hear when your seal is
   about to run out and when it has, or when it is purged; other buffs can have sounds too, for all bars or for one. Each seal has its own,
   or one for all, and one for the cast in place of the game's if you want (it asks), for every seal or only some; and the weapon in your hand sounds with it; seventy-nine sounds come with it, most of them in stereo. A swing timer can run
-  along the border of your seal. A buff comes in with an animation of LibAnimate, a light runs over each new stack, a renewed bar glides back to full and a lost stack runs empty, all of it or one bar can be see-through, icons can be round, what is below the character a ring or a lying bar, and
+  along the border of your seal. A buff comes in with an animation of LibAnimate, a light runs over each new stack, a renewed bar glides back to full and a lost stack runs empty, all of it or one bar can be see-through, icons are round or square with a shadow like Eltruism's or WindTools', what is below the character a ring or a lying bar, and
   with ElvUI's look the time is written as ElvUI writes its countdowns.
 - Each module has a button that puts its settings back to how they were at first.
 - More modules, on both clients: Group check, Passers-by, Cast key and hint, and Symbols of Kings, with their

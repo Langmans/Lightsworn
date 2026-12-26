@@ -260,6 +260,7 @@ describe("what the game draws", function()
 
     it("has ElvUI's look with ElvUI: the font, a bordered and cropped icon, the backdrop's colour", function()
         local client = login({ elvui = true })
+        set(client, { "icons" }, "square")
         local function look()
             local given = live(client).player.slots["seal:fury"].given
             local icon = given.SetIcon.region
@@ -277,6 +278,7 @@ describe("what the game draws", function()
         assert.are.same({ 0.06, 0.07, 0.08 }, band)
 
         client = login()
+        set(client, { "icons" }, "square")
         icon, text, band = look()
         assert.is_table(icon.parent.backdrop)
         assert.is_nil(rawget(text, "elvFont"))
@@ -284,27 +286,65 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
-    it("has round icons when you want them, with a dark disc behind instead of a box, and closer to the arc", function()
+    it("has round icons, square ones with bars, or the ones you choose", function()
         for _, elvui in ipairs({ false, true }) do
             local client = login({ elvui = elvui })
             local function look()
                 local icon = live(client).player.slots["seal:fury"].given.SetIcon.region
                 return icon, icon.parent
             end
-            local square, box = look()
-            assert.is_nil(rawget(square, "masks"))
-            local far = math.abs(box.points[1][5])
-            set(client, { "roundIcons" }, true)
-            local icon
-            icon, box = look()
+            local icon, box = look()
             assert.are.equal(1, #icon.masks)
             assert.is_truthy(icon.masks[1].texture:find("Mask"))
             assert.are.equal(icon:GetWidth(), icon.masks[1]:GetWidth())
             assert.is_nil(rawget(box, "backdrop"))
             assert.is_nil(rawget(box, "elvTemplate"))
-            assert.is_true(math.abs(box.points[1][5]) < far)
+            local near = math.abs(box.points[1][5])
+            set(client, { "icons" }, "square")
+            icon, box = look()
+            assert.is_nil(rawget(icon, "masks"))
+            assert.is_true(math.abs(box.points[1][5]) > near)
+            set(client, { "icons" }, "look")
+            set(client, { "look" }, "bar")
+            assert.is_nil(rawget(look(), "masks"))
+            set(client, { "icons" }, "round")
+            assert.are.equal(1, #look().masks)
             assert.are.same({}, client.errors)
         end
+    end)
+
+    describe("has a shadow behind the icons", function()
+        ---The shadow of the seal's icon, if there is one.
+        local function shadow(client)
+            local box = live(client).player.slots["seal:fury"].given.SetIcon.region.parent
+            for _, texture in ipairs(client.textures) do
+                if texture.parent == box and tostring(texture.texture):find("shadow%-") then return texture, box end
+            end
+        end
+
+        it("in the shape of the icon, soft and black, unless you want none", function()
+            local client = login()
+            local round, box = shadow(client)
+            assert.is_truthy(round.texture:find("shadow%-round$"))
+            assert.are.same({ 0, 0, 0 }, { unpack(round.vertexColor, 1, 3) })
+            assert.is_true(round:GetWidth() > box:GetWidth())
+            set(client, { "icons" }, "square")
+            assert.is_truthy(shadow(client).texture:find("shadow%-square$"))
+            set(client, { "shadow" }, false)
+            assert.is_nil(shadow(client))
+            assert.are.same({}, client.errors)
+        end)
+
+        it("as Eltruism or WindTools has them, and none while those have them off", function()
+            local client = login({ elvui = true, windtools = true })
+            local round, box = shadow(client)
+            assert.are.same({ 0.1, 0.2, 0.3, 0.6 }, round.vertexColor)
+            assert.are.equal(box:GetWidth() + 2 * 5, round:GetWidth())
+            ElvUI[1].private.WT.skins.shadow = false
+            set(client, { "icons" }, "round")
+            assert.is_nil(shadow(client))
+            assert.are.same({}, client.errors)
+        end)
     end)
 
     it("writes the time as ElvUI does its countdowns, while ElvUI's look and its countdowns are on", function()

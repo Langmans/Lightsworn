@@ -230,7 +230,7 @@ const circle = (shape, x, y) => {
 
 /** A build's buffs in a look, with what they are beside them if `labels`. They come in in each of these ways, of which the picture shows one. */
 function scene(name, build, key, labels, ways = [APPEAR]) {
-    const defs = [], body = [], images = new Set();
+    const defs = [`<clipPath id="${name}-disc"><circle cx="24" cy="24" r="23"/></clipPath>`], body = [], images = new Set();
     const motions = ways.length > 1; // then a picture has all of MOTIONS too
     const look = LOOKS[key], arcs = ARCS[key], rings = RINGS[look.rings];
     const image = (art, ring, piece) => {
@@ -377,7 +377,7 @@ function scene(name, build, key, labels, ways = [APPEAR]) {
         // The icon at the lower end with the time under it. The number is a column that moves one line a second.
         const tipX = lies ? x - BEAM.w / 2 - 4 - BEAM.icon / 2 : ring ? x : x + place.side * radius * look.tip, tipY = ring ? y : y + radius * look.reach;
         const size = lies ? BEAM.icon / 48 : ring ? 0.6 : look.icon / 48;
-        on += `<g transform="translate(${n(tipX - 24 * size)} ${n(tipY - (ring ? 24 * size : 4))}) scale(${size})"><use href="#${iconId}"/><rect width="48" height="48" fill="none" stroke="#000" stroke-width="3"/></g>`;
+        on += `<g transform="translate(${n(tipX - 24 * size)} ${n(tipY - (ring ? 24 * size : 4))}) scale(${size})">${look.bar && (lies || !ring) ? `<use href="#${iconId}"/><rect width="48" height="48" fill="none" stroke="#000" stroke-width="3"/>` : `<use href="#${iconId}" clip-path="url(#${name}-disc)"/><circle cx="24" cy="24" r="23" fill="none" stroke="#000" stroke-width="3"/>`}</g>`;
         const lineY = ring ? y + 46 : tipY + look.icon + 10;
         const numbers = new Map();
         for (const piece of list) {

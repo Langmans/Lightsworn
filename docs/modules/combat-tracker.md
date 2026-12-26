@@ -99,7 +99,9 @@ What the texture does: [Flows](../../media/tracker/shockadin.svg#flow) · [Comes
   runs empty. Each has a switch.
 - **A swing timer,** when you switch it on: a line along the border of your seal, empty when your weapon hits again.
 - **As see-through as you like,** all of it, or a single bar.
-- **Round icons,** if you like those better than squares.
+- **Round icons, square ones with the upright bars,** or always the one you pick. The shadow behind them is as
+  [Eltruism](https://www.curseforge.com/wow/addons/elvui-eltruism) or WindTools has it round everything else, a soft
+  black one without those, or none.
 - **One bar different:** give a single buff its own look, fill, texture, place for its stacks, animation, opacity or sounds.
 - **Every buff has the colours of its icon,** and the pieces along its rim say how many stacks you have.
 - **It notices a seal that goes too soon,** by a purge or a click: the sound for a seal that is gone plays at once.
@@ -126,7 +128,7 @@ Six of the 46 animations, slower here than the 0.4 seconds at first:
 
 ## Options
 
-![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Scale; Left or right; Down or up; Look; Below the character; How the arcs run out; What the arcs are filled with; Background; Dark background; Round icons; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; What the texture does; Speed; When a buff comes; Seconds it takes; Light over a new stack; Smooth time; Lost stacks run empty; The seal runs out soon; Seconds before; The seal ran out; A buff comes; Another stack; A buff goes; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Bar; Reset, on six tabs](../../media/options/combat-tracker.svg)
+![The options of Lightsworn: Combat Tracker: Switched on; Preview; Show it; Scale; Left or right; Down or up; Look; Below the character; How the arcs run out; What the arcs are filled with; Background; Dark background; Icons; Shadow behind the icons; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; What the texture does; Speed; When a buff comes; Seconds it takes; Light over a new stack; Smooth time; Lost stacks run empty; The seal runs out soon; Seconds before; The seal ran out; A buff comes; Another stack; A buff goes; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Bar; Reset, on six tabs](../../media/options/combat-tracker.svg)
 
 ## The textures
 

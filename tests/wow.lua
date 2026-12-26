@@ -1059,6 +1059,12 @@ function NewClient(opts)
     function Region:SetBackdrop(backdrop)
         self.backdrop = backdrop
     end
+    function Region:GetBackdrop()
+        return self.backdrop
+    end
+    function Region:GetBackdropBorderColor()
+        return unpack(self.borderColor)
+    end
     function Region:SetBackdropColor(r, g, b, a)
         self.backdropColor = { r, g, b, a }
     end
@@ -1096,8 +1102,8 @@ function NewClient(opts)
     function Region:SetTimerDuration(duration, _, direction)
         self.timer, self.timerDirection = duration, direction
     end
-    function Region:SetVertexColor(r, g, b)
-        self.vertexColor = { r, g, b }
+    function Region:SetVertexColor(r, g, b, a)
+        self.vertexColor = { r, g, b, a }
     end
     -- A status bar.
     function Region:SetStatusBarColor(r, g, b, a)
@@ -1565,6 +1571,8 @@ function NewClient(opts)
             local windSkins = {}
             function windSkins:CreateShadow(frame)
                 frame.shadow = newRegion({ wind = true })
+                frame.shadow:SetBackdrop({ edgeSize = 5 })
+                frame.shadow:SetBackdropBorderColor(0.1, 0.2, 0.3, 0.6)
             end
             WindTools = { { Modules = { Skins = windSkins } } }
         end

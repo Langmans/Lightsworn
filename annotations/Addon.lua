@@ -473,6 +473,7 @@
 ---@field Box fun(frame: Frame)
 ---@field ClosedBox fun(frame: Frame)
 ---@field RoundIcon fun(frame: Frame, size: number): Texture
+---@field Shadow fun(frame: Frame, size: number, round: boolean)
 ---@field Dark fun(): number[]
 ---@field Border fun(frame: Frame, gold: boolean)
 ---@field Text fun(frame: Frame, size: number?): FontString
@@ -971,6 +972,8 @@
 ---@field STACK_ORDER string[]
 ---@field stacks table<string, string> where the stacks are: stacks.rim is "rim"
 ---@field NO_ANIMATION string
+---@field ICON_ORDER string[]
+---@field icons table<string, string> the shape of the icons: icons.round is "round"
 ---@field BELOW_ORDER string[]
 ---@field belows table<string, string> what is below the character: belows.ring is "ring"
 ---@field BACK_ORDER string[]
@@ -1024,7 +1027,8 @@
 ---@field motion string a motions value
 ---@field react boolean a texture that is alive reacts to the fight
 ---@field reactGroup boolean in a group too
----@field roundIcons boolean
+---@field icons string an icons value
+---@field shadow boolean behind the icons
 ---@field speed number of the textures and their lights, 1 at first
 ---@field look string a looks value
 ---@field back string a backs value
@@ -1132,6 +1136,7 @@
 ---@field Painting fun(self: AddonTrackerShape, key: string): string
 ---@field PaintedPieces fun(self: AddonTrackerShape, key: string, part: string): string
 ---@field IsBar fun(self: AddonTrackerShape): boolean
+---@field HasRoundIcon fun(self: AddonTrackerShape): boolean
 ---@field RunsRound fun(self: AddonTrackerShape): boolean
 ---@field PlainFill fun(self: AddonTrackerShape, parent: Frame, color: number[]): Texture
 ---@field RoundBar fun(self: AddonTrackerShape, bar: StatusBar, path: string, color: number[]): Texture

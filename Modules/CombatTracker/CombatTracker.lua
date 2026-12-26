@@ -38,6 +38,10 @@ M.looks = Addon.SelfKeyed(M.LOOK_ORDER)
 M.BELOW_ORDER = { "look", "ring", "bar" }
 M.belows = Addon.SelfKeyed(M.BELOW_ORDER)
 
+-- The shape of the icons: as the look has it, always round, or always square.
+M.ICON_ORDER = { "look", "round", "square" }
+M.icons = Addon.SelfKeyed(M.ICON_ORDER)
+
 -- What stacks: pieces along the border, or lying over the fill; or the fill in pieces, and the time along the border.
 M.STACK_ORDER = { "rim", "over", "fill" }
 M.stacks = Addon.SelfKeyed(M.STACK_ORDER)
@@ -80,7 +84,8 @@ M.defaults = {
         smooth = true, -- a buff that is renewed glides back to full
         drain = true, -- the piece of a lost stack runs empty
         time = true,
-        roundIcons = false,
+        icons = M.icons.look,
+        shadow = true, -- behind the icons
         empty = false,
         swing = false,
         scale = 1,

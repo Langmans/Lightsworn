@@ -142,6 +142,13 @@ function Shape:IsBar()
     return false
 end
 
+---Whether its icon is a circle: a straight bar has a square one, unless the player says otherwise.
+---@return boolean
+function Shape:HasRoundIcon()
+    local icons = M.db.profile.icons
+    return icons == M.icons.round or icons == M.icons.look and not self:IsBar()
+end
+
 ---Whether the fill runs out along the circle: its texture cannot move.
 ---@return boolean
 function Shape:RunsRound()
@@ -471,7 +478,7 @@ function Arc:PutIcon(box)
     local look = self:Look()
     local size, radius = look.icon, ICON_RADIUS * self.radius
     -- Past the end of the band by half the icon's diagonal, so its corner stays off the arc. A round one has none.
-    local half = M.db.profile.roundIcons and 0.55 or 0.71
+    local half = self:HasRoundIcon() and 0.55 or 0.71
     local angle = math.rad(SPAN + 1) + half * size / radius
     local x, y = math.cos(angle) * radius, math.sin(angle) * radius
     if look.bar then

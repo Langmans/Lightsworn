@@ -648,11 +648,16 @@ function M:GetOptions()
                     media = MediaOption(),
                     back = Choice(self.BACK_ORDER, "TRACKER_BACK", { name = L.TRACKER_BACK, order = 5 }),
                     band = Slider(L.TRACKER_BAND, 6, 0, 1, 0.05),
-                    roundIcons = Setting({
-                        type = "toggle",
-                        name = L.TRACKER_ROUND_ICONS,
-                        desc = L.TRACKER_ROUND_ICONS_DESC,
+                    icons = Choice(self.ICON_ORDER, "TRACKER_ICONS", {
+                        name = L.TRACKER_ICONS,
+                        desc = L.TRACKER_ICONS_DESC,
                         order = 6.5,
+                    }),
+                    shadow = Setting({
+                        type = "toggle",
+                        name = L.TRACKER_SHADOW,
+                        desc = L.TRACKER_SHADOW_DESC,
+                        order = 6.6,
                     }),
                     opacity = Setting({
                         type = "range",

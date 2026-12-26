@@ -94,10 +94,10 @@ end
 ---@return string
 local function Signature()
     local profile = M.db.profile
-    local parts = { profile.style, profile.back, profile.below }
+    local parts = { profile.style, profile.back, profile.below, profile.icons }
     for _, value in ipairs({
         profile.time,
-        profile.roundIcons,
+        profile.shadow,
         profile.empty,
         profile.band,
         profile.swing,
