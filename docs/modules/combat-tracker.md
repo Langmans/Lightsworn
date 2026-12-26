@@ -3,12 +3,14 @@
 For paladins on Forever. Arcs left and right of your character, each on a dark band, run out with the time of
 a buff; the pieces along the rim count its stacks. The spell's icon and the time in numbers are at the lower end.
 
-Thirty seconds of a fight per build, in the bold crescents:
+Thirty seconds of a fight per build, in the bold crescents it starts out with. The links under it show the other looks.
 
 <details name="build" open>
 <summary>Retribution</summary>
 
 ![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance five inside it](../../media/tracker/retribution.svg)
+
+[Calm](../../media/tracker/retribution-calm.svg) · [Crescents](../../media/tracker/retribution.svg) · [Bands](../../media/tracker/retribution-band.svg) · [Bars](../../media/tracker/retribution-bar.svg)
 
 </details>
 <details name="build">
@@ -16,17 +18,23 @@ Thirty seconds of a fight per build, in the bold crescents:
 
 ![Protection in a fight, as a loop: the seal of Righteousness and Holy Strike on the left; on the right Holy Shield loses its four charges and Redoubt its five as you block, and Reckoning gathers four stacks in a ring below](../../media/tracker/protection.svg)
 
+[Calm](../../media/tracker/protection-calm.svg) · [Crescents](../../media/tracker/protection.svg) · [Bands](../../media/tracker/protection-band.svg) · [Bars](../../media/tracker/protection-bar.svg)
+
 </details>
 <details name="build">
 <summary>Holy</summary>
 
 ![Holy in a fight, as a loop: the seal of Wisdom and the Judgement on the left, Infusion of Light on the right each time a heal crits, until the next heal uses it, and Divine Favor in a ring below](../../media/tracker/holy.svg)
 
+[Calm](../../media/tracker/holy-calm.svg) · [Crescents](../../media/tracker/holy.svg) · [Bands](../../media/tracker/holy-band.svg) · [Bars](../../media/tracker/holy-bar.svg)
+
 </details>
 <details name="build">
 <summary>Shockadin</summary>
 
 ![A Shockadin in a fight, as a loop: the seal of Righteousness and Infusion of Light on the left; on the right Vengeance, which gains five stacks along its rim, and the Judgement inside it; Divine Favor in a ring below](../../media/tracker/shockadin.svg)
+
+[Calm](../../media/tracker/shockadin-calm.svg) · [Crescents](../../media/tracker/shockadin.svg) · [Bands](../../media/tracker/shockadin-band.svg) · [Bars](../../media/tracker/shockadin-bar.svg)
 
 </details>
 

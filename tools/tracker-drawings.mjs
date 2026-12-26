@@ -1,4 +1,4 @@
-// Draws the moving pictures of the Combat Tracker for its page, one per build, one with the four looks and one with ways a buff comes in, in media/tracker/. Needs LibAnimate in Libs/, ImageMagick
+// Draws the moving pictures of the Combat Tracker for its page, one per build and look, one with the four looks and one with ways a buff comes in, in media/tracker/. Needs LibAnimate in Libs/, ImageMagick
 // (`magick`), to cut the crescents out of Art/materials/, and a folder with the spells' icons as .tga, such as the game's
 // Interface/Icons with an icon pack in it. From the repository: node tools/tracker-drawings.mjs <folder of icons>
 import { execFileSync } from "node:child_process";
@@ -19,6 +19,7 @@ const LOOKS = {
     band: { rings: "bold", icon: 24, time: 12, reach: 0.833, tip: 0.63, title: "Bands", note: "bold, even, square ends" },
     bar: { rings: "calm", icon: 18, time: 11, reach: 0.744, tip: 0.95, title: "Bars", note: "upright, all as high", bar: true },
 };
+const FIRST = "crescent"; // the look at first; its drawing of a build has the plain name
 const WHOLE = 24 * ROUND_BOX.w; // a whole ring; its pieces have a wider box, for they lie round it
 const FILL = { w: ROUND_BOX.w / 4, h: ROUND_BOX.h }; // the box of that arc, from the left of ROUND_BOX
 const CELL = { w: 128, h: 512 }; // of a painted fill: its left arc; the rim is drawn for the right
@@ -410,8 +411,10 @@ function write(name, picture) {
 
 mkdirSync(OUT, { recursive: true });
 for (const [name, build] of Object.entries(BUILDS)) {
-    const { defs, body } = scene(name, build, "crescent", true);
-    write(name, svg(370, build.title, defs, [PERSON, ...body]));
+    for (const key of Object.keys(LOOKS)) {
+        const { defs, body } = scene(name, build, key, true);
+        write(name + (key === FIRST ? "" : `-${key}`), svg(370, build.title, defs, [PERSON, ...body]));
+    }
 }
 write("looks", drawLooks());
 write("entrances", drawEntrances());
