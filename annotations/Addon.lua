@@ -940,6 +940,15 @@
 ---@field WildLight fun(self: AddonCombatTracker, buff: AddonTrackerBuff, key: string): AddonTrackerLight?, string?
 ---@field Surge fun(self: AddonCombatTracker, build: AddonTrackerBuild, kind: string): AddonTrackerSurge
 ---@field Swung fun(self: AddonCombatTracker)
+---@field SealOn fun(self: AddonCombatTracker, key: string)
+---@field SealOff fun(self: AddonCombatTracker)
+---@field Has fun(self: AddonCombatTracker, buff: AddonTrackerBuff): boolean
+---@field ShowsEcho fun(self: AddonCombatTracker): boolean
+---@field WantsRelease fun(self: AddonCombatTracker): boolean
+---@field SwungWithSeal fun(self: AddonCombatTracker)
+---@field HitLanded fun(self: AddonCombatTracker, school: number?)
+---@field Copy fun(self: AddonCombatTracker, build: AddonTrackerBuild, buff: string, key: string): AddonTrackerExample?, AddonTrackerShape?
+---@field Burst fun(self: AddonCombatTracker, build: AddonTrackerBuild, key: string)
 ---@field Rehearse fun(self: AddonCombatTracker)
 ---@field SealCast fun(self: AddonCombatTracker, key: string)
 ---@field SoundFile fun(name: string): (string|number)?
@@ -1030,6 +1039,7 @@
 ---@field motion string a motions value
 ---@field react boolean a texture that is alive reacts to the fight
 ---@field reactGroup boolean in a group too
+---@field burst boolean the Echo bursts when its copies go off
 ---@field icons string an icons value
 ---@field shadow boolean behind the icons
 ---@field speed number of the textures and their lights, 1 at first
@@ -1062,6 +1072,7 @@
 ---@field soundGain string the same for when a buff comes
 ---@field soundStack string the same for another stack
 ---@field soundLost string the same for when it goes
+---@field soundBurst string the same for when the copies of the Echo go off
 ---@field own table<string, table<string, string>> buff -> setting -> its own value
 
 ---@class AddonTrackerVariant
@@ -1107,6 +1118,11 @@
 ---@field frame AddonTrackerExample
 ---@field bar StatusBar
 ---@field fade AnimationGroup
+
+---@class AddonTrackerBurst
+---@field frame AddonTrackerExample
+---@field bar? StatusBar
+---@field group AnimationGroup
 
 ---@class AddonTrackerPlaced
 ---@field buff AddonTrackerBuff
@@ -1171,6 +1187,7 @@
 ---@field swing? StatusBar the swing timer
 ---@field surges table<string, AddonTrackerSurge> what reacts to the fight, by kind
 ---@field ghosts table<string, AddonTrackerGhost> seals to fade out, by key
+---@field bursts table<string, AddonTrackerBurst> the Echo of each seal as it goes off
 ---@field shapes AddonTrackerShape[]
 ---@field player? AddonAuraContainer
 ---@field target? AddonAuraContainer

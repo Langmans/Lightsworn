@@ -413,6 +413,11 @@ local function NoneAlive()
     return not AnyOf("fill", M.fills.texture, true) or not AnyOf("motion", M.motions.alive, true)
 end
 
+---@return boolean
+local function NoEcho()
+    return not M:ShowsEcho()
+end
+
 ---A Setting that is a slider.
 ---@param name string
 ---@param order number
@@ -571,6 +576,8 @@ function M:GetOptions()
     for order, setting in ipairs(self.SOUND_ORDER) do
         sounds[setting] = SoundOption(setting, 4 + order)
     end
+    sounds.soundBurst = SoundOption("soundBurst", 8)
+    sounds.soundBurst.desc, sounds.soundBurst.hidden = L.TRACKER_SOUNDBURST_DESC, NoEcho
     return {
         childGroups = "tab",
         args = {
@@ -737,6 +744,13 @@ function M:GetOptions()
                         order = 4,
                     }),
                     drain = Setting({ type = "toggle", name = L.TRACKER_DRAIN, desc = L.TRACKER_DRAIN_DESC, order = 5 }),
+                    burst = Setting({
+                        type = "toggle",
+                        name = L.TRACKER_BURST,
+                        desc = L.TRACKER_BURST_DESC,
+                        order = 6,
+                        hidden = NoEcho,
+                    }),
                 }),
             }),
             soundsBox = Tab(L.TRACKER_SOUNDS, 13, sounds),

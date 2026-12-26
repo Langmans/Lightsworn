@@ -73,6 +73,7 @@ M.defaults = {
         motion = M.motions.flow,
         react = true, -- one that is alive reacts to the fight (React.lua)
         reactGroup = true, -- in a group too
+        burst = true, -- the Echo bursts when its copies go off (Release.lua)
         speed = 1, -- of the textures and their lights
         look = M.looks.calm,
         below = M.belows.look,
@@ -104,6 +105,7 @@ M.defaults = {
         soundGain = M.NO_SOUND,
         soundStack = M.NO_SOUND,
         soundLost = M.NO_SOUND,
+        soundBurst = M.NO_SOUND, -- when the copies of the Echo go off
         own = { ["*"] = {} }, -- buff -> its own look, fill, media, motion, stacks, entrance and sounds, in place of those for all
         colors = {}, -- by colour key, filled by Buffs.lua
     },

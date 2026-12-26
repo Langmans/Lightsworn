@@ -258,6 +258,7 @@ end
 ---@param _ string the message
 ---@param seal string its key
 function M:OnSealLost(_, seal)
+    self:SealOff()
     Warn(seal, "sealGone")
 end
 
@@ -269,6 +270,7 @@ function M:OnSpellCast(_, unit, _cast, spell)
     local seal = Addon.OwnSeal(unit, spell)
     if not seal then return end
     self:SealCast(seal.key)
+    self:SealOn(seal.key)
     casts, on = casts + 1, true
     if not ShowsSeal() then return end
     self:PlaySeal(seal.key, "sealCast")

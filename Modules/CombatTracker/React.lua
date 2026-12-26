@@ -50,6 +50,7 @@ local PACE = 1.6 -- how much faster than the calm light the wild one moves
 local HOLY = 2 -- a school
 -- The fight the preview plays: a swing, and one of the rest, in turns.
 local BEAT = 0.8 -- seconds between those
+local BURST_EVERY = 8 -- of those the Echo goes off
 local PLAYED = { "crit", "block", "struck", "casting", "holy", "healed", "bounce" }
 
 ---The wild light of a variant, when its buff reacts.
@@ -79,6 +80,7 @@ end
 ---Something happened: every kind that reacts to it gets its energy.
 ---@param moment string? nil: nothing reacts to it
 local function Stir(moment)
+    if not moment then return end
     local build = M.previewing and M.sample or M.build
     if not build or not M.previewing and IsInGroup() and not M.db.profile.reactGroup then return end
     for kind, surge in pairs(build.surges) do
@@ -88,7 +90,14 @@ local function Stir(moment)
 end
 
 -- The game does not say whose a hit is; the library works that out.
-local hits = (LibStub("LibWasThatMe-1.0") --[[@as LibWasThatMe]]):New(Stir)
+local hits = (LibStub("LibWasThatMe-1.0") --[[@as LibWasThatMe]]):New(
+    ---@param moment string?
+    ---@param school number? of a hit on your target
+    function(moment, school)
+        Stir(moment)
+        if school then M:HitLanded(school) end
+    end
+)
 
 ---@param action string UNIT_COMBAT's
 ---@param flag string
@@ -116,12 +125,17 @@ local function OnTarget(action, flag, school)
         moment = "holy"
     end
     -- Also without a moment: the library learns from every hit.
-    if action == "HEAL" or action == "WOUND" then hits:Hear("target", action, school, moment) end
+    if action == "HEAL" then
+        hits:Hear("target", action, school, moment)
+    elseif action == "WOUND" then
+        hits:Hear("target", action, school, moment, Addon.Readable(school) and school or nil)
+    end
 end
 
 ---You swung, and so hit or missed.
 function M:Swung()
     Stir("swing")
+    self:SwungWithSeal()
 end
 
 ---@param _ Frame
@@ -154,7 +168,7 @@ local ears
 function M:Listen()
     if ears then ears:UnregisterAllEvents() end
     hits:Stop()
-    if not self.build or not next(self.build.surges) then return end
+    if not self.build or not next(self.build.surges) and not self:WantsRelease() then return end
     if not ears then
         ears = CreateFrame("Frame")
         ears:SetScript("OnEvent", OnEvent)
@@ -169,7 +183,7 @@ local rehearsal
 
 ---Plays a fight for the bars of the preview, as long as that is up.
 function M:Rehearse()
-    local wanted = self.previewing and self.sample ~= nil and next(self.sample.surges) ~= nil
+    local wanted = self.previewing and self.sample ~= nil and (next(self.sample.surges) ~= nil or self:WantsRelease())
     if wanted == (rehearsal ~= nil) then return end
     if rehearsal then
         rehearsal:Cancel()
@@ -180,5 +194,7 @@ function M:Rehearse()
     rehearsal = C_Timer.NewTicker(BEAT, function()
         beat = beat + 1
         Stir(beat % 2 == 1 and "swing" or PLAYED[(beat / 2 - 1) % #PLAYED + 1])
+        local sample = M.sample
+        if sample and beat % BURST_EVERY == 0 then M:Burst(sample, "righteousness") end
     end)
 end

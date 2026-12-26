@@ -32,7 +32,7 @@ end
 ---Whether you have what gives this buff.
 ---@param buff AddonTrackerBuff
 ---@return boolean
-local function Has(buff)
+function M:Has(buff)
     if not buff.needs then return true end
     for _, id in ipairs(buff.needs) do
         if talents[id] or C_SpellBook.IsSpellKnown(id) then return true end
@@ -55,11 +55,11 @@ function M:ReadLayout()
     end
     for _, buff in ipairs(self.buffs) do
         local place = chosen[buff.key]
-        if self.places[place] and not taken[place] and Has(buff) then Take(buff, place) end
+        if self.places[place] and not taken[place] and self:Has(buff) then Take(buff, place) end
     end
     -- Also one whose arc went to another: each was chosen while you did not have the other.
     for _, buff in ipairs(self.buffs) do
-        if chosen[buff.key] ~= self.NEVER and not where[buff.key] and Has(buff) then
+        if chosen[buff.key] ~= self.NEVER and not where[buff.key] and self:Has(buff) then
             for _, place in ipairs(buff.auto) do
                 if not taken[place] then
                     Take(buff, place)
@@ -82,7 +82,7 @@ function M:SetPlace(key, place)
     local chosen = self.db.char.places
     if self.places[place] and place ~= self.places.center then
         for _, buff in ipairs(self.buffs) do
-            if chosen[buff.key] == place and Has(buff) then chosen[buff.key] = self.AUTO end
+            if chosen[buff.key] == place and self:Has(buff) then chosen[buff.key] = self.AUTO end
         end
     end
     chosen[key] = place

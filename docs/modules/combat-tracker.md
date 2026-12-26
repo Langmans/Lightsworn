@@ -8,7 +8,7 @@ Thirty seconds of a fight per build, in the bold crescents. The links under it s
 <details name="build" open>
 <summary>Retribution</summary>
 
-![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance five inside it](../../media/tracker/retribution.svg)
+![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance five inside it. Then the seal changes to Righteousness, and with the next hit the Echo bursts](../../media/tracker/retribution.svg)
 
 Look: [Calm](../../media/tracker/retribution-calm.svg) · [Crescents](../../media/tracker/retribution.svg) · [Bands](../../media/tracker/retribution-band.svg) · [Bars](../../media/tracker/retribution-bar.svg)
 
@@ -94,6 +94,9 @@ What the texture does: [Flows](../../media/tracker/shockadin.svg#flow) · [Comes
   [LibAnimate](https://www.curseforge.com/wow/addons/libanimate): fading and growing at first, or bouncing, sliding,
   a heartbeat, or at once. As long as you like, and one bar can have another one. See [how a buff comes in](#how-a-buff-comes-in).
 - **A light runs over the piece of a new stack,** of Vengeance, Reckoning, Redoubt, Holy Shield and the Echo.
+- **The Echo bursts when it goes off.** With Unsealed Wrath the first hit with another seal sets off the copies you
+  stored: the bar of the Echo grows and fades in a flash. It can have a sound too, off at first. Each has a switch. See
+  [when the Echo goes off](#when-the-echo-goes-off).
 - **Change seals and the old one fades out** where it was, while the new one comes in.
 - **Nothing jumps.** Renew a buff and its bar glides back to full, as ElvUI's health bars do; lose a stack and its piece
   runs empty. Each has a switch.
@@ -196,6 +199,18 @@ own swings and spells:
 
 Somebody who hits at the very same moment with the same kind of damage can still slip through. Your swings, your blocks and
 the hits you take are always yours. *Also in a group* switches the reactions off while you are in one.
+
+### When the Echo goes off
+
+The game takes the Echo away at the moment its copies go off, and in a fight tells no addon. So the tracker works it out:
+
+- A swing of yours that lands stores a copy of the seal you swung with. Copies stay 15 seconds.
+- The first swing that lands with another seal sets them off. A dodge, a parry or a miss does not.
+- Whether a swing landed shows by its hit on your target, in a group too, as above. A seal's own holy hit comes at once
+  with the swing; without one the burst waits for the hit of the weapon, about half a second later.
+
+It does not know how many copies there were, so the burst is the same for one as for three. A holy hit of something else
+right after a swing that missed, such as a tick of Consecration, can set it off too early.
 
 <details>
 <summary>How they come alive</summary>

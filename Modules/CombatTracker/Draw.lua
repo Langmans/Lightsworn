@@ -150,7 +150,7 @@ local function Renew(old, signature, DrawIn)
     Discard(old)
     local build = CreateFrame("Frame", nil, M.frame) --[[@as AddonTrackerBuild]]
     build:SetAllPoints(M.frame)
-    build.signature, build.surges, build.ghosts = signature, {}, {}
+    build.signature, build.surges, build.ghosts, build.bursts = signature, {}, {}, {}
     -- What a patch changes about the containers must not take the rest of the addon along.
     local ok, problem = pcall(DrawIn, build)
     if not ok then Addon.Log("tracker", tostring(problem), "not drawn") end

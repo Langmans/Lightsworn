@@ -71,6 +71,7 @@ end
 ---@param build AddonTrackerBuild
 function M.DrawExample(build)
     local shapes = M.NewShapes(build)
+    build.shapes = shapes
     M:AddSwing(build, shapes, EXAMPLE_LEFT)
     for index, placed in ipairs(M.layout) do
         local first = placed.buff.variants[1]
@@ -84,34 +85,46 @@ function M.DrawExample(build)
     end
 end
 
----A seal's fill on a frame of the addon's own, to fade out in: the game hides a slot at once.
+---The fill of a buff on a frame of the addon's own, below the slots: the game hides a slot at once.
+---@param build AddonTrackerBuild
+---@param buff string its key
+---@param key string the variant's
+---@return AddonTrackerExample? nil when the buff has no place
+---@return AddonTrackerShape?
+function M:Copy(build, buff, key)
+    for index, placed in ipairs(self.layout) do
+        if placed.buff.key == buff then
+            local frame, shape = ExampleButton(build, 2, 0), build.shapes[index]
+            self:Fill(frame, shape, key)
+            return frame, shape
+        end
+    end
+end
+
+---A seal's fill, to fade out in.
 ---@param build AddonTrackerBuild
 ---@param key string the seal's
 ---@return AddonTrackerGhost? nil when the seal has no place
 local function Ghost(build, key)
     local ghost = build.ghosts[key]
     if ghost then return ghost end
-    for index, placed in ipairs(M.layout) do
-        if placed.buff.key == "seal" then
-            local frame = ExampleButton(build, 2, 0) -- below the slots
-            M:Fill(frame, build.shapes[index], key)
-            local fade = frame:CreateAnimationGroup()
-            local alpha = fade:CreateAnimation("Alpha")
-            alpha:SetFromAlpha(M:Opacity("seal"))
-            alpha:SetToAlpha(0)
-            alpha:SetDuration(M.db.profile.appearTime)
-            fade:SetScript("OnFinished", function()
-                frame:Hide()
-            end)
-            ghost = {
-                frame = frame,
-                bar = frame.bar --[[@as StatusBar]],
-                fade = fade,
-            }
-            build.ghosts[key] = ghost
-            return ghost
-        end
-    end
+    local frame = M:Copy(build, "seal", key)
+    if not frame then return end
+    local fade = frame:CreateAnimationGroup()
+    local alpha = fade:CreateAnimation("Alpha")
+    alpha:SetFromAlpha(M:Opacity("seal"))
+    alpha:SetToAlpha(0)
+    alpha:SetDuration(M.db.profile.appearTime)
+    fade:SetScript("OnFinished", function()
+        frame:Hide()
+    end)
+    ghost = {
+        frame = frame,
+        bar = frame.bar --[[@as StatusBar]],
+        fade = fade,
+    }
+    build.ghosts[key] = ghost
+    return ghost
 end
 
 local lastSeal, lastSealAt ---@type string?, number

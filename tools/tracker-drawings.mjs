@@ -107,14 +107,15 @@ const PLACES = {
 };
 
 // A buff: how long it lasts, unless it stays until it is used, and when in the loop it is cast again, each time with its count. It `ends` early when
-// it is used up.
+// it is used up, and `bursts` then, as Release.lua has it. The next one in the same place is there `again`.
 const BUILDS = {
     retribution: {
-        title: "Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance five inside it",
+        title: "Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance five inside it. Then the seal changes to Righteousness, and with the next hit the Echo bursts",
         buffs: [
-            { place: "leftOuter", art: "command", icon: "command", name: "Your seal", note: "here Command", lasts: 30, casts: [[0]] },
+            { place: "leftOuter", art: "command", icon: "command", name: "Your seal", note: "Command, then Righteousness", lasts: 30, casts: [[0]], ends: 22 },
+            { place: "leftOuter", art: "righteousness", icon: "righteousness", again: true, lasts: 30, casts: [[22]] },
             { place: "leftInner", art: "light", icon: "judgement", name: "Judgement", note: "on the target", lasts: 20, casts: [[1], [11], [21]] },
-            { place: "rightOuter", art: "righteousness", icon: "righteousness", name: "Echo", note: "3 stacks, along the rim", lasts: 30, max: 3, casts: [[2, 1], [9, 2], [16, 3]] },
+            { place: "rightOuter", art: "command", icon: "command", name: "Echo", note: "3 stacks, along the rim", lasts: 30, max: 3, casts: [[2, 1], [9, 2], [16, 3]], ends: 24, bursts: true },
             { place: "rightInner", art: "vengeance", icon: "vengeance", name: "Vengeance", note: "5 stacks, along the rim", lasts: 30, max: 5, casts: [[3, 1], [7, 2], [12, 3], [17, 4], [22, 5]] },
         ],
     },
@@ -181,6 +182,16 @@ function comingIn(drawn, starts, { name, seconds }, x, y) {
     };
     const transform = (type) => `animateTransform attributeName="transform" type="${type}"`;
     return `<g>${track("opacity", 1, 'animate attributeName="opacity"')}${track("move", "0 0", transform("translate"))}<g transform="translate(${x} ${y})"><g>${track("scale", 1, transform("scale"))}<g transform="translate(${-x} ${-y})">${drawn}</g></g></g></g>`;
+}
+
+const BURST = { seconds: 0.7, grown: 1.25 }; // as in Modules/CombatTracker/Release.lua
+
+/** The whole fill of a buff that goes off at a second: it grows from a point, bright, and fades. */
+function bursting(fill, second, x, y) {
+    const end = second + BURST.seconds;
+    const times = [0, second, second, end, LOOP].map(share).join(";");
+    const track = (values) => `dur="${LOOP}s" repeatCount="indefinite" keyTimes="${times}" values="${values.join(";")}"/>`;
+    return `<g opacity="0"><animate attributeName="opacity" ${track([0, 0, 1, 0, 0])}<g transform="translate(${x} ${y})"><g><animateTransform attributeName="transform" type="scale" ${track([1, 1, 1, BURST.grown, BURST.grown])}<g transform="translate(${-x} ${-y})" style="filter:brightness(1.8)">${fill}</g></g></g></g>`;
 }
 
 const GLIDE = 0.5; // seconds, about what the game takes to glide
@@ -317,7 +328,7 @@ function scene(name, build, key, labels, ways = [APPEAR]) {
         }
         // The dark band, which always shows.
         const [bandTop, bandBottom] = buff.max ? BEAM.wideBand : BEAM.band;
-        body.push(lies
+        if (!buff.again) body.push(lies
             ? `<rect x="${x - BEAM.w / 2 - 1}" y="${y + bandTop}" width="${BEAM.w + 2}" height="${bandBottom - bandTop}" fill="#0b0c10" opacity=".6"/>`
             : ring
             ? circle(buff.max ? rings.wideBand : rings.band, x, y)
@@ -399,8 +410,9 @@ function scene(name, build, key, labels, ways = [APPEAR]) {
         }
         const coming = ways.map((way) => `<g class="in ${way.name}">${comingIn(drawnOnce, starts, way, CENTER.x, ring ? y : CENTER.y)}</g>`);
         body.push(`<g opacity="${now}">${coming.join("")}${animate}</g>`);
+        if (buff.bursts) body.push(bursting(fill, buff.ends, CENTER.x, ring ? y : CENTER.y));
 
-        if (!labels) return;
+        if (!labels || buff.again) return;
         // What it is, beside it.
         const side = place?.side ?? 1;
         const labelX = ring ? 540 : CENTER.x + side * 180, labelY = ring ? 332 : place.radius === OUTER ? 100 : 190;
