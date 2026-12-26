@@ -19,6 +19,7 @@ const LOOKS = {
     band: { rings: "bold", icon: 24, time: 12, reach: 0.833, tip: 0.63, title: "Bands", note: "bold, even, square ends" },
     bar: { rings: "calm", icon: 18, time: 11, reach: 0.744, tip: 0.95, title: "Bars", note: "upright, all as high", bar: true },
 };
+const WHOLE = 24 * ROUND_BOX.w; // a whole ring; its pieces have a wider box, for they lie round it
 const FILL = { w: ROUND_BOX.w / 4, h: ROUND_BOX.h }; // the box of that arc, from the left of ROUND_BOX
 const CELL = { w: 128, h: 512 }; // of a painted fill: its left arc; the rim is drawn for the right
 
@@ -199,7 +200,7 @@ function scene(name, build, key, labels, appear = APPEAR) {
         if (!images.has(id)) {
             images.add(id);
             const box = piece ? BOX : FILL;
-            const size = ring ? 'width="62.4" height="62.4"' : `width="${box.w}" height="${box.h}" preserveAspectRatio="none"`;
+            const size = ring ? `width="${piece ? 62.4 : WHOLE}" height="${piece ? 62.4 : WHOLE}"` : `width="${box.w}" height="${box.h}" preserveAspectRatio="none"`;
             defs.push(`<image id="${id}" ${size} href="${painted(art, key, ring, piece)}"/>`);
         }
         return id;
@@ -238,7 +239,7 @@ function scene(name, build, key, labels, appear = APPEAR) {
             : `<use href="#${art}" transform="translate(${x} ${y}) scale(${-place.side * radius} ${radius}) translate(${ROUND_BOX.x} ${ROUND_BOX.y})"/>`;
         let fill;
         if (ring) {
-            fill = `<g transform="translate(${x} ${y}) scale(-1 1)"><g>${turning(180)}<use href="#${image(buff.art, ring)}" x="-31.2" y="-31.2"/></g></g>`;
+            fill = `<g transform="translate(${x} ${y}) scale(-1 1)"><g>${turning(180)}<use href="#${image(buff.art, ring)}" x="${-WHOLE / 2}" y="${-WHOLE / 2}"/></g></g>`;
         } else if (look.bar) {
             fill = drawn(image(buff.art));
         } else {
