@@ -3,14 +3,16 @@
 For paladins on Forever. Arcs left and right of your character, each on a dark band, run out with the time of
 a buff; the pieces along the rim count its stacks. The spell's icon and the time in numbers are at the lower end.
 
-Thirty seconds of a fight per build, in the bold crescents. The links under it show the other looks; the addon starts out with *Calm*.
+Thirty seconds of a fight per build, in the bold crescents. The links under it show the other looks and other ways to come in; the addon starts out with *Calm* and *Zoom in*.
 
 <details name="build" open>
 <summary>Retribution</summary>
 
 ![Retribution in a fight, as a loop: the seal of Command runs down on the left, outside, and Judgement inside it. On the right the Echo gains three stacks along its rim, and Vengeance five inside it](../../media/tracker/retribution.svg)
 
-[Calm](../../media/tracker/retribution-calm.svg) · [Crescents](../../media/tracker/retribution.svg) · [Bands](../../media/tracker/retribution-band.svg) · [Bars](../../media/tracker/retribution-bar.svg)
+Look: [Calm](../../media/tracker/retribution-calm.svg) · [Crescents](../../media/tracker/retribution.svg) · [Bands](../../media/tracker/retribution-band.svg) · [Bars](../../media/tracker/retribution-bar.svg)
+
+How a buff comes in: [Zoom in](../../media/tracker/retribution.svg#zoomIn) · [Fade in](../../media/tracker/retribution.svg#fadeIn) · [Bounce in](../../media/tracker/retribution.svg#bounceIn) · [Slide in left](../../media/tracker/retribution.svg#slideInLeft) · [Fade in up](../../media/tracker/retribution.svg#fadeInUp) · [Heart beat](../../media/tracker/retribution.svg#heartBeat)
 
 </details>
 <details name="build">
@@ -18,7 +20,9 @@ Thirty seconds of a fight per build, in the bold crescents. The links under it s
 
 ![Protection in a fight, as a loop: the seal of Righteousness and Holy Strike on the left; on the right Holy Shield loses its four charges and Redoubt its five as you block, and Reckoning gathers four stacks in a ring below](../../media/tracker/protection.svg)
 
-[Calm](../../media/tracker/protection-calm.svg) · [Crescents](../../media/tracker/protection.svg) · [Bands](../../media/tracker/protection-band.svg) · [Bars](../../media/tracker/protection-bar.svg)
+Look: [Calm](../../media/tracker/protection-calm.svg) · [Crescents](../../media/tracker/protection.svg) · [Bands](../../media/tracker/protection-band.svg) · [Bars](../../media/tracker/protection-bar.svg)
+
+How a buff comes in: [Zoom in](../../media/tracker/protection.svg#zoomIn) · [Fade in](../../media/tracker/protection.svg#fadeIn) · [Bounce in](../../media/tracker/protection.svg#bounceIn) · [Slide in left](../../media/tracker/protection.svg#slideInLeft) · [Fade in up](../../media/tracker/protection.svg#fadeInUp) · [Heart beat](../../media/tracker/protection.svg#heartBeat)
 
 </details>
 <details name="build">
@@ -26,7 +30,9 @@ Thirty seconds of a fight per build, in the bold crescents. The links under it s
 
 ![Holy in a fight, as a loop: the seal of Wisdom and the Judgement on the left, Infusion of Light on the right each time a heal crits, until the next heal uses it, and Divine Favor in a ring below](../../media/tracker/holy.svg)
 
-[Calm](../../media/tracker/holy-calm.svg) · [Crescents](../../media/tracker/holy.svg) · [Bands](../../media/tracker/holy-band.svg) · [Bars](../../media/tracker/holy-bar.svg)
+Look: [Calm](../../media/tracker/holy-calm.svg) · [Crescents](../../media/tracker/holy.svg) · [Bands](../../media/tracker/holy-band.svg) · [Bars](../../media/tracker/holy-bar.svg)
+
+How a buff comes in: [Zoom in](../../media/tracker/holy.svg#zoomIn) · [Fade in](../../media/tracker/holy.svg#fadeIn) · [Bounce in](../../media/tracker/holy.svg#bounceIn) · [Slide in left](../../media/tracker/holy.svg#slideInLeft) · [Fade in up](../../media/tracker/holy.svg#fadeInUp) · [Heart beat](../../media/tracker/holy.svg#heartBeat)
 
 </details>
 <details name="build">
@@ -34,7 +40,9 @@ Thirty seconds of a fight per build, in the bold crescents. The links under it s
 
 ![A Shockadin in a fight, as a loop: the seal of Righteousness and Infusion of Light on the left; on the right Vengeance, which gains five stacks along its rim, and the Judgement inside it; Divine Favor in a ring below](../../media/tracker/shockadin.svg)
 
-[Calm](../../media/tracker/shockadin-calm.svg) · [Crescents](../../media/tracker/shockadin.svg) · [Bands](../../media/tracker/shockadin-band.svg) · [Bars](../../media/tracker/shockadin-bar.svg)
+Look: [Calm](../../media/tracker/shockadin-calm.svg) · [Crescents](../../media/tracker/shockadin.svg) · [Bands](../../media/tracker/shockadin-band.svg) · [Bars](../../media/tracker/shockadin-bar.svg)
+
+How a buff comes in: [Zoom in](../../media/tracker/shockadin.svg#zoomIn) · [Fade in](../../media/tracker/shockadin.svg#fadeIn) · [Bounce in](../../media/tracker/shockadin.svg#bounceIn) · [Slide in left](../../media/tracker/shockadin.svg#slideInLeft) · [Fade in up](../../media/tracker/shockadin.svg#fadeInUp) · [Heart beat](../../media/tracker/shockadin.svg#heartBeat)
 
 </details>
 

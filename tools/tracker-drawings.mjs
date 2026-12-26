@@ -192,8 +192,8 @@ const circle = (shape, x, y) => {
     return `<circle cx="${x}" cy="${y}" r="${n(r)}" fill="none" stroke="#0b0c10" stroke-width="${n(width)}"/>`;
 };
 
-/** A build's buffs in a look, with what they are beside them if `labels`. */
-function scene(name, build, key, labels, appear = APPEAR) {
+/** A build's buffs in a look, with what they are beside them if `labels`. They come in in each of these ways, of which the picture shows one. */
+function scene(name, build, key, labels, ways = [APPEAR]) {
     const defs = [], body = [], images = new Set();
     const look = LOOKS[key], arcs = ARCS[key], rings = RINGS[look.rings];
     const image = (art, ring, piece) => {
@@ -315,7 +315,13 @@ function scene(name, build, key, labels, appear = APPEAR) {
         }
         // Cast again while it is there, it stays as it is.
         const starts = list.filter(({ from }, at) => list[at - 1]?.to !== from).map(({ from }) => from);
-        body.push(`<g opacity="${now}">${comingIn(on, starts, appear, CENTER.x, ring ? y : CENTER.y)}${animate}</g>`);
+        let drawnOnce = on;
+        if (ways.length > 1) {
+            defs.push(`<g id="${id}-on">${on}</g>`);
+            drawnOnce = `<use href="#${id}-on"/>`;
+        }
+        const coming = ways.map((way) => `<g class="in ${way.name}">${comingIn(drawnOnce, starts, way, CENTER.x, ring ? y : CENTER.y)}</g>`);
+        body.push(`<g opacity="${now}">${coming.join("")}${animate}</g>`);
 
         if (!labels) return;
         // What it is, beside it.
@@ -392,7 +398,7 @@ const TILE = { w: 240, h: 226, scale: 0.58 };
 function drawEntrances() {
     const defs = [], body = [];
     Object.entries(ENTRANCES).forEach(([name, title], index) => {
-        const drawn = scene(name, COMES, "crescent", false, { name, seconds: 0.8 });
+        const drawn = scene(name, COMES, "crescent", false, [{ name, seconds: 0.8 }]);
         defs.push(...drawn.defs);
         const note = name === APPEAR.name ? '<tspan class="s" dx="8">at first</tspan>' : "";
         body.push(
@@ -409,11 +415,21 @@ function write(name, picture) {
     console.log(name, Math.round(picture.length / 1024) + " KB");
 }
 
+/**
+ * A build in a look, with every one of ENTRANCES in it: the end of its address says which, as in retribution.svg#fadeIn.
+ */
+function drawBuild(name, build, key) {
+    const ways = Object.keys(ENTRANCES);
+    const { defs, body } = scene(name, build, key, true, ways.map((way) => ({ ...APPEAR, name: way })));
+    const chosen = ways.map((way) => `#${way}:target~.scene .${way}{display:inline}`).join("");
+    const css = `<style>.in{display:none}.${APPEAR.name}{display:inline}g:target~.scene .${APPEAR.name}{display:none}${chosen}</style>`;
+    return svg(370, build.title, [css, ...defs], [...ways.map((way) => `<g id="${way}"/>`), '<g class="scene">', PERSON, ...body, "</g>"]);
+}
+
 mkdirSync(OUT, { recursive: true });
 for (const [name, build] of Object.entries(BUILDS)) {
     for (const key of Object.keys(LOOKS)) {
-        const { defs, body } = scene(name, build, key, true);
-        write(name + (key === SHOWN ? "" : `-${key}`), svg(370, build.title, defs, [PERSON, ...body]));
+        write(name + (key === SHOWN ? "" : `-${key}`), drawBuild(name, build, key));
     }
 }
 write("looks", drawLooks());
