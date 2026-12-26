@@ -219,6 +219,12 @@ describe("a bar that is alive reacts", function()
             assert.is_false(afterSwing(0.5, PHYSICAL))
         end)
 
+        it("to the hit that kills, whose target can't be attacked any more", function()
+            client.units.target.enemy, client.units.target.dead = false, true
+            cast()
+            assert.is_true(flares(HOLY))
+        end)
+
         it("to a swing's hit, which lands half a second after it", function()
             assert.is_true(afterSwing(0.5, PHYSICAL))
             assert.is_true(afterSwing(0.5, SECRET))

@@ -372,6 +372,7 @@ function NewClient(opts)
     function UnitIsDeadOrGhost(token)
         return unitOf(token) ~= nil and unitOf(token).dead == true
     end
+    UnitIsDead = UnitIsDeadOrGhost
     function UnitIsVisible(token)
         return unitOf(token) ~= nil and not unitOf(token).away
     end
