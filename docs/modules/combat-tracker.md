@@ -59,8 +59,9 @@ Thirty seconds of a fight per build, in the bold crescents:
   stacks you do not have yet can be shown in grey.
 - **Sounds.** In a fight you hear when your seal is about to run out, as many seconds before as you set, and when it
   has. For the other buffs there can be one when it comes, stacks or goes; those are off at first. Every
-  sound in the list has a speaker, to hear it before you pick it. Five sounds come with the addon, and the list has all
-  your addons share through SharedMedia; the five are there for those addons too.
+  sound in the list has a speaker, to hear it before you pick it. Seventeen sounds come with the addon: five plain ones,
+  and twelve that suit Righteousness and Command. The list has all your addons share through SharedMedia, and those
+  addons have these too. See [how the sounds were made](#how-the-sounds-were-made).
 - **A buff comes in with an animation,** one of the 46 of
   [LibAnimate](https://www.curseforge.com/wow/addons/libanimate): fading and growing at first, or bouncing, sliding,
   a heartbeat, or at once. As long as you like, and one bar can have another one. See [how a buff comes in](#how-a-buff-comes-in).
@@ -213,5 +214,32 @@ The light, its colour and its rhythm per buff are a table in
 
 All prompts are in [`tools/materials.mjs`](../../tools/materials.mjs), the paintings with how to make them again in
 [`tools/materials/`](../../tools/materials/README.md), and the bending is in [`tools/bend.mjs`](../../tools/bend.mjs).
+
+</details>
+
+## How the sounds were made
+
+| In the list | What you hear |
+|---|---|
+| Righteousness, fading 1 to 3 | electric humming with lightning, from left to right |
+| Righteousness, gone 1 to 3 | a zap that shoots from left to right and fizzles out |
+| Command, fading 1 to 3 | the deep hum of a hammer that weakens, in the middle |
+| Command, gone 1 to 3 | a blow on an anvil, in the middle |
+
+<details>
+<summary>From a sentence to a sound</summary>
+
+1. **Made by an AI model at home.** [MOSS-SoundEffect](https://github.com/OpenMOSS/MOSS-TTS) turns a sentence into a sound,
+   about a minute each on an RTX 3070. No sound from the game or from another addon went in. For Command that runs
+   out: *a deep warm metallic hum of a blessed warhammer that pulses twice and weakens, with a faint church bell
+   overtone*.
+2. **Three tries of each.** The same sentence gives another sound every time, so there is something to choose.
+3. **Stereo by a script.** The model makes a single track. The script widens it with echoes that differ left and right,
+   the lows staying in the middle, and has Righteousness move. A hammer falls right in front of you, so Command stays
+   there.
+4. **As loud as each other,** and as the five plain ones, which are sine waves from
+   [`tools/sounds.mjs`](../../tools/sounds.mjs).
+
+The sentences and the scripts are in [`tools/sounds/`](../../tools/sounds/README.md).
 
 </details>

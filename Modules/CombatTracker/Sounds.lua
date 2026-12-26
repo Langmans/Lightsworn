@@ -19,14 +19,23 @@ local TRIGGERS = {
     soundLost = Enum.UnitAuraSoundTrigger.Removed,
 }
 local LSM = LibStub("LibSharedMedia-3.0") --[[@as LibSharedMedia-3.0]]
--- The addon's own sounds, made by tools/sounds.mjs, shared with every addon that has a list of sounds.
-for file, name in pairs({
+-- The addon's own sounds, shared with every addon that has a list of sounds: made by tools/sounds.mjs, and those of
+-- a seal by tools/sounds/.
+---@type table<string, string>
+local OWN = {
     ["holy-chime"] = "Holy chime",
     shimmer = "Shimmer",
     ["soft-tick"] = "Soft tick",
     ["fading-light"] = "Fading light",
     ["low-bell"] = "Low bell",
-}) do
+}
+for _, seal in ipairs({ "Righteousness", "Command" }) do
+    for try = 1, 3 do
+        OWN[("%s-soon-%d"):format(seal:lower(), try)] = ("%s, fading %d"):format(seal, try)
+        OWN[("%s-gone-%d"):format(seal:lower(), try)] = ("%s, gone %d"):format(seal, try)
+    end
+end
+for file, name in pairs(OWN) do
     local path = "Interface\\AddOns\\" .. Addon.NAME .. "\\Sounds\\" .. file .. ".ogg"
     LSM:Register("sound", Addon.NAME .. ": " .. name, path)
 end

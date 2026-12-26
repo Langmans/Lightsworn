@@ -1393,9 +1393,21 @@ describe("the tracker's sounds", function()
         assert.are.equal("Lightsworn: Fading light", box.sealSoon.get({ "soundsBox", "sealSoon" }))
         assert.are.same({
             "none",
+            "Lightsworn: Command, fading 1",
+            "Lightsworn: Command, fading 2",
+            "Lightsworn: Command, fading 3",
+            "Lightsworn: Command, gone 1",
+            "Lightsworn: Command, gone 2",
+            "Lightsworn: Command, gone 3",
             "Lightsworn: Fading light",
             "Lightsworn: Holy chime",
             "Lightsworn: Low bell",
+            "Lightsworn: Righteousness, fading 1",
+            "Lightsworn: Righteousness, fading 2",
+            "Lightsworn: Righteousness, fading 3",
+            "Lightsworn: Righteousness, gone 1",
+            "Lightsworn: Righteousness, gone 2",
+            "Lightsworn: Righteousness, gone 3",
             "Lightsworn: Shimmer",
             "Lightsworn: Soft tick",
         }, box.sealSoon.sorting())
@@ -1530,7 +1542,10 @@ describe("the tracker's sounds", function()
         set(client, { "ownBox", "buff" }, "vengeance")
         local own = options().ownBox.args.soundLost
         assert.are.equal("", own.get({ "ownBox", "soundLost" }))
-        assert.are.same({ "", "none", "Bell", "Gong", "Lightsworn: Fading light" }, { unpack(own.sorting(), 1, 5) })
+        assert.are.same(
+            { "", "none", "Bell", "Gong", "Lightsworn: Command, fading 1" },
+            { unpack(own.sorting(), 1, 5) }
+        )
         assert.are.equal("Bell", own.values().Bell)
         set(client, { "ownBox", "soundLost" }, "Gong")
         assert.are.same({ [20050] = true }, sounding(client)[GONG .. " " .. REMOVED])
