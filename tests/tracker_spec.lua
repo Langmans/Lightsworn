@@ -284,6 +284,29 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("has round icons when you want them, with a dark disc behind instead of a box, and closer to the arc", function()
+        for _, elvui in ipairs({ false, true }) do
+            local client = login({ elvui = elvui })
+            local function look()
+                local icon = live(client).player.slots["seal:fury"].given.SetIcon.region
+                return icon, icon.parent
+            end
+            local square, box = look()
+            assert.is_nil(rawget(square, "masks"))
+            local far = math.abs(box.points[1][5])
+            set(client, { "roundIcons" }, true)
+            local icon
+            icon, box = look()
+            assert.are.equal(1, #icon.masks)
+            assert.is_truthy(icon.masks[1].texture:find("Mask"))
+            assert.are.equal(icon:GetWidth(), icon.masks[1]:GetWidth())
+            assert.is_nil(rawget(box, "backdrop"))
+            assert.is_nil(rawget(box, "elvTemplate"))
+            assert.is_true(math.abs(box.points[1][5]) < far)
+            assert.are.same({}, client.errors)
+        end
+    end)
+
     it("writes the time as ElvUI does its countdowns, while ElvUI's look and its countdowns are on", function()
         local function how(opts)
             return live((login(opts))).player.slots["seal:fury"].given.SetDurationText.how

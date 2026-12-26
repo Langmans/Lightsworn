@@ -75,6 +75,7 @@ M.defaults = {
         smooth = true, -- a buff that is renewed glides back to full
         drain = true, -- the piece of a lost stack runs empty
         time = true,
+        roundIcons = false,
         empty = false,
         swing = false,
         scale = 1,

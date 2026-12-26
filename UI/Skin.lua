@@ -211,6 +211,34 @@ function Skin.Icon(frame, size)
     return icon
 end
 
+---Shows of a texture only a circle.
+---@param frame Frame
+---@param texture Texture
+local function Round(frame, texture)
+    local mask = frame:CreateMaskTexture()
+    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetSize(texture:GetWidth(), texture:GetHeight())
+    mask:SetPoint("CENTER", texture, "CENTER")
+    texture:AddMaskTexture(mask)
+end
+
+---A round icon in the middle of a frame, on a disc in the colour of a border, a pixel wider.
+---@param frame Frame
+---@param size number the disc's
+---@return Texture
+function Skin.RoundIcon(frame, size)
+    local color = E and E.media.bordercolor or BLACK
+    local disc = frame:CreateTexture(nil, "BACKGROUND")
+    disc:SetColorTexture(color[1], color[2], color[3])
+    disc:SetSize(size, size)
+    disc:SetPoint("CENTER")
+    Round(frame, disc)
+    local icon = Skin.Icon(frame, size - 2)
+    icon:SetPoint("CENTER")
+    Round(frame, icon)
+    return icon
+end
+
 ---Gives a texture the minus of what is folded out, or the plus of what is folded in.
 ---@param texture Texture
 ---@param open boolean

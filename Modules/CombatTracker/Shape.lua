@@ -459,8 +459,9 @@ end
 function Arc:PutIcon(box)
     local look = self:Look()
     local size, radius = look.icon, ICON_RADIUS * self.radius
-    -- Past the end of the band by half the icon's diagonal, so its corner stays off the arc.
-    local angle = math.rad(SPAN + 1) + 0.71 * size / radius
+    -- Past the end of the band by half the icon's diagonal, so its corner stays off the arc. A round one has none.
+    local half = M.db.profile.roundIcons and 0.55 or 0.71
+    local angle = math.rad(SPAN + 1) + half * size / radius
     local x, y = math.cos(angle) * radius, math.sin(angle) * radius
     if look.bar then
         x, y = radius, self.reach * self.radius + size / 2 + 5

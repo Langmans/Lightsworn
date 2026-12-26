@@ -472,6 +472,7 @@
 ---@field Panel fun(frame: Frame, alpha: number?)
 ---@field Box fun(frame: Frame)
 ---@field ClosedBox fun(frame: Frame)
+---@field RoundIcon fun(frame: Frame, size: number): Texture
 ---@field Dark fun(): number[]
 ---@field Border fun(frame: Frame, gold: boolean)
 ---@field Text fun(frame: Frame, size: number?): FontString
@@ -1021,6 +1022,7 @@
 ---@field motion string a motions value
 ---@field react boolean a texture that is alive reacts to the fight
 ---@field reactGroup boolean in a group too
+---@field roundIcons boolean
 ---@field speed number of the textures and their lights, 1 at first
 ---@field look string a looks value
 ---@field back string a backs value

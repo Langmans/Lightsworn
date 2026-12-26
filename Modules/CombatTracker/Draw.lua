@@ -97,6 +97,7 @@ local function Signature()
     local parts = { profile.style, profile.back }
     for _, value in ipairs({
         profile.time,
+        profile.roundIcons,
         profile.empty,
         profile.band,
         profile.swing,

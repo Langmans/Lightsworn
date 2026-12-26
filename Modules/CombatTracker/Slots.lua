@@ -109,10 +109,15 @@ local function IconAndTime(button, shape)
     local box = CreateFrame("Frame", nil, button, "BackdropTemplate")
     local size, above = shape:PutIcon(box)
     box:SetSize(size, size)
-    Skin.ClosedBox(box)
-    -- Within the box's border of a pixel.
-    local icon = Skin.Icon(box, size - 2)
-    icon:SetPoint("CENTER")
+    local icon
+    if M.db.profile.roundIcons then
+        icon = Skin.RoundIcon(box, size)
+    else
+        Skin.ClosedBox(box)
+        -- Within the box's border of a pixel.
+        icon = Skin.Icon(box, size - 2)
+        icon:SetPoint("CENTER")
+    end
     button:SetIcon(icon)
     if shape.buff.timeless or not M.db.profile.time then return end
     local text = Skin.Text(button, shape:Look().time)
