@@ -44,7 +44,8 @@ local TRIES = 3
 local tries = {} -- seal -> setting -> the names of its sounds
 for _, seal in ipairs(Addon.SEALS) do
     local own = { sealCast = {}, sealSoon = {}, sealGone = {} }
-    local title = seal.key:gsub("^%l", string.upper)
+    -- Its name in English in every language, as SharedMedia and the settings go by it.
+    local title = "Seal of " .. (seal.key == "crusader" and "the " or "") .. seal.key:gsub("^%l", string.upper)
     for try = 1, TRIES do
         for setting, words in pairs({
             sealCast = { "cast", "cast" },
@@ -185,14 +186,29 @@ local function OwnSeal(unit, spell)
     if unit == "player" and Addon.Readable(spell) then return Addon.sealBySpell[spell] end
 end
 
----A seal is on its way: the game's sound has to be off before it is there.
+---Whether casting a seal sounds as in the game: for all of them, or for this one.
+---@param seal string its key
+---@return boolean
+local function SoundsAsGame(seal)
+    local profile = M.db.profile
+    local name = profile.sealCast
+    if name == M.EACH_SEAL then name = profile.sealSounds[seal].sealCast end
+    return name == M.GAME_SOUND
+end
+
+---A seal is on its way: the game's sound has to be off before it is there, or on again when this seal keeps it.
 ---@param _ string the event
 ---@param unit string
 ---@param _target string?
 ---@param _cast string
 ---@param spell number
 function M:OnSpellSent(_, unit, _target, _cast, spell)
-    if not OwnSeal(unit, spell) or self.db.profile.sealCast == self.GAME_SOUND or not ShowsSeal() then return end
+    local seal = OwnSeal(unit, spell)
+    if not seal or not ShowsSeal() then return end
+    if SoundsAsGame(seal.key) then
+        if self.muteEnds then self:UnmuteGame() end
+        return
+    end
     for _, file in ipairs(GAME_FILES) do
         MuteSoundFile(file)
     end

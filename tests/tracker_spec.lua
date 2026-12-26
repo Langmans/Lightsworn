@@ -1396,84 +1396,84 @@ describe("the tracker's sounds", function()
         assert.are.same({
             "none",
             "Lightsworn: Bright blade",
-            "Lightsworn: Command, cast 1",
-            "Lightsworn: Command, cast 2",
-            "Lightsworn: Command, cast 3",
-            "Lightsworn: Command, fading 1",
-            "Lightsworn: Command, fading 2",
-            "Lightsworn: Command, fading 3",
-            "Lightsworn: Command, gone 1",
-            "Lightsworn: Command, gone 2",
-            "Lightsworn: Command, gone 3",
-            "Lightsworn: Crusader, cast 1",
-            "Lightsworn: Crusader, cast 2",
-            "Lightsworn: Crusader, cast 3",
-            "Lightsworn: Crusader, fading 1",
-            "Lightsworn: Crusader, fading 2",
-            "Lightsworn: Crusader, fading 3",
-            "Lightsworn: Crusader, gone 1",
-            "Lightsworn: Crusader, gone 2",
-            "Lightsworn: Crusader, gone 3",
             "Lightsworn: Daybreak",
             "Lightsworn: Doomgong",
             "Lightsworn: Fading light",
             "Lightsworn: Fervor",
-            "Lightsworn: Fury, cast 1",
-            "Lightsworn: Fury, cast 2",
-            "Lightsworn: Fury, cast 3",
-            "Lightsworn: Fury, fading 1",
-            "Lightsworn: Fury, fading 2",
-            "Lightsworn: Fury, fading 3",
-            "Lightsworn: Fury, gone 1",
-            "Lightsworn: Fury, gone 2",
-            "Lightsworn: Fury, gone 3",
             "Lightsworn: Holy chime",
             "Lightsworn: Icefall",
-            "Lightsworn: Justice, cast 1",
-            "Lightsworn: Justice, cast 2",
-            "Lightsworn: Justice, cast 3",
-            "Lightsworn: Justice, fading 1",
-            "Lightsworn: Justice, fading 2",
-            "Lightsworn: Justice, fading 3",
-            "Lightsworn: Justice, gone 1",
-            "Lightsworn: Justice, gone 2",
-            "Lightsworn: Justice, gone 3",
-            "Lightsworn: Light, cast 1",
-            "Lightsworn: Light, cast 2",
-            "Lightsworn: Light, cast 3",
-            "Lightsworn: Light, fading 1",
-            "Lightsworn: Light, fading 2",
-            "Lightsworn: Light, fading 3",
-            "Lightsworn: Light, gone 1",
-            "Lightsworn: Light, gone 2",
-            "Lightsworn: Light, gone 3",
             "Lightsworn: Low bell",
             "Lightsworn: Mending",
             "Lightsworn: Quake",
-            "Lightsworn: Righteousness, cast 1",
-            "Lightsworn: Righteousness, cast 2",
-            "Lightsworn: Righteousness, cast 3",
-            "Lightsworn: Righteousness, fading 1",
-            "Lightsworn: Righteousness, fading 2",
-            "Lightsworn: Righteousness, fading 3",
-            "Lightsworn: Righteousness, gone 1",
-            "Lightsworn: Righteousness, gone 2",
-            "Lightsworn: Righteousness, gone 3",
             "Lightsworn: Rime",
+            "Lightsworn: Seal of Command, cast 1",
+            "Lightsworn: Seal of Command, cast 2",
+            "Lightsworn: Seal of Command, cast 3",
+            "Lightsworn: Seal of Command, fading 1",
+            "Lightsworn: Seal of Command, fading 2",
+            "Lightsworn: Seal of Command, fading 3",
+            "Lightsworn: Seal of Command, gone 1",
+            "Lightsworn: Seal of Command, gone 2",
+            "Lightsworn: Seal of Command, gone 3",
+            "Lightsworn: Seal of Fury, cast 1",
+            "Lightsworn: Seal of Fury, cast 2",
+            "Lightsworn: Seal of Fury, cast 3",
+            "Lightsworn: Seal of Fury, fading 1",
+            "Lightsworn: Seal of Fury, fading 2",
+            "Lightsworn: Seal of Fury, fading 3",
+            "Lightsworn: Seal of Fury, gone 1",
+            "Lightsworn: Seal of Fury, gone 2",
+            "Lightsworn: Seal of Fury, gone 3",
+            "Lightsworn: Seal of Justice, cast 1",
+            "Lightsworn: Seal of Justice, cast 2",
+            "Lightsworn: Seal of Justice, cast 3",
+            "Lightsworn: Seal of Justice, fading 1",
+            "Lightsworn: Seal of Justice, fading 2",
+            "Lightsworn: Seal of Justice, fading 3",
+            "Lightsworn: Seal of Justice, gone 1",
+            "Lightsworn: Seal of Justice, gone 2",
+            "Lightsworn: Seal of Justice, gone 3",
+            "Lightsworn: Seal of Light, cast 1",
+            "Lightsworn: Seal of Light, cast 2",
+            "Lightsworn: Seal of Light, cast 3",
+            "Lightsworn: Seal of Light, fading 1",
+            "Lightsworn: Seal of Light, fading 2",
+            "Lightsworn: Seal of Light, fading 3",
+            "Lightsworn: Seal of Light, gone 1",
+            "Lightsworn: Seal of Light, gone 2",
+            "Lightsworn: Seal of Light, gone 3",
+            "Lightsworn: Seal of Righteousness, cast 1",
+            "Lightsworn: Seal of Righteousness, cast 2",
+            "Lightsworn: Seal of Righteousness, cast 3",
+            "Lightsworn: Seal of Righteousness, fading 1",
+            "Lightsworn: Seal of Righteousness, fading 2",
+            "Lightsworn: Seal of Righteousness, fading 3",
+            "Lightsworn: Seal of Righteousness, gone 1",
+            "Lightsworn: Seal of Righteousness, gone 2",
+            "Lightsworn: Seal of Righteousness, gone 3",
+            "Lightsworn: Seal of Wisdom, cast 1",
+            "Lightsworn: Seal of Wisdom, cast 2",
+            "Lightsworn: Seal of Wisdom, cast 3",
+            "Lightsworn: Seal of Wisdom, fading 1",
+            "Lightsworn: Seal of Wisdom, fading 2",
+            "Lightsworn: Seal of Wisdom, fading 3",
+            "Lightsworn: Seal of Wisdom, gone 1",
+            "Lightsworn: Seal of Wisdom, gone 2",
+            "Lightsworn: Seal of Wisdom, gone 3",
+            "Lightsworn: Seal of the Crusader, cast 1",
+            "Lightsworn: Seal of the Crusader, cast 2",
+            "Lightsworn: Seal of the Crusader, cast 3",
+            "Lightsworn: Seal of the Crusader, fading 1",
+            "Lightsworn: Seal of the Crusader, fading 2",
+            "Lightsworn: Seal of the Crusader, fading 3",
+            "Lightsworn: Seal of the Crusader, gone 1",
+            "Lightsworn: Seal of the Crusader, gone 2",
+            "Lightsworn: Seal of the Crusader, gone 3",
             "Lightsworn: Shimmer",
             "Lightsworn: Soft tick",
             "Lightsworn: Thunderhead",
             "Lightsworn: Volley",
             "Lightsworn: War drum",
-            "Lightsworn: Wisdom, cast 1",
-            "Lightsworn: Wisdom, cast 2",
-            "Lightsworn: Wisdom, cast 3",
-            "Lightsworn: Wisdom, fading 1",
-            "Lightsworn: Wisdom, fading 2",
-            "Lightsworn: Wisdom, fading 3",
-            "Lightsworn: Wisdom, gone 1",
-            "Lightsworn: Wisdom, gone 2",
-            "Lightsworn: Wisdom, gone 3",
         }, box.soundGain.sorting())
         local library = LibStub("LibSharedMedia-3.0")
         for index, name in ipairs(box.soundGain.sorting()) do
@@ -1588,6 +1588,25 @@ describe("the tracker's sounds", function()
             assert.are.same({}, client.played)
         end)
 
+        it("can stay the game's for one seal, while another has its own", function()
+            local client = voiced()
+            client.weapon, client.kits = { 19364, Enum.ItemWeaponSubclass.Sword2H }, {}
+            set(client, { "soundsBox", "eachBox", "seal" }, "command")
+            local box = options().soundsBox.args.eachBox.args
+            assert.are.equal("As in the game", box.sealCast.values().game)
+            assert.is_nil(box.sealSoon.values().game, "the game has no sound for that")
+            set(client, { "soundsBox", "eachBox", "sealCast" }, "game")
+            client.played, client.kits = {}, {}
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20166)
+            assert.are.same(GAME, client.muted)
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+            assert.are.same({}, client.muted, "right after another seal too")
+            cast(client, 20375)
+            client:advance(1)
+            assert.are.same({}, client.played)
+            assert.are.same({}, client.kits)
+        end)
+
         it("vary with every cast, never the same twice in a row, or are the one you pick", function()
             local client = voiced()
             local box = function()
@@ -1609,8 +1628,12 @@ describe("the tracker's sounds", function()
             set(client, { "soundsBox", "eachBox", "seal" }, "command")
             assert.are.equal("varied", box().sealCast.get())
             assert.are.equal("A different one each time", box().sealCast.values().varied)
-            assert.are.equal("Lightsworn: Command, fading 1", box().sealSoon.get(), "a warning is always the same")
-            set(client, { "soundsBox", "eachBox", "sealCast" }, "Lightsworn: Command, cast 2")
+            assert.are.equal(
+                "Lightsworn: Seal of Command, fading 1",
+                box().sealSoon.get(),
+                "a warning is always the same"
+            )
+            set(client, { "soundsBox", "eachBox", "sealCast" }, "Lightsworn: Seal of Command, cast 2")
             client.played = {}
             cast(client, 20375)
             cast(client, 20375)
@@ -1769,7 +1792,7 @@ describe("the tracker's sounds", function()
             end
             assert.are.equal("righteousness", box().eachBox.args.seal.get())
             set(client, { "soundsBox", "eachBox", "seal" }, "command")
-            assert.are.equal("Lightsworn: Command, gone 1", box().eachBox.args.sealGone.get())
+            assert.are.equal("Lightsworn: Seal of Command, gone 1", box().eachBox.args.sealGone.get())
             set(client, { "soundsBox", "eachBox", "sealGone" }, "Lightsworn: Shimmer")
             assert.are.same({ played("shimmer") }, client.played, "picking plays it")
             set(client, { "soundsBox", "eachBox", "sealSoon" }, "none")

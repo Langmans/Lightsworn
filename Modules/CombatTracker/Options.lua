@@ -285,7 +285,9 @@ local function EachSealBox(order)
         },
     }
     for index, setting in ipairs(SEAL_SOUNDS) do
-        local option = SoundOption(setting, 1 + index, { [M.VARIED] = L.TRACKER_VARIED })
+        local extra = { [M.VARIED] = L.TRACKER_VARIED }
+        if setting == "sealCast" then extra[M.GAME_SOUND] = L.TRACKER_GAME_SOUND end
+        local option = SoundOption(setting, 1 + index, extra)
         ---@return string
         option.get = function()
             return M.db.profile.sealSounds[M.soundSeal][setting]
