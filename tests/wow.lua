@@ -265,6 +265,12 @@ function NewClient(opts)
         local unit = unitOf(token)
         if unit then return unit.class, unit.class end
     end
+    function UnitClassBase(token)
+        return unitOf(token) and unitOf(token).class
+    end
+    function UnitIsUnit(token, other)
+        return unitOf(token) == unitOf(other)
+    end
     function UnitLevel(token)
         return unitOf(token) and unitOf(token).level or 0
     end

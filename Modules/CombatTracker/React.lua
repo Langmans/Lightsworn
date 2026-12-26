@@ -47,14 +47,7 @@ local KIND_OF = {
     reckoning = "reckoning",
 }
 local PACE = 1.6 -- how much faster than the calm light the wild one moves
-local PHYSICAL, HOLY = 1, 2 -- the schools of all that a paladin does
--- When a hit on the target can be yours, in seconds. What a seal adds comes with the swing or with its hit, and a
--- spell's hit at once, or a moment before the game says that you cast it. A swing's hit comes later, and how much
--- later differs from one session to the next, so that is learned from the hits.
-local AT_ONCE, CAST_LEAD = 0.15, 0.03
-local ROOM = 0.2 -- how far from that a swing's hit may be
-local SOONEST, LATEST = 0.1, 1.2 -- what a hit is learned from
-local STEP, GROUP_STEP = 0.1, 0.03 -- how much one hit teaches; in a group it can be somebody else's
+local HOLY = 2 -- a school
 -- The fight the preview plays: a swing, and one of the rest, in turns.
 local BEAT = 0.8 -- seconds between those
 local PLAYED = { "crit", "block", "struck", "casting", "holy", "healed", "bounce" }
@@ -84,7 +77,7 @@ function M:Surge(build, kind)
 end
 
 ---Something happened: every kind that reacts to it gets its energy.
----@param moment string
+---@param moment string? nil: nothing reacts to it
 local function Stir(moment)
     local build = M.previewing and M.sample or M.build
     if not build or not M.previewing and IsInGroup() and not M.db.profile.reactGroup then return end
@@ -94,58 +87,15 @@ local function Stir(moment)
     end
 end
 
-local swungAt, castAt = 0, 0
-local swingLag = 0.47 -- how long after your swing its hit lands
----@type string?
-local early -- what a hit would have stirred that nothing of yours explained yet
-local earlyAt = 0
-
----Whether a hit or a heal that lands now can be yours.
----@param school number? nil: a heal, which no swing brings
----@return boolean
-local function CanBeYours(school)
-    local now = GetTime()
-    if now - castAt <= AT_ONCE then return true end
-    if not school then return false end
-    local since = now - swungAt
-    return math.abs(since - swingLag) <= ROOM or school == HOLY and since <= AT_ONCE
-end
-
----Learns from a physical hit on the target how long a swing's takes. Each moves it a step at most, so it ends up where
----as many land before as after: a few that are not yours, or one that is late, hardly matter.
-local function Learn()
-    local now = GetTime()
-    local since = now - swungAt
-    if since < SOONEST or since > LATEST or now - castAt <= AT_ONCE then return end
-    local step = IsInGroup() and GROUP_STEP or STEP
-    swingLag = swingLag + math.max(-step, math.min(step, since - swingLag))
-end
-
----A hit or a heal landed. The game does not say whose it is; alone it nearly always is yours.
----@param moment string
----@param school number? nil: a heal
-local function Landed(moment, school)
-    local yours = school == nil or school == PHYSICAL or school == HOLY
-    if not IsInGroup() or yours and CanBeYours(school) then
-        Stir(moment)
-    elseif yours then
-        early, earlyAt = moment, GetTime()
-    end
-end
-
----You cast a spell. What landed just before it was yours after all.
-local function Cast()
-    castAt = GetTime()
-    if early and castAt - earlyAt <= CAST_LEAD then Stir(early) end
-    early = nil
-end
+-- The game does not say whose a hit is; the library works that out.
+local hits = (LibStub("LibWasThatMe-1.0") --[[@as LibWasThatMe]]):New(Stir)
 
 ---@param action string UNIT_COMBAT's
 ---@param flag string
 local function OnYou(action, flag)
     if action == "HEAL" then
         Stir("healed")
-        if flag == "CRITICAL" then Landed("healCrit") end
+        if flag == "CRITICAL" then hits:Hear("player", action, nil, "healCrit") end
         return
     end
     if action == "WOUND" then Stir("struck") end
@@ -157,19 +107,20 @@ end
 ---@param flag string
 ---@param school number
 local function OnTarget(action, flag, school)
-    if action == "HEAL" and flag == "CRITICAL" then Landed("healCrit") end
-    if action ~= "WOUND" then return end
-    if school == PHYSICAL then Learn() end
-    if flag == "CRITICAL" then
-        Landed("crit", school)
-    elseif school == HOLY then
-        Landed("holy", school)
+    local moment ---@type string?
+    if action == "HEAL" then
+        moment = flag == "CRITICAL" and "healCrit" or nil
+    elseif flag == "CRITICAL" then
+        moment = "crit"
+    elseif Addon.Readable(school) and school == HOLY then
+        moment = "holy"
     end
+    -- Also without a moment: the library learns from every hit.
+    if action == "HEAL" or action == "WOUND" then hits:Hear("target", action, school, moment) end
 end
 
 ---You swung, and so hit or missed.
 function M:Swung()
-    swungAt = GetTime()
     Stir("swing")
 end
 
@@ -185,17 +136,13 @@ local function OnEvent(_, event, unit, action, flag, _amount, school)
         Stir("casting")
         return
     end
-    if event == "UNIT_SPELLCAST_SUCCEEDED" then
-        Cast()
-        return
-    end
     -- What the client hides is as good as not there.
     if not Addon.Readable(action) then return end
     if not Addon.Readable(flag) then flag = "" end
     if unit == "player" then
         OnYou(action, flag)
     else
-        OnTarget(action, flag, Addon.Readable(school) and school or PHYSICAL)
+        OnTarget(action, flag, school)
     end
 end
 
@@ -206,6 +153,7 @@ local ears
 ---Listens to the fight while a bar reacts to it.
 function M:Listen()
     if ears then ears:UnregisterAllEvents() end
+    hits:Stop()
     if not self.build or not next(self.build.surges) then return end
     if not ears then
         ears = CreateFrame("Frame")
@@ -213,7 +161,7 @@ function M:Listen()
     end
     ears:RegisterUnitEvent("UNIT_COMBAT", "player", "target")
     ears:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
-    ears:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+    hits:Start()
 end
 
 ---@type FunctionContainer?

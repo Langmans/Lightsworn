@@ -19,6 +19,7 @@ Libs\LibAnimate\LibAnimate.lua
 Libs\LibAnimate\Animations.lua
 Libs\LibComeAlive-1.0\lib.xml
 Libs\LibLeaveItOut-1.0\lib.xml
+Libs\LibWasThatMe-1.0\lib.xml
 Locales\enUS.lua
 Locales\deDE.lua
 Locales\esES.lua

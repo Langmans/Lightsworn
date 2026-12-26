@@ -6,6 +6,12 @@ local HOLY_SHIELD, FAVOR, DIVINE_SHIELD = 20925, 20216, 642
 local MAIN = 0
 local PHYSICAL, HOLY, FROST = 1, 2, 16 -- schools
 
+---The group you are in, with a wolf as your target.
+local function join(client, members)
+    client:group(members)
+    client.units.target = { name = "Wolf", enemy = true }
+end
+
 local function login(opts)
     opts = opts or {}
     opts.known = opts.known or { JUDGEMENT }
@@ -15,6 +21,7 @@ local function login(opts)
     local places = module.defaults.char.places
     places.vengeance, places.judgement = "auto", "auto"
     client:login()
+    join(client, {})
     return client, module
 end
 
@@ -181,7 +188,7 @@ describe("a bar that is alive reacts", function()
         before_each(function()
             client, module = login({ traits = { VENGEANCE, FAVOR } })
             module:SetPlace("divineFavor", module.places.center)
-            client:group({ { name = "Mage", class = "MAGE" } })
+            join(client, { { name = "Mage", class = "MAGE" } })
             client:combat(true):advance(20)
         end)
         ---Whether a critical hit of a school on the target makes Vengeance flare up. It has calmed down after.
@@ -205,6 +212,13 @@ describe("a bar that is alive reacts", function()
             assert.is_false(flares(HOLY))
         end)
 
+        it("not to a hit on a friend you have as your target", function()
+            client.units.target.enemy = false
+            cast()
+            assert.is_false(flares(PHYSICAL))
+            assert.is_false(afterSwing(0.5, PHYSICAL))
+        end)
+
         it("to a swing's hit, which lands half a second after it", function()
             assert.is_true(afterSwing(0.5, PHYSICAL))
             assert.is_true(afterSwing(0.5, SECRET))
@@ -214,13 +228,15 @@ describe("a bar that is alive reacts", function()
 
         it("to hits that land later than usual, once it has learned that", function()
             assert.is_false(afterSwing(0.95, PHYSICAL))
-            client:combat(false):group({})
+            client:combat(false)
+            join(client, {})
             client:combat(true)
             for _ = 1, 8 do
                 client:fire("PLAYER_SWING", 3.4, MAIN):advance(0.95)
                 client:fire("UNIT_COMBAT", "target", "WOUND", "", 50, PHYSICAL):advance(2.45)
             end
-            client:combat(false):group({ { name = "Mage", class = "MAGE" } })
+            client:combat(false)
+            join(client, { { name = "Mage", class = "MAGE" } })
             client:combat(true):advance(20)
             assert.is_true(afterSwing(0.95, PHYSICAL))
             assert.is_true(afterSwing(0.95, HOLY))
@@ -239,14 +255,16 @@ describe("a bar that is alive reacts", function()
         end)
 
         it("does not learn from a spell's hit", function()
-            client:combat(false):group({})
+            client:combat(false)
+            join(client, {})
             client:combat(true)
             for _ = 1, 8 do
                 client:fire("PLAYER_SWING", 3.4, MAIN):advance(0.95)
                 cast()
                 client:fire("UNIT_COMBAT", "target", "WOUND", "", 50, PHYSICAL):advance(2.45)
             end
-            client:combat(false):group({ { name = "Mage", class = "MAGE" } })
+            client:combat(false)
+            join(client, { { name = "Mage", class = "MAGE" } })
             client:combat(true):advance(20)
             assert.is_false(afterSwing(0.95, PHYSICAL))
             assert.is_true(afterSwing(0.5, PHYSICAL))
@@ -305,7 +323,7 @@ describe("a bar that is alive reacts", function()
             client:advance(1)
             assert.is_true(module.sample.surges.swing.energy > 0)
             module:SetPreview(false)
-            client:group({})
+            join(client, {})
             client:combat(true):fire("PLAYER_SWING", 3.4, MAIN)
             assert.is_true(energy(client, module, "swing") > 0, "alone it does")
             set(client, "react", false)

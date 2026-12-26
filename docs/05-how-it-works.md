@@ -59,7 +59,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\Example.lua` | the preview, and the seal that fades out |
 | `Modules\CombatTracker\Draw.lua` | puts those together, and again when a setting changes |
 | `Modules\CombatTracker\Motion.lua` | how the textures move and which light each has; [LibComeAlive-1.0](https://github.com/Langmans/LibComeAlive-1.0) makes the animations, also how a buff comes in |
-| `Modules\CombatTracker\React.lua` | what each bar reacts to in the fight, and how wild that makes it |
+| `Modules\CombatTracker\React.lua` | what each bar reacts to in the fight, and how wild that makes it; [LibWasThatMe-1.0](https://github.com/Langmans/LibWasThatMe-1.0) says which hits are yours |
 | `Modules\CombatTracker\Sounds.lua` | the sounds of a seal: cast, about to run out, gone; muting the game's own; those of the other buffs |
 | `Modules\CombatTracker\AskSound.lua` | asks once whether each seal may have its own cast sound |
 | `Modules\CombatTracker\Weapon.lua`, `WeaponData.lua` | the swing and the blow of your weapon with a cast; the maces and polearms of another material than most (made by `tools/weapons.mjs`) |

@@ -182,13 +182,14 @@ buff, and it does not get the time to calm down.
 An Echo and a Judgement react as their seal does. *React to the fight*, among the options, switches it off. The preview plays a
 fight, so you can see it without one.
 
-**Whose hit is it?** The game does not tell addons. Alone it is nearly always yours. In a group the addon goes by what it
-does know, your own swings and spells:
+**Whose hit is it?** The game does not tell addons. Alone it is nearly always yours. In a group
+[LibWasThatMe-1.0](https://github.com/Langmans/LibWasThatMe-1.0), a library made for this, goes by what it does know, your
+own swings and spells:
 
-- A swing's hit lands a while after the swing: often half a second, in some sessions nearly a whole one. The addon learns
+- A swing's hit lands a while after the swing: often half a second, in some sessions nearly a whole one. It learns
   that from your hits, quickest when you fight alone, and only a hit near that moment counts.
 - A spell's hit comes at once with the cast, and what a seal adds comes with the swing or with its hit.
-- A hit of another school than physical or holy is never a paladin's.
+- A hit of another school than physical or holy is never a paladin's, and one on a friend is never yours.
 
 Somebody who hits at the very same moment with the same kind of damage can still slip through. Your swings, your blocks and
 the hits you take are always yours. *Also in a group* switches the reactions off while you are in one.

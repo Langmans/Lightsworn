@@ -127,6 +127,10 @@ externals:
   Libs/LibLeaveItOut-1.0:
     url: https://github.com/Langmans/LibLeaveItOut-1.0.git
     tag: 1
+  # Whether a hit on your target was yours; our own library; the tag is its MINOR.
+  Libs/LibWasThatMe-1.0:
+    url: https://github.com/Langmans/LibWasThatMe-1.0.git
+    tag: 1
 
 # Release notes come from this file instead of the commit log.
 manual-changelog:
