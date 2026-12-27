@@ -43,7 +43,9 @@ end
 
 function Tests:YourOwnBuffsCanBeAskedFor()
     Exists(C_Spell.GetSpellName(Addon.RIGHTEOUS_FURY))
-    IsTrue((pcall(C_UnitAuras.GetAuraDataByIndex, "player", 1, "HELPFUL|PLAYER")))
+    -- The game may refuse it while it hides buffs, as in combat; Core\Buffs.lua then keeps the last ones.
+    local told = pcall(C_UnitAuras.GetAuraDataByIndex, "player", 1, "HELPFUL|PLAYER")
+    IsTrue(told or C_Secrets and C_Secrets.ShouldAurasBeSecret())
 end
 
 function Tests:TheRanksOfABlessingShareItsName()

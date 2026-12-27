@@ -49,4 +49,20 @@ describe("the in-game tests", function()
             end
         end)
     end
+
+    it("take a refusal to tell your buffs only while the game hides them", function()
+        local unit = FakeWoWUnit()
+        _G.WoWUnit = unit
+        local client = NewClient({ dev = true }):login()
+        C_UnitAuras.GetAuraDataByIndex = function()
+            error("not now")
+        end
+        local run
+        for _, test in ipairs(unit.groups[1].tests) do
+            if test.name == "YourOwnBuffsCanBeAskedFor" then run = test.run end
+        end
+        assert.is_false((pcall(run)))
+        client.inCombat = true
+        assert.is_true((pcall(run)))
+    end)
 end)
