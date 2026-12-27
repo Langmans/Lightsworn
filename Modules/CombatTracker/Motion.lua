@@ -48,7 +48,11 @@ function M:LightOf(buff, key)
     return self:Of(buff, "motion") == self.motions.alive and LIGHTS[key] or nil
 end
 
----Has a fill flow on: along an arc or a bar, and round a ring.
+---What turns in a button that is being drawn, until ComeIn has it move.
+---@type table<Frame, LibComeAliveTurn[]>
+local turning = setmetatable({}, { __mode = "k" })
+
+---Has a fill flow on: along an arc or a bar, and round a ring. What turns does so from ComeIn.
 ---@param button AddonAuraButton
 ---@param texture Texture
 ---@param shape AddonTrackerShape
@@ -56,12 +60,35 @@ end
 ---@param light AddonTrackerLight?
 function M:Flow(button, texture, shape, straight, light)
     local seconds = (light and light.seconds or FLOW) / self.db.profile.speed
+    if straight then
+        button:AddAuraAssignedAnimation(Alive:Slide(button, texture, seconds, false, Addon.NAME))
+        return
+    end
     -- Counterclockwise is up on the right.
     local degrees = (shape.side and WHEEL_TURN or RING_TURN) * (shape.side == 1 and 1 or -1)
-    button:AddAuraAssignedAnimation(
-        straight and Alive:Slide(button, texture, seconds, false, Addon.NAME)
-            or Alive:Turn(button, texture, degrees, seconds)
-    )
+    local turns = turning[button] or {}
+    turning[button] = turns
+    turns[#turns + 1] = { texture, degrees, seconds }
+end
+
+---Has all that was drawn in a button come in, and what turns in it turn: one animation, or the game turns it faster
+---and faster (see LibComeAlive's Entrance).
+---@param button AddonAuraButton
+---@param name string? of the animation; at once without it, or when there is none by that name
+---@param options LibComeAliveEntrance?
+function M:ComeIn(button, name, options)
+    local turns = turning[button]
+    turning[button] = nil
+    options = options or {} --[[@as LibComeAliveEntrance]]
+    options.turns = turns
+    local entrance = name and Alive:Entrance(button, name, self.db.profile.appearTime, options)
+    if entrance then
+        button:AddAuraAssignedAnimation(entrance)
+        return
+    end
+    for _, turn in ipairs(turns or {}) do
+        button:AddAuraAssignedAnimation(Alive:Turn(button, turn[1], turn[2], turn[3]))
+    end
 end
 
 ---Has a light flicker or swell, if it does.

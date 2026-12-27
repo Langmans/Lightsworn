@@ -359,10 +359,14 @@ describe("what the game draws", function()
     end)
 
     describe("comes in with an animation of LibAnimate", function()
-        ---The steps the game plays on a slot: { type, order, duration, animation }.
+        ---The steps the game plays on a slot, without what turns beside them.
         local function steps(client, key)
             for _, group in ipairs(live(client).player.slots[key].groups or {}) do
-                if not group.looping then return group.animations end
+                local found = {}
+                for _, animation in ipairs(group.animations) do
+                    if animation.type ~= "Rotation" then found[#found + 1] = animation end
+                end
+                if found[1] and (not group.looping or #found < #group.animations) then return found end
             end
             return {}
         end
@@ -446,7 +450,10 @@ describe("what the game draws", function()
         ---How opaque the seal is: its dark band, what the game shows, and where its entrance ends.
         local function seal()
             local slot = live(client).player.slots["seal:fury"]
-            local entrance = slot.given.AddAuraAssignedAnimation.region.animations
+            local ends
+            for _, animation in ipairs(slot.given.AddAuraAssignedAnimation.region.animations) do
+                ends = animation.toAlpha or ends
+            end
             local index
             for place, placed in ipairs(module.layout) do
                 if placed.buff.key == "seal" then index = place end
@@ -455,7 +462,7 @@ describe("what the game draws", function()
             for _, texture in ipairs(client.textures) do
                 if texture.alpha == 0.9 then bands[#bands + 1] = texture end
             end
-            return { bands[#bands - #module.layout + index].parent.alpha, slot.alpha, entrance[#entrance].toAlpha }
+            return { bands[#bands - #module.layout + index].parent.alpha, slot.alpha, ends }
         end
         set(client, { "band" }, 0.9)
         set(client, { "appear" }, "fadeIn")
@@ -598,17 +605,26 @@ describe("what the game draws", function()
     describe("has a texture that moves", function()
         ---What loops in a slot: of each animation its type, whose art it moves, and which way it turns.
         local function loops(slot)
-            local found = {}
+            local found, rest = {}, {}
             for _, group in ipairs(slot.groups) do
-                if group.looping then
+                -- What turns is in the group it comes in with, if there is one.
+                local moving = {}
+                for _, animation in ipairs(group.animations) do
+                    if animation.type == "Rotation" then moving[#moving + 1] = animation end
+                end
+                local into = moving[1] and found or rest
+                if group.looping and not moving[1] then moving[1] = group.animations[1] end
+                for _, first in ipairs(moving) do
                     assert.are.equal("REPEAT", group.looping)
-                    local first = group.animations[1]
                     local art = first.target.texture:match("materials\\(.+)$")
                     assert(io.open("Art/materials/" .. art .. ".tga", "rb"), art):close()
                     assert.is_true(#(first.target.masks or {}) <= 3, "the game takes no more")
                     local way = first.degrees and (first.degrees > 0 and " up right" or " up left") or ""
-                    found[#found + 1] = first.type .. " " .. art .. way
+                    into[#into + 1] = first.type .. " " .. art .. way
                 end
+            end
+            for _, other in ipairs(rest) do
+                found[#found + 1] = other
             end
             return found
         end
@@ -628,7 +644,13 @@ describe("what the game draws", function()
                 "Alpha lightning-wheel-calm",
             }, loops(slots(client)["seal:righteousness"]))
             assert.are.equal("Alpha flare-wheel-calm", loops(slots(client)["seal:crusader"])[3])
-            local under = slots(client)["seal:crusader"].groups[1].animations[1].target.vertexColor
+            local under
+            for _, group in ipairs(slots(client)["seal:crusader"].groups) do
+                for _, animation in ipairs(group.animations) do
+                    local target = animation.target
+                    if target and target.texture:find("crusader-wheel", 1, true) then under = target.vertexColor end
+                end
+            end
             assert.is_true(under[1] < 1, "darker, for the light to stand out")
             assert.are.same({
                 "Rotation wisdom-wheel-calm up left",
@@ -636,6 +658,30 @@ describe("what the game draws", function()
             }, loops(slots(client)["seal:wisdom"]))
             set(client, { "motion" }, "still")
             assert.are.same({}, loops(slots(client)["seal:righteousness"]))
+            assert.are.same({}, client.errors)
+        end)
+
+        it("in the same animation as it grows, or the game turns it faster and faster", function()
+            local client = login({ traits = { UNSEALED } })
+            ---How many groups of a slot turn something, and how many move or grow it.
+            local function groups(slot)
+                local turning, growing, both = 0, 0, 0
+                for _, group in ipairs(slot.groups) do
+                    local kinds = {}
+                    for _, animation in ipairs(group.animations) do
+                        kinds[animation.type] = true
+                    end
+                    local grows = kinds.Scale or kinds.Translation
+                    if kinds.Rotation then turning = turning + 1 end
+                    if grows then growing = growing + 1 end
+                    if kinds.Rotation and grows then both = both + 1 end
+                end
+                return { turning, growing, both }
+            end
+            set(client, { "motion" }, "alive")
+            assert.are.same({ 1, 1, 1 }, groups(slots(client)["seal:righteousness"]))
+            set(client, { "appear" }, "none")
+            assert.are.same({ 2, 0, 0 }, groups(slots(client)["seal:righteousness"]))
             assert.are.same({}, client.errors)
         end)
 
@@ -687,11 +733,20 @@ describe("what the game draws", function()
         it("as fast as you like", function()
             local client = login()
             set(client, { "motion" }, "alive")
+            ---Seconds for a third of a turn of each wheel, and for the first step of the light's rhythm.
             local function lengths()
                 local found = {}
                 for _, group in ipairs(slots(client)["seal:fury"].groups) do
-                    if group.looping then found[#found + 1] = group.animations[1].duration end
+                    local turns = false
+                    for _, animation in ipairs(group.animations) do
+                        if animation.type == "Rotation" then
+                            turns = true
+                            table.insert(found, 1, animation.duration * 120 / math.abs(animation.degrees))
+                        end
+                    end
+                    if group.looping and not turns then found[#found + 1] = group.animations[1].duration end
                 end
+                assert.are.equal(3, #found)
                 return found
             end
             assert.is_false(options().speed.hidden())

@@ -97,6 +97,7 @@ local function WildFill(button, shape, light)
     button:SetAlpha(M:Opacity(shape.buff.key))
     local bar = not shape.buff.timeless and CreateFrame("StatusBar", nil, button) or nil
     local texture = shape:MovingFill(button, bar or button, light.art, light.color, 1, light)
+    M:ComeIn(button)
     if not bar then return end
     shape:StraightBar(bar, texture)
     RunOut(button, bar)
@@ -134,9 +135,7 @@ end
 local function Appear(button, shape)
     local buff = shape.buff
     -- Arcs grow from the character, what is below it from its own middle.
-    local from = { x = shape.x, y = shape.y, opacity = M:Opacity(buff.key) }
-    local group = Alive:Entrance(button, M:Of(buff, "appear"), M.db.profile.appearTime, from)
-    if group then button:AddAuraAssignedAnimation(group) end
+    M:ComeIn(button, M:Of(buff, "appear"), { x = shape.x, y = shape.y, opacity = M:Opacity(buff.key) })
 end
 
 ---The time along the border, for a buff whose fill is its stacks.

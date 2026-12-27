@@ -974,6 +974,7 @@
 ---@field motions table<string, string>
 ---@field Moves fun(self: AddonCombatTracker, buff: AddonTrackerBuff): boolean
 ---@field LightOf fun(self: AddonCombatTracker, buff: AddonTrackerBuff, key: string): AddonTrackerLight?
+---@field ComeIn fun(self: AddonCombatTracker, button: AddonAuraButton, name: string?, options: LibComeAliveEntrance?)
 ---@field Flow fun(self: AddonCombatTracker, button: AddonAuraButton, texture: Texture, shape: AddonTrackerShape, upright: boolean, light: AddonTrackerLight?)
 ---@field Flicker fun(self: AddonCombatTracker, button: AddonAuraButton, texture: Texture, light: AddonTrackerLight, count: number?)
 ---@field WildLight fun(self: AddonCombatTracker, buff: AddonTrackerBuff, key: string): AddonTrackerLight?, string?

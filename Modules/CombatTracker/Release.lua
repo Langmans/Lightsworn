@@ -74,7 +74,7 @@ function M:HitLanded(school)
     self:PlaySound(self.db.profile.soundBurst)
 end
 
----A whole bar of the Echo that grows and fades, on a frame of the addon's own.
+---A whole bar of the Echo that grows and fades, on a frame of the addon's own. Its painting does not turn meanwhile.
 ---@param build AddonTrackerBuild
 ---@param key string the seal's
 ---@return AddonTrackerBurst?

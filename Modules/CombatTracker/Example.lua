@@ -85,7 +85,8 @@ function M.DrawExample(build)
     end
 end
 
----The fill of a buff on a frame of the addon's own, below the slots: the game hides a slot at once.
+---The fill of a buff on a frame of the addon's own, below the slots: the game hides a slot at once. An arc or a ring
+---stands still in it until ComeIn.
 ---@param build AddonTrackerBuild
 ---@param buff string its key
 ---@param key string the variant's
@@ -110,6 +111,7 @@ local function Ghost(build, key)
     if ghost then return ghost end
     local frame = M:Copy(build, "seal", key)
     if not frame then return end
+    M:ComeIn(frame)
     local fade = frame:CreateAnimationGroup()
     local alpha = fade:CreateAnimation("Alpha")
     alpha:SetFromAlpha(M:Opacity("seal"))

@@ -245,6 +245,9 @@ would flicker, and sixteen films make a large download. So nothing is painted tw
 **Your frame rate:** the addon does nothing per frame. In a fight it may not even touch a buff's bar on Forever, so it hands
 the game each bar with its animations beforehand, and the game turns the wheels while the buff is there.
 
+**Growing and turning are one animation.** As two, side by side, the game loses count: from the moment the bar grows it adds
+up the angle every frame, and the wheel spins faster and faster.
+
 **So how can it react?** The wild light is not in the bar. It has a place of its own in a frame of the addon's, and that
 one it may touch. The game says whether the buff is there, the addon how much of the frame shows. When something happens the
 addon sets how bright it is and for how long, and the game plays the fading. What each bar reacts to is a table in

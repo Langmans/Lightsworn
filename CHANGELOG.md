@@ -17,6 +17,7 @@
   with ElvUI's look the time is written as ElvUI writes its countdowns.
 - Each module has a button that puts its settings back to how they were at first.
 - No more warnings at login that `LibComeAlive10SlideUp` already exists, next to another addon with that library.
+- The textures of the Combat Tracker flow along the arcs and rings at the speed you set. They went faster and faster.
 - More modules, on both clients: Group check, Passers-by, Cast key and hint, and Symbols of Kings, with their
   switches and options in a list on one page. Settings you had move along. Not a paladin? Then Group check is the one there is.
 - The blessings are a module too, on at first. Off, the window, the bar, the toasts and the messages to other paladins

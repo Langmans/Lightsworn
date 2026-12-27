@@ -110,13 +110,18 @@ describe("a bar that is alive reacts", function()
         end
         local function light(slot)
             for _, group in ipairs(slot.groups) do
-                local first = group.animations[1]
-                if group.looping and first.type == "Rotation" and first.target.texture:find("lightning") then
-                    return first
+                for _, animation in ipairs(group.animations) do
+                    if animation.type == "Rotation" and animation.target.texture:find("lightning") then
+                        return animation
+                    end
                 end
             end
         end
-        assert.is_true(light(groups.wild).duration < light(groups.calm).duration)
+        local function pace(slot)
+            local turn = light(slot)
+            return math.abs(turn.degrees) / turn.duration
+        end
+        assert.is_true(pace(groups.wild) > pace(groups.calm))
         assert.are.equal(1, #groups.wild.groups, "only the flow")
         assert.is_true(#light(groups.wild).target.masks <= 3, "the game takes no more")
         assert.is_table(groups.wild.given.SetDurationBar)

@@ -91,6 +91,9 @@ describe("the Echo that goes off", function()
         assert.is_true(bursting(module, "righteousness"))
         local burst = module.build.bursts.righteousness
         assert.are.equal(1, burst.bar.value, "whole")
+        for _, loop in ipairs(burst.frame.loops) do
+            assert.are_not.equal("Rotation", loop.animations[1].type, "it would spin while the frame grows")
+        end
         local fade, grow = unpack(burst.group.animations)
         assert.are.same({ 1, 0 }, { fade.fromAlpha, fade.toAlpha })
         assert.is_true(grow.scaleTo[1] > 1)
