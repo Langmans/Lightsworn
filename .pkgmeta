@@ -114,7 +114,7 @@ externals:
   # The lists to pick those from; our own library; the tag is its MINOR.
   Libs/LibTakeYourPick-1.0:
     url: https://github.com/Langmans/LibTakeYourPick-1.0.git
-    tag: 3
+    tag: 4
   # Forever only: what makes the bars live; our own library; the tag is its MINOR.
   Libs/LibComeAlive-1.0:
     url: https://github.com/Langmans/LibComeAlive-1.0.git
