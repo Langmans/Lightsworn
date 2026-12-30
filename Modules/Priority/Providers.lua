@@ -10,8 +10,14 @@ local Addon = ns
 local M = Addon:GetModule("Priority") --[[@as AddonPriority]]
 
 M.OWN = "own" -- the setting for no provider
----@type AddonPrioritySource[]
-M.providers = {}
+-- One that breaks costs only its own answer: that goes to the log, and the own list shows.
+M.sources = (LibStub("LibAskAround-1.0") --[[@as LibAskAround]]):New({
+    onError = function(source, question, message)
+        -- By the name its function has in RegisterProvider.
+        if question == "IsUsable" then question = "IsAvailable" end
+        Addon.Log("priority", source.key .. " " .. question, message)
+    end,
+})
 ---@type AddonPriorityPick[]
 M.picks = {}
 
@@ -24,20 +30,36 @@ local connected
 ---Adds a source, in place of an earlier one with the same key.
 ---@param provider AddonPriorityProvider
 function M:RegisterProvider(provider)
-    local place = #self.providers + 1
-    for index, other in ipairs(self.providers) do
-        if other.key == provider.key then place = index end
-    end
-    self.providers[place] = self.NewSource(provider)
+    -- The library's own words are filled in here; the rest is looked up in the provider's table at each question.
+    self.sources:Add(setmetatable({
+        Get = false,
+        IsUsable = function()
+            return provider.IsAvailable()
+        end,
+    }, { __index = provider }) --[[@as AddonPrioritySource]])
     if self.frame then self:QueueUpdate() end
 end
 
 ---The source of the settings, as long as it is there.
 ---@return AddonPrioritySource?
 function M:Provider()
-    for _, provider in ipairs(self.providers) do
-        if provider.key == self.db.profile.source and provider:IsAvailable() then return provider end
-    end
+    local source = self.sources:Find(self.db.profile.source) --[[@as AddonPrioritySource?]]
+    return source and self.sources:IsUsable(source) and source or nil
+end
+
+---@param source AddonPrioritySource
+---@param place number
+---@return boolean ok false when it broke
+---@return AddonPriorityTexture? texture
+---@return number? readyAt
+---@return number? spell
+local function Icon(source, place)
+    ---@diagnostic disable-next-line: unbalanced-assignments
+    local ok, answer, at, id = M.sources:Call(source, "GetIcon", place)
+    local texture = answer --[[@as AddonPriorityTexture?]]
+    local readyAt = at --[[@as number?]]
+    local spell = id --[[@as number?]]
+    return ok, texture, readyAt, spell
 end
 
 -- Where another addon's display goes: whatever that addon does to it, in a hidden frame it does not show.
@@ -75,9 +97,9 @@ end
 ---@param provider AddonPrioritySource? nil for the own list
 function M:Connect(provider)
     if provider ~= connected then
-        if connected then connected:Stop() end
+        if connected then self.sources:Call(connected, "Stop") end
         connected = provider
-        if provider then provider:Start() end
+        if provider then self.sources:Call(provider, "Start") end
     end
     self:HideTheirs()
 end
@@ -101,11 +123,14 @@ end
 ---@param now number
 ---@return boolean answered false when it is up to the own list
 function M:DrawPicks(now)
-    local answers = connected ~= nil and connected:IsReady()
+    local answers = false
     ---@type AddonPriorityTexture?, number?, number?
     local texture, readyAt, spell = nil, nil, nil
-    if connected and answers then
-        answers, texture, readyAt, spell = connected:GetIcon(1)
+    if connected then
+        local _, isReady = self.sources:Call(connected, "IsReady")
+        if isReady then
+            answers, texture, readyAt, spell = Icon(connected, 1)
+        end
     end
     self.picksFrame:SetShown(answers)
     self.listFrame:SetShown(not answers)
@@ -117,7 +142,7 @@ function M:DrawPicks(now)
             texture = nil
             if self.db.profile.list then
                 local _ ---@type boolean
-                _, texture, readyAt, spell = connected:GetIcon(place)
+                _, texture, readyAt, spell = Icon(connected, place)
             end
         end
         pick.box:SetShown(texture ~= nil)

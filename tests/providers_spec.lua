@@ -201,6 +201,50 @@ describe("who says what to press next", function()
         assert.are.equal("mine", module.db.profile.source, "the choice stays for when it is back")
     end)
 
+    it("can fill in or replace a function after it registered", function()
+        login()
+        local function Yes()
+            return true
+        end
+        local provider = { key = "mine", name = "My rotation", IsAvailable = Yes, IsReady = Yes }
+        module:RegisterProvider(provider)
+        choose("mine")
+        client:combat(true)
+        assert.is_nil(picks())
+        for _, spell in ipairs({ STRIKE, CONSECRATION }) do
+            provider.GetIcon = function(place)
+                return place == 1 and ICON + spell or nil
+            end
+            client:advance(1)
+            assert.are.same({ spell }, picks())
+        end
+    end)
+
+    it("can have more in its table than what is asked", function()
+        login()
+        local asked = {}
+        module:RegisterProvider({
+            key = "mine",
+            name = "My rotation",
+            Get = error,
+            IsUsable = error,
+            IsAvailable = function()
+                return true
+            end,
+            IsReady = function()
+                return true
+            end,
+            GetIcon = function(...)
+                asked[#asked + 1] = { ... }
+                return ICON + STRIKE
+            end,
+        })
+        choose("mine")
+        client:combat(true)
+        assert.are.equal(STRIKE, picks()[1])
+        assert.are.same({ 1 }, asked[1], "the place and nothing before it")
+    end)
+
     it("costs only the answer of an addon that breaks, and says so once in the log", function()
         login()
         local lines = {}
@@ -240,15 +284,21 @@ describe("who says what to press next", function()
             client:advance(1)
             assert.is_nil(picks(), name)
             assert.is_true(module.listFrame:IsShown(), name)
-            local said = 0
-            for _, line in ipairs(lines) do
-                if line:find("mine " .. name, 1, true) then said = said + 1 end
-            end
-            assert.are.equal(1, said, name)
             broken[name] = nil
             module:QueueUpdate()
             client:advance(1)
             assert.are.same({ STRIKE }, picks(), name .. " works again")
+            broken[name] = true
+            module:QueueUpdate()
+            client:advance(1)
+            broken[name] = nil
+            module:QueueUpdate()
+            client:advance(1)
+            local said = 0
+            for _, line in ipairs(lines) do
+                if line:find("mine " .. name, 1, true) then said = said + 1 end
+            end
+            assert.are.equal(1, said, name .. ", which breaks now and then")
         end
         broken.IsAvailable = true
         assert.are.same({ own = "Lightsworn" }, options().source.values())

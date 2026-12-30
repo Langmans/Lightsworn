@@ -95,16 +95,16 @@ function M:GetOptions()
         ---@return string[]
         sorting = function()
             local keys = { self.OWN }
-            for _, provider in ipairs(self.providers) do
-                if provider:IsAvailable() then keys[#keys + 1] = provider.key end
+            for _, source in ipairs(self.sources.list) do
+                if self.sources:IsUsable(source) then keys[#keys + 1] = source.key end
             end
             return keys
         end,
         ---@return table<string, string>
         values = function()
             local names = { [self.OWN] = Addon.NAME }
-            for _, provider in ipairs(self.providers) do
-                if provider:IsAvailable() then names[provider.key] = provider.name end
+            for _, source in ipairs(self.sources.list) do
+                if self.sources:IsUsable(source) then names[source.key] = source.name end
             end
             return names
         end,

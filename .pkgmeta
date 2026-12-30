@@ -131,6 +131,10 @@ externals:
   Libs/LibWasThatMe-1.0:
     url: https://github.com/Langmans/LibWasThatMe-1.0.git
     tag: 3
+  # Asks the rotation addons what to press next; our own library; the tag is its MINOR.
+  Libs/LibAskAround-1.0:
+    url: https://github.com/Langmans/LibAskAround-1.0.git
+    tag: 1
 
 # Release notes come from this file instead of the commit log.
 manual-changelog:

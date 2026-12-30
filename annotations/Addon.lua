@@ -848,9 +848,8 @@
 ---@field SMALL number
 ---@field GAP number
 ---@field OWN string the setting for the own list
----@field providers AddonPrioritySource[]
+---@field sources LibAskAroundList the providers, as adapters
 ---@field PLACES number the big icon and what comes after it
----@field NewSource fun(provider: AddonPriorityProvider): AddonPrioritySource
 ---@field picks AddonPriorityPick[] the big one first
 ---@field ticker? FunctionContainer looks at the spells while it shows
 ---@field queued? boolean
@@ -901,20 +900,9 @@
 ---@field Start? fun() when it is chosen
 ---@field Stop? fun() when it no longer is
 
----A provider as this addon asks it: what breaks in it stays there.
----@class AddonPrioritySource
----@field __index AddonPrioritySource
----@field provider AddonPriorityProvider
----@field key string
----@field name string
+---A provider as LibAskAround asks it, with its functions under the same names but IsAvailable: that is IsUsable.
+---@class AddonPrioritySource: LibAskAroundAdapter
 ---@field frame? string
----@field broken table<string, boolean> its functions that broke the last time
----@field Ask fun(self: AddonPrioritySource, name: string, ...: GameValue): boolean, GameValue ...
----@field IsAvailable fun(self: AddonPrioritySource): boolean
----@field IsReady fun(self: AddonPrioritySource): boolean
----@field GetIcon fun(self: AddonPrioritySource, place: number): boolean, AddonPriorityTexture?, number?, number? whether it did not break, and what the provider gives
----@field Start fun(self: AddonPrioritySource)
----@field Stop fun(self: AddonPrioritySource)
 
 ---@class AddonPriorityPick
 ---@field box Frame
