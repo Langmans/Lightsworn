@@ -52,7 +52,12 @@ M.escapeMacro = Addon.NewMacro({
     Ours = function(line)
         return line:find("^/castsequence .*item:" .. HEARTHSTONE) ~= nil
     end,
-    Text = Line,
+    ---@return string|false|nil
+    Text = function()
+        -- Another character may share the macro, and have the shield.
+        if not M.CanEscape() then return false end
+        return Line()
+    end,
 })
 
 ---Shown, or the game would not click it, but without a size.

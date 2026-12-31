@@ -104,6 +104,7 @@ stays where it is.
   `# Lightwork: not now`. Take the line out and the addon leaves the macro alone.
 - **Don't `/click` those two buttons in a macro of your own:** the game runs no macro text of a button from a macro, and
   says nothing about it. That is why the lines are in the macro itself.
+- **Shared by all your characters,** a macro is left alone by those without the spell.
 - Without the addon they keep casting what they held last.
 
 ## Your own Lay on Hands

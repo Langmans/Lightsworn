@@ -88,10 +88,10 @@ end
 ---The line that casts: as many of those who tank or heal as fit.
 ---@param hand AddonHand
 ---@param room number how many bytes there are
----@return string? line nil when you don't have the spell
+---@return string|false line false when you don't have the spell: another character may share the macro
 local function Line(hand, room)
     local spell = SpellName(hand)
-    if not spell then return nil end
+    if not spell then return false end
     local line = FIRST
     for _, unit in ipairs(Fallback(hand)) do
         local longer = ("%s[@%s,help,nodead]"):format(line, unit)
@@ -116,7 +116,7 @@ for _, hand in ipairs(HANDS) do
         end,
         Ours = IsOurs,
         ---@param room number
-        ---@return string?
+        ---@return string|false
         Text = function(room)
             return Line(hand, room)
         end,

@@ -79,8 +79,10 @@ M.interveneMacro = Addon.NewMacro({
         return line:find("^/cast %[@") ~= nil
     end,
     ---@param room number
-    ---@return string?
+    ---@return string|false|nil
     Text = function(room)
+        -- Another character may share the macro, and have the spell.
+        if not C_SpellBook.IsSpellKnown(INTERVENTION) then return false end
         FindRaisers()
         return Macro(room)
     end,

@@ -131,6 +131,23 @@ describe("a macro for the action bar", function()
         assert.are.equal("Lightwork Home", client.pickedMacro)
     end)
 
+    it("stays as it is for a character without the spell, who shares the general ones", function()
+        login({ known = {} })
+        local bodies = {
+            ["Lightwork DI"] = "/cast [@party1,help,nodead] Divine Intervention",
+            ["Lightwork Home"] = "/castsequence reset=15 Divine Shield, item:6948",
+            ["Lightwork Lay"] = "/cast [@mouseover,help,nodead][help,nodead] Lay on Hands",
+        }
+        for name, body in pairs(bodies) do
+            CreateMacro(name, 1, body, false)
+        end
+        client:group({ BO, EVE }):advance(30)
+        client.Addon:GetModule("Rescues").escapeMacro:Update()
+        for name, body in pairs(bodies) do
+            assert.are.equal(body, made(name).body)
+        end
+    end)
+
     it("is not made in a fight, also when it began with the options open", function()
         login()
         assert.is_false(args().escapeMacro.disabled())
