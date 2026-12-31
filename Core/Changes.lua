@@ -1,7 +1,7 @@
 local _, ns = ...
 
--- Says in your own chat what somebody else changed in the assignments: one line per paladin once it is
--- quiet, with only what is new. A leader at work sends a message per click.
+-- Says in your own chat, and of your own part in a toast, what somebody else changed in the assignments: one line per
+-- paladin once it is quiet, with only what is new. A leader at work sends a message per click.
 
 ---@type Addon
 local Addon = ns
@@ -24,10 +24,10 @@ end
 ---@param name string
 ---@return boolean
 local function Wanted(name)
-    ---@type string
-    local mode = Addon.db.profile.tellChanges
+    ---@type string, boolean
+    local mode, toasted = Addon.db.profile.tellChanges, Addon.db.profile.remindChanges
     local modes = Addon.tellModes
-    if name == Addon.player then return mode ~= modes.never end
+    if name == Addon.player then return mode ~= modes.never or toasted end
     return mode == modes.all and GetTime() - joinedAt >= JOINING and not IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
 end
 
@@ -109,7 +109,10 @@ function Addon:TellChanges()
         if text ~= "" then
             local by = self.ShortName(change.by)
             if name == self.player then
-                self:Print(L.CHANGE_YOURS:format(by, text))
+                if self.db.profile.tellChanges ~= self.tellModes.never then
+                    self:Print(L.CHANGE_YOURS:format(by, text))
+                end
+                self:ToastChange(by, text)
             elseif name == change.by then
                 self:Print(L.CHANGE_OWN:format(by, text))
             else

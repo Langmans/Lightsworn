@@ -47,6 +47,34 @@ describe("somebody else's changes", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("to your part give a toast too, that opens the window; not in combat, and by an option", function()
+        local engine
+        local function toast()
+            local entry = engine.current
+            return entry and not engine.fadeStart and entry.info or nil
+        end
+        start("never")
+        engine = LibStub("LibCheers-1.0").engine
+        Addon.db.profile.remindBless = false
+        from("Bo Lee", "ASSIGN Aldo Dawn 1 2")
+        assert.are.same({}, told(), "the chat is off")
+        assert.are.equal("Bo changed your part", toast().title)
+        assert.are.equal("Might to Warrior", toast().text)
+        toast().OnClick()
+        assert.is_true(Addon.window.frame:IsShown())
+        start()
+        engine = LibStub("LibCheers-1.0").engine
+        Addon.db.profile.remindBless = false
+        client.inCombat = true
+        from("Bo Lee", "ASSIGN Aldo Dawn 1 2")
+        assert.are.equal(1, #told())
+        client.inCombat = false
+        Addon.db.profile.remindChanges = false
+        from("Bo Lee", "ASSIGN Aldo Dawn 1 3")
+        assert.are.equal(1, #told())
+        assert.is_nil(toast())
+    end)
+
     it("make one line when they come a second apart", function()
         start()
         for class = 1, 2 do

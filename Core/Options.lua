@@ -44,6 +44,8 @@ local BLESSING_TOASTS = {
     "remindTanks",
     "remindDoubled",
     "remindSalvation",
+    "remindChanges",
+    "remindOwnPlans",
     "blessLow",
 }
 -- What the page of the reminders has about toasts alone; the key and the bar go by the rest too.
@@ -54,6 +56,8 @@ local TOASTS_ONLY = {
     "remindTanks",
     "remindDoubled",
     "remindSalvation",
+    "remindChanges",
+    "remindOwnPlans",
     "look",
     "test",
     "place",
@@ -449,6 +453,14 @@ local function RemindOptions()
             order = 4.16,
             hidden = NoPaladin,
         }),
+        remindChanges = Setting({
+            type = "toggle",
+            name = L.CHANGES_TOAST,
+            desc = L.CHANGES_TOAST_DESC,
+            order = 4.17,
+            hidden = NoPaladin,
+        }),
+        remindOwnPlans = Setting({ type = "toggle", name = L.OWN_PLANS, desc = L.OWN_PLANS_DESC, order = 4.18 }),
         remindSalvation = Setting({
             type = "toggle",
             name = L.TANKS_SALVATION,

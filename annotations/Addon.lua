@@ -380,6 +380,11 @@
 ---@field rescues table<string, AddonRescue> what saves a life, without what they don't have or nobody knows
 ---@field heard boolean their addon has spoken; until then what they know is a guess
 
+---A message of WhoDoesWhat, as far as it is read here.
+---@class AddonOwnPlanMessage
+---@field t? string its kind
+---@field state? { pallyBuffSource?: string } what the raid shares
+
 ---The cooldown of Lay on Hands or Divine Intervention.
 ---@class AddonRescue
 ---@field total number seconds of the whole cooldown
@@ -863,6 +868,8 @@
 ---@field remindTanks boolean
 ---@field remindSalvation boolean a toast for tanks with Salvation, on Classic Era
 ---@field remindDoubled boolean a toast when another paladin runs the aura you do
+---@field remindChanges boolean a toast when somebody else changed your part
+---@field remindOwnPlans boolean a toast for paladins who follow WhoDoesWhat's own plan
 ---@field blessLow number seconds left at which a blessing is worth casting again; 0 for when it is gone
 ---@field pullMinutes number what a buff must have left at a ready check; 0 for no more than usual
 ---@field toast LibCheersSettings

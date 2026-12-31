@@ -109,7 +109,7 @@ end
 ---As leader or assistant, tells the group what the paladins without an addon were given: nobody else
 ---will. Not in a group the game made, where nobody gives them anything.
 function Addon:SendSilent()
-    if not self.IsLead(self.player) or IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then return end
+    if not self.HandsOut(self.player) then return end
     for name, paladin in pairs(self.plan.paladins) do
         if not paladin.heard then
             if next(paladin.assign) then self:Send(Wire.Row(name, paladin.assign)) end
@@ -185,7 +185,7 @@ function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
     self:WatchChange(name, message)
     if message.kind == Wire.kinds.req then
         self:Soon("Announce", ANSWER_DELAY)
-    elseif self.plan:Apply(name, message, self.IsLead) then
+    elseif self.plan:Apply(name, message, self.HandsOut) then
         -- A leader's message can name someone who has just left.
         self:PrunePlan()
         local paladin = self.plan.paladins[name]
@@ -202,6 +202,7 @@ end
 function Addon:SetupComm()
     C_ChatInfo.RegisterAddonMessagePrefix(Wire.PREFIX)
     self.SetupSeals()
+    self.SetupOwnPlans()
     self:RegisterEvent("CHAT_MSG_ADDON", "OnAddonMessage")
     if C_EventUtils.IsEventValid("ADDON_RESTRICTION_STATE_CHANGED") then
         self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", "SendWaiting")

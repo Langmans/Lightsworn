@@ -19,5 +19,9 @@
   next of the class's order that the class has from nobody.
 - **Your aura twice:** another paladin runs the aura you do, so a toast names it and who, until one of you
   changes. It reads the aura each paladin cast on themselves, so it works without their addon.
+- **Your part changed:** somebody else changed what you give, so a toast says who and what is new, once it has been quiet
+  for a moment. A click opens the window. Not in combat; there you have the line in the chat.
+- **WhoDoesWhat's own plan:** a paladin follows [another plan](01-blessings.md) than what is handed out here, so a toast
+  names them, once in a group and at a ready check.
 - **Camp Benefits** (Forever): who has only the camp's lesser Might, Wisdom or Kings still needs yours, and a
   cell's tooltip says *camp only*. The camp's tooltip is read in English; other languages show *missing*.

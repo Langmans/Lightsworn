@@ -377,6 +377,7 @@ local function ShowChipTooltip(chip)
     else
         GameTooltip:AddLine(L.NO_ADDON_DESC, 1, 1, 1, true)
     end
+    if Addon:FollowsOwnPlan(chip.name) then GameTooltip:AddLine(L.OWN_PLAN_DESC, 1, 0.4, 0.3, true) end
     if chip.conflict:IsShown() then GameTooltip:AddLine(L.AURA_CONFLICT, 1, 0.4, 0.3, true) end
     Addon.AddHint(Addon:CanEdit(chip.name) and L.PALADIN_HINT or L.PALADIN_LOCKED)
     GameTooltip:Show()
@@ -546,7 +547,11 @@ local function FillChip(window, index, name, perLine)
     chip.seal.icon:SetTexture(paladin.seal and Addon.GiftIcon(Addon.sealDefs[paladin.seal]) or nil)
     chip.seal.conflict:SetShown(Addon.Coverage.SealConflict(Addon.plan, name))
     wipe(talents)
-    if not paladin.heard then talents[1] = L.NO_ADDON end
+    if Addon:FollowsOwnPlan(name) then
+        talents[1] = L.OWN_PLAN
+    elseif not paladin.heard then
+        talents[1] = L.NO_ADDON
+    end
     for _, key in ipairs(Addon.BLESSING_ORDER) do
         local spell = paladin.known[key]
         if spell and spell.talent > 0 then

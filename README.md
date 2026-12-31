@@ -116,6 +116,9 @@ the other is switched off for that character, until you put it on again in the g
 keeps them both and does not ask again. It knows PallyPower, PP Forever, Benediction, Forever Blessings,
 PallyBuffs, HolyOrders, Lightsworn and Dalorrian's Blessings & Buffs.
 
+Others in your raid may have WhoDoesWhat: when it follows a plan of its own, the window [says so](docs/01-blessings.md).
+Next to Lightwork on your own paladin it too tells the group a row for you, so rather leave it off there.
+
 ## Commands
 
 `/lightwork`, or `/lw`:

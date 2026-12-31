@@ -98,6 +98,29 @@ local function Doubled()
     return false
 end
 
+-- The paladins who follow WhoDoesWhat's own plan, as last looked at.
+---@type string[]
+local ownPlanned = {}
+
+---Finds those, for who gives blessings or hands them out.
+---@return boolean
+local function FindOwnPlans()
+    wipe(ownPlanned)
+    if not Addon.me and not Addon.HandsOut(Addon.player) then return false end
+    for _, member in ipairs(Addon.members) do
+        if Addon.plan.paladins[member.name] and Addon:FollowsOwnPlan(member.name) then
+            ownPlanned[#ownPlanned + 1] = Addon.ShortName(member.name)
+        end
+    end
+    return #ownPlanned > 0
+end
+
+---A click on a toast about the plan.
+local function OpenWindow()
+    local window = Addon.window
+    if not window or not window.frame:IsShown() then Addon:ToggleWindow() end
+end
+
 -- In the order the key casts them.
 ---@type AddonReminder[]
 local reminders = {
@@ -231,6 +254,22 @@ local reminders = {
             toast.hint = nil
         end,
     },
+    {
+        key = PREFIX .. "ownplans",
+        setting = "remindOwnPlans",
+        solved = true,
+        forGroup = true,
+        again = 3600, -- it stays so until somebody else does something
+        Due = FindOwnPlans,
+        ---@param toast LibCheersToast
+        Fill = function(toast)
+            toast.title = L.REMIND_OWN_PLANS
+            toast.text = L.REMIND_OWN_PLANS_WHO:format(table.concat(ownPlanned, ", "))
+            toast.icon = C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS)
+            toast.hint = L.REMIND_OPEN
+            toast.OnClick = OpenWindow
+        end,
+    },
 }
 
 ---Adds a module's toast.
@@ -303,6 +342,25 @@ function Addon:Remind()
             Show(reminder)
         end
     end
+end
+
+---Says what somebody else changed in your part. Not in combat: the chat has it too.
+---@param by string
+---@param text string
+function Addon:ToastChange(by, text)
+    local profile = self.db.profile
+    if not (profile.remindOn and profile.remindChanges) or IsBusy() then return end
+    local key = PREFIX .. "change"
+    toasts:Drop(key) -- a later change says more than the one that is still up
+    toasts:Show({
+        key = key,
+        title = L.REMIND_CHANGE:format(by),
+        text = text,
+        hint = L.REMIND_OPEN,
+        source = self.NAME,
+        icon = C_Item.GetItemIconByID(self.SYMBOL_OF_KINGS),
+        OnClick = OpenWindow,
+    })
 end
 
 ---Has everything that is needed said again: at a ready check, and when you are alive again.

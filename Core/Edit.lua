@@ -8,14 +8,13 @@ local Addon = ns
 local L = Addon.L
 local Wire = Addon.Wire
 
----Whether you may change a paladin's assignments, by the rule the receivers apply. In a group the
----game made (battleground, group finder) its leader has no say.
+---Whether you may change a paladin's assignments, by the rule the receivers apply.
 ---@param name string
 ---@return boolean
 function Addon:CanEdit(name)
     if name == self.player then return true end
     if self.plan.paladins[name].free then return true end
-    return not IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and self.IsLead(self.player)
+    return self.HandsOut(self.player)
 end
 
 ---@param name string

@@ -26,13 +26,14 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Data\<client>\SymbolVendors.lua` | who sells them, and where |
 | `Core\Own.lua` | your own aura and Righteous Fury: on, wanted, due; whether you tank |
 | `Core\Comm.lua` | talking to the group |
+| `Core\OwnPlans.lua` | paladins who follow WhoDoesWhat's own plan, heard from its messages; nothing is sent |
 | `Core\Seals.lua` | who keeps which Judgement on the boss: the messages about it, setting one |
 | `Core\Edit.lua` | changes made here: checked, made, sent |
 | `Core\Report.lua` | the plan in words, for the chat |
 | `Core\Solo.lua` | your own row filled in by itself, but for your own choices: as the only paladin, and in a group the game made |
 | `Core\Setups.lua`, `SetupText.lua`, `UI\SetupMenu.lua` | named setups: saving, loading, as text, their menu |
 | `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered; a seal also to who has one that doesn't show it |
-| `Core\Changes.lua` | the line in your chat when somebody else changed the assignments |
+| `Core\Changes.lua` | the line in your chat and the toast when somebody else changed the assignments |
 | `Core\Ask.lua` | the answer to `!bless` |
 | `Core\Quiet.lua` | who whispered `!stop`: no more whispers for them |
 | `Core\Rivals.lua` | another paladin addon that is on: which one to keep |

@@ -95,7 +95,7 @@ end
 ---Tells the group your seals, and as leader or assistant what was given to who has no addon that says so. Not in a
 ---group the game made, where nobody gives them anything.
 function Addon:AnnounceSeals()
-    if self.IsLead(self.player) and not IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
+    if self.HandsOut(self.player) then
         for _, name in ipairs(self.plan:Names()) do
             local paladin = self.plan.paladins[name]
             if name ~= self.player and not paladin.sealsHeard and paladin.seal then
@@ -146,7 +146,7 @@ function Addon:HearSeals(name, text)
             if self.sealDefs[key] then paladin.seals[key] = KNOWN end
         end
     else
-        if not self.plan.paladins[member.name] or not self.plan:MayChange(name, member.name, self.IsLead) then
+        if not self.plan.paladins[member.name] or not self.plan:MayChange(name, member.name, self.HandsOut) then
             return false
         end
         self:WatchChange(name, { kind = kind, name = member.name } --[[@as AddonMessage]])

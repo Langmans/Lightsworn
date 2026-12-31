@@ -214,6 +214,14 @@ function Addon.IsLead(name)
     return Addon.Rank(name) > 0
 end
 
+---Whether a player may hand out what others give, by the rule the group's addons go by: a leader or assistant, but not
+---in a group the game made (battleground, group finder).
+---@param name string
+---@return boolean
+function Addon.HandsOut(name)
+    return Addon.IsLead(name) and not IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
+end
+
 ---The group member an addon message came from. The game may give the name with the realm on it, and
 ---on Forever perhaps only the first name; that will do when one member has it.
 ---@param sender string

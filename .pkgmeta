@@ -92,6 +92,13 @@ externals:
   Libs/LibPallyPowerSync-1.0:
     url: https://github.com/Langmans/LibPallyPowerSync-1.0.git
     tag: 2
+  # To read WhoDoesWhat's messages: made fit for the chat and compressed by the one, a table by the other.
+  Libs/LibDeflate:
+    url: https://github.com/SafeteeWoW/LibDeflate.git
+    tag: 1.0.2-release
+  Libs/LibSerialize:
+    url: https://github.com/rossnichols/LibSerialize.git
+    tag: v1.2.3
   # The bar's place by ElvUI or EllesmereUI; our own library; the tag is its MINOR.
   Libs/LibPutItThere-1.0:
     url: https://github.com/Langmans/LibPutItThere-1.0.git

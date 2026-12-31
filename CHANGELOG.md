@@ -11,6 +11,13 @@
   none, gets a whisper.
 - Setups, undo and "Last group" have the seals too. An option switches them off.
 
+### Other paladins
+
+- A toast when somebody else changed your part: who, and what is new. A click opens the window.
+- Paladins in a raid with WhoDoesWhat may follow that addon's own plan. The window marks them, with what helps, and a
+  toast names them.
+- Fixed: in a battleground its leader could change what you give.
+
 ### Combat Tracker (Forever)
 
 - Forbearance: how long it takes before Divine Shield, Divine Protection, Templar's Bulwark or Blessing of Protection can

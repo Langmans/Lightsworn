@@ -57,6 +57,11 @@ then shows what the [Group check](modules/group-check.md) finds.
   yours to assign. As leader or assistant you then get a **Whisper** button: one
   click tells each of them their part, and it comes back only when there is something new.
   An option has it go by itself, ten seconds after your last change (to set); the button counts down meanwhile.
+- **Paladins with WhoDoesWhat:** a raid with [WhoDoesWhat](https://github.com/WallHackJack/WhoDoesWhat) follows that
+  addon's own plan until somebody sets it to PallyPower, so its paladins may not give what is handed out here. They have
+  "own plan" under their name, and a toast names them. What helps: a leader or assistant with WhoDoesWhat presses
+  *Fix All* there, which sends its plan here, or sets *Source of Truth* to PallyPower. What the raid chose is only told
+  when somebody changes something, so "own plan" is a guess until then.
 - **!bless:** a paladin of the group who says this, in a whisper to you or in the group's chat, gets
   their part whispered back. In the group's chat one of you answers: of the paladins with an addon the
   leader, else an assistant, else the first by name. The options can switch it off.
@@ -78,9 +83,9 @@ of a paladin with *free assign* on. Yours is on in a party, whose leader often h
 off in a raid; the options can set it always or never. In a battleground or finder group you change only
 your own.
 
-When somebody else changes your part, a line in your own chat says who and what is new, after two seconds
-without a change: *Bo changed your part: Kings to Rogue; Devotion Aura*. Options set how long it waits, and tell
-the changes to everybody's part too, or none.
+When somebody else changes your part, a [toast](03-reminders.md) and a line in your own chat say who and what is new,
+after two seconds without a change: *Bo changed your part: Kings to Rogue; Devotion Aura*. Options set how long it
+waits, and have the chat tell the changes to everybody's part too, or none.
 
 ## On Classic Era
 

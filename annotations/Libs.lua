@@ -1,6 +1,6 @@
 ---@meta
 -- The libraries and addons that ship no types, as far as this addon uses them: LibSpecialization,
--- LibDurability, LibClassicInspector, LibButtonGlow, LibAboutPanel, ElvUI, WoWUnit and _DebugLog.
+-- LibDurability, LibDeflate, LibSerialize, LibClassicInspector, LibButtonGlow, LibAboutPanel, ElvUI, WoWUnit and _DebugLog.
 
 ---LibSpecialization; nil on Era, which does not load it.
 ---@class AddonLibSpecialization
@@ -74,3 +74,10 @@ WoWUnit = nil
 ---_DebugLog; nil when it is not loaded.
 ---@type DebugLogApi?
 DLAPI = nil
+
+---@class AddonLibDeflate
+---@field DecodeForWoWAddonChannel fun(self: AddonLibDeflate, text: string): string?
+---@field DecompressDeflate fun(self: AddonLibDeflate, text: string): string?
+
+---@class AddonLibSerialize
+---@field Deserialize fun(self: AddonLibSerialize, text: string): boolean, table|string|number|boolean|nil
