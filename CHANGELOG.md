@@ -49,8 +49,8 @@
   do. PallyPower's users are in it, and they see yours. It can show in a party or always too, or be off.
 - A key for a wipe: Divine Intervention on the first living player who can resurrect, a priest before the others. Give it
   a key on the module's page.
-- Another key resurrects whoever is next, for every class that can: who can resurrect too, then tanks, then the others.
-  It skips who is being resurrected already. If you want, it says in the group's chat whom.
+- Another key resurrects whoever is next, for every class that can: who can resurrect too, then tanks, then who has
+  most to do before the next pull, such as a mage. It skips who is being resurrected already. If you want, it says in the group's chat whom.
 
 ### Spell sounds (Forever)
 

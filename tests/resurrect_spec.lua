@@ -38,22 +38,41 @@ local function coming(client, unit, on)
 end
 
 describe("the key that resurrects", function()
-    it("takes who can resurrect first, then the tanks, then the others by level", function()
+    ---Presses until nobody is left, each standing up at once.
+    local function pressAll(client)
+        local order = {}
+        for index = 1, 40 do
+            local name = press(client)
+            if not name then break end
+            order[index] = name
+            for _, member in pairs(client.units) do
+                if member.name == name then member.dead = false end
+            end
+        end
+        return order
+    end
+
+    it("takes the others by how much they have to do before the next pull", function()
+        local client = login({
+            dead("War", "WARRIOR"),
+            dead("Rog", "ROGUE"),
+            dead("Hun", "HUNTER"),
+            dead("Loc", "WARLOCK"),
+            dead("Low", "MAGE", { level = 50 }),
+            dead("Mag", "MAGE"),
+            dead("Tom", "WARRIOR", { role = "TANK", level = 55 }),
+        }, nil, true)
+        assert.are.same({ "Tom", "Mag", "Low", "Loc", "Hun", "Rog", "War" }, pressAll(client))
+    end)
+
+    it("takes who can resurrect first, then the tanks, then the others", function()
         local client = login({
             dead("Anna", "MAGE", { level = 58 }),
             dead("Cas", "MAGE"),
             dead("Tom", "WARRIOR", { role = "TANK", level = 55 }),
             dead("Dee", "DRUID"),
         })
-        local order = {}
-        for index = 1, 4 do
-            local name = press(client)
-            order[index] = name
-            for unit, member in pairs(client.units) do
-                if member.name == name then client.units[unit].dead = false end
-            end
-        end
-        assert.are.same({ "Dee", "Tom", "Cas", "Anna" }, order)
+        assert.are.same({ "Dee", "Tom", "Cas", "Anna" }, pressAll(client))
         assert.is_nil(press(client))
         assert.is_truthy(client.printed[#client.printed]:find(client.Addon.L.RESURRECT_NOBODY, 1, true))
         assert.are.same({}, client.errors)

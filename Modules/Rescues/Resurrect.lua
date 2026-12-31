@@ -28,6 +28,10 @@ end
 local OFFER_LASTS = 60 -- seconds somebody has to accept
 -- The order after who can resurrect.
 local TANK, OTHER, OFFERED = 10, 20, 100
+-- The others by how much they have to do before the next pull, less than OTHER: a mage makes water for all who drink; a
+-- warlock calls a demon, makes healthstones and a soulstone; a hunter raises the pet; a rogue poisons two weapons.
+---@type table<string, number>
+local BUSY = { MAGE = 11, WARLOCK = 12, HUNTER = 13, ROGUE = 14 }
 
 -- Who is being resurrected, and when that stopped: done, so they have the question on their screen, or broken off.
 ---@type table<string, boolean>, table<string, number>
@@ -42,7 +46,7 @@ local target ---@type string? whom you began to cast on, by the name the game gi
 ---@param member AddonMember
 ---@return number
 local function Turn(member)
-    local turn = M.RaiserRank(member) or Addon.Tanks(member) and TANK or OTHER
+    local turn = M.RaiserRank(member) or Addon.Tanks(member) and TANK or BUSY[member.class] or OTHER
     if GetTime() - (offered[member.name] or -OFFER_LASTS) < OFFER_LASTS then turn = turn + OFFERED end
     luck[member.name] = luck[member.name] or math.random()
     -- Then the highest level, then the draw.

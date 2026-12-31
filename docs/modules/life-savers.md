@@ -46,10 +46,22 @@ stands. Each press casts your resurrection on somebody dead in range, without a 
 
 1. who can resurrect too: priests, shamans, paladins, druids;
 2. the tanks;
-3. the others.
+3. the others, by how much they have to do before the next pull:
 
-- **Among equals** the highest level goes first, then by a draw that each player makes, so that two who press at the same
-  time rarely choose the same one.
+| Class | Before the pull | Casting | Mana at level 60 |
+|---|---|---|---|
+| Mage | water and food, which everybody else's drinking waits for; Arcane Brilliance per raid group | 3 seconds per cast | 585 to 780 per cast; 3400 per group |
+| Warlock | a demon, a soulstone, a healthstone per player, Demon Armor | 10 seconds, 3 + 3, 3 each | 80 to 100% of the base mana, 85%, 1120 each, 1580 |
+| Hunter | revive the pet, then feed it | 10 seconds | 100% of the base mana |
+| Rogue | poison on two weapons | 3 seconds each | |
+| Warrior | nothing | | |
+
+Who is resurrected by the highest rank stands up with 1000 mana from a priest or druid, and 800 from a paladin or shaman:
+a mage and a warlock have to drink in between. The numbers are from the game's own tables, on
+[wago.tools](https://wago.tools/db2/SpellPower).
+
+- **Within a class, and among the tanks,** the highest level goes first, then by a draw that each player makes,
+  so that two who press at the same time rarely choose the same one.
 - **It skips** who is being resurrected already, by anybody, with or without an addon.
 - **For last** comes who was resurrected in the past minute: they may only have to accept. A cast that was broken off counts
   the same, as the game doesn't tell the difference.
