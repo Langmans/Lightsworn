@@ -19,7 +19,8 @@
 - Blessing of Protection and Blessing of Freedom on you, also from another paladin. Give them a place under What shows
   where.
 - Any bar can have the texture of any other: they are all in SharedMedia, also for your other addons. Redoubt and
-  Vengeance have new, darker ones; what they had is there as Pale iron and Pale marble.
+  Vengeance have new, darker ones; what they had is there as Redoubt (Pale iron) and Vengeance (Pale marble).
+- The list of bar textures shows each beside its name.
 
 ### Spell sounds (Forever)
 

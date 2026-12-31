@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 const NAMES = {
     righteousness: "Righteousness", crusader: "Crusader", command: "Command", fury: "Fury", light: "Light", wisdom: "Wisdom", justice: "Justice", holyShield: "Holy Shield",
     redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of\nLight", divineFavor: "Divine Favor", defensive: "Divine Shield", forbearance: "Forbearance", vengeance: "Vengeance", reckoning: "Reckoning", freedom: "Blessing of\nFreedom",
-    paleIron: "Pale iron", paleMarble: "Pale marble",
+    embers: "Freedom\n(Embers)", paleIron: "Redoubt\n(Pale iron)", paleMarble: "Vengeance\n(Pale marble)",
 };
 const BACK = "#1b1d26", TEXT = "#c4c8d4", HEAD = "#b9bfd6";
 const CROP = 300; // as STRIP.crop in bend.mjs
@@ -19,10 +19,10 @@ const art = (name, kind, x, y, height) => ["(", `Art/materials/${name}-${kind}.t
 const text = (words, x, y, size, color = TEXT) => ["-gravity", "NorthWest", "-pointsize", String(size), "-fill", color, "-annotate", `+${x}+${y}`, words];
 const under = (words, center, y, width) => ["-gravity", "North", "-pointsize", "19", "-fill", TEXT, "-annotate", `${center < width / 2 ? "-" : "+"}${Math.abs(center - width / 2)}+${y}`, words];
 
-const ACROSS = 10, STEP = 139, ROW = 476, WIDTH = 1440;
-draw(WIDTH, 1016, "tracker-textures", Object.entries(NAMES).map(([key, name], index) => {
-    const x = 56 + (index % ACROSS) * STEP, y = 38 + Math.floor(index / ACROSS) * ROW;
-    return [...art(key, "arc-crescent", x, y, 396), ...under(name, x + 55, y + 412, WIDTH)];
+const ACROSS = 7, STEP = 199, ROW = 436, WIDTH = 1440;
+draw(WIDTH, 1330, "tracker-textures", Object.entries(NAMES).map(([key, name], index) => {
+    const x = 85 + (index % ACROSS) * STEP, y = 38 + Math.floor(index / ACROSS) * ROW;
+    return [...art(key, "arc-crescent", x, y, 346), ...under(name, x + 38, y + 360, WIDTH)];
 }));
 
 const painting = (name, y) => {

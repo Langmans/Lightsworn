@@ -1185,14 +1185,17 @@ describe("what the game draws", function()
                 assert(io.open("Art/materials/" .. art .. "-bar.tga", "rb"), art):close()
                 count = count + 1
             end
-            assert.are.equal(#module.COLOR_ORDER + 2, count)
-            assert.are.equal("Lightwork: Pale iron", options().media.values()["Lightwork: Pale iron"])
+            assert.are.equal(#module.COLOR_ORDER + 3, count)
+            assert.are.equal(
+                "Lightwork: Redoubt (Pale iron)",
+                options().media.values()["Lightwork: Redoubt (Pale iron)"]
+            )
             assert.are.same({}, client.errors)
         end)
 
         it("is the painting itself, in its own colours, that flows, with its pieces", function()
             local client = login({ traits = { VENGEANCE } })
-            local art = pick(client, "Pale marble")
+            local art = pick(client, "Vengeance (Pale marble)")
             assert.is_nil(art["materials\\paleMarble-bar"])
             assert.are.equal(1, #art["materials\\paleMarble-wheel-calm"])
             assert.are.same({ 1, 1, 1 }, art["materials\\paleMarble-wheel-calm"][1].vertexColor)
@@ -1205,10 +1208,10 @@ describe("what the game draws", function()
 
         it("changes at once when you pick another", function()
             local client = login({ traits = { VENGEANCE } })
-            pick(client, "Pale iron")
+            pick(client, "Redoubt (Pale iron)")
             local drawn = newArt(client)
             drawn()
-            set(client, { "ownBox", "media" }, "Lightwork: Pale marble")
+            set(client, { "ownBox", "media" }, "Lightwork: Vengeance (Pale marble)")
             assert.is_truthy(drawn()["materials\\paleMarble-wheel-calm"])
         end)
 
@@ -1223,7 +1226,7 @@ describe("what the game draws", function()
             assert.are.equal(21, module:LightOf(vengeance, "vengeance").seconds)
             local _, kind = module:WildLight(vengeance, "vengeance")
             assert.are.equal("crit", kind)
-            for _, name in ipairs({ "Pale iron", "Pale marble" }) do
+            for _, name in ipairs({ "Redoubt (Pale iron)", "Vengeance (Pale marble)", "Blessing of Freedom (Embers)" }) do
                 set(client, { "ownBox", "media" }, "Lightwork: " .. name)
                 assert.is_truthy(module:LightOf(vengeance, "vengeance"), name)
             end
@@ -1255,7 +1258,7 @@ describe("what the game draws", function()
                     set(client, { "placesBox", "vengeance" }, "center")
                     set(client, { "below" }, below)
                     set(client, { "stacks" }, stacks)
-                    local art = pick(client, "Pale iron")
+                    local art = pick(client, "Redoubt (Pale iron)")
                     local drew = false
                     for name in pairs(art) do
                         local file = name:match("^materials\\(.+)$")

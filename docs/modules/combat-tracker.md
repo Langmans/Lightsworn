@@ -137,13 +137,13 @@ Six of the 46 animations, slower here than the 0.4 seconds at first:
 
 ## The textures
 
-Eighteen of them, here as crescents, each in the colours of its icon. And two lighter ones, for who finds Redoubt and
-Vengeance too dark.
+Eighteen of them, here as crescents, each in the colours of its icon. And three others to pick: calm embers for Blessing of Freedom, and lighter ones for Redoubt and
+Vengeance.
 
-![The twenty textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt steel plates with bronze, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Forbearance violet and red with a gold cord wound round it, Vengeance dark blue stone with teal cracks, Reckoning slashes, Blessing of Freedom glowing runes, Pale iron with a blue glow and Pale marble white with teal cracks](../../media/modules/tracker-textures.webp)
+![The twenty-one textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt steel plates with bronze, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Forbearance violet and red with a gold cord wound round it, Vengeance dark blue stone with teal cracks, Reckoning slashes, Blessing of Freedom glowing runes, Embers smooth glowing orange, Pale iron with a blue glow and Pale marble white with teal cracks](../../media/modules/tracker-textures.webp)
 
 **Any bar can have any of them.** Under *One bar different* pick the bar, fill it with *Bar texture (SharedMedia)* and
-choose one that begins with *Lightwork:*, such as *Lightwork: Pale marble* for Vengeance. It is bent to the shape and moves
+choose one that begins with *Lightwork:*, such as *Lightwork: Vengeance (Pale marble)*. It is bent to the shape and moves
 as the bar's own texture does. The pieces along the rim are painted too when the texture has as many as the buff stacks;
 both pale ones have five, as Redoubt and Vengeance do. Else they have the buff's colour. Other addons with a list of bar
 textures have them in it as well.

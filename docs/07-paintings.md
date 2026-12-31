@@ -34,9 +34,10 @@ it suits fire and water, but bleaches pale materials into a white bar.
 | ![Divine Favor](../media/paintings/divineFavor.webp) | **Divine Favor**<br>radiant amber-gold aura like slow glowing smoke, deep black gaps | yes | 1 |
 | ![Divine Shield](../media/paintings/defensive.webp) | **Divine Shield**<br>large translucent facets of rose pink, coral and peach crystal with deep raspberry shadows |  | 1 |
 | ![Forbearance](../media/paintings/forbearance.webp) | **Forbearance**<br>slanted stripes like a barber pole from the top edge to the bottom edge: broad bright shining gold bands, as wide as the stripes of rich violet cloth and burnt orange-red parchment between them |  | 3 |
-| ![Blessing of Freedom](../media/paintings/freedom.webp) | **Blessing of Freedom**<br>black scorched stone carved with large bold runes that glow bright tangerine orange, wide smooth carved lines, small sparks of pale yellow |  | 1 |
-| ![Pale iron](../media/paintings/paleIron.webp) | **Pale iron**<br>battered light grey iron plates with large pale highlights and dark dents, a soft cool blue glow shining out of the cracks between them, a few small bronze rivets |  | 3 |
-| ![Pale marble](../media/paintings/paleMarble.webp) | **Pale marble**<br>pale white-grey marble with large cracks full of bright icy teal light, glowing cyan between large white shapes | yes | 3 |
+| ![Blessing of Freedom](../media/paintings/freedom.webp) | **Blessing of Freedom**<br>black scorched stone carved with large bold runes that glow bright tangerine orange, wide smooth carved lines, small sparks of pale yellow |  | 3 |
+| ![Blessing of Freedom (Embers)](../media/paintings/embers.webp) | **Blessing of Freedom (Embers)**<br>a smooth broad blade of glowing tangerine orange metal with soft pale yellow edges, over dark scorched red-brown, a few large calm shapes |  | 2 |
+| ![Redoubt (Pale iron)](../media/paintings/paleIron.webp) | **Redoubt (Pale iron)**<br>battered light grey iron plates with large pale highlights and dark dents, a soft cool blue glow shining out of the cracks between them, a few small bronze rivets |  | 3 |
+| ![Vengeance (Pale marble)](../media/paintings/paleMarble.webp) | **Vengeance (Pale marble)**<br>pale white-grey marble with large cracks full of bright icy teal light, glowing cyan between large white shapes | yes | 3 |
 
 Same prompt, same seed, same painting: 1024 by 512 pixels in 8 steps, about 15 seconds each on a graphics card. A seed other
 than 1 is that of the try that came out best. How to set it up is in

@@ -20,8 +20,9 @@ const LINES = {
     divineFavor: "radiant amber-gold aura like slow glowing smoke, deep black gaps",
     defensive: { even: true, paint: "large translucent facets of rose pink, coral and peach crystal with deep raspberry shadows" },
     forbearance: { even: true, seed: 3, paint: "slanted stripes like a barber pole from the top edge to the bottom edge: broad bright shining gold bands, as wide as the stripes of rich violet cloth and burnt orange-red parchment between them" },
-    freedom: { even: true, paint: "black scorched stone carved with large bold runes that glow bright tangerine orange, wide smooth carved lines, small sparks of pale yellow" },
-    // Lighter ones for Redoubt and Vengeance, for a player to pick.
+    freedom: { even: true, seed: 3, paint: "black scorched stone carved with large bold runes that glow bright tangerine orange, wide smooth carved lines, small sparks of pale yellow" },
+    // For a player to pick: a calmer one for Blessing of Freedom, and lighter ones for Redoubt and Vengeance.
+    embers: { even: true, seed: 2, paint: "a smooth broad blade of glowing tangerine orange metal with soft pale yellow edges, over dark scorched red-brown, a few large calm shapes" },
     paleIron: { even: true, seed: 3, paint: "battered light grey iron plates with large pale highlights and dark dents, a soft cool blue glow shining out of the cracks between them, a few small bronze rivets" },
     paleMarble: { seed: 3, paint: "pale white-grey marble with large cracks full of bright icy teal light, glowing cyan between large white shapes" },
 };

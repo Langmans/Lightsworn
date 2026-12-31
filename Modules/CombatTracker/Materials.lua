@@ -28,9 +28,10 @@ local NAMES = {
     forbearance = "Forbearance",
     vengeance = "Vengeance",
     reckoning = "Reckoning",
-    -- Lighter ones for Redoubt and Vengeance.
-    paleIron = "Pale iron",
-    paleMarble = "Pale marble",
+    -- Other ones for a buff, under its name in the lists.
+    paleIron = "Redoubt (Pale iron)",
+    embers = "Blessing of Freedom (Embers)",
+    paleMarble = "Vengeance (Pale marble)",
 }
 
 ---@type table<string, string>
