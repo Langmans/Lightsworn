@@ -55,6 +55,10 @@ Addon.freeModes = Addon.SelfKeyed(Addon.FREE_MODE_ORDER)
 Addon.BAR_MODE_ORDER = { "always", "group", "never" }
 Addon.barModes = Addon.SelfKeyed(Addon.BAR_MODE_ORDER)
 
+-- What the bar looks like: one large button for who is next, PallyPower's wide buttons, or the whole matrix.
+Addon.BAR_LOOK_ORDER = { "slim", "pallypower", "complete" }
+Addon.barLooks = Addon.SelfKeyed(Addon.BAR_LOOK_ORDER)
+
 -- The bar's background: as the window's, see-through, or none.
 Addon.BAR_STYLE_ORDER = { "normal", "translucent", "transparent" }
 Addon.barStyles = Addon.SelfKeyed(Addon.BAR_STYLE_ORDER)
@@ -102,7 +106,9 @@ local DEFAULTS = {
         answer = true,
         bar = Addon.barModes.group,
         barLocked = true,
+        barLook = Addon.barLooks.slim,
         barFade = false,
+        slimFade = true,
         barMine = false,
         barLetter = false,
         barStyle = Addon.barStyles.normal,

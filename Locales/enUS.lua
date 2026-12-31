@@ -93,6 +93,17 @@ L.WISH_NONE = "Nothing special"
 L.WISH_HINT = "Click: choose what this player always gets from Auto-assign."
 -- The same for a square of the bar that is yours.
 L.BAR_HINT = "Left-click: bless the class. Right-click: bless the one player who needs it most."
+-- On the slim bar's large button: everybody has what you give; who still needs it is out of reach or skipped; and,
+-- under the name of your own aura or Righteous Fury, that it is for yourself.
+L.SLIM_DONE = "Done"
+L.SLIM_WAITING = "Waiting"
+L.SLIM_YOURS = "For yourself"
+L.SLIM_DONE_DESC = "Everybody has what you give."
+L.SLIM_WAITING_DESC = "Who still needs your blessing is out of reach, or skipped for now."
+-- What a click does there; %d is a number of minutes.
+L.SLIM_HINT = "Left-click: bless. Right-click: skip this player for %d minutes."
+-- What a click does on one player's own button.
+L.SLIM_PLAYER_HINT = "Left-click: bless. Right-click: always the blessing for one player."
 -- The bar's squares for yourself: no aura is assigned to you, what the mouse does, Righteous Fury on
 -- while the settings say you need it only to tank, and the empty part beside them.
 L.OWN_AURA_NONE = "No aura is assigned to you"
@@ -193,7 +204,7 @@ L.TOUR_CLASS = "Each class in your group has a row. Click this one to see its pl
 L.TOUR_GIVE_TITLE = "Who gives what"
 L.TOUR_GIVE = "Click this square and pick the paladin who gives the blessing."
 L.TOUR_AUTO = "Click here to have everything handed out at once."
-L.TOUR_CAST = "This is the bar. Squares with a gold border are yours: click this one to cast the blessing."
+L.TOUR_CAST = "This is the bar. Click this button to cast the blessing."
 -- %s is the slash command, without its slash.
 L.TOUR_DRAG = "Drag the bar by this square to where you want it. Later the square shows when the bar is unlocked (/%s unlock) and your mouse is on it."
 -- %s is the addon's name, then what the key is called there.
@@ -253,6 +264,7 @@ L.GUIDE_SHARE = "|cffffd200%s|r gives a setup as text for somebody else, who tak
 L.GUIDE_CASTING = "Casting"
 L.GUIDE_BAR_LEFT = "|cffffd200Left-click|r: bless the whole class. This is the greater blessing once you know it and have a Symbol of Kings."
 L.GUIDE_BAR_RIGHT = "|cffffd200Right-click|r: bless the one player who needs it most."
+L.GUIDE_BAR_SKIP = "|cffffd200Right-click|r: skip the player on the large button for %d minutes."
 L.GUIDE_BAR_GLOW = "The square that |cffffd200glows|r is the most urgent one."
 L.GUIDE_BAR_DARK = "A |cffa0a0a0dark|r icon casts nothing: it is another paladin's, or nobody is in range."
 L.GUIDE_TOP_ROW = "Your own row"
@@ -407,6 +419,12 @@ L.BAR_MINE = "Only your own blessings"
 L.BAR_MINE_DESC = "As on PallyPower's bar: a row for each class you bless, with just what you give it. The window keeps showing everything."
 L.BAR_SUPPLIES = "Flask and food on the bar"
 L.BAR_SUPPLIES_DESC = "A row with two squares, in the colour of how the group does: who has a flask, and who has eaten. The mouse on one says who hasn't, a click tells the group. It shows when \"Flasks and food\" above says: in a raid, or always."
+-- What the bar looks like, and its three looks.
+L.BAR_LOOK = "Bar"
+L.BAR_LOOK_DESC = "Slim: one large button for who is next, and the group below it. PallyPower: a wide button per class, whose players fold out under the mouse. Complete: a square for every class and blessing, also those of the other paladins."
+L.BAR_LOOK_SLIM = "Slim"
+L.BAR_LOOK_PALLYPOWER = "PallyPower"
+L.BAR_LOOK_COMPLETE = "Complete"
 L.BAR_STYLE = "Background"
 L.BAR_STYLE_DESC = "The bar's. Translucent: you see the game through it. Transparent: no background or border, only the squares and texts."
 L.BAR_STYLE_NORMAL = "Normal"

@@ -4,6 +4,12 @@
     <Script file="Common.lua"/>
     <Script file="SetupMenu.lua"/>
     <Script file="Matrix.lua"/>
+    <!-- The bar: what its looks share, the looks, and the bar they are on. -->
+    <Script file="BarParts.lua"/>
+    <Script file="BarCasts.lua"/>
+    <Script file="BarSlim.lua"/>
+    <Script file="BarPally.lua"/>
+    <Script file="BarComplete.lua"/>
     <Script file="Bar.lua"/>
     <Script file="Tutorial.lua"/>
     <Script file="Guide.lua"/>

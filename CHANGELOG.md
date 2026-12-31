@@ -26,10 +26,13 @@ page of the options, and a button that puts its settings back to how they were a
 
 **The bar and the key**
 
-- A bar with the same matrix as squares that cast. The most urgent one glows, and one key casts what is needed most: who
-  has nothing first, then what runs out soon.
-- Your own aura, Righteous Fury and Symbols of Kings on it; if you like also flasks and food, and a letter that whispers
-  the other paladins what they still have to give.
+- A bar that casts, in three looks: one large button for who is next with the group below it (Slim), a wide button per
+  class whose players fold out under the mouse (PallyPower), or the whole matrix as squares (Complete). Slim is
+  after ideas of DaddyPower and Benedictio.
+- The most urgent one glows, and one key casts what is needed most: who has nothing first, then what runs out soon.
+- A right-click on the large button skips that player for five minutes.
+- Your own aura and Righteous Fury on it. The complete look has your Symbols of Kings too, and if you like flasks and
+  food, and a letter that whispers the other paladins what they still have to give.
 - All blessings, or only yours. It grows away from the edge of the screen it is near, or as you set it. Its background
   can be see-through or left out, and it can fade while nothing needs a cast.
 - Move it by its corner after `/lightwork unlock`, or with the mover of ElvUI or EllesmereUI.

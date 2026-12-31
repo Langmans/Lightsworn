@@ -68,7 +68,7 @@
   <rect width="900" height="386" rx="12" fill="#1b1d26"/>
 
   <text class="col" x="20" y="36">The window: who gives what, and who misses it</text>
-  <text class="col" x="540" y="36">The bar: the same, to cast from</text>
+  <text class="col" x="540" y="36">The bar, in its complete look</text>
 
   <!-- The window, at its real sizes: chips 148 x 30, label 130, cells 112 x 22 every 114 and 24 -->
   <g transform="translate(20,52)">

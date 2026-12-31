@@ -36,7 +36,12 @@ protocol, so you see the assignments of PallyPower and Benediction users and the
 
 - **The window** (`/lightwork`): a row per class, a column per blessing. Who gives it, how many have it, when the first
   runs out. Click, drag or let Auto-assign hand everything out.
-- **The bar:** the same matrix as small squares that cast. The most urgent one glows, and one key casts what is needed most.
+- **The bar** in [three looks](docs/02-bar.md): one large button for who is next, PallyPower's wide buttons, or the whole
+  matrix as small squares. One key casts what is needed most. The first two are after ideas of DaddyPower, Benedictio
+  and PallyPower: [which is whose](docs/02-bar.md).
+
+  ![The three looks of the bar: Slim, PallyPower and Complete](media/bar-looks.svg)
+
 - **On your own** it needs no click: your row fills itself in, in a battleground too.
 - **Setups:** save who gives what under a name and put it back with one click.
 - **Paladins without an addon** get a place too, and a whisper with their part.
@@ -49,6 +54,7 @@ protocol, so you see the assignments of PallyPower and Benediction users and the
 | ![Who gives what: the window with a row per class and a column per blessing, and the bar that casts](media/gallery/blessings.jpg) | ![One key: the hint with the wheel, the jump key or your own key, the blessing and whom it is for](media/gallery/one-key.jpg) |
 | ![Combat Tracker, in the game: a golden arc runs down on the left of the character](media/gallery/combat-tracker.jpg) | ![Your look: the arcs as thin crescents, bold crescents, bands and bars](media/gallery/looks.jpg) |
 | ![Dispels and what to press next: a square per player, two with a debuff; and the next spell with its key](media/gallery/dispels.jpg) | ![Ready to pull: who has no flask, food, boss mod or whole gear](media/gallery/group-check.jpg) |
+| ![Your bar: one large button for who is next, PallyPower's wide buttons, or everything](media/gallery/bar.jpg) | |
 | ![Only what you use: the options with a page and a switch per module](media/gallery/options.jpg) | ![Hear your seal: the waves of the sound of each seal, when you cast it and when you judge with it, in the colours of its own material](media/gallery/sounds.jpg) |
 
 ## Modules
@@ -85,7 +91,7 @@ need another, the blessings: they cast with their bar and key.
 | | |
 |---|---|
 | [Handing out blessings](docs/01-blessings.md) | the window, auto-assign, setups, single players, other paladins, who may change what |
-| [The bar and the key](docs/02-bar.md) | what the squares cast, your own row, the key, placing the bar |
+| [The bar and the key](docs/02-bar.md) | its three looks, what the squares cast, your own row, the key, placing the bar |
 | [Reminders and the ready check](docs/03-reminders.md) | the toasts and when they come |
 | [Options](docs/04-options.md) | the pages, with pictures |
 | [How it works](docs/05-how-it-works.md) | for developers: the files, the protocol, messages for other addons |

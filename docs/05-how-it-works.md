@@ -40,7 +40,10 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
 | `UI\Skin.lua` | the look, plain or ElvUI's |
 | `UI\Common.lua` | names, colours and tooltips both frames use |
-| `UI\Matrix.lua`, `UI\Bar.lua` | the window; the bar and the key |
+| `UI\Matrix.lua` | the window |
+| `UI\Bar.lua` | the bar and the key: its place, when it shows, which look is on it |
+| `UI\BarCasts.lua`, `BarParts.lua` | who is next and with what; the buttons and tooltips the looks share |
+| `UI\BarSlim.lua`, `BarPally.lua`, `BarComplete.lua` | the looks |
 | `UI\Tutorial.lua`, `UI\Guide.lua` | the tour that points at what to click, with a step for each module that has a `PreviewArea`; the pages to read |
 | `Modules\Symbols\` | the Symbols of Kings: whether there are few, the way to a vendor, buying them |
 | `Modules\Blessings\Blessings.lua` | the switch of the blessings |

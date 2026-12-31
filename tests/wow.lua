@@ -148,6 +148,7 @@ end
 ---@field dev boolean? a copy straight from the repository: `--@debug@` blocks run
 ---@field era boolean? Classic Era instead of WoW: Forever
 ---@field class string? the player's class, PALADIN by default
+---@field barLook string|false? the bar's look, the complete one unless given; false: the one players start with
 ---@field inspector boolean? another addon brought LibClassicInspector (Era)
 ---@field elvui boolean? ElvUI is loaded
 ---@field windtools boolean? with ElvUI, its plugin WindTools is loaded
@@ -897,7 +898,7 @@ function NewClient(opts)
         if type(key) == "string" and key:match("^%u") then return noop end
     end
     local function guard(self, what)
-        if self.protected and client.inCombat then error("blocked in combat: " .. what, 3) end
+        if self.protected and client.inCombat and not client.secure then error("blocked in combat: " .. what, 3) end
     end
     function Region:Show()
         guard(self, "Show")
@@ -1287,6 +1288,44 @@ function NewClient(opts)
         UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" },
     }
 
+    -- The game's secure handlers, as far as the addon goes: a frame can have others by name, and its _onenter runs
+    -- as the game's own code, which may show and hide in combat. client.autoHide: what hides by itself once the
+    -- mouse has left it and the frames `with` it.
+    local function secureHandler(frame)
+        local refs = {}
+        function frame:SetFrameRef(label, other)
+            guard(self, "SetFrameRef")
+            refs[label] = other
+        end
+        function frame:GetFrameRef(label)
+            assert(client.secure, "only in a secure snippet")
+            return refs[label]
+        end
+        function frame:GetChildList(list)
+            for _, other in ipairs(client.frames) do
+                if other.parent == self and other.protected then list[#list + 1] = other end
+            end
+            return list
+        end
+        function frame:RegisterAutoHide()
+            client.autoHide = { frame = self, with = {} }
+        end
+        function frame:AddToAutoHide(other)
+            client.autoHide.with[other] = true
+        end
+        frame.scripts.OnEnter = function(self)
+            local snippet = self:GetAttribute("_onenter")
+            if not snippet then return end
+            client.secure = true
+            local run = assert(loadstring("local self, newtable = ... " .. snippet))
+            run(self, function()
+                return {}
+            end)
+            client.secure = false
+        end
+        frame.scripts.OnLeave = function() end
+    end
+
     client.containers = {}
     function CreateFrame(kind, name, parent, template)
         local frame = newRegion({ kind = kind, name = name, parent = parent, template = template })
@@ -1299,7 +1338,11 @@ function NewClient(opts)
         for _, suffix in ipairs(name and TEMPLATE_CHILDREN[template] or {}) do
             _G[name .. suffix] = newRegion({ name = name .. suffix, parent = frame })
         end
-        if template and template:find("SecureActionButtonTemplate", 1, true) then
+        if template and template:find("SecureHandler", 1, true) then secureHandler(frame) end
+        if
+            template
+            and (template:find("SecureActionButtonTemplate", 1, true) or template:find("SecureHandler", 1, true))
+        then
             local up = frame
             while up and up ~= UIParent do
                 up.protected = true
@@ -1754,6 +1797,7 @@ function NewClient(opts)
         self:fire("ADDON_LOADED", "SomeOtherAddon")
         self:fire("ADDON_LOADED", addonName)
         self.loggedIn = true
+        if ns.db and opts.barLook ~= false then ns.db.profile.barLook = opts.barLook or "complete" end
         self:fire("PLAYER_LOGIN")
         self:fire("PLAYER_ENTERING_WORLD", not isReload, isReload or false)
         return self:advance(1)
@@ -1839,8 +1883,18 @@ function NewClient(opts)
 
     ---Runs a frame's script, as the client does on a click, a drag and so on.
     function client:run(frame, script, ...)
-        assert(frame.scripts[script], "no " .. script)(frame, ...)
+        local hooks = frame.hooks[script]
+        assert(frame.scripts[script] or hooks, "no " .. script)
+        if frame.scripts[script] then frame.scripts[script](frame, ...) end
+        for _, hook in ipairs(hooks or {}) do
+            hook(frame, ...)
+        end
         return self:advance(0.5)
+    end
+
+    ---Puts the mouse on a frame: its scripts run, the game's own secure ones too.
+    function client:hover(frame)
+        return self:run(frame, "OnEnter")
     end
 
     ---Picks the entry of the open menu with this text, with or without an icon before it.

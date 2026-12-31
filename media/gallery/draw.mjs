@@ -79,6 +79,12 @@ const SLIDES = [
     picture: image(file("coverage.svg")),
   },
   {
+    name: "bar",
+    title: "Your bar",
+    text: "One large button for who is next, wide buttons as PallyPower has them, or everything at once. Slim is after ideas of DaddyPower and Benedictio.",
+    picture: image(file("bar-looks.svg")),
+  },
+  {
     name: "one-key",
     title: "One key",
     text: "Your key casts the blessing that is needed most. A hint shows whom it is for, before you press it.",

@@ -110,10 +110,14 @@ end
 
 ---@return LibShowMeLine[]
 local function BarLines()
+    local slim = Addon.db.profile.barLook == Addon.barLooks.slim
     return {
         Heading(L.GUIDE_CASTING),
         Line(L.GUIDE_BAR_LEFT, BlessingIcon("might")),
-        Line(L.GUIDE_BAR_RIGHT, BlessingIcon("wisdom")),
+        Line(
+            slim and L.GUIDE_BAR_SKIP:format(Addon.BarCasts.SKIP_MINUTES) or L.GUIDE_BAR_RIGHT,
+            BlessingIcon("wisdom")
+        ),
         Line(L.GUIDE_BAR_GLOW),
         Line(L.GUIDE_BAR_DARK),
         KeyLine(),

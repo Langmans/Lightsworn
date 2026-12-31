@@ -1,24 +1,52 @@
 # The bar and the key
 
-- **The bar:** the same matrix as small squares that cast. Yours have a gold border: left-click
+The bar casts your blessings. It has three looks, under *Bar* in the options:
+
+![The three looks of the bar. Slim: one large glowing button with Bram, who needs Might, and 3/5; below it a square per player in a party, or per class with its count in a raid. PallyPower: a wide button per class in red, yellow or green, with the warriors folded out beside theirs. Complete: the matrix as small squares, with the other paladins' blessings](../media/bar-looks.svg)
+
+- **Slim,** the one you start with: a large button for who is next. A left-click blesses them, a right-click skips them
+  for five minutes. The line along the bottom says how far the group is. Below it a square for each player you bless,
+  in a raid for each class. With nothing left to do for the group it offers who is outside it, says *Done*, and
+  fades out until something is needed (an option).
+- **PallyPower,** for who is used to that: Righteous Fury, your aura and each class you bless as a wide button, with how
+  many still need it and the time until the first runs out. The mouse on a class folds its players out beside it, in combat too.
+- **Complete:** the whole matrix, also what the other paladins give. The background, the size of the squares, *only
+  yours*, flasks and food, and the letter below are options of this one.
+
+**Where the looks come from:** the large button of Slim, with who is next and a right-click to skip, is after the card of
+[DaddyPower](https://www.curseforge.com/wow/addons/daddypower). Its squares, a player each in a party and a class
+each in a raid, are after [Benedictio](https://www.curseforge.com/wow/addons/benedictio). The wide buttons that fold
+out are [PallyPower](https://www.curseforge.com/wow/addons/pally-power)'s. The ideas are theirs, the code is our own.
+
+On every look a left-click on a class blesses all of it, and a right-click one player, at that player's own button too
+(except on the large one). In combat the game doesn't let a button change whom it blesses: colours and counts keep up,
+the rest follows after the fight.
+
+## The complete look
+
+- **The squares:** the same matrix as the window. Yours have a gold border: left-click
   blesses the class (the greater blessing when you know it and have a Symbol of Kings), right-click
   the one player who needs it most, at the highest rank their level allows. The most urgent one glows.
   A dark icon casts nothing: not yours to give, or nobody in reach. What you give one player apart, a
   pet, or a player too low for the greater blessing, is always the plain one. The
   options say how many players of a class the greater one is worth: from two on Forever, where both
   last as long, and from one on Era.
-- **Out of the way:** the bar shows always, in a group, or never. Hidden, its key, wheel, jump key and toasts
-  still work, also for yourself. With an option it fades out while nothing needs
-  a cast, out of combat; the mouse at its place brings it back. Its background can be
-  see-through, or left out: then only the squares and texts are there.
-- **Only yours:** an option leaves out what others give, as PallyPower's bar does: a row for each class you bless,
-  with just your blessing, and the bar no wider than that needs. The window keeps showing everything.
-- **A letter to the other paladins:** the option *Whisper what is missing* adds a letter in that last row while other
+- **A letter to the other paladins:** the option *Whisper what is missing* adds a letter in a row after the classes while other
   paladins are in the group. It is red while they still have a blessing to give. A click whispers each of them their own
   part of what is missing: "Might to Warrior" where a greater blessing does it, the player's name for a single one. Who
   has no addon is told the first time why they get it. The same paladin hears it again after a minute at the
   earliest. The mouse on it shows what it will say, and a right-click tells only you.
-- **Yourself:** the bar's first row is the aura assigned to you and Righteous Fury with its time left.
+- **Only yours:** an option leaves out what others give, as PallyPower's bar does: a row for each class you bless,
+  with just your blessing, and the bar no wider than that needs. The window keeps showing everything.
+
+## Every look
+
+- **Out of the way:** the bar shows always, in a group, or never. Hidden, its key, wheel, jump key and toasts
+  still work, also for yourself. With an option it fades out while nothing needs
+  a cast, out of combat; the mouse at its place brings it back. The complete look's background can be
+  see-through, or left out: then only the squares and texts are there.
+- **Yourself:** the aura assigned to you and Righteous Fury with its time left are on the bar too: in a row or button of
+  their own, on the slim look on the large button when they are needed.
   Red is off: click to cast. Right-click takes Righteous Fury off; it is yellow when it is on while
   you don't tank. It counts as missing only while you tank, always, or never, as the options say. You
   tank in a tank specialization on Forever, and with most of your talent points in Protection on Era.

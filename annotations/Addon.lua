@@ -273,6 +273,10 @@
 ---@field bar AddonBar
 ---@field SetupBar fun(self: Addon)
 ---@field BAR_STYLE_ORDER string[]
+---@field BAR_LOOK_ORDER string[]
+---@field barLooks table<string, string> what the bar looks like: barLooks.slim is "slim"
+---@field BarParts AddonBarParts
+---@field BarCasts AddonBarCasts
 ---@field barStyles table<string, string> the bar's background: barStyles.transparent is "transparent"
 ---@field GROW_MODE_ORDER string[]
 ---@field growModes table<string, string> where the bar grows: growModes.up is "up"
@@ -434,11 +438,18 @@
 ---@field giver? string the first paladin who gives it to single players only
 ---@field mine boolean you give it to someone of the class
 ---@field exceptions number players who differ from their class here
+---@field target? AddonMember who a cast of yours would bless, as the bar was laid out
+---@field left? string what the left button casts on them, the greater blessing if it can
+---@field plain? string the plain blessing for them
 
 ---@class AddonRow
 ---@field class string
 ---@field count number
 ---@field cells table<string, AddonCell>
+---@field first? AddonCell your blessing that needs a cast most, as the bar was laid out
+---@field given number how many of them you bless
+---@field due number how many of those need it now
+---@field expires? number when the first of yours runs out
 
 ---@class AddonCoverage
 ---@field pool table<string, AddonRow> every class's row
@@ -581,7 +592,122 @@
 ---@field only? string a key needs this in its name
 ---@field Also? fun(steps: number) what a press does besides casting
 
+-- What the bar casts next. own: your aura or Righteous Fury ("aura", "fury"), else a cell of yours.
+---@class AddonNextCast
+---@field own? string
+---@field cell? AddonCell
+---@field member? AddonMember
+---@field spell? string
+---@field unit? string
+
+---@class AddonBarCasts
+---@field SKIP_MINUTES number
+---@field calm boolean nothing needs a cast from you, as last read
+---@field Skip fun(name: string)
+---@field For fun(member: AddonMember, key: string): string?, string?
+---@field Read fun(): AddonNextCast
+---@field StateOf fun(member: AddonMember?, key: string): string, number?
+---@field Count fun(): number, number
+---@field RowState fun(row: AddonRow): string
+
+-- One look of the bar.
+---@class AddonBarLook
+---@field Make fun(bar: AddonBar, frame: Frame) once, in a frame of its own
+---@field LayOut fun(bar: AddonBar, next: AddonNextCast, side: string): number, number, Frame? width, height and what glows
+---@field Colour fun(bar: AddonBar)
+---@field FirstCasting fun(bar: AddonBar): Frame?
+---@field DropStranger fun(bar: AddonBar)
+
+---@class AddonBarParts
+---@field GAP number
+---@field looks table<string, AddonBarLook>
+---@field UpdateTooltip fun()
+---@field UpdateFade fun(over: boolean)
+---@field UpdateHandle fun()
+---@field OnLeave fun()
+---@field NewCaster fun(name: string?, parent: Frame, template: string): Button
+---@field Resize fun(part: AddonSquare|AddonRowFrame|AddonWideButton, width: number, height: number): boolean
+---@field ResizeSquare fun(square: AddonSquare, width: number, height: number): boolean
+---@field NewSquare fun(parent: Frame, ShowTooltip: fun(), plain: boolean?): AddonSquare
+---@field NewWide fun(parent: Frame, ShowTooltip: fun(), icon: number, template: string?): AddonWideButton
+---@field SetCast fun(frame: Button, suffix: string, spell: string?, unit: string?)
+---@field SetCasts fun(frame: Button, left: string?, right: string?, unit: string?)
+---@field SetStrangerCast fun(frame: Button, suffix: string, stranger: AddonStranger?)
+---@field Paint fun(square: AddonSquare|AddonWideButton, state: string, casts: boolean)
+---@field ShowAuraTooltip fun(owner: Frame)
+---@field ShowFuryTooltip fun(owner: Frame, hint: string?)
+---@field ShowStrangerTooltip fun(owner: Frame)
+---@field SetName fun(text: FontString, name: string, class: string)
+---@field DropGlow fun(bar: AddonBar)
+
+-- A wide button of the bar.
+---@class AddonWideButton
+---@field frame Button
+---@field fill Texture
+---@field spot Frame round the icon, for the glow
+---@field icon Texture
+---@field width? number
+---@field height? number
+
+-- The slim look's large button, and what is on it.
+---@class AddonHero: AddonWideButton
+---@field name FontString
+---@field what FontString
+---@field count FontString
+---@field done Texture how far the group is
+---@field own? string "aura" or "fury"
+---@field member? AddonMember
+---@field key? string
+---@field stranger? AddonStranger
+
+---@class AddonSlimSquare: AddonSquare
+---@field name? string the player's; nil for a class's
+---@field class string
+---@field key string
+---@field label FontString
+---@field badge Texture the class's icon, on a class's
+---@field side? string
+
+---@class AddonSlim
+---@field frame Frame
+---@field hero AddonHero
+---@field squares AddonSlimSquare[]
+---@field count number how many of them show
+---@field side? string "TOP" or "BOTTOM": where the large button is
+
+---@class AddonPallyButton: AddonWideButton
+---@field time FontString
+---@field count FontString
+---@field name FontString
+---@field slot? number how many are before it, as laid out
+---@field side? string
+---@field member AddonMember a player's
+---@field key string
+
+---@class AddonPallyClass: AddonPallyButton
+---@field class string
+---@field badge Texture
+---@field foldout Frame
+---@field players AddonPallyButton[]
+---@field shown number how many of them show
+
+---@class AddonPally
+---@field frame Frame
+---@field fury AddonPallyButton
+---@field aura AddonPallyButton
+---@field classes AddonPallyClass[]
+---@field count number how many of them show
+---@field social AddonPallyButton
+
+-- A frame with the game's secure handlers.
+---@class AddonSecureFrame: Button
+---@field SetFrameRef fun(self: AddonSecureFrame, label: string, frame: Frame)
+
 ---@class AddonBar
+---@field look? string the Addon.barLooks value that is on it
+---@field frames table<string, Frame> per look the frame it is in, once made
+---@field slim AddonSlim the slim look's, once made
+---@field pally AddonPally PallyPower's look's, once made
 ---@field frame Frame
 ---@field handle Button
 ---@field grip Texture[] the handle's dots
@@ -591,7 +717,7 @@
 ---@field clip? Texture the paperclip on the handle, with a mover
 ---@field bless Button the key's
 ---@field blessesStranger? boolean the key blesses somebody outside the group
----@field own AddonOwnRow
+---@field own AddonOwnRow this and up to side: the complete look's, once made
 ---@field supplies table<string, AddonSquare> flask and food, after the classes
 ---@field letter AddonSquare to the other paladins, after those
 ---@field rows AddonRowFrame[]
@@ -664,7 +790,9 @@
 ---@field barAlpha number how solid the translucent background is
 ---@field barGrow string an Addon.growModes value
 ---@field barGrowSide string an Addon.growSides value
+---@field barLook string an Addon.barLooks value
 ---@field barFade boolean out of sight while nothing needs a cast
+---@field slimFade boolean the same for the slim look
 ---@field glow boolean
 ---@field elvui boolean ElvUI's look, when it is loaded
 ---@field ellesmere boolean EllesmereUI's look, when it is loaded and ElvUI's is not used

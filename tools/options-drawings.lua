@@ -1,5 +1,7 @@
--- For the pictures of the options: the modules that are off at first are on.
+-- For the pictures of the options: as a new player sees them, with the modules that are off at first on.
 local client = ... ---@type table
+-- The bar as a new player has it.
+client.Addon.db.profile.barLook = client.Addon.db.defaults.profile.barLook
 client.Addon:SetModuleOn("Priority", true)
 client.Addon:SetModuleOn("Dispels", true)
 client.traits = { client.Addon.UNSEALED_WRATH }

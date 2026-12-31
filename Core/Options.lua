@@ -224,6 +224,18 @@ local function Box(name, order, args)
     return { type = "group", inline = true, name = name, order = order, args = args }
 end
 
+---Whether the bar has another look than the complete one: hides what is only for that.
+---@return boolean
+local function NotComplete()
+    return Addon.db.profile.barLook ~= Addon.barLooks.complete
+end
+
+---Whether the bar has the slim look, which fades by a setting of its own.
+---@return boolean
+local function IsSlim()
+    return Addon.db.profile.barLook == Addon.barLooks.slim
+end
+
 ---The bar's page: when and where it shows, what it casts, and its look.
 ---@return table
 local function BarOptions()
@@ -254,13 +266,21 @@ local function BarOptions()
     }
     local show = {
         bar = Choice(Addon.BAR_MODE_ORDER, "BAR_MODE", { name = L.BAR_MODE, order = 1 }),
-        barMine = Setting({ type = "toggle", name = L.BAR_MINE, desc = L.BAR_MINE_DESC, order = 2.4, width = "double" }),
+        barMine = Setting({
+            type = "toggle",
+            name = L.BAR_MINE,
+            desc = L.BAR_MINE_DESC,
+            order = 2.4,
+            width = "double",
+            hidden = NotComplete,
+        }),
         barLetter = Setting({
             type = "toggle",
             name = L.LETTER,
             desc = L.LETTER_DESC,
             order = 2.45,
             width = "double",
+            hidden = NotComplete,
         }),
         barGrow = Choice(
             Addon.GROW_MODE_ORDER,
@@ -272,7 +292,26 @@ local function BarOptions()
             "GROW_SIDE",
             { name = L.BAR_GROW_SIDE, desc = L.BAR_GROW_SIDE_DESC, order = 1.15 }
         ),
-        barFade = Setting({ type = "toggle", name = L.BAR_FADE, desc = L.BAR_FADE_DESC, order = 2.5, width = "double" }),
+        barFade = Setting({
+            type = "toggle",
+            name = L.BAR_FADE,
+            desc = L.BAR_FADE_DESC,
+            order = 2.5,
+            width = "double",
+            hidden = IsSlim,
+        }),
+        -- The slim look's own, as that one fades from the start.
+        slimFade = Setting({
+            type = "toggle",
+            name = L.BAR_FADE,
+            desc = L.BAR_FADE_DESC,
+            order = 2.5,
+            width = "double",
+            ---@return boolean
+            hidden = function()
+                return not IsSlim()
+            end,
+        }),
         -- With a mover it only hides the paperclip: the mover still moves the bar.
         barLocked = Setting({
             type = "toggle",
@@ -304,10 +343,16 @@ local function BarOptions()
         },
     }
     local look = {
+        barLook = Choice(Addon.BAR_LOOK_ORDER, "BAR_LOOK", {
+            name = L.BAR_LOOK,
+            desc = L.BAR_LOOK_DESC,
+            order = 1,
+        }),
         barStyle = Choice(Addon.BAR_STYLE_ORDER, "BAR_STYLE", {
             name = L.BAR_STYLE,
             desc = L.BAR_STYLE_DESC,
             order = 2.6,
+            hidden = NotComplete,
         }),
         barAlpha = Setting({
             type = "range",
@@ -318,6 +363,7 @@ local function BarOptions()
             max = 1,
             step = 0.05,
             isPercent = true,
+            hidden = NotComplete,
             ---@return boolean
             disabled = function()
                 return Addon.db.profile.barStyle ~= Addon.barStyles.translucent
@@ -328,6 +374,7 @@ local function BarOptions()
             name = L.BAR_KEEP_RATIO,
             desc = L.BAR_KEEP_RATIO_DESC,
             order = 4,
+            hidden = NotComplete,
         }),
         barSize = Setting({
             type = "range",
@@ -337,6 +384,7 @@ local function BarOptions()
             end,
             desc = L.BAR_SIZE_DESC,
             order = 5,
+            hidden = NotComplete,
             min = 12,
             max = 60,
             step = 1,
@@ -350,7 +398,7 @@ local function BarOptions()
             step = 1,
             ---@return boolean
             hidden = function()
-                return Addon.db.profile.barKeepRatio --[[@as boolean]]
+                return NotComplete() or Addon.db.profile.barKeepRatio --[[@as boolean]]
             end,
         }),
         barScale = Setting({ type = "range", name = L.BAR_SCALE, order = 7, min = 0.5, max = 2, step = 0.05 }),

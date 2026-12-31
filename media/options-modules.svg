@@ -71,8 +71,6 @@
     <text class="gold mid" x="446" y="253">Levels food may be below</text>
     <use href="#slider" x="364" y="258"/><use href="#thumb" x="420" y="256"/>
     <text class="white" x="365" y="284">5</text><text class="white mid" x="446" y="284">25</text><text class="white right" x="527" y="284">60</text>
-    <use href="#check" x="180" y="312"/><text class="white" x="200" y="323">Flask and food on the bar</text>
-
     <rect class="button" x="442" y="366" width="100" height="22" rx="3"/><text class="gold mid" x="492" y="381">Close</text>
   </g>
 
@@ -93,9 +91,5 @@
     <text class="noteHead" y="238">Flasks and food</text>
     <text class="note" y="253">Who has none: in a raid, always, or never.</text>
     <text class="note" y="267">At 25, a level 60 needs food of level 35.</text>
-
-    <text class="noteHead" y="316">Flask and food on the bar</text>
-    <text class="note" y="331">Two squares on the bar: does the group</text>
-    <text class="note" y="345">have them?</text>
   </g>
 </svg>

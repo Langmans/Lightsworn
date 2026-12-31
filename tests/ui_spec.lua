@@ -494,7 +494,8 @@ describe("the bar", function()
             Addon:ApplySettings()
             assert.are.equal(plain, attributes("kings").spell1)
             assert.are.equal(plain, bar.bless.attributes.spell, "the key too")
-            Addon.db:ResetProfile()
+            Addon.db.profile.greaterFrom = Addon.db.defaults.profile.greaterFrom
+            Addon:ApplySettings()
             client:group({ bo(), war("Wyn") }):advance(0.5)
             assert.are.equal(era and greater or plain, attributes("kings").spell1)
         end

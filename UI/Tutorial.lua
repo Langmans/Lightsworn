@@ -21,14 +21,11 @@ local function FirstGiveable()
     end
 end
 
----The bar's first square that casts.
+---The bar's first button that casts.
 ---@return Frame?
 local function FirstCasting()
-    for _, row in ipairs(Addon.bar.rows) do
-        for _, square in ipairs(row.cells) do
-            if square.frame:IsVisible() and square.frame:GetAttribute("spell1") then return square.frame end
-        end
-    end
+    local bar = Addon.bar
+    return bar.look and Addon.BarParts.looks[bar.look].FirstCasting(bar)
 end
 
 ---Opens the window without asking for a tour: one is up.

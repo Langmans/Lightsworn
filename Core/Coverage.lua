@@ -24,7 +24,7 @@ function Coverage.New()
         for _, key in ipairs(Addon.BLESSING_ORDER) do
             cells[key] = { key = key, class = class, paladins = {} } --[[@as AddonCell]]
         end
-        pool[class] = { class = class, count = 0, cells = cells }
+        pool[class] = { class = class, count = 0, cells = cells, given = 0, due = 0 }
     end
     return { pool = pool, rows = {}, byClass = {}, columns = {} }
 end

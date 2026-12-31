@@ -173,9 +173,10 @@ function M:GetOptions()
                 desc = L.BAR_SUPPLIES_DESC,
                 order = 7,
                 width = "full",
+                -- Only that look of the bar has room for them.
                 ---@return boolean
                 hidden = function()
-                    return not Addon.IsPaladin()
+                    return not Addon.IsPaladin() or Addon.db.profile.barLook ~= Addon.barLooks.complete
                 end,
                 ---@return boolean
                 disabled = function()
