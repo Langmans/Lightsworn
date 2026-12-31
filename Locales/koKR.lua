@@ -696,6 +696,14 @@ L.DISPELS_EMPTY_DESC = "아래에 플레이어 이름이 표시됩니다. 끄면
 L.DISPELS_SIZE = "칸 크기"
 L.DISPELS_PER_ROW = "한 줄의 칸 수"
 
+-- The key for the way home.
+L.ESCAPE = "천상의 보호막, 그다음 귀환석"
+L.ESCAPE_DESC = "두 번 누르세요: 먼저 천상의 보호막, 그다음 아무도 해칠 수 없는 동안 귀환석. 움직이지 마세요. 귀환석이 재사용 대기 중이면 아무 일도 없어 보호막을 낭비하지 않습니다."
+L.ESCAPE_HOME = "가는 곳: %s."
+L.ESCAPE_SHORT = "천상의 보호막은 10초 지속됩니다: 시전 끝부분은 보호받지 못합니다. 2레벨은 충분히 지속됩니다."
+L.ESCAPE_NO_STONE = "귀환석이 없습니다."
+L.ESCAPE_WAIT = "귀환석까지 %s 남았습니다. 천상의 보호막은 그대로 있습니다."
+
 -- Toasts for what just happened, each with its option.
 L.NEWS_STOP = "%s님이 귓속말을 원하지 않습니다"
 L.NEWS_STOP_TEXT = "%s|1이;가; 더는 귓속말하지 않습니다."

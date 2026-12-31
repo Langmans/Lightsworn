@@ -57,6 +57,8 @@
 
 ### Life savers
 
+- A key for Divine Shield and then Hearthstone. It keeps your shield while Hearthstone is on cooldown, and the options say
+  where it takes you.
 - A list in a raid with more paladins: who has Lay on Hands and Divine Intervention ready, and how long until the others
   do. PallyPower's users are in it, and they see yours. It can show in a party or always too, or be off.
 - A key for a wipe: Divine Intervention on the first living player who can resurrect, a priest before the others. Give it

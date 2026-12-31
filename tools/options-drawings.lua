@@ -23,3 +23,6 @@ client.Addon:GetModule("Ledger").db.char.ledger = {
         Dorn = { count = 77, class = "HUNTER" },
     },
 }
+client.known[1020] = true -- Divine Shield, for the way home
+client.items[6948] = 1
+client:advance(6)

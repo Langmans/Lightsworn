@@ -746,13 +746,23 @@ function NewClient(opts)
     function GetInventoryItemID(_, slot)
         return slot == 16 and client.weapon and client.weapon[1] or nil
     end
+    -- client.items: item -> how many; client.itemCooldowns: item -> { start, duration }, or SECRETs.
+    client.items, client.itemCooldowns = {}, {}
+    C_Container = C_Container or {}
+    C_Container.GetItemCooldown = function(id)
+        local cooldown = client.itemCooldowns[id] or { 0, 0 }
+        return cooldown[1], cooldown[2], 1
+    end
+    function GetBindLocation()
+        return client.home or "Goldshire"
+    end
     C_Item = {
         GetItemInfoInstant = function(item)
             return item, "Weapon", "", "", 0, 2, client.weapon[2]
         end,
         GetItemCount = function(id)
-            assert(id == 21177, "only Symbols of Kings are counted")
-            return client.symbols
+            if id == 21177 then return client.symbols end
+            return client.items[id] or 0
         end,
         GetItemIconByID = function(id)
             return 130000 + id

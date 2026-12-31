@@ -74,10 +74,27 @@ a mage and a warlock have to drink in between. The numbers are from the game's o
 [SmartRes2](https://www.curseforge.com/wow/addons/smartres2) does more: bars for every cast, warnings when two choose the
 same player. With it you don't need this key.
 
+## The way home
+
+The oldest trick of the paladin, on one key: *Divine Shield, then Hearthstone*, for who knows Divine Shield. Press it once
+for the shield and again for the stone, and stand still.
+
+- **Your shield is not wasted:** while Hearthstone is on cooldown, or not in your bags, the key does nothing and the chat
+  says why.
+- **It is a close thing.** Hearthstone takes 10 seconds, and first comes the global cooldown of 1.5. Rank 2 of Divine
+  Shield lasts 12 seconds, so press again at once; rank 1 lasts 10, so the end of the cast is without it. The options
+  say so, and where the stone takes you. The numbers are from the game's own tables, on
+  [wago.tools](https://wago.tools/db2/SpellMisc).
+- **Use the key for both.** It begins with the shield, so with a shield you cast in another way, or with Forbearance on
+  you, it waits for that. After 15 seconds without a press it begins again.
+- The macro is made before the fight, as the game lets nothing change in one: a Hearthstone that gets ready during a fight
+  counts after it.
+- [BattleCry](https://github.com/Langmans/BattleCry) has lines for the occasion.
+
 ## Your own Lay on Hands
 
 A toast says when it is ready again; in a fight it waits for the end. An option.
 
 ## Options
 
-![The options of Lightwork: Life savers: Switched on; Preview; Show it; Scale; Left or right; Down or up; A toast when your Lay on Hands is ready again; Divine Intervention for a wipe; Resurrect whoever is next; Say in the group's chat whom you resurrect; Reset](../../media/options/life-savers.svg)
+![The options of Lightwork: Life savers: Switched on; Preview; Show it; Scale; Left or right; Down or up; A toast when your Lay on Hands is ready again; Divine Intervention for a wipe; Resurrect whoever is next; Say in the group's chat whom you resurrect; Divine Shield, then Hearthstone; Reset](../../media/options/life-savers.svg)

@@ -697,6 +697,14 @@ L.DISPELS_EMPTY_DESC = "Con el nombre del jugador debajo. Si lo desactivas, solo
 L.DISPELS_SIZE = "Tamaño de un cuadro"
 L.DISPELS_PER_ROW = "Cuadros por fila"
 
+-- The key for the way home.
+L.ESCAPE = "Escudo divino y luego piedra de hogar"
+L.ESCAPE_DESC = "Púlsala dos veces: primero Escudo divino y luego la piedra de hogar, mientras nadie puede dañarte. No te muevas. Si la piedra está en reutilización no pasa nada, para no gastar el escudo."
+L.ESCAPE_HOME = "Te lleva a: %s."
+L.ESCAPE_SHORT = "Tu Escudo divino dura 10 segundos: el final del lanzamiento queda sin él. El rango 2 dura lo suficiente."
+L.ESCAPE_NO_STONE = "No llevas la piedra de hogar."
+L.ESCAPE_WAIT = "A la piedra de hogar le faltan %s. Tu Escudo divino sigue listo."
+
 -- Toasts for what just happened, each with its option.
 L.NEWS_STOP = "%s no quiere más susurros"
 L.NEWS_STOP_TEXT = "%s ya no le susurra."

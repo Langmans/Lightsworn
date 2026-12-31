@@ -695,6 +695,14 @@ L.DISPELS_EMPTY_DESC = "Mit dem Namen des Spielers darunter. Aus siehst du nur d
 L.DISPELS_SIZE = "Größe eines Feldes"
 L.DISPELS_PER_ROW = "Felder pro Reihe"
 
+-- The key for the way home.
+L.ESCAPE = "Gottesschild, dann Ruhestein"
+L.ESCAPE_DESC = "Zweimal drücken: erst Gottesschild, dann der Ruhestein, während dir niemand schaden kann. Bleib stehen. Solange der Ruhestein abklingt, passiert nichts, damit der Schild nicht verschwendet wird."
+L.ESCAPE_HOME = "Bringt dich nach: %s."
+L.ESCAPE_SHORT = "Dein Gottesschild hält 10 Sekunden: Das Ende des Zaubers ist ungeschützt. Rang 2 hält lange genug."
+L.ESCAPE_NO_STONE = "Du hast keinen Ruhestein dabei."
+L.ESCAPE_WAIT = "Der Ruhestein braucht noch %s. Dein Gottesschild bleibt bereit."
+
 -- Toasts for what just happened, each with its option.
 L.NEWS_STOP = "%s will kein Flüstern mehr"
 L.NEWS_STOP_TEXT = "%s flüstert dort nicht mehr."

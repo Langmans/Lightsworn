@@ -783,6 +783,14 @@ L.DISPELS_EMPTY_DESC = "With the player's name below. Off, you see only the debu
 L.DISPELS_SIZE = "Size of a square"
 L.DISPELS_PER_ROW = "Squares per row"
 
+-- The key for the way home.
+L.ESCAPE = "Divine Shield, then Hearthstone"
+L.ESCAPE_DESC = "Press it twice: first Divine Shield, then Hearthstone while nobody can hurt you. Stand still. Nothing happens while Hearthstone is on cooldown, so your shield is not wasted."
+L.ESCAPE_HOME = "Takes you to %s."
+L.ESCAPE_SHORT = "Your Divine Shield lasts 10 seconds: the end of the cast is without it. Rank 2 lasts long enough."
+L.ESCAPE_NO_STONE = "You have no Hearthstone with you."
+L.ESCAPE_WAIT = "Hearthstone takes %s more. Your Divine Shield stays ready."
+
 -- Toasts for what just happened, each with its option.
 L.NEWS_STOP = "%s wants no more whispers"
 L.NEWS_STOP_TEXT = "%s no longer whispers them."

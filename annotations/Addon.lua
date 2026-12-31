@@ -1044,6 +1044,11 @@
 ---@field RESURRECT_COMMAND string
 ---@field resurrect? Button resurrects whoever is next
 ---@field CanResurrect fun(): boolean
+---@field ESCAPE_COMMAND string
+---@field escape? Button casts Divine Shield, then Hearthstone
+---@field CanEscape fun(): boolean
+---@field AimEscape fun(self: AddonRescues)
+---@field HomeText fun(): string
 ---@field SetupResurrect fun(self: AddonRescues)
 ---@field OnIncoming fun(self: AddonRescues, event: string, unit: string)
 ---@field OnRaiseSent fun(self: AddonRescues, event: string, unit: string, name: string)

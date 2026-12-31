@@ -2,5 +2,6 @@
     <Script file="Rescues.lua"/>
     <Script file="Intervene.lua"/>
     <Script file="Resurrect.lua"/>
+    <Script file="Escape.lua"/>
     <Script file="Options.lua"/>
 </Ui>

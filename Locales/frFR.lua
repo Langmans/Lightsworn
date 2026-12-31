@@ -695,6 +695,14 @@ L.DISPELS_EMPTY_DESC = "Avec le nom du joueur en dessous. Désactivé, vous ne v
 L.DISPELS_SIZE = "Taille d'une case"
 L.DISPELS_PER_ROW = "Cases par ligne"
 
+-- The key for the way home.
+L.ESCAPE = "Bouclier divin, puis Pierre de foyer"
+L.ESCAPE_DESC = "Appuyez deux fois : d'abord Bouclier divin, puis la Pierre de foyer pendant que personne ne peut vous blesser. Ne bougez pas. Rien ne se passe tant que la pierre est en recharge, pour ne pas gâcher le bouclier."
+L.ESCAPE_HOME = "Vous emmène à : %s."
+L.ESCAPE_SHORT = "Votre Bouclier divin dure 10 secondes : la fin de l'incantation est sans protection. Le rang 2 dure assez longtemps."
+L.ESCAPE_NO_STONE = "Vous n'avez pas de Pierre de foyer sur vous."
+L.ESCAPE_WAIT = "La Pierre de foyer demande encore %s. Votre Bouclier divin reste prêt."
+
 -- Toasts for what just happened, each with its option.
 L.NEWS_STOP = "%s ne veut plus de chuchotements"
 L.NEWS_STOP_TEXT = "%s ne lui chuchote plus."

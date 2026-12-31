@@ -28,8 +28,16 @@ function M:GetOptions()
     end
     local resurrect = Addon.KeyOption(self.RESURRECT_COMMAND, L.RESURRECT, L.RESURRECT_DESC, 8)
     resurrect.hidden = NoSpell
+    ---@return boolean
+    local function NoShield()
+        return not self.CanEscape()
+    end
+    local escape = Addon.KeyOption(self.ESCAPE_COMMAND, L.ESCAPE, L.ESCAPE_DESC, 10)
+    escape.hidden = NoShield
     return {
         args = {
+            escape = escape,
+            home = { type = "description", order = 11, hidden = NoShield, name = self.HomeText },
             intervene = key,
             order = {
                 type = "description",
