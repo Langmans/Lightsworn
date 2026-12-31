@@ -60,6 +60,8 @@
 
 ### What to press next (Forever)
 
+- A taunt first when you tank and your target attacks somebody who does not: Seal of Fury, and then Judgement, which
+  taunts with that seal on. Above the icon stands whom it attacks. It can be switched off.
 - The button of the next spell glows on your own action bars: the game's, ElvUI's and Bartender's, also when the spell is
   in a macro. In a colour you choose.
 - Or only the chances glow: Exorcism on undead and demons, and Hammer of Wrath on a low target. After an idea of

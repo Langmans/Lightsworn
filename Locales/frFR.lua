@@ -757,6 +757,8 @@ L.PRIORITY_HIDE = "Masquer ses propres icônes"
 L.PRIORITY_HIDE_DESC =
     "Ses icônes n'apparaissent alors qu'ici. Elles reviennent si vous en choisissez un autre ou désactivez ceci. Une lueur sur vos boutons d'action reste."
 L.PRIORITY_BLIZZARD = "L'aide du jeu"
+L.PRIORITY_TAUNT = "Provoquer d'abord"
+L.PRIORITY_TAUNT_DESC = "Quand vous êtes le tank et que votre cible attaque quelqu'un qui ne l'est pas : %s, puis %s, qui provoque avec ce sceau. Au-dessus de l'icône figure qui elle attaque."
 L.PRIORITY_KEYS = "Afficher la touche"
 L.PRIORITY_KEYS_DESC = "La touche qui le lance, sur la grande icône : d'après vos barres d'action, même si le sort est dans une macro."
 L.PRIORITY_ICONS = "Afficher les icônes"

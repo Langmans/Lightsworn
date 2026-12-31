@@ -215,6 +215,20 @@ function M:GetOptions()
                     self:QueueUpdate()
                 end,
             },
+            taunt = Setting({
+                type = "toggle",
+                name = L.PRIORITY_TAUNT,
+                desc = L.PRIORITY_TAUNT_DESC:format(
+                    C_Spell.GetSpellName(Addon.sealByKey.fury.spells[1]) or "",
+                    C_Spell.GetSpellName(self.SPELLS.judgement.ranks[1]) or ""
+                ),
+                order = 2.7,
+                width = "full",
+                ---@return boolean
+                hidden = function()
+                    return not self:CanTaunt()
+                end,
+            }),
             keys = Setting({
                 type = "toggle",
                 name = L.PRIORITY_KEYS,

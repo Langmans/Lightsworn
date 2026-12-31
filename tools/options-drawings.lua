@@ -10,4 +10,5 @@ end
 client.Addon:SetModuleOn("Hammer", true)
 client.Addon:SetModuleOn("Dispels", true)
 client.traits = { client.Addon.UNSEALED_WRATH }
+client.known[1311649] = true -- Seal of Fury, for the taunt
 client:fire("TRAIT_CONFIG_UPDATED", 1):advance(1)

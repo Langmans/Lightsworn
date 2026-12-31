@@ -501,7 +501,21 @@ function NewClient(opts)
     function UnmuteSoundFile(file)
         client.muted[file] = nil
     end
+    -- unit.attacks: the token of whom it is after, or SECRET.
+    function UnitThreatSituation(token, mob)
+        local attacks = unitOf(mob) and unitOf(mob).attacks
+        if attacks == SECRET then return SECRET end
+        if not attacks then return nil end
+        return unitOf(attacks) == unitOf(token) and 3 or 0
+    end
     C_UnitAuras = {
+        -- unit.controlled: it is stunned, a sheep and so on; "refused": the client won't say.
+        GetUnitAuraInstanceIDs = function(token, filter)
+            assert(filter == "HARMFUL|CROWD_CONTROL")
+            local controlled = unitOf(token).controlled
+            if controlled == "refused" then error("no access") end
+            return controlled and { 1 } or {}
+        end,
         AddAuraSound = function(trigger, sound)
             assert(not client.inCombat, "sounds are set out of combat")
             if client.noAuraSounds then return nil end

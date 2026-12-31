@@ -70,7 +70,7 @@ need another, the blessings: they cast with their bar and key.
 |---|---|---|
 | [Combat Tracker](docs/modules/combat-tracker.md) | paladins, Forever | your seal, procs and stacks as arcs around your character |
 | [Spell sounds](docs/modules/spell-sounds.md) | paladins, Forever | each seal and its Judgement sound like themselves, and so do Lay on Hands and Divine Shield; a warning before a seal runs out and when it is gone; beats that count the copies of Unsealed Wrath |
-| [What to press next](docs/modules/what-to-press-next.md) | paladins, Forever, off at first | the next spell of your rotation |
+| [What to press next](docs/modules/what-to-press-next.md) | paladins, Forever, off at first | the next spell of your rotation, and a taunt first when your target attacks somebody who does not tank |
 | [Cooldowns](docs/modules/cooldowns.md) | paladins, Forever, off at first | your spells slide along a line until they are ready, or stand in a row; which ones goes by your build |
 | [Hammer of Wrath](docs/modules/hammer-of-wrath.md) | paladins, Forever, off at first | a hammer flies in when you can cast Hammer of Wrath, and flies on when you do |
 | [Dispels](docs/modules/dispels.md) | paladins, Forever, off at first | who has something you can take off; a click casts it on them |

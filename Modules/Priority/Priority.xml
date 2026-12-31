@@ -1,5 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <Script file="Priority.lua"/>
+    <Script file="Taunt.lua"/>
     <Script file="Providers.lua"/>
     <Script file="OtherAddons.lua"/>
     <Script file="Keys.lua"/>

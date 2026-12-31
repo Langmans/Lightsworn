@@ -846,6 +846,8 @@ L.PRIORITY_HIDE = "Hide its own icons"
 L.PRIORITY_HIDE_DESC =
     "Its icons then show only here. They come back when you choose another, or switch this off. A glow on your action buttons stays."
 L.PRIORITY_BLIZZARD = "The game's own helper"
+L.PRIORITY_TAUNT = "Taunt first"
+L.PRIORITY_TAUNT_DESC = "When you tank and your target attacks somebody who does not: %s, and then %s, which taunts with that seal on. Above the icon stands whom it attacks."
 L.PRIORITY_KEYS = "Show the key"
 L.PRIORITY_KEYS_DESC = "The key that casts it, on the big icon: from your action bars, also when the spell is in a macro."
 L.PRIORITY_ICONS = "Show the icons"

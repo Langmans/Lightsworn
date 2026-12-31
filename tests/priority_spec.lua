@@ -18,11 +18,11 @@ local function options()
     return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.modules.args.Priority.args
 end
 
----The spells that show, in their order.
+---The spells of the list, in their order.
 local function row(module)
     local keys = {}
     for _, shown in ipairs(module.shown) do
-        keys[#keys + 1] = shown.spell.key
+        if not shown.spell.taunt then keys[#keys + 1] = shown.spell.key end
     end
     return keys
 end

@@ -84,6 +84,7 @@ M.defaults = {
         show = Addon.showModes.target,
         list = true, -- all of them in small below it
         icons = true, -- those below your character
+        taunt = true, -- before all else, when your target attacks who does not tank (Taunt.lua)
         keys = true, -- the key to press, on the big icon
         glow = "next", -- what glows: a glowMode (BarGlow.lua)
         glowBars = true, -- on your action bars
@@ -113,6 +114,7 @@ local BAR_EVENTS = { "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE
 
 ---@type AddonPriorityIcon[]
 M.shown = {}
+M.taunts = 0 -- how many of those are taunts, which come first and are not in the list
 ---@type table<string, AddonPriorityIcon>
 local icons = {}
 local sealEnds = 0
@@ -214,9 +216,15 @@ end
 ---Whether a spell takes part now, apart from its cooldown.
 ---@param shown AddonPriorityIcon
 ---@param now number
+---@param victim AddonMember? whom to taunt your target off
 ---@return boolean
-local function TakesPart(shown, now)
+local function TakesPart(shown, now, victim)
     local spell = shown.spell
+    if spell.taunt then
+        if not victim then return false end
+        local fury = lastSeal == Addon.sealByKey.fury and sealEnds > now
+        if fury ~= (spell.sealed == true) then return false end
+    end
     if spell.key == "seal" then
         if sealEnds - now >= SEAL_LEAD then return false end
     elseif spell.sealed and sealEnds <= now then
@@ -244,12 +252,16 @@ local function Look()
     local theirs = M:DrawPicks(now)
     M:GlowPick(theirs)
     if theirs and not M:GlowsByChance() then return end
+    local victim = M:Taunts()[1] and M.Victim()
     for _, shown in ipairs(M.shown) do
         if stale then
             shown.duration = C_Spell.GetSpellCooldownDuration(shown.id, true)
             if shown.duration then shown.cooldown:SetCooldownFromDurationObject(shown.duration) end
         end
-        local on = TakesPart(shown, now)
+        local on = TakesPart(shown, now, victim)
+        if on and shown.spell.taunt then
+            M.NameVictim(shown, victim --[[@as AddonMember]])
+        end
         shown.smallIcon:SetDesaturated(not on)
         if not on then
             Light(shown, 0, 1)
@@ -271,9 +283,10 @@ local function Example()
     M.picksFrame:Hide()
     M.listFrame:Show()
     M:GlowPick(false)
+    local first = M.taunts + 1
     for index, shown in ipairs(M.shown) do
-        shown.front:SetAlpha(index == 1 and 1 or 0)
-        M:Shine(shown, (index == 1 or M:GlowsByChance()) and 1 or 0, 0)
+        shown.front:SetAlpha(index == first and 1 or 0)
+        M:Shine(shown, (index == first or index > first and M:GlowsByChance()) and 1 or 0, index < first and 1 or 0)
         shown.smallIcon:SetDesaturated(false)
     end
 end
@@ -313,14 +326,21 @@ function M:Update()
         icon.glow.frame:Hide()
     end
     wipe(self.shown)
+    ---@param spell AddonPrioritySpell
+    local function Add(spell)
+        local id = self:Have(spell)
+        if not id then return end
+        local icon = icons[spell.key] or MakeIcon(spell)
+        icons[spell.key], icon.id = icon, id
+        self.shown[#self.shown + 1] = icon
+    end
+    for _, spell in ipairs(self:Taunts()) do
+        Add(spell)
+    end
+    local taunts = #self.shown
+    self.taunts = taunts
     for _, key in ipairs(self:Order()) do
-        local spell = self.SPELLS[key]
-        local id = not off[key] and self:Have(spell)
-        if id then
-            local icon = icons[key] or MakeIcon(spell)
-            icons[key], icon.id = icon, id
-            self.shown[#self.shown + 1] = icon
-        end
+        if not off[key] then Add(self.SPELLS[key]) end
     end
     local count, base = #self.shown, self.listFrame:GetFrameLevel()
     for index, icon in ipairs(self.shown) do
@@ -329,9 +349,9 @@ function M:Update()
         icon.smallIcon:SetTexture(texture)
         icon.front:SetFrameLevel(base + 1 + (count - index) * LEVELS)
         icon.front:Show()
-        icon.small:SetShown(profile.list)
+        icon.small:SetShown(profile.list and index > taunts)
         icon.small:ClearAllPoints()
-        local x = (index - (count + 1) / 2) * (SMALL + GAP)
+        local x = (index - taunts - (count - taunts + 1) / 2) * (SMALL + GAP)
         icon.small:SetPoint("TOP", self.frame, "CENTER", x, -SIZE / 2 - GAP)
     end
     stale = true

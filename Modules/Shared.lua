@@ -21,9 +21,10 @@ Addon.SEALS = {
 -- Seconds, every seal. On Forever a Judgement leaves the seal on, so only the time ends it, or a purge (SealWatch.lua).
 Addon.SEAL_LASTS = 30
 
----@type table<number, AddonTrackerVariant>
-Addon.sealBySpell = {}
+---@type table<number, AddonTrackerVariant>, table<string, AddonTrackerVariant>
+Addon.sealBySpell, Addon.sealByKey = {}, {}
 for _, seal in ipairs(Addon.SEALS) do
+    Addon.sealByKey[seal.key] = seal
     for _, spell in ipairs(seal.spells) do
         Addon.sealBySpell[spell] = seal
     end

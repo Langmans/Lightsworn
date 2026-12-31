@@ -75,6 +75,7 @@
 ---@field SEALS AddonTrackerVariant[]
 ---@field ODD_WEAPONS number[] the maces and polearms that are of another material than most
 ---@field sealBySpell table<number, AddonTrackerVariant> the seal of every rank's spell ID
+---@field sealByKey table<string, AddonTrackerVariant>
 ---@field SEAL_LASTS number
 ---@field NO_SOUND string in place of the name of a sound
 ---@field SOUND_TRIES number how many sounds a seal has for each moment
@@ -1117,6 +1118,11 @@
 ---@field DrawPicks fun(self: AddonPriority, now: number): boolean
 ---@field Build fun(self: AddonPriority): string
 ---@field Order fun(self: AddonPriority): string[]
+---@field taunts number how many of `shown` are taunts
+---@field CanTaunt fun(self: AddonPriority): boolean
+---@field Taunts fun(self: AddonPriority): AddonPrioritySpell[]
+---@field Victim fun(): AddonMember?
+---@field NameVictim fun(shown: AddonPriorityIcon, victim: AddonMember)
 ---@field Have fun(self: AddonPriority, spell: AddonPrioritySpell): number?
 ---@field Move fun(self: AddonPriority, key: string, by: number)
 ---@field Automatic fun(self: AddonPriority)
@@ -1145,7 +1151,7 @@ function Icons:EnumerateActive() end
 ---@field GetBaseSpellID fun(self: AddonCooldownIcon): number?
 
 ---@class AddonPriorityDB: AceDBObject-3.0
----@field profile { source: string, hideTheirs: boolean, icons: boolean, keys: boolean, glow: string, glowBars: boolean, glowCooldowns: boolean, glowColor: AddonColor, show: string, list: boolean, scale: number, x: number, y: number }
+---@field profile { source: string, hideTheirs: boolean, taunt: boolean, icons: boolean, keys: boolean, glow: string, glowBars: boolean, glowCooldowns: boolean, glowColor: AddonColor, show: string, list: boolean, scale: number, x: number, y: number }
 ---@field char { order: string[], off: table<string, boolean> }
 
 ---@alias AddonPriorityTexture string|number
@@ -1264,6 +1270,7 @@ function Icons:EnumerateActive() end
 ---@field sealed? boolean only with a seal on
 ---@field against? table<number, boolean> only against these kinds of creatures
 ---@field chance? boolean possible only at times
+---@field taunt? boolean only while your target attacks who does not tank; not in the list
 
 ---@class AddonPriorityCooldown: Cooldown
 ---@field SetCooldownFromDurationObject fun(self: AddonPriorityCooldown, duration: LuaDurationObject)
@@ -1274,6 +1281,7 @@ function Icons:EnumerateActive() end
 ---@field front Frame lies on the others' spot, lit when it is ready
 ---@field icon Texture
 ---@field key FontString the key that casts it
+---@field victim? FontString whom the target attacks, on a taunt
 ---@field small Frame in the list below
 ---@field smallIcon Texture
 ---@field cooldown AddonPriorityCooldown

@@ -757,6 +757,8 @@ L.PRIORITY_HIDE = "Dessen eigene Symbole ausblenden"
 L.PRIORITY_HIDE_DESC =
     "Seine Symbole erscheinen dann nur hier. Sie kommen zurück, wenn du etwas anderes wählst oder dies ausschaltest. Ein Leuchten auf deinen Aktionstasten bleibt."
 L.PRIORITY_BLIZZARD = "Die Hilfe des Spiels"
+L.PRIORITY_TAUNT = "Zuerst spotten"
+L.PRIORITY_TAUNT_DESC = "Wenn du tankst und dein Ziel jemanden angreift, der nicht tankt: %s und dann %s, was mit diesem Siegel spottet. Über dem Symbol steht, wen es angreift."
 L.PRIORITY_KEYS = "Die Taste zeigen"
 L.PRIORITY_KEYS_DESC = "Die Taste, die ihn wirkt, auf dem großen Symbol: aus deinen Aktionsleisten, auch wenn der Zauber in einem Makro steht."
 L.PRIORITY_ICONS = "Die Symbole zeigen"

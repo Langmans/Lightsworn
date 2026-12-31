@@ -16,6 +16,13 @@ that is ready. Below it, in small, the whole list with its cooldowns.
 - **Or your own:** move a spell up or down, or leave it out. Per character.
 - **Only what you can cast:** Judgement with a seal on, Exorcism on undead and demons, Hammer of Wrath when the game
   allows it, and nothing you lack the mana for.
+- **A taunt first,** when you tank and your target attacks somebody who does not: Seal of Fury if another seal is on,
+  then Judgement, which taunts with that seal, and Swift Judgement if you have it. Above the icon stands whom the target
+  attacks. It is not for a target another tank has, or one that is stunned or a sheep. You tank by your specialization, or
+  with Righteous Fury on. An option, on at first.
+  - It looks at your target only. To see every loose enemy, use one of the
+    [threat addons](https://www.curseforge.com/wow/search?search=threat); they go well together.
+  - This is part of Lightwork's own list. With another addon as the source, such as Hekili, that one decides.
 - **The key to press** is on the big icon, an option that is on at first. It comes from the game's own action bars, or
   from ElvUI's or Bartender's. A spell in a macro counts too: with `/cast [mod:shift] Exorcism; Judgement` on 3,
   Exorcism shows S3.
@@ -67,4 +74,4 @@ When one of these gives an error, Lightwork's own list shows, and the error is i
 
 ## Options
 
-![The options of Lightwork: What to press next: Switched on; Preview; Show it; Show the icons; All spells in small below it; Show the key; What glows; The glow on your action bars; The glow in the Cooldown Manager; Colour of the glow; Scale; Left or right; Down or up; Automatic; Reset](../../media/options/what-to-press-next.svg)
+![The options of Lightwork: What to press next: Switched on; Preview; Show it; Show the icons; Taunt first; All spells in small below it; Show the key; What glows; The glow on your action bars; The glow in the Cooldown Manager; Colour of the glow; Scale; Left or right; Down or up; Automatic; Reset](../../media/options/what-to-press-next.svg)
