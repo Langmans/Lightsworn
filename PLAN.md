@@ -264,7 +264,7 @@ addon with a window and dev screenshots), the in-game tests from LibDataGrid-1.0
   auto-assign when nobody gives their class Might).
 - The bar stays out of Blizzard's Edit Mode (Ruben, 2026-12-12): a strip above it, there only out of
   combat with the mouse on the bar, drags it. One place and scale, the same on both clients.
-- A `.toc` per client (`Lightwork_Forever.toc`, `Lightwork_Vanilla.toc`): only Forever loads
+- A `.toc` per client (`Lightwork_Camelot.toc`, `Lightwork_Vanilla.toc`): only Forever loads
   LibSpecialization; the code tells the client apart by `WOW_PROJECT_ID`.
 - The key is the game's own `Bindings.xml` with a secure button, not LibKeyBound: its newest tagged
   release misses the Classic templates.

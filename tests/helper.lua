@@ -49,7 +49,8 @@ local function readToc(name)
     return files, metadata
 end
 
--- Per client, as it picks a .toc by its name's ending.
+-- Per client, as it picks a .toc by its name's ending. These are the endings BigWigsMods/packager knows too: it takes no
+-- notice of a _Forever.toc, and CurseForge would not have the addon for Forever.
 TOCS = {}
 -- The addon's virtual animation groups, each with the one animation in it: name -> what the client makes of it.
 TEMPLATES = {}
@@ -60,7 +61,7 @@ for name, looping, type, key, u, v in
 do
     TEMPLATES[name] = { looping = looping, type = type, key = key, offset = { tonumber(u), tonumber(v) } }
 end
-for client, suffix in pairs({ forever = "Forever", era = "Vanilla" }) do
+for client, suffix in pairs({ forever = "Camelot", era = "Vanilla" }) do
     local files, metadata = readToc("Lightwork_" .. suffix .. ".toc")
     TOCS[client] = { files = files, metadata = metadata }
 end
