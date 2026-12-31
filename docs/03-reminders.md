@@ -21,6 +21,7 @@
   changes. It reads the aura each paladin cast on themselves, so it works without their addon.
 - **Your part changed:** somebody else changed what you give, so a toast says who and what is new, once it has been quiet
   for a moment. A click opens the window. Not in combat; there you have the line in the chat.
+- **A round number of blessings:** 100, 250, 500 and so on, from your [ledger](modules/blessing-ledger.md).
 - **WhoDoesWhat's own plan:** a paladin follows [another plan](01-blessings.md) than what is handed out here, so a toast
   names them, once in a group and at a ready check.
 - **Camp Benefits** (Forever): who has only the camp's lesser Might, Wisdom or Kings still needs yours, and a

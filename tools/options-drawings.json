@@ -28,6 +28,13 @@
         ]
     },
     {
+        "out": "media/options/blessing-ledger.svg",
+        "path": [
+            "modules",
+            "Ledger"
+        ]
+    },
+    {
         "out": "media/options/life-savers.svg",
         "path": [
             "modules",

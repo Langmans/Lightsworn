@@ -999,6 +999,30 @@
 ---@field db { profile: { remindSymbols: boolean, symbolsLow: number, buySymbols: boolean, symbolsTo: number, route: string } }
 ---@field OnMerchant fun(self: AddonSymbols)
 
+---What a character gave.
+---@class AddonLedger
+---@field count number blessings
+---@field symbols number Symbols of Kings
+---@field kinds table<string, number> blessing -> how many
+---@field people table<string, AddonLedgerPerson> by whole name
+
+---@class AddonLedgerPerson
+---@field count number
+---@field class string
+
+---The ledger of the blessings you gave (Modules\Ledger).
+---@class AddonLedgerModule: AddonModule
+---@field db { profile: { milestones: boolean }, char: { ledger?: AddonLedger } }
+---@field Ledger fun(self: AddonLedgerModule): AddonLedger
+---@field Most fun(self: AddonLedgerModule): string[]
+---@field TellMilestone fun(self: AddonLedgerModule)
+---@field OnSpellSent fun(self: AddonLedgerModule, event: string, unit: string, target: string?, cast: string, spell: number)
+---@field OnSpellCast fun(self: AddonLedgerModule, event: string, unit: string, cast: string, spell: number)
+---@field Line fun(self: AddonLedgerModule, most: number): string
+---@field Tell fun(self: AddonLedgerModule)
+---@field Page fun(self: AddonLedgerModule): string
+---@field Trim fun(self: AddonLedgerModule)
+
 ---Who has Lay on Hands and Divine Intervention ready (Modules\Rescues).
 ---@class AddonRescues: AddonModule
 ---@field db { profile: { show: string, announce: boolean, scale: number, x: number, y: number } }

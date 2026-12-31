@@ -783,6 +783,24 @@ L.DISPELS_EMPTY_DESC = "With the player's name below. Off, you see only the debu
 L.DISPELS_SIZE = "Size of a square"
 L.DISPELS_PER_ROW = "Squares per row"
 
+-- The Ledger module: the blessings you gave.
+L.LEDGER = "Blessing ledger"
+L.LEDGER_DESC = "Counts the blessings you give: how many, of which kind, to whom, and the Symbols of Kings they took. For each character apart."
+L.LEDGER_EMPTY = "Nothing yet. Bless somebody!"
+L.LEDGER_COUNT = "Blessings: %d"
+L.LEDGER_SESSION = "Since you logged in or reloaded: %d"
+L.LEDGER_SYMBOLS = "Symbols of Kings: %d"
+L.LEDGER_MOST = "Most to: %s"
+L.LEDGER_SAY = "Blessings I gave: %d. Symbols of Kings: %d."
+L.LEDGER_MILESTONE = "%d blessings given!"
+L.LEDGER_HINT = "Click: your ledger."
+L.LEDGER_MILESTONES = "A toast at a round number"
+L.LEDGER_MILESTONES_DESC = "At 100, 250, 500, 1000, 2500 and 5000 blessings, and every 5000 after that. After the fight."
+L.LEDGER_TELL = "Tell the group"
+L.LEDGER_TELL_DESC = "One line in the chat of your group, with the three you blessed most. Outside a group only you see it."
+L.LEDGER_CLEAR = "Start over"
+L.LEDGER_CLEAR_ASK = "Throw away what this character's ledger has so far?"
+
 -- The Rescues module: which paladin has Lay on Hands and Divine Intervention ready.
 L.RESCUES = "Life savers"
 L.RESCUES_DESC = "Which paladin has Lay on Hands and Divine Intervention ready, and how long until the others do. From PallyPower too."

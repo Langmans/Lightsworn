@@ -12,3 +12,14 @@ client.Addon:SetModuleOn("Dispels", true)
 client.traits = { client.Addon.UNSEALED_WRATH }
 client.known[1311649] = true -- Seal of Fury, for the taunt
 client:fire("TRAIT_CONFIG_UPDATED", 1):advance(1)
+-- A ledger with something in it.
+client.Addon:GetModule("Ledger").db.char.ledger = {
+    count = 1284,
+    symbols = 96,
+    kinds = { might = 611, wisdom = 402, kings = 271 },
+    people = {
+        Bryn = { count = 143, class = "WARRIOR" },
+        Cass = { count = 118, class = "PRIEST" },
+        Dorn = { count = 77, class = "HUNTER" },
+    },
+}

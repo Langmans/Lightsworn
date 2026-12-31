@@ -360,5 +360,6 @@ end
 
 ---Puts back who gave what in the last group.
 function Addon:LoadLastGroup()
-    PutBack(self.db.char.last, L.SETUP_LAST)
+    local last = self.db.char.last
+    if last then PutBack(last, L.SETUP_LAST) end
 end

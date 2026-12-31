@@ -79,6 +79,7 @@ need another, the blessings: they cast with their bar and key.
 | [Passers-by](docs/modules/passers-by.md) | paladins | blessings for who isn't in your group |
 | [Cast key and hint](docs/modules/cast-key.md) | paladins | the scroll wheel or the jump key casts; a hint says what the next press casts |
 | [Symbols of Kings](docs/modules/symbols-of-kings.md) | paladins | how many you carry, a toast when there are few, buying them |
+| [Blessing ledger](docs/modules/blessing-ledger.md) | paladins | how many blessings you gave, to whom, and the Symbols of Kings they took; a toast at a round number |
 | [Life savers](docs/modules/life-savers.md) | every class, the keys for who has the spells | which paladin has Lay on Hands and Divine Intervention ready; a key for Divine Intervention at a wipe, and one that resurrects whoever is next |
 
 ## Getting started

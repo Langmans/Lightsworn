@@ -6,5 +6,6 @@
     <Include file="PassersBy\PassersBy.xml"/>
     <Include file="CastKey\CastKey.xml"/>
     <Include file="Symbols\Symbols.xml"/>
+    <Include file="Ledger\Ledger.xml"/>
     <Include file="Rescues\Rescues.xml"/>
 </Ui>

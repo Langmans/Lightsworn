@@ -18,6 +18,11 @@
   toast names them.
 - Fixed: in a battleground its leader could change what you give.
 
+### Blessing ledger
+
+- A new module that counts the blessings you give: how many, of which kind, to whom, and the Symbols of Kings they took.
+- A toast at 100, 250, 500, 1000 and so on, and a button that tells your group.
+
 ### Combat Tracker (Forever)
 
 - Forbearance: how long it takes before Divine Shield, Divine Protection, Templar's Bulwark or Blessing of Protection can
