@@ -147,7 +147,7 @@ local DEFAULTS = {
         pullMinutes = 10,
         toast = {},
         -- Module name -> false for those switched off.
-        modules = { Priority = false, Cooldowns = false, Dispels = false },
+        modules = { Priority = false, Cooldowns = false, Hammer = false, Dispels = false },
     },
     char = { assign = {}, overrides = {}, picks = { assign = {}, players = {}, lent = {} }, beside = {} },
     global = { setups = {}, quiet = {} },

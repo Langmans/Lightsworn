@@ -729,6 +729,13 @@ L.COOLDOWNS_SPELLS = "Qué hechizos"
 L.COOLDOWNS_SPELLS_DESC = "Tu especialización los decide hasta que marques o desmarques uno."
 L.COOLDOWNS_AUTOMATIC_DESC = "Volver a los hechizos de la especialización."
 
+L.HAMMER = "Martillo de cólera"
+L.HAMMER_DESC = "Un martillo entra volando cuando puedes lanzar Martillo de cólera a tu objetivo, y sigue su vuelo cuando lo haces."
+L.HAMMER_PREVIEW_DESC = "El martillo viene y va mientras lo colocas. Termina cuando empieza un combate."
+L.HAMMER_MOVE = "Que vuele"
+L.HAMMER_MOVE_DESC = "Desactivado: aparece sin más, y luego desaparece."
+L.HAMMER_SOUND = "Sonido cuando llega"
+
 L.PRIORITY = "Qué pulsar ahora"
 L.PRIORITY_DESC = "Un icono para el siguiente hechizo listo de tu rotación, contra el objetivo con el que luchas."
 L.PRIORITY_PREVIEW_DESC = "Muestra el primer icono mientras ajustas su lugar. Termina al cerrar las opciones o cuando empieza un combate."

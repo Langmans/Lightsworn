@@ -727,6 +727,13 @@ L.COOLDOWNS_SPELLS = "Welche Zauber"
 L.COOLDOWNS_SPELLS_DESC = "Deine Spielweise bestimmt sie, bis du einen an- oder abwählst."
 L.COOLDOWNS_AUTOMATIC_DESC = "Zurück zu den Zaubern der Spielweise."
 
+L.HAMMER = "Hammer des Zorns"
+L.HAMMER_DESC = "Ein Hammer fliegt herein, wenn du Hammer des Zorns auf dein Ziel wirken kannst, und fliegt weiter, wenn du es tust."
+L.HAMMER_PREVIEW_DESC = "Der Hammer kommt und geht, während du ihn einrichtest. Endet, wenn ein Kampf beginnt."
+L.HAMMER_MOVE = "Fliegen lassen"
+L.HAMMER_MOVE_DESC = "Aus: er ist einfach da, und dann weg."
+L.HAMMER_SOUND = "Ton, wenn er kommt"
+
 L.PRIORITY = "Was als Nächstes"
 L.PRIORITY_DESC = "Ein Symbol für den nächsten bereiten Zauber deiner Rotation, im Kampf gegen dein Ziel."
 L.PRIORITY_PREVIEW_DESC = "Zeigt das erste Symbol, während du seinen Platz einstellst. Endet, wenn du die Optionen schließt oder ein Kampf beginnt."

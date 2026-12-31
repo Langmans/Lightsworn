@@ -728,6 +728,13 @@ L.COOLDOWNS_SPELLS = "표시할 주문"
 L.COOLDOWNS_SPELLS_DESC = "직접 선택하거나 해제하기 전까지 특성에 따라 정해집니다."
 L.COOLDOWNS_AUTOMATIC_DESC = "특성의 주문으로 되돌립니다."
 
+L.HAMMER = "천벌의 망치"
+L.HAMMER_DESC = "대상에게 천벌의 망치를 쓸 수 있으면 망치가 날아오고, 시전하면 날아갑니다."
+L.HAMMER_PREVIEW_DESC = "설정하는 동안 망치가 오고 갑니다. 전투가 시작되면 끝납니다."
+L.HAMMER_MOVE = "날아오게 하기"
+L.HAMMER_MOVE_DESC = "끄면 그냥 나타났다가 사라집니다."
+L.HAMMER_SOUND = "나타날 때 소리"
+
 L.PRIORITY = "다음에 누를 기술"
 L.PRIORITY_DESC = "전투 중인 대상에게 쓸, 준비된 다음 기술을 아이콘 하나로 보여줍니다."
 L.PRIORITY_PREVIEW_DESC = "위치를 정하는 동안 첫 아이콘을 보여줍니다. 설정 창을 닫거나 전투가 시작되면 끝납니다."

@@ -1185,6 +1185,26 @@ function Icons:EnumerateActive() end
 ---@field rotationEnabled? boolean
 ---@field Spell? number the next one; 0 for none
 
+---@class AddonHammer: AddonModule
+---@field db { profile: { move: boolean, sound: string, scale: number, x: number, y: number } }
+---@field frame Frame where it is; made when it first starts
+---@field hammer Frame moves in it
+---@field ticker? FunctionContainer
+---@field up boolean it came and did not leave yet
+---@field previewing? boolean
+---@field Come fun(self: AddonHammer)
+---@field Leave fun(self: AddonHammer, thrown: boolean)
+---@field SetPreview fun(self: AddonHammer, on: boolean)
+---@field QueueUpdate fun(self: AddonHammer)
+---@field UpdateShown fun(self: AddonHammer)
+---@field OnFight fun(self: AddonHammer)
+---@field OnSpellCast fun(self: AddonHammer, event: string, unit: string, cast: string, spell: number)
+
+---What is used of LibAnimate.
+---@class AddonLibAnimate
+---@field Animate fun(self: AddonLibAnimate, frame: Frame, name: string, options: { duration: number, distance: number?, repeatCount: number?, onFinished: fun()? })
+---@field Stop fun(self: AddonLibAnimate, frame: Frame)
+
 ---@class AddonCooldowns: AddonModule
 ---@field db AddonCooldownsDB
 ---@field SPELLS AddonCooldownSpell[]

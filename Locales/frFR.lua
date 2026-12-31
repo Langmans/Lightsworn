@@ -727,6 +727,13 @@ L.COOLDOWNS_SPELLS = "Quels sorts"
 L.COOLDOWNS_SPELLS_DESC = "Votre spécialisation les choisit jusqu'à ce que vous en cochiez ou décochiez un."
 L.COOLDOWNS_AUTOMATIC_DESC = "Revenir aux sorts de la spécialisation."
 
+L.HAMMER = "Marteau de courroux"
+L.HAMMER_DESC = "Un marteau arrive en vol quand vous pouvez lancer Marteau de courroux sur votre cible, et s'envole quand vous le faites."
+L.HAMMER_PREVIEW_DESC = "Le marteau va et vient pendant que vous le placez. Se termine quand un combat commence."
+L.HAMMER_MOVE = "Le faire voler"
+L.HAMMER_MOVE_DESC = "Désactivé : il est simplement là, puis plus là."
+L.HAMMER_SOUND = "Son quand il arrive"
+
 L.PRIORITY = "Quoi lancer ensuite"
 L.PRIORITY_DESC = "Une icône pour le prochain sort prêt de votre rotation, contre la cible que vous combattez."
 L.PRIORITY_PREVIEW_DESC = "Affiche la première icône pendant que vous réglez sa place. S'arrête quand vous fermez les options ou qu'un combat commence."

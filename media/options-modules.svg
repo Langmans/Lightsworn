@@ -55,7 +55,8 @@
     <text class="gold" x="28" y="213">Spell sounds</text>
     <text fill="#808080" x="28" y="233">What to press next</text>
     <text fill="#808080" x="28" y="253">Cooldowns</text>
-    <text fill="#808080" x="28" y="273">Dispels</text>
+    <text fill="#808080" x="28" y="273">Hammer of Wrath</text>
+    <text fill="#808080" x="28" y="293">Dispels</text>
 
     <rect class="page" x="168" y="56" width="374" height="300"/>
     <text class="white" x="178" y="75">What the group lacks apart from the blessings: buffs of</text>

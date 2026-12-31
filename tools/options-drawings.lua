@@ -7,6 +7,7 @@ client.Addon:SetModuleOn("Cooldowns", true)
 for _, id in ipairs({ 20271, 1310994, 679, 26573, 879, 24275, 853, 642, 633 }) do
     client.known[id] = true
 end
+client.Addon:SetModuleOn("Hammer", true)
 client.Addon:SetModuleOn("Dispels", true)
 client.traits = { client.Addon.UNSEALED_WRATH }
 client:fire("TRAIT_CONFIG_UPDATED", 1):advance(1)

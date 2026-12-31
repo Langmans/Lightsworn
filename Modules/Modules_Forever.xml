@@ -9,5 +9,6 @@
     <Include file="SpellSounds\SpellSounds.xml"/>
     <Include file="Priority\Priority.xml"/>
     <Include file="Cooldowns\Cooldowns.xml"/>
+    <Include file="Hammer\Hammer.xml"/>
     <Include file="Dispels\Dispels.xml"/>
 </Ui>

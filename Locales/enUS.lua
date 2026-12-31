@@ -816,6 +816,13 @@ L.COOLDOWNS_SPELLS = "Which spells"
 L.COOLDOWNS_SPELLS_DESC = "Your build sets them until you tick or untick one."
 L.COOLDOWNS_AUTOMATIC_DESC = "Back to the spells of the build."
 
+L.HAMMER = "Hammer of Wrath"
+L.HAMMER_DESC = "A hammer flies in when you can cast Hammer of Wrath on your target, and flies on when you do."
+L.HAMMER_PREVIEW_DESC = "The hammer comes and goes while you set it up. Ends when a fight begins."
+L.HAMMER_MOVE = "Let it fly"
+L.HAMMER_MOVE_DESC = "Off: it is just there, and then gone."
+L.HAMMER_SOUND = "Sound when it comes"
+
 L.PRIORITY = "What to press next"
 L.PRIORITY_DESC = "One icon for the next spell of your rotation that is ready, on a target you fight."
 L.PRIORITY_PREVIEW_DESC = "Shows the first icon while you set up its place. Ends when you close the options or a fight begins."

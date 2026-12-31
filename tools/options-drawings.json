@@ -69,5 +69,12 @@
             "modules",
             "Cooldowns"
         ]
+    },
+    {
+        "out": "media/options/hammer-of-wrath.svg",
+        "path": [
+            "modules",
+            "Hammer"
+        ]
     }
 ]

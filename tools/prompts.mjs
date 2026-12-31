@@ -38,3 +38,9 @@ export const prompt = ({ paint, even }) =>
     "and flows horizontally from left to right, like energy running through a channel. Hand-painted fantasy game art, " +
     "a few large bold brush shapes, strong contrast between light and dark, rich saturated colour, evenly lit from " +
     `left to right, ${even ? "" : "bright along the horizontal middle. "}Flat, abstract, a pure surface pattern.`;
+
+// The hammer of Modules/Hammer, on black, which tools/hammer.mjs cuts away.
+export const HAMMER = {
+    seed: 4,
+    prompt: "A single ornate paladin war hammer flying through the air toward the upper right, seen from the side, tilted diagonally, the massive square golden head with engraved glowing runes in front, a short leather-wrapped handle behind it with a gold pommel, two small feathered golden wings on the head, a trail of holy golden light and a few sparks streaming off behind the handle to the lower left. Hand painted fantasy game art, bold shapes, thick clear outlines, rich gold and warm white with royal blue accents. The whole hammer is in the picture with space around it, centered on a plain pure black background.",
+};

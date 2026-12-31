@@ -37,6 +37,12 @@
   Or all of them in a row, with the time on them.
 - Which spells goes by your build: Holy, Shockadin, Protection or Retribution. Tick or untick any of them.
 
+### Hammer of Wrath (Forever)
+
+- A new module, off at first: a hammer flies in when your target is low enough for Hammer of Wrath, and flies on as you
+  cast it. With a sound if you want. After an idea of
+  [HammerAlert](https://www.curseforge.com/wow/addons/hammeralert).
+
 ### Life savers
 
 - A list in a raid with more paladins: who has Lay on Hands and Divine Intervention ready, and how long until the others
