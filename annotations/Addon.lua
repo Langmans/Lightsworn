@@ -1045,9 +1045,10 @@
 ---@field KeyOf fun(self: AddonPriority, spell: number?): string?
 ---@field UpdateKeys fun(self: AddonPriority)
 ---@field ButtonsOf fun(self: AddonPriority, spell: GameValue): AddonLibActionButtonButton[]?
+---@field WatchIcons fun(self: AddonPriority)
 ---@field GLOW_MODE_ORDER string[]
 ---@field glowModes table<string, string>
----@field glowFrame Frame holds the glows on your action bars
+---@field glowFrame Frame holds the glows
 ---@field ownGlow Frame those of the own list
 ---@field pickGlow AddonPriorityGlow that of a provider's spell
 ---@field pickSpell? number a provider's spell, when it can be cast now
@@ -1082,8 +1083,22 @@
 ---@field OnCooldown fun(self: AddonPriority)
 ---@field OnSpellCast fun(self: AddonPriority, event: string, unit: string, cast: string, spell: number)
 
+---One of the game's Cooldown Managers.
+---@class AddonCooldownManager: Frame
+---@field itemFramePool AddonCooldownIcons
+
+---@class AddonCooldownIcons
+local Icons = {}
+
+---@return fun(icons: table<AddonCooldownIcon, boolean>, after: AddonCooldownIcon?): AddonCooldownIcon, boolean
+---@return table<AddonCooldownIcon, boolean> icons
+function Icons:EnumerateActive() end
+
+---@class AddonCooldownIcon: AddonLibActionButtonButton
+---@field GetBaseSpellID fun(self: AddonCooldownIcon): number?
+
 ---@class AddonPriorityDB: AceDBObject-3.0
----@field profile { source: string, hideTheirs: boolean, icons: boolean, keys: boolean, glow: string, glowColor: AddonColor, show: string, list: boolean, scale: number, x: number, y: number }
+---@field profile { source: string, hideTheirs: boolean, icons: boolean, keys: boolean, glow: string, glowBars: boolean, glowCooldowns: boolean, glowColor: AddonColor, show: string, list: boolean, scale: number, x: number, y: number }
 ---@field char { order: string[], off: table<string, boolean> }
 
 ---@alias AddonPriorityTexture string|number

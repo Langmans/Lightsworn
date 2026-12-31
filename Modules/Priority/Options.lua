@@ -81,6 +81,26 @@ local function ListOptions()
     return args
 end
 
+---@return boolean
+local function GlowsNot()
+    return M.db.profile.glow == M.glowModes.off
+end
+
+---A switch for one of the places to glow in.
+---@param text string its key in the texts
+---@param order number
+---@return table
+local function GlowPlace(text, order)
+    return Setting({
+        type = "toggle",
+        name = L[text],
+        desc = L[text .. "_DESC"],
+        order = order,
+        width = "full",
+        disabled = GlowsNot,
+    })
+end
+
 ---The page; the core adds its type, name and place.
 ---@return table
 function M:GetOptions()
@@ -174,14 +194,13 @@ function M:GetOptions()
                 order = 3.6,
                 width = "double",
             }),
+            glowBars = GlowPlace("PRIORITY_GLOW_BARS", 3.62),
+            glowCooldowns = GlowPlace("PRIORITY_GLOW_COOLDOWNS", 3.64),
             glowColor = {
                 type = "color",
                 name = L.PRIORITY_GLOW_COLOR,
                 order = 3.7,
-                ---@return boolean
-                disabled = function()
-                    return self.db.profile.glow == self.glowModes.off
-                end,
+                disabled = GlowsNot,
                 ---@return number, number, number
                 get = function()
                     local color = self.db.profile.glowColor

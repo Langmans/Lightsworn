@@ -72,8 +72,8 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\SpellSounds\SpellSounds.lua`, `Options.lua` | the sounds of a seal: cast, judged, its copies, about to run out, gone; muting the game's own; its page |
 | `Modules\SpellSounds\Weapon.lua`, `WeaponData.lua` | the swing and the blow of your weapon with a cast; the maces and polearms of another material than most (made by `tools/weapons.mjs`) |
 | `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
-| `Modules\Priority\Keys.lua` | which key casts a spell and which buttons do, from the action bars and macros |
-| `Modules\Priority\BarGlow.lua` | the glow on those buttons. Which spell is ready is hidden in combat, so each spell's glow hangs in a frame that the game lights while the spell before it is not ready: only the first ready one comes through |
+| `Modules\Priority\Keys.lua` | which key casts a spell and which buttons do, from the action bars and macros; which icon of the Cooldown Manager is of which spell, read again each time the game lays them out |
+| `Modules\Priority\BarGlow.lua` | the glow on those buttons and icons. Which spell is ready is hidden in combat, so each spell's glow hangs in a frame that the game lights while the spell before it is not ready: only the first ready one comes through |
 | `Modules\Priority\Providers.lua`, `OtherAddons.lua` | choosing another addon that can say what is next, drawing its answer and hiding its icons; those that come with the addon. [LibAskAround-1.0](https://github.com/Langmans/LibAskAround-1.0) asks them: one that breaks costs only its own answer |
 | `Modules\Dispels\Dispels.lua`, `Options.lua` | a square per player on which the game draws what you can take off, and that casts; its page |
 

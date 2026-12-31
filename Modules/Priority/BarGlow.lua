@@ -1,9 +1,9 @@
 local _, ns = ...
 
--- What to press next on your own action bars: a glow on the button that casts it. In combat the addon cannot see what
--- is ready, only have the game draw by it, and a frame is as bright as its own alpha times those of its parents. So
--- every spell has a gate, which is open while the spell is not ready, and hangs in the gate of the spell before it: a
--- glow only comes through when everything before it still has to wait.
+-- What to press next on your own action bars and in the Cooldown Manager: a glow on the button or icon of it. In
+-- combat the addon cannot see what is ready, only have the game draw by it, and a frame is as bright as its own alpha
+-- times those of its parents. So every spell has a gate, which is open while the spell is not ready, and hangs in the
+-- gate of the spell before it: a glow only comes through when everything before it still has to wait.
 
 ---@type Addon
 local Addon = ns
@@ -84,7 +84,7 @@ local function Lay(glow, buttons)
     end
 end
 
----Puts the glows on the buttons your bars have now, and the gates in the order of the list.
+---Puts the glows on the buttons and icons there are now, and the gates in the order of the list.
 function M:LayGlows()
     local mode, parent = self.db.profile.glow, self.ownGlow
     for _, shown in ipairs(self.shown) do

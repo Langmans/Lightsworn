@@ -84,7 +84,9 @@ M.defaults = {
         list = true, -- all of them in small below it
         icons = true, -- those below your character
         keys = true, -- the key to press, on the big icon
-        glow = "next", -- what glows on your action bars: a glowMode (BarGlow.lua)
+        glow = "next", -- what glows: a glowMode (BarGlow.lua)
+        glowBars = true, -- on your action bars
+        glowCooldowns = true, -- in the game's Cooldown Manager
         glowColor = { r = 1, g = 0.82, b = 0.2 },
         scale = 1,
         x = 0,
@@ -421,6 +423,7 @@ function M:OnEnable()
         self.picksFrame:SetAllPoints()
         self:MakePicks()
         self:MakeGlows()
+        self:WatchIcons()
         readiness = C_CurveUtil.CreateCurve()
         readiness:SetType(Enum.LuaCurveType.Step)
         readiness:AddPoint(0, 1)

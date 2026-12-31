@@ -17,6 +17,8 @@
   in a macro. In a colour you choose.
 - Or only the chances glow: Exorcism on undead and demons, and Hammer of Wrath on a low target. After an idea of
   Exorcism Glow.
+- The same glow in the game's own Cooldown Manager, on the icon of that spell. Bars and Cooldown Manager each have a
+  switch.
 - The icons below your character can go, for who only wants the glow.
 
 ## 1.0.0-beta.1 (2026-12-31)

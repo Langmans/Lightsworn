@@ -26,6 +26,8 @@ that is ready. Below it, in small, the whole list with its cooldowns.
   [Exorcism Glow](https://www.curseforge.com/wow/addons/exorcism-glow).
 
   ![An action bar with six buttons, as a loop: the button of the next spell glows gold, and the glow moves to another button as you press it](../../media/modules/action-bar-glow.svg)
+- **And in the Cooldown Manager** of the game: the same glow on the icon of that spell, in both of its groups with
+  cooldowns. A spell you did not put there has none. The bars and the Cooldown Manager each have a switch.
 - **The icons can go,** when you want only the glow.
 - **Your seal** comes up two seconds before it runs out: the one you cast last. Is it purged, then at once.
 - The list is not a simulation: it does not weigh your stacks, your mana or how many enemies there are.
@@ -65,4 +67,4 @@ When one of these gives an error, Lightwork's own list shows, and the error is i
 
 ## Options
 
-![The options of Lightwork: What to press next: Switched on; Preview; Show it; Show the icons; All spells in small below it; Show the key; Glow on your action bars; Colour of the glow; Scale; Left or right; Down or up; Automatic; Reset](../../media/options/what-to-press-next.svg)
+![The options of Lightwork: What to press next: Switched on; Preview; Show it; Show the icons; All spells in small below it; Show the key; What glows; The glow on your action bars; The glow in the Cooldown Manager; Colour of the glow; Scale; Left or right; Down or up; Automatic; Reset](../../media/options/what-to-press-next.svg)

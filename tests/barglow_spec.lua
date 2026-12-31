@@ -54,6 +54,31 @@ local function use(spell, cooldown)
     client:advance(0.2)
 end
 
+---One of the game's Cooldown Managers, with an icon for each of these spells.
+local function manager(name, spells)
+    local viewer = CreateFrame("Frame", name, UIParent)
+    _G[name] = viewer
+    local active = {}
+    viewer.itemFramePool = {
+        EnumerateActive = function()
+            return pairs(active)
+        end,
+    }
+    viewer.items = {}
+    function viewer.RefreshData(_, now)
+        wipe(active)
+        for index, spell in ipairs(now) do
+            local item = viewer.items[index] or CreateFrame("Frame", nil, viewer)
+            viewer.items[index], active[item] = item, true
+            rawset(item, "GetBaseSpellID", function()
+                return spell
+            end)
+        end
+    end
+    viewer:RefreshData(spells)
+    return viewer
+end
+
 ---What the player sees of a frame: every parent's alpha counts.
 local function seen(frame)
     local alpha = 1
@@ -88,7 +113,69 @@ describe("the glow on your own action bars", function()
         for index = 1, 2 do
             _G["ActionButton" .. index], _G["MultiBarBottomLeftButton" .. index] = nil, nil
         end
-        _G.MaxDps = nil
+        _G.MaxDps, _G.EssentialCooldownViewer, _G.UtilityCooldownViewer = nil, nil, nil
+    end)
+
+    describe("and in the Cooldown Manager", function()
+        local essential
+        local function start()
+            login(function()
+                essential = manager("EssentialCooldownViewer", { STRIKE, CONSECRATION })
+                local utility = manager("UtilityCooldownViewer", { EXORCISM, false })
+                client.buttons.first, client.buttons.second = essential.items[1], essential.items[2]
+                client.buttons.useful = utility.items[1]
+            end)
+        end
+
+        it("is on the icon of the same spell", function()
+            start()
+            assert.are.same({ strike = 1, first = 1 }, glowing())
+            use(STRIKE, 6)
+            assert.are.same({ consecration = 1, second = 1 }, glowing())
+            client.units.target.creature = UNDEAD
+            set("glow", "chance")
+            assert.are.same({ exorcism = 1, useful = 1 }, glowing())
+        end)
+
+        it("goes along at once when the game lays the icons out again, in combat too", function()
+            start()
+            essential:RefreshData({ CONSECRATION, STRIKE })
+            client:advance(0.1):nextFrame()
+            assert.are.same({ strike = 1, second = 1 }, glowing())
+            essential:RefreshData({ CONSECRATION })
+            client:advance(0.1):nextFrame()
+            assert.are.same({ strike = 1 }, glowing())
+            client.Addon:SetModuleOn("Priority", false)
+            essential:RefreshData({ STRIKE })
+            client:nextFrame()
+            client.Addon:SetModuleOn("Priority", true)
+            client:advance(1)
+            client:nextFrame()
+            assert.are.same({ strike = 1, first = 1 }, glowing())
+        end)
+
+        it("can be there only, or on the bars only", function()
+            start()
+            set("glowBars", false)
+            assert.are.same({ first = 1 }, glowing())
+            client.bindings.ACTIONBUTTON1 = "1"
+            client:fire("UPDATE_BINDINGS")
+            client:advance(1)
+            assert.are.equal("1", module:KeyOf(STRIKE), "the key is still known")
+            set("glowBars", true)
+            set("glowCooldowns", false)
+            assert.are.same({ strike = 1 }, glowing())
+            assert.is_false(options().glowCooldowns.disabled())
+            set("glow", "off")
+            assert.is_true(options().glowCooldowns.disabled() and options().glowBars.disabled())
+        end)
+
+        it("is for what another addon says when you chose that", function()
+            _G.MaxDps = { rotationEnabled = true, Spell = CONSECRATION }
+            start()
+            set("source", "maxdps")
+            assert.are.same({ consecration = 1, second = 1 }, glowing())
+        end)
     end)
 
     it("is on the button of the first spell that is ready, and on no other", function()

@@ -1,7 +1,8 @@
 local _, ns = ...
 
 -- Which key casts a spell, and which buttons do: from the buttons of LibActionButton (ElvUI, Bartender), else the
--- game's own bars. A macro counts for every spell in its text, with the modifier it asks for.
+-- game's own bars. A macro counts for every spell in its text, with the modifier it asks for. The icons of the game's
+-- Cooldown Manager count as buttons too, without a key.
 
 ---@type Addon
 local Addon = ns
@@ -33,6 +34,9 @@ local BUTTONS = {
 }
 local MODIFIERS = { "shift", "ctrl", "alt" }
 local KINDS = { "spell", "macro" } -- a spell's own button goes before a macro
+-- Those with an icon per spell; the others show buffs.
+---@type string[]
+local MANAGERS = { "EssentialCooldownViewer", "UtilityCooldownViewer" }
 local KEYS_DELAY = 0.5 -- seconds to gather changes, as a macro's icon can change with every target
 
 ---@type table<number, string>
@@ -45,7 +49,9 @@ local keys = {} -- spell's name in lower case -> its key
 local buttons = {} -- the same -> the buttons that cast it
 ---@type table<string, table<string, string>>
 local texts = {} -- a macro's text -> the spells in it, each with the modifier's short name or ""
-local queued = false
+---@type table<AddonLibActionButtonButton, boolean>
+local icons = {} -- which of those buttons are the Cooldown Manager's
+local queued, iconsQueued = false, false
 
 ---@param spell GameValue a spell ID
 ---@return string?
@@ -70,6 +76,14 @@ function M:ButtonsOf(spell)
     return name and buttons[name]
 end
 
+---Keeps that a button casts a spell.
+---@param name string
+---@param button AddonLibActionButtonButton
+local function KeepButton(name, button)
+    buttons[name] = buttons[name] or {}
+    table.insert(buttons[name], button)
+end
+
 ---Keeps that a slot casts a spell, with the key and the button it has.
 ---@param name string
 ---@param slot number
@@ -77,9 +91,29 @@ end
 local function Keep(name, slot, prefix)
     local key, button = slots[slot], slotButtons[slot]
     if key and not keys[name] then keys[name] = prefix .. Addon.ShortKey(key) end
-    if button then
-        buttons[name] = buttons[name] or {}
-        table.insert(buttons[name], button)
+    if button and M.db.profile.glowBars then KeepButton(name, button) end
+end
+
+---Reads which spell each icon of the Cooldown Manager is of now.
+local function ReadIcons()
+    for _, list in pairs(buttons) do
+        for index = #list, 1, -1 do
+            if icons[list[index]] then table.remove(list, index) end
+        end
+    end
+    wipe(icons)
+    if not M.db.profile.glowCooldowns then return end
+    for _, global in ipairs(MANAGERS) do
+        local manager = _G[global] --[[@as AddonCooldownManager?]]
+        if manager then
+            for icon in manager.itemFramePool:EnumerateActive() do
+                local name = NameOf(icon:GetBaseSpellID())
+                if name then
+                    KeepButton(name, icon)
+                    icons[icon] = true
+                end
+            end
+        end
     end
 end
 
@@ -188,6 +222,7 @@ function M:UpdateKeys()
             if slots[slot] or slotButtons[slot] then ReadSlot(slot, kind) end
         end
     end
+    ReadIcons()
     self:ShowKeys()
     self:LayGlows()
 end
@@ -207,6 +242,25 @@ function M:QueueKeys()
         queued = false
         if self:IsEnabled() then self:UpdateKeys() end
     end)
+end
+
+---Follows the Cooldown Manager's icons, once: the game hands them out again whenever it lays them out.
+function M:WatchIcons()
+    for _, global in ipairs(MANAGERS) do
+        if _G[global] then
+            hooksecurefunc(_G[global], "RefreshData", function()
+                if iconsQueued then return end
+                iconsQueued = true
+                -- Not within the game's own code.
+                C_Timer.After(0, function()
+                    iconsQueued = false
+                    if not self:IsEnabled() then return end
+                    ReadIcons()
+                    self:LayGlows()
+                end)
+            end)
+        end
+    end
 end
 
 ---A macro's text is no longer what it was.
