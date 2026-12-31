@@ -687,6 +687,17 @@ L.DISPELS_EMPTY_DESC = "Con el nombre del jugador debajo. Si lo desactivas, solo
 L.DISPELS_SIZE = "Tamaño de un cuadro"
 L.DISPELS_PER_ROW = "Cuadros por fila"
 
+L.RESCUES = "Salvavidas"
+L.RESCUES_DESC = "Qué paladín tiene listas Imposición de manos e Intervención divina, y cuánto les falta a los demás. También desde PallyPower."
+L.RESCUES_PREVIEW_DESC = "Muestra un ejemplo mientras lo arrastras a su lugar. Termina al cerrar las opciones o cuando empieza un combate."
+L.RESCUES_SHOW_RAID = "En una banda con otro paladín"
+L.RESCUES_SHOW_GROUP = "En un grupo con otro paladín"
+L.RESCUES_SHOW_ALWAYS = "Siempre"
+L.RESCUES_INTERVENE = "Intervención divina si muere el grupo"
+L.RESCUES_INTERVENE_DESC = "Esta tecla lanza Intervención divina sobre el primer jugador vivo que puede resucitar: un sacerdote, si no un chamán, un paladín o un druida. La lista se hace antes del combate: durante él el juego no deja cambiar nada. Quien esté fuera de alcance no se salta."
+L.RESCUES_FIRST = "Quién la recibe, el primero vivo: %s"
+L.RESCUES_NOBODY = "Nadie más de tu grupo puede resucitar."
+
 L.PRIORITY = "Qué pulsar ahora"
 L.PRIORITY_DESC = "Un icono para el siguiente hechizo listo de tu rotación, contra el objetivo con el que luchas."
 L.PRIORITY_PREVIEW_DESC = "Muestra el primer icono mientras ajustas su lugar. Termina al cerrar las opciones o cuando empieza un combate."

@@ -1,0 +1,64 @@
+local _, ns = ...
+
+-- The page of the life savers in the options.
+
+---@type Addon
+local Addon = ns
+local M = Addon:GetModule("Rescues") --[[@as AddonRescues]]
+local L = Addon.L
+
+---The page; the core adds its type, name and place.
+---@return table
+function M:GetOptions()
+    ---@param option table
+    ---@return table
+    local function Slider(option)
+        option.type = "range"
+        return Addon.ModuleSetting(self, option)
+    end
+    ---@return boolean
+    local function NoButton()
+        return not Addon.IsPaladin()
+    end
+    local key = Addon.KeyOption(self.INTERVENE_COMMAND, L.RESCUES_INTERVENE, L.RESCUES_INTERVENE_DESC, 6)
+    key.hidden = NoButton
+    return {
+        args = {
+            intervene = key,
+            order = {
+                type = "description",
+                order = 7,
+                hidden = NoButton,
+                ---@return string
+                name = function()
+                    local names = self:Raisers()
+                    if #names == 0 then return L.RESCUES_NOBODY end
+                    return L.RESCUES_FIRST:format(table.concat(names, ", "))
+                end,
+            },
+            preview = {
+                type = "toggle",
+                name = L.TRACKER_PREVIEW,
+                desc = L.RESCUES_PREVIEW_DESC,
+                order = 1,
+                ---@return boolean
+                disabled = function()
+                    return InCombatLockdown() or not self:IsEnabled()
+                end,
+                ---@return boolean
+                get = function()
+                    return self.previewing or false
+                end,
+                ---@param _ table AceConfig's info
+                ---@param on boolean
+                set = function(_, on)
+                    self:SetPreview(on)
+                end,
+            },
+            show = Addon.ModuleChoice(self, self.SHOW_ORDER, "RESCUES_SHOW", { name = L.TRACKER_SHOW, order = 2 }),
+            scale = Slider({ name = L.TRACKER_SCALE, order = 3, min = 0.5, max = 2, step = 0.05, isPercent = true }),
+            x = Slider({ name = L.TRACKER_X, order = 4, min = -900, max = 900, step = 1 }),
+            y = Slider({ name = L.TRACKER_Y, order = 5, min = -500, max = 500, step = 1 }),
+        },
+    }
+end

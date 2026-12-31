@@ -91,7 +91,7 @@ externals:
   # PallyPower's messages, written, read and sent once; our own library; the tag is its MINOR.
   Libs/LibPallyPowerSync-1.0:
     url: https://github.com/Langmans/LibPallyPowerSync-1.0.git
-    tag: 1
+    tag: 2
   # The bar's place by ElvUI or EllesmereUI; our own library; the tag is its MINOR.
   Libs/LibPutItThere-1.0:
     url: https://github.com/Langmans/LibPutItThere-1.0.git

@@ -47,6 +47,8 @@ protocol, so you see the assignments of PallyPower and Benediction users and the
 - **Setups:** save who gives what under a name and put it back with one click.
 - **Seals:** who keeps which Judgement on the boss, shared with players of Sealed & Blessed.
 - **Paladins without an addon** get a place too, and a whisper with their part.
+- **[Life savers](docs/modules/life-savers.md):** which paladin has Lay on Hands and Divine Intervention ready, from
+  PallyPower too. And one key for a wipe: Divine Intervention on who can resurrect.
 - **Reminders** as a toast: your aura, Righteous Fury, who misses a blessing, and what won't last the pull.
 
 ## In pictures
@@ -75,6 +77,7 @@ need another, the blessings: they cast with their bar and key.
 | [Passers-by](docs/modules/passers-by.md) | paladins | blessings for who isn't in your group |
 | [Cast key and hint](docs/modules/cast-key.md) | paladins | the scroll wheel or the jump key casts; a hint says what the next press casts |
 | [Symbols of Kings](docs/modules/symbols-of-kings.md) | paladins | how many you carry, a toast when there are few, buying them |
+| [Life savers](docs/modules/life-savers.md) | every class, the key for paladins | which paladin has Lay on Hands and Divine Intervention ready; a key for Divine Intervention at a wipe |
 
 ## Getting started
 

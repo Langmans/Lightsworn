@@ -28,6 +28,13 @@
         ]
     },
     {
+        "out": "media/options/life-savers.svg",
+        "path": [
+            "modules",
+            "Rescues"
+        ]
+    },
+    {
         "out": "media/options/combat-tracker.svg",
         "path": [
             "modules",

@@ -377,7 +377,13 @@
 ---@field sealsHeard? boolean their addon says which; until then it goes by their level
 ---@field free boolean anyone may change them
 ---@field symbols number of Kings
+---@field rescues table<string, AddonRescue> what saves a life, without what they don't have or nobody knows
 ---@field heard boolean their addon has spoken; until then what they know is a guess
+
+---The cooldown of Lay on Hands or Divine Intervention.
+---@class AddonRescue
+---@field total number seconds of the whole cooldown
+---@field ends number when it is ready
 
 ---@class AddonPlan
 ---@field me string
@@ -981,6 +987,29 @@
 ---@class AddonSymbols: AddonModule
 ---@field db { profile: { remindSymbols: boolean, symbolsLow: number, buySymbols: boolean, symbolsTo: number, route: string } }
 ---@field OnMerchant fun(self: AddonSymbols)
+
+---Who has Lay on Hands and Divine Intervention ready (Modules\Rescues).
+---@class AddonRescues: AddonModule
+---@field db { profile: { show: string, scale: number, x: number, y: number } }
+---@field SHOW_ORDER string[]
+---@field showModes table<string, string>
+---@field frame Frame
+---@field rows AddonRescueRow[] every one made
+---@field ticker FunctionContainer
+---@field UpdateRescues fun(self: AddonRescues)
+---@field SetPreview fun(self: AddonRescues, on: boolean)
+---@field INTERVENE_COMMAND string
+---@field intervene? Button casts Divine Intervention
+---@field AimIntervene fun(self: AddonRescues)
+---@field Raisers fun(self: AddonRescues): string[] the names of who can resurrect, the best first; reused
+
+---@class AddonRescueRow: Frame
+---@field name FontString
+---@field cells AddonRescueCell[] in the order of RESCUE_ORDER
+
+---@class AddonRescueCell
+---@field icon Texture
+---@field time FontString
 
 ---Who has something you can take off (Modules\Dispels).
 ---@class AddonDispels: AddonModule

@@ -23,6 +23,13 @@
   Vengeance have new, darker ones; what they had is there as Redoubt (Pale iron) and Vengeance (Pale marble).
 - The list of bar textures shows each beside its name.
 
+### Life savers
+
+- A list in a raid with more paladins: who has Lay on Hands and Divine Intervention ready, and how long until the others
+  do. PallyPower's users are in it, and they see yours. It can show in a party or always too, or be off.
+- A key for a wipe: Divine Intervention on the first living player who can resurrect, a priest before the others. Give it
+  a key on the module's page.
+
 ### Spell sounds (Forever)
 
 - Lay on Hands has a sound of its own, and Divine Shield and Divine Protection share one, in place of those the game has

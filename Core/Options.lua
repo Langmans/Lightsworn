@@ -177,15 +177,18 @@ function Addon:ApplySettings()
     self:FollowErrors()
 end
 
----The key that casts what is needed most: the same one as in the game's Key Bindings.
+---The key of one of the buttons: the same one as in the game's Key Bindings.
+---@param command string
+---@param name string
+---@param desc string
+---@param order number
 ---@return table
-local function KeyOption()
-    local command = Addon.BLESS_COMMAND
+function Addon.KeyOption(command, name, desc, order)
     return {
         type = "keybinding",
-        name = L.BINDING_BLESS,
-        desc = L.KEY_DESC,
-        order = 1.5,
+        name = name,
+        desc = desc,
+        order = order,
         width = "double",
         disabled = InCombatLockdown,
         ---@return string?
@@ -253,7 +256,7 @@ local function BarOptions()
             order = 2.1,
             width = "double",
         }),
-        key = KeyOption(),
+        key = Addon.KeyOption(Addon.BLESS_COMMAND, L.BINDING_BLESS, L.KEY_DESC, 1.5),
         greaterFrom = Setting({
             type = "range",
             name = L.GREATER_FROM,

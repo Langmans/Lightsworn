@@ -685,6 +685,17 @@ L.DISPELS_EMPTY_DESC = "Avec le nom du joueur en dessous. Désactivé, vous ne v
 L.DISPELS_SIZE = "Taille d'une case"
 L.DISPELS_PER_ROW = "Cases par ligne"
 
+L.RESCUES = "Sauveurs"
+L.RESCUES_DESC = "Quel paladin a Imposition des mains et Intervention divine prêtes, et combien de temps il reste aux autres. Aussi depuis PallyPower."
+L.RESCUES_PREVIEW_DESC = "Affiche un exemple pendant que vous le faites glisser à sa place. S'arrête quand vous fermez les options ou qu'un combat commence."
+L.RESCUES_SHOW_RAID = "En raid avec un autre paladin"
+L.RESCUES_SHOW_GROUP = "En groupe avec un autre paladin"
+L.RESCUES_SHOW_ALWAYS = "Toujours"
+L.RESCUES_INTERVENE = "Intervention divine en cas de wipe"
+L.RESCUES_INTERVENE_DESC = "Cette touche lance Intervention divine sur le premier joueur vivant qui peut ressusciter : un prêtre, sinon un chaman, un paladin ou un druide. La liste est faite avant le combat : pendant celui-ci, le jeu ne laisse rien changer. Un joueur hors de portée n'est pas sauté."
+L.RESCUES_FIRST = "Qui la reçoit, le premier en vie : %s"
+L.RESCUES_NOBODY = "Personne d'autre dans votre groupe ne peut ressusciter."
+
 L.PRIORITY = "Quoi lancer ensuite"
 L.PRIORITY_DESC = "Une icône pour le prochain sort prêt de votre rotation, contre la cible que vous combattez."
 L.PRIORITY_PREVIEW_DESC = "Affiche la première icône pendant que vous réglez sa place. S'arrête quand vous fermez les options ou qu'un combat commence."

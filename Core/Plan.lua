@@ -36,7 +36,7 @@ function Plan:Paladin(name)
     if not paladin then
         paladin =
             { name = name, known = {}, auras = {}, seals = {}, assign = {}, overrides = {}, free = false, symbols = 0 }
-        paladin.heard = name == self.me
+        paladin.heard, paladin.rescues = name == self.me, {}
         self.paladins[name] = paladin
         self:ListNames()
     end
@@ -141,6 +141,7 @@ local reports = {
     [kinds.status] = function(paladin, message)
         paladin.free = message.free
         paladin.symbols = message.symbols or paladin.symbols
+        Addon.TakeRescues(paladin, message.cooldowns)
     end,
 }
 

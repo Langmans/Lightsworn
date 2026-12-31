@@ -89,6 +89,7 @@ local SPELLS = {
     [26573] = { "Consecration", { 26573 } },
     [879] = { "Exorcism", { 879 } },
     [20473] = { "Holy Shock", { 20473 } },
+    [19752] = { "Divine Intervention", { 19752 } },
 }
 local SPELL_NAMES, SPELL_RANKS = {}, {}
 for _, spell in pairs(SPELLS) do
@@ -578,6 +579,19 @@ function NewClient(opts)
         end,
     }
     client.unusable, client.cooldowns = {}, {}
+    -- client.cooldownTotals: spell -> how long all of it is; hidden in combat on Forever.
+    client.cooldownTotals = {}
+    C_Spell.GetSpellCooldown = function(spell)
+        if client.inCombat and not opts.era then return { startTime = SECRET, duration = SECRET } end
+        local ends, total = client.cooldowns[spell] or 0, client.cooldownTotals[spell] or 0
+        if ends <= client.time then return { startTime = 0, duration = 0 } end
+        return { startTime = ends - total, duration = total }
+    end
+    -- client.baseCooldowns: spell -> seconds. The game gives milliseconds.
+    client.baseCooldowns = {}
+    function GetSpellBaseCooldown(spell)
+        return (client.baseCooldowns[spell] or 0) * 1000, 1500
+    end
     -- client.aurasSecret: buffs are hidden outside combat too, as in a battleground.
     C_Secrets = {
         ShouldAurasBeSecret = function()
@@ -1146,6 +1160,9 @@ function NewClient(opts)
     end
     function Region:SetTexture(texture)
         self.texture = texture
+    end
+    function Region:EnableMouse(on)
+        self.mouse = on
     end
     function Region:SetDesaturated(on)
         self.desaturated = on

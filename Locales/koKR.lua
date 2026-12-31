@@ -686,6 +686,17 @@ L.DISPELS_EMPTY_DESC = "아래에 플레이어 이름이 표시됩니다. 끄면
 L.DISPELS_SIZE = "칸 크기"
 L.DISPELS_PER_ROW = "한 줄의 칸 수"
 
+L.RESCUES = "생명 구하기"
+L.RESCUES_DESC = "어느 성기사의 신의 축복과 성스러운 중재가 준비되었는지, 나머지는 얼마나 남았는지 보여줍니다. PallyPower 사용자도 포함됩니다."
+L.RESCUES_PREVIEW_DESC = "제자리로 끌어다 놓는 동안 예시를 보여줍니다. 설정 창을 닫거나 전투가 시작되면 끝납니다."
+L.RESCUES_SHOW_RAID = "다른 성기사가 있는 공격대에서"
+L.RESCUES_SHOW_GROUP = "다른 성기사가 있는 파티나 공격대에서"
+L.RESCUES_SHOW_ALWAYS = "항상"
+L.RESCUES_INTERVENE = "전멸 때 성스러운 중재"
+L.RESCUES_INTERVENE_DESC = "이 키는 부활시킬 수 있는 살아 있는 첫 번째 플레이어에게 성스러운 중재를 시전합니다: 사제, 없으면 주술사, 성기사, 드루이드 순입니다. 목록은 전투 전에 만들어집니다. 전투 중에는 게임이 변경을 허용하지 않습니다. 사거리 밖의 플레이어도 건너뛰지 않습니다."
+L.RESCUES_FIRST = "받을 사람, 살아 있는 첫 번째: %s"
+L.RESCUES_NOBODY = "파티나 공격대에 부활시킬 수 있는 다른 사람이 없습니다."
+
 L.PRIORITY = "다음에 누를 기술"
 L.PRIORITY_DESC = "전투 중인 대상에게 쓸, 준비된 다음 기술을 아이콘 하나로 보여줍니다."
 L.PRIORITY_PREVIEW_DESC = "위치를 정하는 동안 첫 아이콘을 보여줍니다. 설정 창을 닫거나 전투가 시작되면 끝납니다."

@@ -773,6 +773,18 @@ L.DISPELS_EMPTY_DESC = "With the player's name below. Off, you see only the debu
 L.DISPELS_SIZE = "Size of a square"
 L.DISPELS_PER_ROW = "Squares per row"
 
+-- The Rescues module: which paladin has Lay on Hands and Divine Intervention ready.
+L.RESCUES = "Life savers"
+L.RESCUES_DESC = "Which paladin has Lay on Hands and Divine Intervention ready, and how long until the others do. From PallyPower too."
+L.RESCUES_PREVIEW_DESC = "Shows an example while you drag it to its place. Ends when you close the options or a fight begins."
+L.RESCUES_SHOW_RAID = "In a raid with another paladin"
+L.RESCUES_SHOW_GROUP = "In a group with another paladin"
+L.RESCUES_SHOW_ALWAYS = "Always"
+L.RESCUES_INTERVENE = "Divine Intervention for a wipe"
+L.RESCUES_INTERVENE_DESC = "This key casts Divine Intervention on the first living player who can resurrect: a priest, else a shaman, a paladin or a druid. The list is made before the fight: the game lets nothing change in one. Somebody out of range is not skipped."
+L.RESCUES_FIRST = "Who gets it, the first alive: %s"
+L.RESCUES_NOBODY = "Nobody else in your group can resurrect."
+
 L.PRIORITY = "What to press next"
 L.PRIORITY_DESC = "One icon for the next spell of your rotation that is ready, on a target you fight."
 L.PRIORITY_PREVIEW_DESC = "Shows the first icon while you set up its place. Ends when you close the options or a fight begins."

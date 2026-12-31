@@ -185,6 +185,7 @@ end
 function Addon:OnEnable()
     self:SetupPlan()
     self:SetupSymbols()
+    self:SetupRescues()
     self:SetupComm()
     self:SetupAsk()
     self:SetupSpecs()

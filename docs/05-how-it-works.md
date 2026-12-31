@@ -22,6 +22,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\AutoAssign.lua` | the automatic assignment |
 | `Core\Roster.lua`, `Buffs.lua`, `Spells.lua` | the group, its blessings, your own spells |
 | `Core\Symbols.lua` | how many Symbols of Kings you carry |
+| `Core\Rescues.lua` | when each paladin has Lay on Hands and Divine Intervention ready: yours read, theirs heard or seen cast |
 | `Data\<client>\SymbolVendors.lua` | who sells them, and where |
 | `Core\Own.lua` | your own aura and Righteous Fury: on, wanted, due; whether you tank |
 | `Core\Comm.lua` | talking to the group |
@@ -75,6 +76,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\Priority\Keys.lua` | which key casts a spell and which buttons do, from the action bars and macros; which icon of the Cooldown Manager is of which spell, read again each time the game lays them out |
 | `Modules\Priority\BarGlow.lua` | the glow on those buttons and icons. Which spell is ready is hidden in combat, so each spell's glow hangs in a frame that the game lights while the spell before it is not ready: only the first ready one comes through |
 | `Modules\Priority\Providers.lua`, `OtherAddons.lua` | choosing another addon that can say what is next, drawing its answer and hiding its icons; those that come with the addon. [LibAskAround-1.0](https://github.com/Langmans/LibAskAround-1.0) asks them: one that breaks costs only its own answer |
+| `Modules\Rescues\Rescues.lua`, `Intervene.lua`, `Options.lua` | the list of life savers; the button that casts Divine Intervention, its macro made before the fight; their page |
 | `Modules\Dispels\Dispels.lua`, `Options.lua` | a square per player on which the game draws what you can take off, and that casts; its page |
 
 **Several of a kind share a base,** made with a metatable: the functions are in one table, and each object has only what

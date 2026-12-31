@@ -15,6 +15,8 @@ local ANSWER_DELAY = 1 -- seconds to gather several questions, or changes of you
 local waiting = {}
 -- Your spells and assignments as last told.
 local toldSelf, toldAuras = "", ""
+-- Announce once the chat opens: by then the time left of a cooldown is another.
+local announceLate = false
 
 ---The group's channel, nil when alone.
 ---@return string?
@@ -64,6 +66,7 @@ function Addon:SendWaiting()
         self:Send(one.text, one.prefix)
     end
     wipe(waiting)
+    if announceLate then self:Announce() end
     self:QueueRefresh()
 end
 
@@ -100,7 +103,7 @@ end
 ---Tells the group whether your free assign is on, and your symbols.
 function Addon:SendStatus()
     local me = self.me --[[@as AddonPaladin]]
-    self:Send(Wire.Status(me.free, me.symbols))
+    self:Send(Wire.Status(me.free, me.symbols, self:RescuesToTell()))
 end
 
 ---As leader or assistant, tells the group what the paladins without an addon were given: nobody else
@@ -118,6 +121,8 @@ end
 
 ---Tells the group what you can give and whom.
 function Addon:Announce()
+    announceLate = self.ChatClosed()
+    if announceLate then return end
     self:SendSilent()
     local me = self.me
     if not me then return end
@@ -136,6 +141,7 @@ function Addon:AnnounceChanges()
         self:Soon("Announce", ANSWER_DELAY)
     end
     self:AnnounceSealChanges()
+    self:CheckRescues()
 end
 
 ---Just joined: says who you are and asks the same.

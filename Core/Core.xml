@@ -13,6 +13,7 @@
     <Script file="Own.lua"/>
     <Script file="Spells.lua"/>
     <Script file="Symbols.lua"/>
+    <Script file="Rescues.lua"/>
     <Script file="Comm.lua"/>
     <Script file="Seals.lua"/>
     <Script file="Sight.lua"/>

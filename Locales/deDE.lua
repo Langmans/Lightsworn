@@ -685,6 +685,17 @@ L.DISPELS_EMPTY_DESC = "Mit dem Namen des Spielers darunter. Aus siehst du nur d
 L.DISPELS_SIZE = "Größe eines Feldes"
 L.DISPELS_PER_ROW = "Felder pro Reihe"
 
+L.RESCUES = "Lebensretter"
+L.RESCUES_DESC = "Welcher Paladin Handauflegung und Göttliches Eingreifen bereit hat und wie lange es bei den anderen noch dauert. Auch von PallyPower."
+L.RESCUES_PREVIEW_DESC = "Zeigt ein Beispiel, während du es an seinen Platz ziehst. Endet, wenn du die Optionen schließt oder ein Kampf beginnt."
+L.RESCUES_SHOW_RAID = "Im Schlachtzug mit einem anderen Paladin"
+L.RESCUES_SHOW_GROUP = "In einer Gruppe mit einem anderen Paladin"
+L.RESCUES_SHOW_ALWAYS = "Immer"
+L.RESCUES_INTERVENE = "Göttliches Eingreifen beim Wipe"
+L.RESCUES_INTERVENE_DESC = "Diese Taste wirkt Göttliches Eingreifen auf den ersten lebenden Spieler, der wiederbeleben kann: einen Priester, sonst einen Schamanen, Paladin oder Druiden. Die Liste entsteht vor dem Kampf: Im Kampf lässt das Spiel keine Änderung zu. Wer außer Reichweite ist, wird nicht übersprungen."
+L.RESCUES_FIRST = "Wer es bekommt, der erste Lebende: %s"
+L.RESCUES_NOBODY = "Niemand sonst in deiner Gruppe kann wiederbeleben."
+
 L.PRIORITY = "Was als Nächstes"
 L.PRIORITY_DESC = "Ein Symbol für den nächsten bereiten Zauber deiner Rotation, im Kampf gegen dein Ziel."
 L.PRIORITY_PREVIEW_DESC = "Zeigt das erste Symbol, während du seinen Platz einstellst. Endet, wenn du die Optionen schließt oder ein Kampf beginnt."
