@@ -92,10 +92,8 @@ end
 -- The game does not say whose a hit is; the library works that out.
 local hits = (LibStub("LibWasThatMe-1.0") --[[@as LibWasThatMe]]):New(
     ---@param moment string?
-    ---@param school number? of a hit on your target
-    function(moment, school)
+    function(moment)
         Stir(moment)
-        if school then M:HitLanded(school) end
     end
 )
 
@@ -128,14 +126,13 @@ local function OnTarget(action, flag, school)
     if action == "HEAL" then
         hits:Hear("target", action, school, moment)
     elseif action == "WOUND" then
-        hits:Hear("target", action, school, moment, Addon.Readable(school) and school or nil)
+        hits:Hear("target", action, school, moment)
     end
 end
 
 ---You swung, and so hit or missed.
 function M:Swung()
     Stir("swing")
-    self:SwungWithSeal()
 end
 
 ---@param _ Frame
@@ -168,7 +165,8 @@ local ears
 function M:Listen()
     if ears then ears:UnregisterAllEvents() end
     hits:Stop()
-    if not self.build or not next(self.build.surges) and not self:WantsRelease() then return end
+    Addon.echoWatch:Follow(self:GetName(), self.build ~= nil and self:WantsRelease())
+    if not self.build or not next(self.build.surges) then return end
     if not ears then
         ears = CreateFrame("Frame")
         ears:SetScript("OnEvent", OnEvent)

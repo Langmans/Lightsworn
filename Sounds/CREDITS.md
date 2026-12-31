@@ -33,4 +33,4 @@ another name here.
 | Volley | [Magic Missiles](https://freesound.org/people/spookymodem/sounds/249817/) | [spookymodem](https://freesound.org/people/spookymodem/) |
 
 War drum was made with [MOSS-SoundEffect](https://github.com/OpenMOSS/MOSS-TTS), an open sound model. Holy chime, Shimmer,
-Soft tick, Fading light and Low bell were made for this addon out of plain tones.
+Soft tick, Fading light, Low bell and the notes of the copies of Unsealed Wrath were made for this addon out of plain tones.

@@ -78,10 +78,14 @@ Addon.tellModes = Addon.SelfKeyed(Addon.TELL_MODE_ORDER)
 -- Public messages (AceEvent SendMessage). planChanged: an assignment, override or aura changed, by
 -- you or by a message from the group. coverageChanged: the coverage was computed again.
 -- sealLost: your seal is gone, with its key ("command"); Forever only.
+-- echoStored: a swing kept a copy of your seal: its key, how many there are, whether there were as many already.
+-- echoReleased: the copies of a seal went off: its key. Both only while something follows (Modules\EchoWatch.lua).
 Addon.messages = {
     planChanged = addonName:upper() .. "_PLAN_CHANGED",
     coverageChanged = addonName:upper() .. "_COVERAGE_CHANGED",
     sealLost = addonName:upper() .. "_SEAL_LOST",
+    echoStored = addonName:upper() .. "_ECHO_STORED",
+    echoReleased = addonName:upper() .. "_ECHO_RELEASED",
 }
 
 -- The saved data: the settings per profile, your own assignments per character, the setups for all.

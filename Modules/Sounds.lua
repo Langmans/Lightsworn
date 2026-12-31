@@ -40,7 +40,9 @@ local MOMENTS = {
     judgement = { "judge", "judgement" },
     sealSoon = { "soon", "fading" },
     sealGone = { "gone", "gone" },
+    copy = { "copy", "copy" }, -- not three tries but the first, the second and the third
 }
+local NO_COPIES = "crusader"
 Addon.SOUND_TRIES = 3
 ---@type table<string, table<string, string[]>>
 Addon.sealSounds = {}
@@ -51,7 +53,8 @@ for _, seal in ipairs(Addon.SEALS) do
     local title = "Seal of " .. (seal.key == "crusader" and "the " or "") .. seal.key:gsub("^%l", string.upper)
     for setting, words in pairs(MOMENTS) do
         own[setting] = {}
-        for try = 1, Addon.SOUND_TRIES do
+        local tries = setting == "copy" and seal.key == NO_COPIES and 0 or Addon.SOUND_TRIES
+        for try = 1, tries do
             local name = ("%s, %s %d"):format(title, words[2], try)
             OWN[("%s-%s-%d"):format(seal.key, words[1], try)] = name
             own[setting][try] = Addon.NAME .. ": " .. name

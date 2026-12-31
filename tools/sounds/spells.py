@@ -96,6 +96,37 @@ def gavel():
     return together((0, hit(boom / abs(boom).max(), 0.9)), (0, hit(strike / abs(strike).max(), 0.5, 0.35)))
 
 
+def bell(pitch, ring):
+    """A struck note that rings for so many seconds."""
+    at = np.arange(int(4 * ring * RATE)) / RATE
+    voices = [(1, 1, 1), (2, 0.35, 1.6), (3.01, 0.15, 2.4), (4.2, 0.07, 3.5)]
+    return sum(loud * np.exp(-at * sooner / ring) * np.sin(2 * np.pi * pitch * much * at) for much, loud, sooner in voices)
+
+
+def loudness(sound):
+    """That of its loudest tenth of a second."""
+    return np.sqrt(uniform_filter1d(sound**2, RATE // 10).max())
+
+
+# The tune of the copies Unsealed Wrath keeps, the same for all seals: a note more for each, and an end at the third.
+# When each note comes, how high it is in Hz and how long it rings; then how loud and how long the seal is under it.
+TUNE = {
+    1: ([(0, 587.3, 0.12)], 0.8, 0.4),
+    2: ([(0, 587.3, 0.12), (0.12, 740, 0.18)], 0.9, 0.55),
+    3: ([(0, 587.3, 0.12), (0.12, 740, 0.14), (0.24, 880, 0.18), (0.38, 1174.7, 0.35)], 1.0, 1.0),
+}
+NO_COPIES = "crusader"
+
+
+def copy(sound, count):
+    """What is heard when so many copies of a seal are kept."""
+    notes, loud, seconds = TUNE[count]
+    tune = together(*((at, bell(pitch, ring)) for at, pitch, ring in notes))
+    under = hit(sound, seconds)
+    # By how loud they are to the ear: a spell has short peaks, a note has not.
+    return together((0, tune / loudness(tune)), (0, under * loud / loudness(under)))
+
+
 for seal, (sources, start) in SEALS.items():
     for number, (name, pitch) in enumerate(sources, 1):
         sound = spell(name, pitch, start)
@@ -109,7 +140,10 @@ for seal, (sources, start) in SEALS.items():
             "gone": hit(sound, 1.5, dark=2500),
             "judge": together((0, gavel() * 0.8), (0.05, hit(sound / abs(sound).max(), 1.2))),
         }
+        if seal != NO_COPIES:
+            made["copy"] = copy(sound, number)
         for moment, what in made.items():
+            what = what / max(1, abs(what).max())
             soundfile.write(f"{sys.argv[1]}/{seal}-{moment}-{number}.wav", what, RATE)
 for name, (source, start) in MORE.items():
     soundfile.write(f"{sys.argv[1]}/{name}.wav", hit(spell(source, 1, start), 2.6), RATE)

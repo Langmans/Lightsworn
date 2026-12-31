@@ -477,6 +477,11 @@ function NewClient(opts)
             local casters = unitOf(token).casters
             return casters and casters[id]
         end or nil,
+        -- client.applications: spell ID = how often it is stacked.
+        GetPlayerAuraBySpellID = function(id)
+            local expires = (unitOf("player").buffs or {})[id]
+            return expires and { spellId = id, expirationTime = expires, applications = client.applications[id] }
+        end,
         GetAuraDataBySpellName = function(token, name)
             if client.aurasSecret then return nil end
             for id, expires in pairs(unitOf(token).buffs or {}) do
@@ -619,6 +624,7 @@ function NewClient(opts)
     -- Forever's talents: client.traits lists the spell IDs of those learned. A node, its entry and its
     -- definition share a number here; the last node is one without a point in it, and the client has no
     -- configuration while it loads (client.traits false).
+    client.applications = {}
     client.traits = opts.traits or {}
     C_ClassTalents = {
         GetActiveConfigID = function()

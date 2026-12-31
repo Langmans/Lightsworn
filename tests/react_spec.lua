@@ -21,6 +21,7 @@ local function login(opts)
     local places = module.defaults.char.places
     places.vengeance, places.judgement = "auto", "auto"
     client:login()
+    client.Addon:SetModuleOn("SpellSounds", false) -- it listens too
     join(client, {})
     return client, module
 end

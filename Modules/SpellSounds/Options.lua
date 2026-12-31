@@ -102,6 +102,40 @@ local function EachSealBox(order)
     }
 end
 
+---The sounds of the copies that Unsealed Wrath keeps, for who has that talent.
+---@param order number
+---@return table
+local function CopyBox(order)
+    ---@type table<string, table>
+    local args = {
+        copyAgain = Addon.ModuleSetting(M, {
+            type = "toggle",
+            name = L.SPELLSOUNDS_COPYAGAIN,
+            desc = L.SPELLSOUNDS_COPYAGAIN_DESC,
+            order = 4,
+            width = "full",
+            ---@return boolean
+            hidden = function()
+                return M.db.profile.copyThird == Addon.NO_SOUND
+            end,
+        }),
+    }
+    for index, setting in ipairs(M.COPIES) do
+        args[setting] = ForAll(setting, index, { EACH_SEAL })
+    end
+    return {
+        type = "group",
+        inline = true,
+        name = C_Spell.GetSpellName(Addon.UNSEALED_WRATH),
+        order = order,
+        ---@return boolean
+        hidden = function()
+            return not Addon.HasLearned(Addon.UNSEALED_WRATH)
+        end,
+        args = args,
+    }
+end
+
 ---The page; the core adds its type, name and place.
 ---@return table
 function M:GetOptions()
@@ -127,7 +161,8 @@ function M:GetOptions()
                 { type = "range", name = L.SPELLSOUNDS_SECONDS, order = 5, min = 1, max = 15, step = 1 }
             ),
             sealGone = ForAll("sealGone", 6, { EACH_SEAL }),
-            eachBox = EachSealBox(7),
+            copyBox = CopyBox(7),
+            eachBox = EachSealBox(8),
         },
     }
 end

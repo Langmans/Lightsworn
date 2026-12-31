@@ -3,6 +3,8 @@
     <Script file="Shared.lua"/>
     <Script file="Sounds.lua"/>
     <Script file="SealWatch.lua"/>
+    <Script file="Talents.lua"/>
+    <Script file="EchoWatch.lua"/>
     <Include file="CombatTracker\CombatTracker.xml"/>
     <Include file="SpellSounds\SpellSounds.xml"/>
     <Include file="Priority\Priority.xml"/>

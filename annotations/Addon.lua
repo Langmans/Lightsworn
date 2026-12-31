@@ -64,7 +64,7 @@
 ---@field OwnDue fun(self: Addon, key: string?, wanted: boolean): boolean
 ---@field ReadTanking fun(self: Addon, spent: number[])
 ---@field FollowRole fun(self: Addon, specs: AddonLibSpecialization)
----@field messages { planChanged: string, coverageChanged: string, sealLost: string } public AceEvent messages
+---@field messages { planChanged: string, coverageChanged: string, sealLost: string, echoStored: string, echoReleased: string } public AceEvent messages
 ---@field Soon fun(self: Addon, method: string, delay: number)
 ---@field SHOW_MODE_ORDER string[]
 ---@field showModes table<string, string> when a module's icons show: showModes.combat is "combat"
@@ -721,6 +721,11 @@
 ---@field Queue fun(self: AddonSealWatch) looks in a moment whether your seal is still there
 ---@field OnSpellCast fun(self: AddonSealWatch, event: string, unit: string, cast: string, spell: number)
 
+---Counts the copies Unsealed Wrath keeps of your seal (Modules\EchoWatch.lua).
+---@class AddonEchoWatch: AceEvent-3.0
+---@field Follow fun(self: AddonEchoWatch, who: string, wants: boolean) counts while a module wants to know
+---@field OnSpellCast fun(self: AddonEchoWatch, event: string, unit: string, cast: string, spell: number)
+
 ---A part of the addon with a switch of its own (Core\Modules.lua).
 ---@class AddonModule: AceModule, AceEvent-3.0
 ---@field title string on its switch and its options page
@@ -967,6 +972,7 @@
 ---@field db AddonSpellSoundsDB
 ---@field EACH_SEAL string
 ---@field GAME_SOUND string
+---@field COPIES string[] the settings of the first, the second and the third copy
 ---@field VARIED string
 ---@field shownSeal string the seal whose own sounds the options show
 ---@field OwnSound fun(seal: string, setting: string): string
@@ -974,6 +980,7 @@
 ---@field PlayWeapon fun(self: AddonSpellSounds)
 ---@field OnSpellSent fun(self: AddonSpellSounds, event: string, unit: string, target: string?, cast: string, spell: number)
 ---@field OnSpellCast fun(self: AddonSpellSounds, event: string, unit: string, cast: string, spell: number)
+---@field OnEchoStored fun(self: AddonSpellSounds, message: string, seal: string, count: number, full: boolean)
 ---@field OnSealLost fun(self: AddonSpellSounds, message: string, seal: string)
 
 ---@class AddonSpellSoundsDB: AceDBObject-3.0
@@ -986,6 +993,10 @@
 ---@field sealSoon string a name in LibSharedMedia, for a seal that is about to run out, or EACH_SEAL
 ---@field soonSeconds number how long before that sounds
 ---@field sealGone string the same for a seal that ran out
+---@field copyFirst string a name in LibSharedMedia for the first copy of a seal, or EACH_SEAL
+---@field copySecond string the same for the second
+---@field copyThird string the same for the third
+---@field copyAgain boolean the third is heard with every hit until you change seals
 ---@field sealSounds table<string, table<string, string>> seal -> its own sealCast, judgement, sealSoon and sealGone
 
 ---The Combat Tracker (Modules\CombatTracker).
@@ -1004,13 +1015,10 @@
 ---@field WildLight fun(self: AddonCombatTracker, buff: AddonTrackerBuff, key: string): AddonTrackerLight?, string?
 ---@field Surge fun(self: AddonCombatTracker, build: AddonTrackerBuild, kind: string): AddonTrackerSurge
 ---@field Swung fun(self: AddonCombatTracker)
----@field SealOn fun(self: AddonCombatTracker, key: string)
----@field SealOff fun(self: AddonCombatTracker)
 ---@field Has fun(self: AddonCombatTracker, buff: AddonTrackerBuff): boolean
 ---@field ShowsEcho fun(self: AddonCombatTracker): boolean
 ---@field WantsRelease fun(self: AddonCombatTracker): boolean
----@field SwungWithSeal fun(self: AddonCombatTracker)
----@field HitLanded fun(self: AddonCombatTracker, school: number?)
+---@field OnEchoReleased fun(self: AddonCombatTracker, message: string, key: string)
 ---@field Copy fun(self: AddonCombatTracker, build: AddonTrackerBuild, buff: string, key: string): AddonTrackerExample?, AddonTrackerShape?
 ---@field Burst fun(self: AddonCombatTracker, build: AddonTrackerBuild, key: string)
 ---@field Rehearse fun(self: AddonCombatTracker)

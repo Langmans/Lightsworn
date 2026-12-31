@@ -1,7 +1,8 @@
 local _, ns = ...
 
 -- A sound of its own for a spell, in place of the game's: casting a seal, and Judgement, which sounds like the seal it
--- judges. In a fight also when your seal is about to run out and when it is gone. The seal has a clock here, from your
+-- judges. In a fight also when your seal is about to run out and when it is gone. And how many copies Unsealed Wrath
+-- keeps of it. The seal has a clock here, from your
 -- cast on, as the game hides your buffs in combat.
 
 ---@type Addon
@@ -25,9 +26,14 @@ M.defaults = {
         sealSoon = M.EACH_SEAL, -- or a name, as the one below
         soonSeconds = 5, -- how long before the seal runs out that one sounds
         sealGone = M.EACH_SEAL,
+        copyFirst = M.EACH_SEAL, -- Unsealed Wrath kept a copy of your seal, or a name
+        copySecond = M.EACH_SEAL,
+        copyThird = M.EACH_SEAL,
+        copyAgain = false, -- the third is heard with every hit until you change seals
         sealSounds = {}, -- seal -> its own sealCast, judgement, sealSoon and sealGone
     },
 }
+M.COPIES = { "copyFirst", "copySecond", "copyThird" }
 M.movedFrom = "CombatTracker"
 M.moved = { "sealCast", "sealWeapon", "sealSoon", "soonSeconds", "sealGone", "sealSounds" }
 
@@ -35,6 +41,9 @@ for seal, own in pairs(Addon.sealSounds) do
     -- A cast comes often, so it varies; a warning is known by its one sound.
     M.defaults.profile.sealSounds[seal] =
         { sealCast = M.VARIED, judgement = M.VARIED, sealSoon = own.sealSoon[1], sealGone = own.sealGone[1] }
+    for count, setting in ipairs(M.COPIES) do
+        M.defaults.profile.sealSounds[seal][setting] = own.copy[count]
+    end
 end
 
 M.shownSeal = Addon.SEALS[1].key -- the seal whose own sounds the options show
@@ -175,6 +184,25 @@ function M:OnSealLost(_, seal)
     Warn(seal, "sealGone")
 end
 
+---Unsealed Wrath kept a copy of your seal.
+---@param _ string the message
+---@param seal string its key
+---@param count number how many there are now
+---@param full boolean there were as many already
+function M:OnEchoStored(_, seal, count, full)
+    if full and not self.db.profile.copyAgain then return end
+    self:PlaySeal(seal, self.COPIES[count])
+end
+
+---A setting changed: the copies are counted only while one has a sound.
+function M:QueueUpdate()
+    local wants = false
+    for _, setting in ipairs(self.COPIES) do
+        wants = wants or self.db.profile[setting] ~= Addon.NO_SOUND
+    end
+    Addon.echoWatch:Follow(self:GetName(), wants and self:IsEnabled())
+end
+
 ---@param _ string the event
 ---@param unit string
 ---@param _cast string
@@ -194,9 +222,12 @@ function M:OnEnable()
     self:RegisterEvent("UNIT_SPELLCAST_SENT", "OnSpellSent")
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
     self:RegisterMessage(Addon.messages.sealLost, "OnSealLost")
+    self:RegisterMessage(Addon.messages.echoStored, "OnEchoStored")
+    self:QueueUpdate()
 end
 
 function M:OnDisable()
     UnmuteAll()
     current = nil
+    Addon.echoWatch:Follow(self:GetName(), false)
 end

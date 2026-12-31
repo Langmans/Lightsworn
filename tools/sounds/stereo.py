@@ -16,9 +16,10 @@ HALL = (1.1, 0.45)  # a hall around it: seconds until it is silent, and how loud
 LOWEST = 40  # Hz: what is below it nobody hears, but it would count as loud
 DEEP = 0.8  # more of it than this under 250 Hz is lost on small speakers
 EMPTY = 0.03  # softer than this the model made next to nothing
-LONGEST = {"cast": 1.9, "soon": 2.0, "gone": 1.3, "judge": 1.4}  # seconds, with the hall: the next thing happens soon in a fight
+LONGEST = {"cast": 1.9, "soon": 2.0, "gone": 1.3, "judge": 1.4, "copy": 1.3}  # seconds, with the hall: the next thing happens soon in a fight
 BRIGHT = {"righteousness": 1.0}  # keeps its highs: lightning has to crack
 DEPTH = {"righteousness": 0.5, "command": 0.4, "fury": 0.5, "justice": 0.35}  # a low thump under every beat, and how loud
+SOFTER = {"copy-1": 0.3, "copy-2": 0.55}  # these are only to be noticed: how loud beside the rest
 # Where a sound moves: seconds and place, -1 left to 1 right. What is not here stays in the middle, as a cast is yours.
 PATHS = {
     "righteousness-soon": [(0, -0.7), (0.75, -0.7), (1, 0.7)],  # jumps over
@@ -115,12 +116,13 @@ for file in sorted(glob.glob(work + "/*.wav")):
     if loudest(mono[:, None], rate) < EMPTY:
         print(f"{name} is next to nothing: give it another number in REDO")
     seal = name.split("-")[0]
-    mono = thump(overtones(mono, rate), rate, DEPTH.get(seal))
+    mono = thump(overtones(mono, rate), rate, None if "-copy-" in name else DEPTH.get(seal))
     mono, hall = enchant(mono, rate, BRIGHT.get(seal, SOFTEN))
     sound = level(stereo(mono, rate, PATHS.get(name.rsplit("-", 1)[0], [(0, 0)])) + hall, rate)
     end = min(int(LONGEST.get(name.split("-")[-2] if name[-1].isdigit() else "", 1.9) * rate), len(sound), np.flatnonzero(abs(sound).max(1) > 0.01)[-1] + int(FADE * rate))
     sound = sound[:end]
     fade = int(FADE * rate)
     sound[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 1.5
+    sound *= SOFTER.get(name.partition("-")[2], 1)
     soundfile.write(f"{to}/{name}.ogg", sound, rate, format="OGG", subtype="VORBIS")
     print(f"{name:22} {end / rate:.2f} s  loud {loudest(sound, rate):.2f}  peak {abs(sound).max():.2f}")

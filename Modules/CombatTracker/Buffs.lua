@@ -16,17 +16,10 @@ M.buffs = {
     { key = "seal", auto = { "leftOuter" }, swings = true, variants = Addon.SEALS },
     {
         key = "echo", -- the seal Unsealed Wrath keeps
-        needs = { 1310735 },
+        needs = { Addon.UNSEALED_WRATH },
         auto = { "rightOuter" },
-        max = 3,
-        variants = {
-            { key = "righteousness", spells = { 1311704 } },
-            { key = "command", spells = { 1311703 } },
-            { key = "fury", spells = { 1311701 } },
-            { key = "light", spells = { 1328198 } },
-            { key = "wisdom", spells = { 1328206 } },
-            { key = "justice", spells = { 1311705 } },
-        },
+        max = Addon.MOST_COPIES,
+        variants = Addon.ECHOES,
     },
     {
         key = "holyShield",

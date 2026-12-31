@@ -53,6 +53,8 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\Shared.lua` | what the modules below go by: the seals, and when something shows |
 | `Modules\Sounds.lua` | the sounds that come with the addon, playing one, and the dropdown to pick one from |
 | `Modules\SealWatch.lua` | notices a purged seal: in a fight the game hides your buffs, but not whether Judgement, which needs a seal, can be cast |
+| `Modules\Talents.lua` | which talents you have |
+| `Modules\EchoWatch.lua` | counts the copies Unsealed Wrath keeps by your swings, and notices when they go off; tells the modules by a message |
 | `Modules\CombatTracker\CombatTracker.lua` | the module: its settings, when it shows |
 | `Modules\CombatTracker\Buffs.lua`, `Layout.lua` | the buffs, their spell IDs and colours; which goes where |
 | `Modules\CombatTracker\Shape.lua` | the arcs and the rings: what they share, and what is each its own |
@@ -63,7 +65,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\React.lua` | what each bar reacts to in the fight, and how wild that makes it; [LibWasThatMe-1.0](https://github.com/Langmans/LibWasThatMe-1.0) says which hits are yours |
 | `Modules\CombatTracker\Sounds.lua` | the sounds of the buffs: when one comes, stacks or goes |
 | `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | which buffs to leave out of ElvUI's aura bars, by [LibLeaveItOut-1.0](https://github.com/Langmans/LibLeaveItOut-1.0); the page in the options |
-| `Modules\SpellSounds\SpellSounds.lua`, `Options.lua` | the sounds of a seal: cast, judged, about to run out, gone; muting the game's own; its page |
+| `Modules\SpellSounds\SpellSounds.lua`, `Options.lua` | the sounds of a seal: cast, judged, its copies, about to run out, gone; muting the game's own; its page |
 | `Modules\SpellSounds\Weapon.lua`, `WeaponData.lua` | the swing and the blow of your weapon with a cast; the maces and polearms of another material than most (made by `tools/weapons.mjs`) |
 | `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
 | `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |

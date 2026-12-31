@@ -109,9 +109,6 @@ M.defaults = {
 
 local AREA = { width = 320, top = 135, bottom = -200 } -- around the arcs and what is below the character
 local UPDATE_DELAY = 0.2 -- seconds to gather a burst of changes into one update
--- What can change the talents or the spells.
-local LEARNED = { "SPELLS_CHANGED", "TRAIT_CONFIG_UPDATED" }
-
 ---Shows the tracker when the settings say, by its alpha: that is allowed in combat too.
 function M:UpdateShown()
     self.frame:SetAlpha((self.previewing or Addon.ShowsNow(self.db.profile.show, self.fighting)) and 1 or 0)
@@ -185,14 +182,14 @@ function M:OnEnable()
     self.frame:Show()
     self.fighting, self.previewing = InCombatLockdown(), false
     self:UpdateShown()
-    for _, event in ipairs(LEARNED) do
+    for _, event in ipairs(Addon.LEARNED) do
         self:RegisterEvent(event, "QueueUpdate")
     end
     self:RegisterEvent("PLAYER_TARGET_CHANGED")
     self:RegisterEvent("PLAYER_REGEN_DISABLED")
     self:RegisterEvent("PLAYER_REGEN_ENABLED")
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
-    self:RegisterMessage(Addon.messages.sealLost, "OnSealLost")
+    self:RegisterMessage(Addon.messages.echoReleased, "OnEchoReleased")
     self:RegisterEvent("PLAYER_SWING")
     self:QueueUpdate()
 end
@@ -231,10 +228,4 @@ function M:OnSpellCast(_, unit, _cast, spell)
     local seal = Addon.OwnSeal(unit, spell)
     if not seal then return end
     self:SealCast(seal.key)
-    self:SealOn(seal.key)
-end
-
----Your seal is gone, by a purge or by its time.
-function M:OnSealLost()
-    self:SealOff()
 end
