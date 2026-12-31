@@ -69,6 +69,8 @@
 
 ### Life savers
 
+- A toast in a town when you have no Symbol of Divinity left for Divine Intervention, with a click for the way to a vendor.
+  Lightwork can buy them for you too: on the page of the Symbols of Kings.
 - A key for Divine Shield and then Hearthstone. It keeps your shield while Hearthstone is on cooldown, and the options say
   where it takes you.
 - A list in a raid with more paladins: who has Lay on Hands and Divine Intervention ready, and how long until the others

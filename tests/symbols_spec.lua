@@ -270,6 +270,76 @@ describe("the Symbols of Kings", function()
         end)
     end
 
+    describe("of Divinity, for Divine Intervention", function()
+        local INTERVENTION, DIVINITY = 19752, 17033
+        local function carryDivinity(count)
+            client.items[DIVINITY] = count
+            client:fire("BAG_UPDATE_DELAYED"):advance(0.5)
+        end
+        local function args()
+            local config = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1")
+            return config.args.modules.args.Symbols.args
+        end
+
+        before_each(function()
+            start({ known = { MIGHT, INTERVENTION } })
+        end)
+
+        it("bring a toast in a town when there is none, until there is one", function()
+            carryDivinity(0)
+            assert.is_nil(up(), "nowhere to buy it")
+            client.resting = true
+            client:fire("PLAYER_UPDATE_RESTING"):advance(0.5)
+            assert.are.equal("No symbol for Divine Intervention", up().title)
+            up().OnClick()
+            assert.are.equal("Lightwork", client.wentTo[1])
+            carryDivinity(1)
+            assert.is_nil(up())
+        end)
+
+        it("bring none for who lacks the spell, or wants no toast", function()
+            client.known[INTERVENTION] = nil
+            client.resting = true
+            carryDivinity(0)
+            assert.is_nil(up())
+            client.known[INTERVENTION] = true
+            settings.remindDivinity = false
+            client:advance(6)
+            assert.is_nil(up())
+        end)
+
+        it("are bought up to the number you set, once you ask", function()
+            client:shop({ { id = DIVINITY, price = 2000 } })
+            assert.are.same({}, client.bought)
+            settings.buyDivinity, settings.divinityTo = true, 2
+            client:shop({ { id = DIVINITY, price = 2000 } })
+            assert.are.same({ { 1, 2 } }, client.bought)
+            assert.is_true(client:printedContains("Buying symbols for Divine Intervention: 2, for 4000c"))
+            assert.are.equal("Symbols for Divine Intervention bought: 2", up().title)
+            client.known[INTERVENTION] = nil
+            client:shop({ { id = DIVINITY, price = 2000 } })
+            assert.are.same({}, client.bought)
+        end)
+
+        it("leave what is left of your gold for the Symbols of Kings", function()
+            client.known[GREATER_MIGHT] = true
+            settings.buyDivinity, settings.buySymbols = true, true
+            client.money = 8000
+            client:shop({ { id = SYMBOL, price = 3000 }, { id = DIVINITY, price = 2000 } })
+            assert.are.same({ { 2, 2 }, { 1, 1 } }, client.bought)
+        end)
+
+        it("have options for who has the spell", function()
+            assert.is_false(args().remindDivinity.hidden())
+            assert.are.equal("Say when I have none for Divine Intervention", args().remindDivinity.name())
+            assert.are.equal("Buy those for Divine Intervention too", args().buyDivinity.name())
+            client.known[INTERVENTION] = nil
+            for _, key in ipairs({ "remindDivinity", "buyDivinity", "divinityTo" }) do
+                assert.is_true(args()[key].hidden(), key)
+            end
+        end)
+    end)
+
     it("are nothing to who is no paladin", function()
         start({ class = "MAGE" })
         client.resting = true

@@ -543,6 +543,11 @@ L.SYMBOLS_TO = "Until I have"
 L.SYMBOLS_WHERE = "A reagent vendor sells them."
 L.SYMBOLS_HINT = "Click: the way to the nearest one."
 L.SYMBOLS_BUYING = "Buying %d Symbols of Kings for %s"
+L.DIVINITY_NONE = "No symbol for %s"
+L.REMIND_DIVINITY = "Say when I have none for %s"
+L.BUY_DIVINITY = "Buy those for %s too"
+L.DIVINITY_BUYING = "Buying symbols for %s: %d, for %s"
+L.DIVINITY_BOUGHT = "Symbols for %s bought: %d"
 -- The popup about another paladin addon: this one and that one. Its other buttons are their names.
 L.RIVAL_TEXT =
     "%s and %s both hand out paladin blessings.\n\nWhich one do you keep? The other is switched off for this character, and the interface reloads."

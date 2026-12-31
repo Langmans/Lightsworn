@@ -1004,8 +1004,16 @@
 
 ---The Symbols of Kings (Modules\Symbols).
 ---@class AddonSymbols: AddonModule
----@field db { profile: { remindSymbols: boolean, symbolsLow: number, buySymbols: boolean, symbolsTo: number, route: string, boughtToast: boolean } }
+---@field db { profile: { remindSymbols: boolean, symbolsLow: number, buySymbols: boolean, symbolsTo: number, route: string, boughtToast: boolean, remindDivinity: boolean, buyDivinity: boolean, divinityTo: number } }
 ---@field OnMerchant fun(self: AddonSymbols)
+---@field OnBags fun(self: AddonSymbols)
+
+---A symbol to buy at a vendor.
+---@class AddonPurchase
+---@field item number
+---@field key string its toast's
+---@field Buying fun(count: number, price: string): string the line in the chat
+---@field Bought fun(count: number): string the toast's title
 
 ---What a character gave.
 ---@class AddonLedger

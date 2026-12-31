@@ -28,7 +28,7 @@ For paladins. Give it a key, on this page or in the game's Key Bindings, or a pl
 
 One press casts Divine Intervention on the first who is alive of who can resurrect: priests, then shamans, paladins and
 druids. The options show in which order. Without anybody it does nothing. Like the spell itself it takes a Symbol of
-Divinity, and your life.
+Divinity, and your life. [A toast](symbols-of-kings.md#symbols-of-divinity) says in a town when you have none.
 
 - **The order is from before the fight.** In one the game lets no addon change whom a button casts on. It does skip who is
   dead by then.

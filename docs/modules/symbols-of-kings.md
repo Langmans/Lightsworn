@@ -14,6 +14,14 @@ and others; without one the game's own pin, or on Classic Era the zone and coord
 of the others takes over until it is back. With Forever's Legacy talent Reagent Economy you need none:
 the count and the toast stay away, and the bar casts greater blessings without them.
 
+## Symbols of Divinity
+
+Divine Intervention takes one, also with [the key for a wipe](life-savers.md#divine-intervention-for-a-wipe). Once you know
+that spell, a toast in a town or inn says so when you carry none. The same vendors sell them: a click shows the way, and
+*Buy those for Divine Intervention too* fills you up to a number of your own, 2 at first; that is off until you switch it
+on. They are bought before the Symbols of Kings when your gold does not reach for both. Both options show only for who has
+the spell.
+
 ## Options
 
-![The options of Lightwork: Symbols of Kings: Switched on; Say when I have few; Few is fewer than; Buy them at a vendor; Until I have; A toast when they were bought; Route addon; Reset](../../media/options/symbols-of-kings.svg)
+![The options of Lightwork: Symbols of Kings: Switched on; Say when I have few; Few is fewer than; Buy them at a vendor; Until I have; Say when I have none for Divine Intervention; Buy those for Divine Intervention too; Until I have; A toast when they were bought; Route addon; Reset](../../media/options/symbols-of-kings.svg)

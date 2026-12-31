@@ -25,7 +25,7 @@ client.Addon:GetModule("Ledger").db.char.ledger = {
 }
 client.known[1020] = true -- Divine Shield, for the way home
 client.items[6948] = 1
-for _, id in ipairs({ 1022, 1044, 6940, 4987 }) do -- the helping hands
+for _, id in ipairs({ 1022, 1044, 6940, 4987, 19752 }) do -- the helping hands, and Divine Intervention
     client.known[id] = true
 end
 client:group({
