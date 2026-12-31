@@ -48,7 +48,7 @@ need another, the blessings: they cast with their bar and key.
 | Module | For whom | What it does |
 |---|---|---|
 | [Combat Tracker](docs/modules/combat-tracker.md) | paladins, Forever | your seal, procs and stacks as arcs around your character |
-| [Spell sounds](docs/modules/spell-sounds.md) | paladins, Forever | each seal and its Judgement sound like themselves; a warning before a seal runs out and when it is gone; a chime at three copies of Unsealed Wrath |
+| [Spell sounds](docs/modules/spell-sounds.md) | paladins, Forever | each seal and its Judgement sound like themselves; a warning before a seal runs out and when it is gone; beats that count the copies of Unsealed Wrath |
 | [What to press next](docs/modules/what-to-press-next.md) | paladins, Forever, off at first | the next spell of your rotation |
 | [Dispels](docs/modules/dispels.md) | paladins, Forever, off at first | who has something you can take off; a click casts it on them |
 | [Blessings](docs/01-blessings.md) | every class | who gives which blessing, a bar that casts, PallyPower |

@@ -2,7 +2,7 @@
 
 A hundred and thirteen sounds, in `Sounds/`: a seal that is cast, one that is judged, one that is about to run out and one that
 has, three tries of each, for all seven seals, and eleven that belong to no seal. The
-copies of Unsealed Wrath have three more for each seal but the Crusader: a tune of plain tones with the seal under it. The plain five come from
+copies of Unsealed Wrath have three more for each seal but the Crusader: beats of the war drum with the seal under them. The plain five come from
 [`../sounds.mjs`](../sounds.mjs).
 
 They are made of the spells in `found/`: those of Freesound, all CC0, are the site's preview files, and

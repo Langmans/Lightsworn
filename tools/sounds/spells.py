@@ -96,35 +96,28 @@ def gavel():
     return together((0, hit(boom / abs(boom).max(), 0.9)), (0, hit(strike / abs(strike).max(), 0.5, 0.35)))
 
 
-def bell(pitch, ring):
-    """A struck note that rings for so many seconds."""
-    at = np.arange(int(4 * ring * RATE)) / RATE
-    voices = [(1, 1, 1), (2, 0.35, 1.6), (3.01, 0.15, 2.4), (4.2, 0.07, 3.5)]
-    return sum(loud * np.exp(-at * sooner / ring) * np.sin(2 * np.pi * pitch * much * at) for much, loud, sooner in voices)
-
-
 def loudness(sound):
     """That of its loudest tenth of a second."""
     return np.sqrt(uniform_filter1d(sound**2, RATE // 10).max())
 
 
-# The tune of the copies Unsealed Wrath keeps, the same for all seals: a note more for each, and an end at the third.
-# When each note comes, how high it is in Hz and how long it rings; then how loud and how long the seal is under it.
-TUNE = {
-    1: ([(0, 587.3, 0.12)], 0.8, 0.4),
-    2: ([(0, 587.3, 0.12), (0.12, 740, 0.18)], 0.9, 0.55),
-    3: ([(0, 587.3, 0.12), (0.12, 740, 0.14), (0.24, 880, 0.18), (0.38, 1174.7, 0.35)], 1.0, 1.0),
-}
 NO_COPIES = "crusader"
 
 
 def copy(sound, count):
-    """What is heard when so many copies of a seal are kept."""
-    notes, loud, seconds = TUNE[count]
-    tune = together(*((at, bell(pitch, ring)) for at, pitch, ring in notes))
-    under = hit(sound, seconds)
-    # By how loud they are to the ear: a spell has short peaks, a note has not.
-    return together((0, tune / loudness(tune)), (0, under * loud / loudness(under)))
+    """What is heard when Unsealed Wrath keeps so many copies of a seal: a beat of the drum for each, and at the third
+    a strike of the sword with the seal's spell on the last beat. No notes, or it sounds like a toy."""
+    drum = spell("own-war-drum", 1.25, 0)
+    drum = drum[np.argmax(abs(drum) > 0.2 * abs(drum).max()) :]
+    drum, sound = drum / loudness(drum), sound / loudness(sound)
+    beat = hit(drum, 0.3)
+    if count == 1:
+        return together((0, beat), (0, hit(sound, 0.25, 0.4, 2500)))
+    if count == 2:
+        return together((0, beat * 0.8), (0.17, beat), (0.17, hit(sound, 0.35, 0.5, 3000)))
+    strike = spell("nice-anime-sword-hit", 0.85, 0)
+    last = together((0, hit(drum, 0.6, 1.2)), (0, hit(strike / loudness(strike), 0.7, 0.9)), (0, hit(sound, 1.1, 1.1)))
+    return together((0, beat * 0.5), (0.13, beat * 0.7), (0.26, last))
 
 
 for seal, (sources, start) in SEALS.items():

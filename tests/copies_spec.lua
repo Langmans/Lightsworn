@@ -1,5 +1,5 @@
--- The sounds of the copies Unsealed Wrath keeps of your seal (Modules/EchoWatch.lua, Modules/SpellSounds): a note for
--- the first, two for the second, and at the third that it is time to change seals.
+-- The sounds of the copies Unsealed Wrath keeps of your seal (Modules/EchoWatch.lua, Modules/SpellSounds): one beat
+-- for the first, two for the second, and at the third that it is time to change seals.
 
 local UNSEALED, JUDGEMENT = 1310735, 20271
 local RIGHTEOUSNESS, COMMAND, FURY, CRUSADER = 20154, 20375, 1311649, 21082

@@ -11,8 +11,8 @@ gone. It needs nothing else of Lightsworn: the [Combat Tracker](combat-tracker.m
 - **With your weapon:** the weapon in your hand sounds with the cast of a seal, as heavy as it is.
 - **Before your seal runs out:** in a fight, as many seconds before as you set, and again when it has.
 - **When it goes too soon,** by a purge or a click, you hear at once that it is gone. Not when you change seals.
-- **Unsealed Wrath adds up in notes.** One soft note for the first copy of your seal, two for the second, and at the third
-  a clear chime: change seals. For all six seals that leave copies, each in its own tone. Rather be reminded with every
+- **Unsealed Wrath adds up in beats.** One soft beat of a drum for the first copy of your seal, two for the second, and at
+  the third a short roll that ends in a clear strike: change seals. For all six seals that leave copies, each in its own tone. Rather be reminded with every
   hit until you change? There is a switch for that.
 - **Each seal its own, or one for all.** Every seal comes with three sounds for the cast, the Judgement and both warnings. Every sound in the list has a
   speaker, to hear it before you pick it.
@@ -50,9 +50,9 @@ So you hear that it is a Judgement, and which one.
 
 ### The copies of Unsealed Wrath
 
-A tune that is the same for all seals, so that you know without looking how far you are: D, then D and F sharp, then
-D, F sharp and A up to a high D that rings on. It is made of plain tones, struck like a small bell. Under it is the
-spell of the seal, softly, a bit more of it each time. How loud they are differs on purpose: the first at a third of the
+One beat of the war drum, two beats, and then a quick roll of three that ends in a strike of the sword, with the seal's
+own spell on it. The beats are the same for all seals, so that you know without looking how far you are; the spell under
+them, a bit more of it each time, is that of your seal. How loud they are differs on purpose: the first at a third of the
 other sounds, only to be noticed, the second at half, and the third as loud as the rest. They are never varied, for
 each has to mean one number.
 

@@ -21,6 +21,7 @@ another name here.
 | Justice | [Magic Strike](https://freesound.org/people/Aleks41/sounds/406063/) | [Aleks41](https://freesound.org/people/Aleks41/) |
 | Every Judgement, the blow in it | [JM_FX_Boom 01a](https://freesound.org/people/Julien_Matthey/sounds/201571/) | [Julien_Matthey](https://freesound.org/people/Julien_Matthey/) |
 | Every Judgement, over the blow | [Nice anime sword hit](https://freesound.org/people/xkeril/sounds/706204/) | [xkeril](https://freesound.org/people/xkeril/) |
+| The third copy of every seal, over the drum | [Nice anime sword hit](https://freesound.org/people/xkeril/sounds/706204/) | [xkeril](https://freesound.org/people/xkeril/) |
 | Bright blade | [Nice anime sword hit](https://freesound.org/people/xkeril/sounds/706204/) | [xkeril](https://freesound.org/people/xkeril/) |
 | Daybreak | [Magic Spell Cast](https://freesound.org/people/Qvantor/sounds/880759/) | [Qvantor](https://freesound.org/people/Qvantor/) |
 | Doomgong | [FragSound Gong](https://freesound.org/people/obstgegenrechz/sounds/267980/) | [obstgegenrechz](https://freesound.org/people/obstgegenrechz/) |
@@ -32,5 +33,5 @@ another name here.
 | Thunderhead | [Thunderclap one shot](https://freesound.org/people/breadmanelex/sounds/743447/) | [breadmanelex](https://freesound.org/people/breadmanelex/) |
 | Volley | [Magic Missiles](https://freesound.org/people/spookymodem/sounds/249817/) | [spookymodem](https://freesound.org/people/spookymodem/) |
 
-War drum was made with [MOSS-SoundEffect](https://github.com/OpenMOSS/MOSS-TTS), an open sound model. Holy chime, Shimmer,
-Soft tick, Fading light, Low bell and the notes of the copies of Unsealed Wrath were made for this addon out of plain tones.
+War drum, also in the copies of every seal, was made with [MOSS-SoundEffect](https://github.com/OpenMOSS/MOSS-TTS), an open sound model. Holy chime, Shimmer,
+Soft tick, Fading light and Low bell were made for this addon out of plain tones.
