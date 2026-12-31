@@ -55,6 +55,12 @@
   cast it. With a sound if you want. After an idea of
   [HammerAlert](https://www.curseforge.com/wow/addons/hammeralert).
 
+### Helping hands
+
+- A new module with a macro for Lay on Hands, Blessing of Protection, Blessing of Freedom, Blessing of Sacrifice and
+  Cleanse. Each casts on whom the mouse is on, else on your friendly target, else on whom you choose: whom your target
+  attacks, a tank, a healer or yourself. Who tanks and who heals it keeps up to date outside of fights.
+
 ### Macros
 
 - A button beside each key in the options makes a macro for your action bar and puts it on your mouse: for the blessings,

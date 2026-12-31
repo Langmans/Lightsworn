@@ -745,6 +745,19 @@ L.LEDGER_TELL_DESC = "가장 많이 축복한 세 명과 함께 그룹 대화에
 L.LEDGER_CLEAR = "새로 시작"
 L.LEDGER_CLEAR_ASK = "이 캐릭터의 장부를 지울까요?"
 
+-- Helping hands (Modules\Hands).
+L.HANDS = "도움의 손길"
+L.HANDS_DESC = "위기에 처한 사람을 돕는 주문의 매크로: 마우스를 올린 플레이어, 없으면 우호적인 대상, 없으면 탱커나 치유 담당에게 시전합니다. 누구인지는 스스로 압니다."
+L.HANDS_HOW = "각 매크로는 마우스를 올린 플레이어, 없으면 우호적인 대상, 없으면 여기서 고른 사람에게 시전합니다. 그 사람은 파티나 공격대에 따라 바뀌지만 전투 중에는 바뀌지 않습니다."
+L.HANDS_ELSE_DESC = "마우스와 대상에 도울 수 있는 사람이 없을 때 받을 사람입니다."
+L.HANDS_ELSE_ATTACKED = "내 대상이 공격하는 사람"
+L.HANDS_ELSE_TANK = "탱커"
+L.HANDS_ELSE_HEALER = "치유 담당"
+L.HANDS_ELSE_SELF = "나 자신"
+L.HANDS_ELSE_NOBODY = "아무도 아님"
+L.HANDS_NOW = "지금, 살아 있는 첫 번째: %s"
+L.HANDS_NOW_NOBODY = "지금은 아무도 없습니다."
+
 L.RESCUES = "생명 구하기"
 L.RESCUES_DESC = "어느 성기사의 신의 축복과 성스러운 중재가 준비되었는지, 나머지는 얼마나 남았는지 보여줍니다. PallyPower 사용자도 포함됩니다."
 L.RESCUES_PREVIEW_DESC = "제자리로 끌어다 놓는 동안 예시를 보여줍니다. 설정 창을 닫거나 전투가 시작되면 끝납니다."

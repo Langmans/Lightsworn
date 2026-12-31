@@ -832,6 +832,19 @@ L.LEDGER_TELL_DESC = "One line in the chat of your group, with the three you ble
 L.LEDGER_CLEAR = "Start over"
 L.LEDGER_CLEAR_ASK = "Throw away what this character's ledger has so far?"
 
+-- Helping hands (Modules\Hands).
+L.HANDS = "Helping hands"
+L.HANDS_DESC = "Macros for the spells that help somebody in need: on whom the mouse is on, else on your friendly target, else on your tank or a healer, whom it knows by itself."
+L.HANDS_HOW = "Each macro casts on whom the mouse is on, else on your friendly target, else on whom you choose here. Who that is changes with your group, but not in a fight."
+L.HANDS_ELSE_DESC = "Who gets it when the mouse and your target are on nobody it can help."
+L.HANDS_ELSE_ATTACKED = "Whom your target attacks"
+L.HANDS_ELSE_TANK = "A tank"
+L.HANDS_ELSE_HEALER = "A healer"
+L.HANDS_ELSE_SELF = "Yourself"
+L.HANDS_ELSE_NOBODY = "Nobody"
+L.HANDS_NOW = "Now, the first alive: %s"
+L.HANDS_NOW_NOBODY = "Nobody now."
+
 -- The Rescues module: which paladin has Lay on Hands and Divine Intervention ready.
 L.RESCUES = "Life savers"
 L.RESCUES_DESC = "Which paladin has Lay on Hands and Divine Intervention ready, and how long until the others do. From PallyPower too."

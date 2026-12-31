@@ -42,6 +42,13 @@
         ]
     },
     {
+        "out": "media/options/helping-hands.svg",
+        "path": [
+            "modules",
+            "Hands"
+        ]
+    },
+    {
         "out": "media/options/combat-tracker.svg",
         "path": [
             "modules",

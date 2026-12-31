@@ -328,7 +328,7 @@ describe("the automatic assignment", function()
     it("gives a tank of a class with Salvation the next blessing of its own, from who gives Salvation", function()
         local all6 = { might = rank(7), wisdom = rank(6), kings = rank(1), salvation = rank(1) }
         plan:Paladin("Me").known = all6
-        local members = { { name = "Wyn", class = "WARRIOR", tank = true }, { name = "Ann", class = "WARRIOR" } }
+        local members = { { name = "Wyn", class = "WARRIOR", role = "TANK" }, { name = "Ann", class = "WARRIOR" } }
         AutoAssign.wishes = { skip = {}, players = {}, first = { WARRIOR = "salvation" }, never = {}, single = true }
         local rows = AutoAssign.Blessings(plan, { "WARRIOR" }, members, canEdit)
         assert.are.equal("salvation", rows.Me.WARRIOR)
@@ -430,7 +430,7 @@ describe("the automatic assignment", function()
 
         it("goes before what a tank and who hits things would get", function()
             plan:Paladin("Me").known = everything
-            members[1].tank = true
+            members[1].role = "TANK"
             AutoAssign.wishes.first.WARRIOR = "salvation"
             assert.are.same({ Me = { Wyn = "wisdom" } }, (hand()))
             AutoAssign.wishes.players.Wyn = "salvation"

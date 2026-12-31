@@ -68,7 +68,7 @@ end
 ---@param member AddonMember
 ---@return boolean
 function Addon.Tanks(member)
-    if member.tank then return true end
+    if member.role == "TANK" then return true end
     if member.name == Addon.player then return Addon.tanking end
     if not member.unit then return false end
     if Yes(GetPartyAssignment("MAINTANK", member.unit)) then return true end
@@ -77,6 +77,18 @@ function Addon.Tanks(member)
     return role --[[@as string]] == "TANK"
 end
 local Tanks = Addon.Tanks
+
+---Whether a member heals: as their addon says, else by their role; a priest of whom neither tells counts.
+---@param member AddonMember
+---@return boolean
+function Addon.Heals(member)
+    if member.role then return member.role == "HEALER" end
+    local role = UnitGroupRolesAssigned(member.unit)
+    if not Addon.Readable(role) then return false end
+    role = role --[[@as string]]
+    if role ~= "NONE" then return role == "HEALER" end
+    return member.class == "PRIEST"
+end
 
 ---How long another paladin's Righteous Fury still lasts when that is too short; nil when it is fine, they
 ---don't tank, or their buffs can't be read. Only during a ready check.

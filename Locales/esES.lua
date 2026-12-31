@@ -746,6 +746,19 @@ L.LEDGER_TELL_DESC = "Una línea en el chat de tu grupo, con los tres a los que 
 L.LEDGER_CLEAR = "Empezar de nuevo"
 L.LEDGER_CLEAR_ASK = "¿Tirar lo que tiene hasta ahora el libro de este personaje?"
 
+-- Helping hands (Modules\Hands).
+L.HANDS = "Manos que ayudan"
+L.HANDS_DESC = "Macros para los hechizos que ayudan a alguien en apuros: a quien esté bajo el ratón, si no a tu objetivo amistoso, si no a tu tanque o a un sanador, que conoce por sí mismo."
+L.HANDS_HOW = "Cada macro lanza sobre quien esté bajo el ratón, si no sobre tu objetivo amistoso, si no sobre quien elijas aquí. Quién es cambia con tu grupo, pero no en combate."
+L.HANDS_ELSE_DESC = "Quién lo recibe cuando ni bajo el ratón ni como objetivo hay alguien a quien pueda ayudar."
+L.HANDS_ELSE_ATTACKED = "A quien ataca tu objetivo"
+L.HANDS_ELSE_TANK = "Un tanque"
+L.HANDS_ELSE_HEALER = "Un sanador"
+L.HANDS_ELSE_SELF = "Tú"
+L.HANDS_ELSE_NOBODY = "Nadie"
+L.HANDS_NOW = "Ahora, el primero vivo: %s"
+L.HANDS_NOW_NOBODY = "Ahora nadie."
+
 L.RESCUES = "Salvavidas"
 L.RESCUES_DESC = "Qué paladín tiene listas Imposición de manos e Intervención divina, y cuánto les falta a los demás. También desde PallyPower."
 L.RESCUES_PREVIEW_DESC = "Muestra un ejemplo mientras lo arrastras a su lugar. Termina al cerrar las opciones o cuando empieza un combate."

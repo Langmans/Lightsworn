@@ -28,6 +28,7 @@
 ---@field CountShort fun(self: Addon, class: string, key: string): number
 ---@field TankWithoutFury fun(self: Addon, member: AddonMember): number?
 ---@field WhisperTanks fun(self: Addon)
+---@field Heals fun(member: AddonMember): boolean
 ---@field EndReadyCheck fun()
 ---@field WantsGreater fun(self: Addon, class: string, key: string): boolean
 ---@field ownBySpell table<number, string>
@@ -414,7 +415,7 @@
 ---@field visible boolean near enough to read
 ---@field spec? number their specialization, as their addon says
 ---@field melee boolean a mana class's player who hits things
----@field tank boolean their specialization tanks, as their addon says
+---@field role? string that of their specialization, as their addon says: "TANK", "HEALER" or "DAMAGER"
 
 ---A vendor and their spot.
 ---@class AddonVendor: LibGoTherePoint
@@ -1069,6 +1070,18 @@
 ---@class AddonRescueCell
 ---@field icon Texture
 ---@field time FontString
+
+---A spell that helps somebody in need.
+---@class AddonHand
+---@field key string of its setting: who gets it after the mouse and your target
+---@field macro string its macro's name, without the addon's
+---@field spells number[] the best last
+---@field others? boolean it can't be cast on yourself
+---@field made LibMacroManageMacro
+
+---The macros for those (Modules\Hands).
+---@class AddonHands: AddonModule
+---@field db { profile: table<string, string> } by the key of an AddonHand
 
 ---Who has something you can take off (Modules\Dispels).
 ---@class AddonDispels: AddonModule

@@ -25,9 +25,9 @@ local pool = {}
 -- The specialization a player's addon says they are (LibSpecialization), by name.
 ---@type table<string, number>
 local specs = {}
--- Who said theirs tanks.
----@type table<string, boolean>
-local tanks = {}
+-- The role that goes with it: "TANK", "HEALER" or "DAMAGER".
+---@type table<string, string>
+local roles = {}
 -- Era: the talent trees of who has LibClassicInspector too. nil while no addon brought it.
 ---@type AddonLibClassicInspector?
 local inspector
@@ -60,7 +60,7 @@ local function ReadSpec(member)
     local spec = specs[member.name]
     if inspector then spec = WellFed:GetSpecOfTree(member.class, (inspector:GetSpecialization(member.unit))) end
     member.spec, member.melee = spec, Addon.MELEE_SPECS[spec or 0] or false
-    member.tank = tanks[member.name] or false
+    member.role = roles[member.name]
 end
 
 ---What changes without a roster event.
@@ -262,7 +262,7 @@ function Addon:SetupSpecs()
             local name = self.SenderName(player)
             if not name then return end
             local member = self.memberByName[name]
-            specs[name], tanks[name] = specID, role == "TANK"
+            specs[name], roles[name] = specID, role
             ReadSpec(member)
             SpecChanged(member)
         end)

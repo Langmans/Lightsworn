@@ -744,6 +744,19 @@ L.LEDGER_TELL_DESC = "Une ligne dans la discussion du groupe, avec les trois que
 L.LEDGER_CLEAR = "Recommencer"
 L.LEDGER_CLEAR_ASK = "Jeter ce que contient le registre de ce personnage ?"
 
+-- Helping hands (Modules\Hands).
+L.HANDS = "Mains secourables"
+L.HANDS_DESC = "Des macros pour les sorts qui aident un joueur en danger : sur celui sous la souris, sinon sur votre cible amie, sinon sur votre tank ou un soigneur, qu'elles connaissent d'elles-mêmes."
+L.HANDS_HOW = "Chaque macro lance le sort sur le joueur sous la souris, sinon sur votre cible amie, sinon sur celui que vous choisissez ici. Il change avec votre groupe, mais pas en combat."
+L.HANDS_ELSE_DESC = "Qui le reçoit quand il n'y a personne à aider sous la souris ni en cible."
+L.HANDS_ELSE_ATTACKED = "Celui que votre cible attaque"
+L.HANDS_ELSE_TANK = "Un tank"
+L.HANDS_ELSE_HEALER = "Un soigneur"
+L.HANDS_ELSE_SELF = "Vous-même"
+L.HANDS_ELSE_NOBODY = "Personne"
+L.HANDS_NOW = "Maintenant, le premier en vie : %s"
+L.HANDS_NOW_NOBODY = "Personne pour l'instant."
+
 L.RESCUES = "Sauveurs"
 L.RESCUES_DESC = "Quel paladin a Imposition des mains et Intervention divine prêtes, et combien de temps il reste aux autres. Aussi depuis PallyPower."
 L.RESCUES_PREVIEW_DESC = "Affiche un exemple pendant que vous le faites glisser à sa place. S'arrête quand vous fermez les options ou qu'un combat commence."

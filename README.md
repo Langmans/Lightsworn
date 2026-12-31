@@ -49,6 +49,8 @@ protocol, so you see the assignments of PallyPower and Benediction users and the
 - **Paladins without an addon** get a place too, and a whisper with their part.
 - **[Life savers](docs/modules/life-savers.md):** which paladin has Lay on Hands and Divine Intervention ready, from
   PallyPower too. And one key for a wipe: Divine Intervention on who can resurrect.
+- **[Helping hands](docs/modules/helping-hands.md):** macros for Lay on Hands, Blessing of Protection and others that know
+  your tank and healer.
 - **Reminders** as a toast: your aura, Righteous Fury, who misses a blessing, and what won't last the pull.
 
 ## In pictures
@@ -81,6 +83,7 @@ need another, the blessings: they cast with their bar and key.
 | [Symbols of Kings](docs/modules/symbols-of-kings.md) | paladins | how many you carry, a toast when there are few, buying them |
 | [Blessing ledger](docs/modules/blessing-ledger.md) | paladins | how many blessings you gave, to whom, and the Symbols of Kings they took; a toast at a round number |
 | [Life savers](docs/modules/life-savers.md) | every class, the keys for who has the spells | which paladin has Lay on Hands and Divine Intervention ready; a key for Divine Intervention at a wipe, one that resurrects whoever is next, and one for Divine Shield and then Hearthstone |
+| [Helping hands](docs/modules/helping-hands.md) | paladins | a macro for each spell that helps somebody in need: on whom the mouse is on, else on your target, else on your tank or a healer |
 
 ## Getting started
 
