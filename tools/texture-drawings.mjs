@@ -2,12 +2,13 @@
 // every texture as a crescent, and tracker-making.webp, how a painting becomes an arc and a ring. Needs ImageMagick 7's
 // `magick` on the PATH. From the repository: node tools/texture-drawings.mjs
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { MATERIALS } from "./prompts.mjs";
 
-const NAMES = {
-    righteousness: "Righteousness", crusader: "Crusader", command: "Command", fury: "Fury", light: "Light", wisdom: "Wisdom", justice: "Justice", holyShield: "Holy Shield",
-    redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of\nLight", divineFavor: "Divine Favor", defensive: "Divine Shield", forbearance: "Forbearance", vengeance: "Vengeance", reckoning: "Reckoning", freedom: "Blessing of\nFreedom",
-    embers: "Freedom\n(Embers)", paleIron: "Redoubt\n(Pale iron)", paleMarble: "Vengeance\n(Pale marble)",
-};
+// By the names in the settings, each with what it looks like on a line of its own.
+const lua = readFileSync("Modules/CombatTracker/Materials.lua", "utf8");
+const TITLES = Object.fromEntries([...lua.matchAll(/^    (\w+) = "(.+)",$/gm)].map(([, key, name]) => [key, name.replace("Blessing of ", "").replace(" of Light", "").replace(" (", "\n(")]));
+const NAMES = Object.fromEntries(Object.keys(MATERIALS).map((key) => [key, TITLES[key]]));
 const BACK = "#1b1d26", TEXT = "#c4c8d4", HEAD = "#b9bfd6";
 const CROP = 300; // as STRIP.crop in bend.mjs
 

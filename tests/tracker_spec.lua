@@ -1217,7 +1217,7 @@ describe("what the game draws", function()
 
         it("comes alive in its own light, and reacts as the buff does", function()
             local client, module = login({ traits = { VENGEANCE } })
-            pick(client, "Fury")
+            pick(client, "Fury (Lava)")
             set(client, { "ownBox", "motion" }, "alive")
             local vengeance
             for _, buff in ipairs(module.buffs) do
@@ -1235,7 +1235,7 @@ describe("what the game draws", function()
 
         it("has pieces in the buff's colour when the painting has none for that many", function()
             local client, module = login({ traits = { VENGEANCE } })
-            local art = pick(client, "Wisdom")
+            local art = pick(client, "Wisdom (Water)")
             assert.is_nil(art["materials\\wisdom-arcrim-calm"])
             local found = false
             for _, texture in ipairs(art["tracker-arcs-calm"]) do

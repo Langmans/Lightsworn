@@ -8,27 +8,28 @@ local Addon = ns
 local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 local LSM = LibStub("LibSharedMedia-3.0") --[[@as LibSharedMedia-3.0]]
 
--- What the files are called -> their name, in English in every language, as SharedMedia and the settings go by it.
+-- What the files are called -> the buff they are for and what they look like: in English in every language, as
+-- SharedMedia and the settings go by it.
 local NAMES = {
-    righteousness = "Righteousness",
-    crusader = "Crusader",
-    command = "Command",
-    fury = "Fury",
-    light = "Light",
-    wisdom = "Wisdom",
-    justice = "Justice",
-    holyShield = "Holy Shield",
-    redoubt = "Redoubt",
-    shieldsworn = "Shieldsworn",
-    ironCreed = "Iron Creed",
-    infusion = "Infusion of Light",
-    divineFavor = "Divine Favor",
-    defensive = "Divine Shield",
-    freedom = "Blessing of Freedom",
-    forbearance = "Forbearance",
-    vengeance = "Vengeance",
-    reckoning = "Reckoning",
-    -- Other ones for a buff, under its name in the lists.
+    righteousness = "Righteousness (Lightning)",
+    crusader = "Crusader (Sunfire)",
+    command = "Command (Flame)",
+    fury = "Fury (Lava)",
+    light = "Light (Honey)",
+    wisdom = "Wisdom (Water)",
+    justice = "Justice (Gold plates)",
+    holyShield = "Holy Shield (Holy fire)",
+    redoubt = "Redoubt (Dark iron)",
+    shieldsworn = "Shieldsworn (Ice crystal)",
+    ironCreed = "Iron Creed (Force field)",
+    infusion = "Infusion of Light (Ribbons)",
+    divineFavor = "Divine Favor (Golden smoke)",
+    defensive = "Divine Shield (Rose crystal)",
+    freedom = "Blessing of Freedom (Runes)",
+    forbearance = "Forbearance (Stripes)",
+    vengeance = "Vengeance (Dark marble)",
+    reckoning = "Reckoning (Slashes)",
+    -- Other ones for a buff, next to its own in the lists.
     paleIron = "Redoubt (Pale iron)",
     embers = "Blessing of Freedom (Embers)",
     paleMarble = "Vengeance (Pale marble)",
