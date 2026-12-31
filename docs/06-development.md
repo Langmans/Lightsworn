@@ -13,6 +13,19 @@ kind of moment happens it says so in chat and takes one screenshot.
 The slides in the README and in CurseForge's gallery come from `node media/gallery/draw.mjs`, which puts the drawings of
 `media/` in them. After a change to one of those drawings run it again, and replace the slide on CurseForge.
 
+## A release
+
+What changes for players goes under *Unreleased* in `CHANGELOG.md`, in the part it belongs to. Then:
+
+1. `lua tests/changelog.lua release v1.0.0-beta.1` makes that the version of today. Commit it.
+2. Tag that commit `v1.0.0-beta.1` and push the tag. `beta` in the name makes it a beta on CurseForge.
+
+`release.yml` runs the checks, builds the zip and puts it on CurseForge and GitHub, with only this version's part of the
+changelog. A full version has the parts of its betas too. GitHub gets the older versions folded below it, CurseForge a
+link. It stops before anything goes out when the changelog says nothing about the version.
+
+Started by hand (*Run workflow*, or `gh workflow run release.yml`) it is a rehearsal: the zip is the run's artifact.
+
 ## Translations
 
 A file per language in `Locales/`: German, French, Spanish, Russian and Korean, and English for the rest. No native
