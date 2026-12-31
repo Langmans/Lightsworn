@@ -119,7 +119,7 @@ function M:MakePicks()
     end
 end
 
----Draws what the chosen source answers.
+---Draws what the chosen source answers, and keeps its spell for the glow once it can be cast.
 ---@param now number
 ---@return boolean answered false when it is up to the own list
 function M:DrawPicks(now)
@@ -137,6 +137,8 @@ function M:DrawPicks(now)
     if not connected then return false end
     self:HideTheirs() -- again, as some make their display in the fight
     if not answers then return false end
+    self.pickSpell = nil
+    if not readyAt or readyAt - now <= LEAD then self.pickSpell = spell end -- never tested, as it can be secret
     for place, pick in ipairs(self.picks) do
         if place > 1 then
             texture = nil

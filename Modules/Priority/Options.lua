@@ -161,6 +161,41 @@ function M:GetOptions()
                 values = modes,
                 sorting = Addon.SHOW_MODE_ORDER,
             }),
+            icons = Setting({
+                type = "toggle",
+                name = L.PRIORITY_ICONS,
+                desc = L.PRIORITY_ICONS_DESC,
+                order = 2.5,
+                width = "full",
+            }),
+            glow = Addon.ModuleChoice(M, M.GLOW_MODE_ORDER, "PRIORITY_GLOW", {
+                name = L.PRIORITY_GLOW,
+                desc = L.PRIORITY_GLOW_DESC,
+                order = 3.6,
+                width = "double",
+            }),
+            glowColor = {
+                type = "color",
+                name = L.PRIORITY_GLOW_COLOR,
+                order = 3.7,
+                ---@return boolean
+                disabled = function()
+                    return self.db.profile.glow == self.glowModes.off
+                end,
+                ---@return number, number, number
+                get = function()
+                    local color = self.db.profile.glowColor
+                    return color.r, color.g, color.b
+                end,
+                ---@param _ table AceConfig's info
+                ---@param r number
+                ---@param g number
+                ---@param b number
+                set = function(_, r, g, b)
+                    self.db.profile.glowColor = { r = r, g = g, b = b }
+                    self:QueueUpdate()
+                end,
+            },
             keys = Setting({
                 type = "toggle",
                 name = L.PRIORITY_KEYS,

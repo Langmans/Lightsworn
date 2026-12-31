@@ -1,4 +1,5 @@
-// Draws the moving picture of What to press next for its page: a Retribution fight in which you press what it shows.
+// Draws the moving pictures of What to press next for its page: a Retribution fight in which you press what it shows,
+// and the same fight on an action bar.
 // Needs ImageMagick (`magick`) and a folder with the spells' icons as .tga, such as the game's Interface/Icons with an
 // icon pack in it. From the repository: node tools/priority-drawing.mjs <folder of icons>
 import { writeFileSync } from "node:fs";
@@ -127,6 +128,24 @@ writeFileSync(OUT, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 206
 <defs>${defs.join("\n")}</defs>
 <rect width="720" height="206" rx="10" fill="#1b1d26"/>
 ${body.join("\n")}
+</svg>
+`);
+// The action bar, in the order of the keys, with the glow of Modules/Priority/BarGlow.lua.
+const BUTTON = 52, SPACE = 8, EDGE = 24, LEFT = (720 - SPELLS.length * (BUTTON + SPACE) + SPACE) / 2;
+const onBar = SPELLS.map((_, index) => index).sort((a, b) => SPELLS[a].key.localeCompare(SPELLS[b].key));
+const bar = onBar.map((index, place) => {
+    const x = LEFT + place * (BUTTON + SPACE), glow = shown(frontSpans(index));
+    const ring = (outset, more) =>
+        `<rect x="${n(x - outset)}" y="${EDGE - outset}" width="${BUTTON + 2 * outset}" height="${BUTTON + 2 * outset}" rx="5" fill="none" stroke="#ffd133" ${more}/>`;
+    return box(`spell-${index}`, x, EDGE, BUTTON) + edge(x, EDGE, BUTTON) + text(x + BUTTON - 3, EDGE + 16, SPELLS[index].key, 'class="k"')
+        + `<g opacity="${glow.now}">${glow.animate}${ring(3, 'stroke-width="9" stroke-opacity=".35"')}${ring(2, 'stroke-width="3" stroke-dasharray="7 4"')}</g>`;
+});
+writeFileSync("media/modules/action-bar-glow.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 100" width="720" height="100" font-family="Verdana, Segoe UI, Arial, sans-serif">
+<title>An action bar with six buttons, as a loop: the button of the next spell glows gold, and the glow moves to another button as you press it</title>
+<style>.k{font-size:13px;font-weight:bold;fill:#fff;text-anchor:end;stroke:#000;stroke-width:3px;paint-order:stroke}</style>
+<defs>${defs.filter((def) => def.startsWith("<image")).join("\n")}</defs>
+<rect width="720" height="100" rx="10" fill="#1b1d26"/>
+${bar.join("\n")}
 </svg>
 `);
 console.log(casts.map(({ index, at }) => `${at} ${SPELLS[index].name}`).join(", "));

@@ -3,5 +3,6 @@
     <Script file="Providers.lua"/>
     <Script file="OtherAddons.lua"/>
     <Script file="Keys.lua"/>
+    <Script file="BarGlow.lua"/>
     <Script file="Options.lua"/>
 </Ui>

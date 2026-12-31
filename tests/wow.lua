@@ -600,6 +600,7 @@ function NewClient(opts)
         end,
     }
     -- A step curve: each point's value holds until the next one.
+    TextureUtil = { AnimateTexCoords = function() end }
     C_CurveUtil = {
         CreateCurve = function()
             local curve = { points = {} }
@@ -1062,6 +1063,9 @@ function NewClient(opts)
     end
     function Region:GetAlpha()
         return self.alpha or 1
+    end
+    function Region:GetEffectiveAlpha()
+        return self:GetAlpha() * (self.parent and self.parent:GetEffectiveAlpha() or 1)
     end
     function Region:SetMouseClickEnabled(on)
         self.takesClicks = on

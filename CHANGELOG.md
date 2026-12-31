@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### What to press next (Forever)
+
+- The button of the next spell glows on your own action bars: the game's, ElvUI's and Bartender's, also when the spell is
+  in a macro. In a colour you choose.
+- Or only the chances glow: Exorcism on undead and demons, and Hammer of Wrath on a low target. After an idea of
+  Exorcism Glow.
+- The icons below your character can go, for who only wants the glow.
+
 ## 1.0.0-beta.1 (2026-12-31)
 
 The first release, for WoW: Forever and Classic Era. Every part is a module with a switch of its own, on the *Modules*

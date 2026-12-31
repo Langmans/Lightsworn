@@ -22,7 +22,7 @@ local UNDEAD, DEMON = 6, 3 -- the game's numbers for kinds of creatures
 M.SPELLS = {
     judgement = { key = "judgement", ranks = { 20271 }, sealed = true },
     swiftJudgement = { key = "swiftJudgement", ranks = { 1310994 }, sealed = true },
-    hammerOfWrath = { key = "hammerOfWrath", ranks = { 24275, 24274, 24239 } },
+    hammerOfWrath = { key = "hammerOfWrath", ranks = { 24275, 24274, 24239 }, chance = true },
     holyStrike = { key = "holyStrike", ranks = { 679, 678, 1866, 680, 2495, 5569, 10332, 10333 } },
     seal = { key = "seal", ranks = {} },
     consecration = { key = "consecration", ranks = { 26573, 20116, 20922, 20923, 20924 } },
@@ -30,6 +30,7 @@ M.SPELLS = {
         key = "exorcism",
         ranks = { 879, 5614, 5615, 10312, 10313, 10314 },
         against = { [UNDEAD] = true, [DEMON] = true },
+        chance = true,
     },
     holyShock = { key = "holyShock", ranks = { 1311606, 20473, 20929, 20930 } },
     holyShield = { key = "holyShield", ranks = { 20925, 20927, 20928, 1239570 } },
@@ -81,7 +82,10 @@ M.defaults = {
         hideTheirs = true, -- whether that provider's own display goes
         show = Addon.showModes.target,
         list = true, -- all of them in small below it
+        icons = true, -- those below your character
         keys = true, -- the key to press, on the big icon
+        glow = "next", -- what glows on your action bars: a glowMode (BarGlow.lua)
+        glowColor = { r = 1, g = 0.82, b = 0.2 },
         scale = 1,
         x = 0,
         y = -230,
@@ -116,6 +120,9 @@ local stale = true -- whether a cooldown changed since the last look
 -- What turns the time left of a cooldown into an icon's alpha: lit once there is next to none.
 ---@type LuaCurveObject
 local readiness
+-- The other way around, for what comes after it.
+---@type LuaCurveObject
+local waiting
 
 ---@param ranks number[]
 ---@return number? id the highest rank you know, as that is what your mana has to be enough for
@@ -217,6 +224,8 @@ local function MakeIcon(spell)
         small = small,
         smallIcon = smallIcon,
         cooldown = cooldown,
+        glow = M.NewGlow(M.ownGlow),
+        gate = CreateFrame("Frame", nil, M.ownGlow),
         id = 0,
     }
 end
@@ -240,10 +249,20 @@ local function TakesPart(shown, now)
     return Addon.Yes((C_Spell.IsSpellUsable(shown.id)))
 end
 
+---@param shown AddonPriorityIcon
+---@param ready number 1 when it is ready
+---@param wait number 1 when it is not
+local function Light(shown, ready, wait)
+    shown.front:SetAlpha(ready)
+    M:Shine(shown, ready, wait)
+end
+
 ---Lights what is ready. What the curve gives is secret in combat: it can be passed on, but not looked at.
 local function Look()
     local now = GetTime()
-    if M:DrawPicks(now) then return end
+    local theirs = M:DrawPicks(now)
+    M:GlowPick(theirs)
+    if theirs and not M:GlowsByChance() then return end
     for _, shown in ipairs(M.shown) do
         if stale then
             shown.duration = C_Spell.GetSpellCooldownDuration(shown.id, true)
@@ -252,11 +271,15 @@ local function Look()
         local on = TakesPart(shown, now)
         shown.smallIcon:SetDesaturated(not on)
         if not on then
-            shown.front:SetAlpha(0)
+            Light(shown, 0, 1)
         elseif shown.duration then
-            shown.front:SetAlpha(shown.duration:EvaluateRemainingDuration(readiness) --[[@as number]])
+            Light(
+                shown,
+                shown.duration:EvaluateRemainingDuration(readiness) --[[@as number]],
+                shown.duration:EvaluateRemainingDuration(waiting) --[[@as number]]
+            )
         else
-            shown.front:SetAlpha(1)
+            Light(shown, 1, 0)
         end
     end
     stale = false
@@ -266,8 +289,10 @@ end
 local function Example()
     M.picksFrame:Hide()
     M.listFrame:Show()
+    M:GlowPick(false)
     for index, shown in ipairs(M.shown) do
         shown.front:SetAlpha(index == 1 and 1 or 0)
+        M:Shine(shown, (index == 1 or M:GlowsByChance()) and 1 or 0, 0)
         shown.smallIcon:SetDesaturated(false)
     end
 end
@@ -275,7 +300,8 @@ end
 ---Shows it when the settings say, and only then looks at the spells.
 function M:UpdateShown()
     local on = self.previewing or Addon.ShowsNow(self.db.profile.show, self.fighting)
-    self.frame:SetAlpha(on and 1 or 0)
+    self.frame:SetAlpha(on and self.db.profile.icons and 1 or 0)
+    self:ShowGlows(on)
     self:HideTheirs() -- what the game locked in the fight
     local looking = on and not self.previewing
     if self.ticker and not looking then
@@ -303,6 +329,7 @@ function M:Update()
     for _, icon in pairs(icons) do
         icon.front:Hide()
         icon.small:Hide()
+        icon.glow.frame:Hide()
     end
     wipe(self.shown)
     for _, key in ipairs(self:Order()) do
@@ -328,6 +355,7 @@ function M:Update()
     end
     stale = true
     self:ShowKeys()
+    self:LayGlows()
     self:QueueKeys()
     self:UpdateShown()
 end
@@ -392,11 +420,17 @@ function M:OnEnable()
         self.picksFrame = CreateFrame("Frame", nil, self.frame)
         self.picksFrame:SetAllPoints()
         self:MakePicks()
+        self:MakeGlows()
         readiness = C_CurveUtil.CreateCurve()
         readiness:SetType(Enum.LuaCurveType.Step)
         readiness:AddPoint(0, 1)
         readiness:AddPoint(LEAD - 0.01, 1)
         readiness:AddPoint(LEAD, 0)
+        waiting = C_CurveUtil.CreateCurve()
+        waiting:SetType(Enum.LuaCurveType.Step)
+        waiting:AddPoint(0, 0)
+        waiting:AddPoint(LEAD - 0.01, 0)
+        waiting:AddPoint(LEAD, 1)
     end
     self.frame:Show()
     self.fighting, self.previewing = InCombatLockdown(), false
@@ -421,6 +455,7 @@ function M:OnDisable()
     self.ticker = nil
     self:Connect(nil)
     self.frame:Hide()
+    self:ShowGlows(false)
 end
 
 ---Between fights a seal can go without a cast: another look before the next one.

@@ -1002,6 +1002,20 @@
 ---@field KeyText fun(box: Frame, icon: Texture): FontString
 ---@field KeyOf fun(self: AddonPriority, spell: number?): string?
 ---@field UpdateKeys fun(self: AddonPriority)
+---@field ButtonsOf fun(self: AddonPriority, spell: GameValue): AddonLibActionButtonButton[]?
+---@field GLOW_MODE_ORDER string[]
+---@field glowModes table<string, string>
+---@field glowFrame Frame holds the glows on your action bars
+---@field ownGlow Frame those of the own list
+---@field pickGlow AddonPriorityGlow that of a provider's spell
+---@field pickSpell? number a provider's spell, when it can be cast now
+---@field NewGlow fun(parent: Frame): AddonPriorityGlow
+---@field MakeGlows fun(self: AddonPriority)
+---@field LayGlows fun(self: AddonPriority)
+---@field ShowGlows fun(self: AddonPriority, on: boolean)
+---@field GlowPick fun(self: AddonPriority, theirs: boolean)
+---@field GlowsByChance fun(self: AddonPriority): boolean
+---@field Shine fun(self: AddonPriority, shown: AddonPriorityIcon, ready: number, waiting: number)
 ---@field ShowKeys fun(self: AddonPriority)
 ---@field QueueKeys fun(self: AddonPriority)
 ---@field OnMacros fun(self: AddonPriority)
@@ -1027,7 +1041,7 @@
 ---@field OnSpellCast fun(self: AddonPriority, event: string, unit: string, cast: string, spell: number)
 
 ---@class AddonPriorityDB: AceDBObject-3.0
----@field profile { source: string, hideTheirs: boolean, keys: boolean, show: string, list: boolean, scale: number, x: number, y: number }
+---@field profile { source: string, hideTheirs: boolean, icons: boolean, keys: boolean, glow: string, glowColor: AddonColor, show: string, list: boolean, scale: number, x: number, y: number }
 ---@field char { order: string[], off: table<string, boolean> }
 
 ---@alias AddonPriorityTexture string|number
@@ -1080,6 +1094,7 @@
 ---@field ranks number[]
 ---@field sealed? boolean only with a seal on
 ---@field against? table<number, boolean> only against these kinds of creatures
+---@field chance? boolean possible only at times
 
 ---@class AddonPriorityCooldown: Cooldown
 ---@field SetCooldownFromDurationObject fun(self: AddonPriorityCooldown, duration: LuaDurationObject)
@@ -1093,7 +1108,19 @@
 ---@field small Frame in the list below
 ---@field smallIcon Texture
 ---@field cooldown AddonPriorityCooldown
+---@field glow AddonPriorityGlow on your action bars, lit when it is ready
+---@field gate Frame holds the glows of what comes after it, lit when it is not
 ---@field duration? LuaDurationObject
+
+---The glow of one spell.
+---@class AddonPriorityGlow
+---@field frame Frame
+---@field rings table<Frame, AddonPriorityRing> by the button they lie on
+
+---@class AddonPriorityRing: Frame
+---@field button Frame
+---@field halo Texture
+---@field ants Texture the dots that run around
 
 ---The sounds of your spells (Modules\SpellSounds).
 ---@class AddonSpellSounds: AddonModule

@@ -19,6 +19,14 @@ that is ready. Below it, in small, the whole list with its cooldowns.
 - **The key to press** is on the big icon, an option that is on at first. It comes from the game's own action bars, or
   from ElvUI's or Bartender's. A spell in a macro counts too: with `/cast [mod:shift] Exorcism; Judgement` on 3,
   Exorcism shows S3.
+- **A glow on your own action bars,** on every button that casts the next spell: the game's bars, ElvUI's or
+  Bartender's, macros too. In the options you choose its colour, and whether it is for the next spell or only for the
+  chances: Exorcism on undead and demons and Hammer of Wrath on a low target, whatever comes first. It fades along with a
+  bar that fades. The chances are after an idea of
+  [Exorcism Glow](https://www.curseforge.com/wow/addons/exorcism-glow).
+
+  ![An action bar with six buttons, as a loop: the button of the next spell glows gold, and the glow moves to another button as you press it](../../media/modules/action-bar-glow.svg)
+- **The icons can go,** when you want only the glow.
 - **Your seal** comes up two seconds before it runs out: the one you cast last. Is it purged, then at once.
 - The list is not a simulation: it does not weigh your stacks, your mana or how many enemies there are.
 - **Or let another addon say what is next:** [Hekili Forever](https://github.com/zmsl/hekili),
@@ -26,7 +34,8 @@ that is ready. Below it, in small, the whole list with its cooldowns.
   helper when it has an answer for you. You choose in the options, which list only what you have. Its answer shows in
   the same place and look; while it has none, the list does.
 - **One display, not two:** its own icons are hidden while you use them here, and come back when you choose another
-  or switch the module off. A glow on your action buttons is that addon's own setting.
+  or switch the module off. A glow it puts on your action buttons is
+  that addon's own setting: switch it off there when you see two.
 
 ## For rotation addons
 
@@ -56,4 +65,4 @@ When one of these gives an error, Lightwork's own list shows, and the error is i
 
 ## Options
 
-![The options of Lightwork: What to press next: Switched on; Preview; Show it; All spells in small below it; Show the key; Scale; Left or right; Down or up; Automatic; Reset](../../media/options/what-to-press-next.svg)
+![The options of Lightwork: What to press next: Switched on; Preview; Show it; Show the icons; All spells in small below it; Show the key; Glow on your action bars; Colour of the glow; Scale; Left or right; Down or up; Automatic; Reset](../../media/options/what-to-press-next.svg)

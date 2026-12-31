@@ -1,7 +1,7 @@
 local _, ns = ...
 
--- Which key casts a spell: from the buttons of LibActionButton (ElvUI, Bartender), else the game's own bars. A macro
--- counts for every spell in its text, with the modifier it asks for.
+-- Which key casts a spell, and which buttons do: from the buttons of LibActionButton (ElvUI, Bartender), else the
+-- game's own bars. A macro counts for every spell in its text, with the modifier it asks for.
 
 ---@type Addon
 local Addon = ns
@@ -20,13 +20,29 @@ local BINDINGS = {
     [14] = "MULTIACTIONBAR6BUTTON",
     [15] = "MULTIACTIONBAR7BUTTON",
 }
+-- The buttons of those bars, by page.
+local MAIN_BUTTONS = "ActionButton"
+local BUTTONS = {
+    [3] = "MultiBarRightButton",
+    [4] = "MultiBarLeftButton",
+    [5] = "MultiBarBottomRightButton",
+    [6] = "MultiBarBottomLeftButton",
+    [13] = "MultiBar5Button",
+    [14] = "MultiBar6Button",
+    [15] = "MultiBar7Button",
+}
 local MODIFIERS = { "shift", "ctrl", "alt" }
+local KINDS = { "spell", "macro" } -- a spell's own button goes before a macro
 local KEYS_DELAY = 0.5 -- seconds to gather changes, as a macro's icon can change with every target
 
 ---@type table<number, string>
 local slots = {} -- action slot -> its key
+---@type table<number, AddonLibActionButtonButton>
+local slotButtons = {} -- action slot -> the button that shows it
 ---@type table<string, string>
 local keys = {} -- spell's name in lower case -> its key
+---@type table<string, AddonLibActionButtonButton[]>
+local buttons = {} -- the same -> the buttons that cast it
 ---@type table<string, table<string, string>>
 local texts = {} -- a macro's text -> the spells in it, each with the modifier's short name or ""
 local queued = false
@@ -42,8 +58,29 @@ end
 ---@param spell number?
 ---@return string? key short, as "S4"
 function M:KeyOf(spell)
+    local name = self.db.profile.keys and NameOf(spell)
+    return name and keys[name] or nil
+end
+
+---The buttons on your bars that cast a spell; the same table for the spell every time.
+---@param spell GameValue a spell ID
+---@return AddonLibActionButtonButton[]?
+function M:ButtonsOf(spell)
     local name = NameOf(spell)
-    return name and keys[name]
+    return name and buttons[name]
+end
+
+---Keeps that a slot casts a spell, with the key and the button it has.
+---@param name string
+---@param slot number
+---@param prefix string the modifier a macro asks for it
+local function Keep(name, slot, prefix)
+    local key, button = slots[slot], slotButtons[slot]
+    if key and not keys[name] then keys[name] = prefix .. Addon.ShortKey(key) end
+    if button then
+        buttons[name] = buttons[name] or {}
+        table.insert(buttons[name], button)
+    end
 end
 
 ---The modifier a macro's conditions ask for; none when it also goes without.
@@ -82,7 +119,7 @@ local function SpellsIn(text)
     return found
 end
 
----Fills slots with the keys of LibActionButton's buttons.
+---Reads the keys of LibActionButton's buttons.
 ---@return boolean found whether there are any
 local function ReadButtons()
     local found = false
@@ -92,29 +129,31 @@ local function ReadButtons()
             local kind, slot = button:GetAction()
             if kind == "action" and button:IsVisible() then
                 found = true
-                slots[
-                    slot --[[@as number]]
-                ] = button:GetHotkey() or slots[slot]
+                local number = slot --[[@as number]]
+                slots[number] = button:GetHotkey() or slots[number]
+                slotButtons[number] = button
             end
         end
     end
     return found
 end
 
----Fills slots with the keys of the game's own bars.
+---Reads the keys of the game's own bars.
 local function ReadBars()
     local current = GetActionBarPage()
     for slot = 1, SLOTS do
         local page = math.ceil(slot / PER_PAGE)
+        local place = (slot - 1) % PER_PAGE + 1
         local binding = page == current and MAIN or BINDINGS[page]
-        slots[slot] = binding and GetBindingKey(binding .. (slot - 1) % PER_PAGE + 1)
+        local button = page == current and MAIN_BUTTONS or BUTTONS[page]
+        slots[slot] = binding and GetBindingKey(binding .. place)
+        slotButtons[slot] = button and _G[button .. place] --[[@as AddonLibActionButtonButton?]]
     end
 end
 
 ---@param slot number
----@param key string
 ---@param kind string "spell" or "macro": what to look at
-local function ReadSlot(slot, key, kind)
+local function ReadSlot(slot, kind)
     local holds, id, subtype = GetActionInfo(slot)
     if holds ~= kind then return end
     -- A macro's slot tells the spell it casts now, or something else by which only the game knows it.
@@ -127,27 +166,30 @@ local function ReadSlot(slot, key, kind)
         -- Without the spell it casts now it is the text of another macro with the same name.
         if spells and (not name or spells[name]) then
             for spell, prefix in pairs(spells) do
-                keys[spell] = keys[spell] or prefix .. key
+                Keep(spell, slot, prefix)
             end
             return
         end
     end
-    if name then keys[name] = keys[name] or key end
+    if name then Keep(name, slot, "") end
 end
 
----Reads your bars and puts the keys on the icons.
+---Reads your bars, puts the keys on the icons and the glows on the buttons.
 function M:UpdateKeys()
     wipe(slots)
+    wipe(slotButtons)
     wipe(keys)
-    if self.db.profile.keys then
-        if not ReadButtons() then ReadBars() end
-        for _, kind in ipairs({ "spell", "macro" }) do
-            for slot = 1, SLOTS do
-                if slots[slot] then ReadSlot(slot, Addon.ShortKey(slots[slot]), kind) end
-            end
+    for _, list in pairs(buttons) do
+        wipe(list)
+    end
+    if not ReadButtons() then ReadBars() end
+    for _, kind in ipairs(KINDS) do
+        for slot = 1, SLOTS do
+            if slots[slot] or slotButtons[slot] then ReadSlot(slot, kind) end
         end
     end
     self:ShowKeys()
+    self:LayGlows()
 end
 
 ---Puts the keys on the list's icons; a provider's get theirs as they are drawn.

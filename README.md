@@ -21,7 +21,8 @@ and PallyPower can stay.
   like, or with a bar texture of your own.
 - **You hear it** when your seal is about to run out.
 - **[What to press next](docs/modules/what-to-press-next.md):** the first spell of your rotation that is ready, with its
-  key. In your own order, or as Hekili Forever, MaxDps or the game says. Off at first.
+  key, and a glow on its button on your own action bars. In your own order, or as Hekili Forever, MaxDps or the game
+  says. Off at first.
 - **[Dispels](docs/modules/dispels.md):** a square per player that shows a debuff you can take off. A click casts Cleanse
   or Purify on them, and your target stays. Off at first.
 
