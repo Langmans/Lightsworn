@@ -145,6 +145,7 @@ local DEFAULTS = {
         remindOwnPlans = true,
         remindPaladins = true,
         remindLast = true,
+        macrosGeneral = false,
         remindStop = true,
         blessLow = 60,
         pullMinutes = 10,

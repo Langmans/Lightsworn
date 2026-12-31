@@ -697,12 +697,6 @@ L.DISPELS_EMPTY_DESC = "Con el nombre del jugador debajo. Si lo desactivas, solo
 L.DISPELS_SIZE = "Tamaño de un cuadro"
 L.DISPELS_PER_ROW = "Cuadros por fila"
 
--- Macros for the action bar.
-L.MACRO = "Para la barra de acción"
-L.MACRO_DESC = "Crea la macro \"%s\" y la pone en el ratón: haz clic en un hueco de tu barra de acción. No en combate."
-L.MACRO_PICKED = "La macro \"%s\" está en tu ratón: haz clic en un hueco de tu barra de acción."
-L.MACRO_FULL = "No hay sitio para otra macro. Borra antes una en /macro."
-
 -- The key for the way home.
 L.ESCAPE = "Escudo divino y luego piedra de hogar"
 L.ESCAPE_DESC = "Púlsala dos veces: primero Escudo divino y luego la piedra de hogar, mientras nadie puede dañarte. No te muevas. Si la piedra está en reutilización no pasa nada, para no gastar el escudo."

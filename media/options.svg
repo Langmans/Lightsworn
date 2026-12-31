@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 564" width="900" height="564" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 588" width="900" height="588" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
   <title>Lightwork's options on their General page, as they are set at first on Forever: free assign, whose changes the chat tells and after how long, whispering who has no addon, blessings for single players, answering !bless, the window's scale, the minimap button, the tour and the guide, each with what it does</title>
   <defs>
     <style>
@@ -27,11 +27,11 @@
     <g id="dropdown"><rect class="field" width="166" height="22"/><path class="arrow" d="M148 8.500l5 5 5-5"/></g>
   </defs>
 
-  <rect width="900" height="564" rx="10" fill="#1b1d26"/>
+  <rect width="900" height="588" rx="10" fill="#1b1d26"/>
   <text class="col" x="20" y="36">The options: /lightwork options</text>
 
   <g transform="translate(20,52)">
-    <rect class="panel" width="560" height="492"/>
+    <rect class="panel" width="560" height="516"/>
     <text class="gold mid" x="280" y="18" font-size="12">Lightwork</text>
 
     <rect class="tabOn" x="26" y="32" width="68" height="24"/><text class="gold mid" x="60" y="48">General</text>
@@ -43,7 +43,7 @@
     <rect class="tab" x="470" y="32" width="54" height="24"/><text class="gold mid" x="497" y="48">About</text>
 
     <g>
-    <rect class="page" x="18" y="56" width="524" height="400"/>
+    <rect class="page" x="18" y="56" width="524" height="424"/>
     <text class="white" x="28" y="75">Who gives which blessing to which class, and who still misses it. Works</text>
     <text class="white" x="28" y="89">together with PallyPower. Everything else the addon does is under Modules.</text>
     <text class="gold" x="32" y="107">Free assign</text>
@@ -61,7 +61,8 @@
     <use href="#slider" x="288" y="260"/><use href="#thumb" x="302" y="258"/>
     <text class="white" x="289" y="286">5</text><text class="white mid" x="370" y="286">10</text><text class="white right" x="451" y="286">60</text>
     </g>
-    <g><g transform="translate(0,28)">
+    <use href="#check" x="32" y="300"/><text class="white" x="52" y="311">Macros for all characters</text>
+    <g><g transform="translate(0,52)">
     <text class="gold" x="38" y="280">Window</text>
     <rect class="group" x="28" y="286" width="504" height="60"/>
     <text class="gold mid" x="122" y="303">Window scale</text>

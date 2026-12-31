@@ -58,8 +58,8 @@
 ---@field FindStranger fun(self: Addon) from Modules\PassersBy, as are the next three
 ---@field OffersStrangers fun(self: Addon): boolean?
 ---@field ClickLines fun(name: string): string
----@field MacroOption fun(macro: AddonMacro, key: table): table
----@field KeepMacro fun(macro: AddonMacro)
+---@field NewMacro fun(options: LibMacroManageOptions): LibMacroManageMacro
+---@field MacroOption fun(macro: LibMacroManageMacro, key: table): table
 ---@field StrangerMacro fun(stranger: AddonStranger): string
 ---@field StrangerClicked fun(self: Addon, button: string, down: boolean)
 ---@field WantsFury fun(self: Addon): boolean
@@ -879,6 +879,7 @@
 ---@field remindOwnPlans boolean a toast for paladins who follow WhoDoesWhat's own plan
 ---@field remindPaladins boolean a toast when paladins came or left
 ---@field remindLast boolean a toast when the last group's paladins are here again
+---@field macrosGeneral boolean the macros for the action bar are made among the general ones
 ---@field remindStop boolean a toast when somebody wants no more whispers
 ---@field blessLow number seconds left at which a blessing is worth casting again; 0 for when it is gone
 ---@field pullMinutes number what a buff must have left at a ready check; 0 for no more than usual
@@ -1052,9 +1053,9 @@
 ---@field CanEscape fun(): boolean
 ---@field AimEscape fun(self: AddonRescues)
 ---@field HomeText fun(): string
----@field interveneMacro AddonMacro
----@field resurrectMacro AddonMacro
----@field escapeMacro AddonMacro
+---@field interveneMacro LibMacroManageMacro
+---@field resurrectMacro LibMacroManageMacro
+---@field escapeMacro LibMacroManageMacro
 ---@field SetupResurrect fun(self: AddonRescues)
 ---@field OnIncoming fun(self: AddonRescues, event: string, unit: string)
 ---@field OnRaiseSent fun(self: AddonRescues, event: string, unit: string, name: string)
@@ -1666,11 +1667,3 @@ function Icons:EnumerateActive() end
 ---@field dev? AddonDevData
 ---@field setups table<string, table<string, AddonPart>>
 ---@field quiet table<string, boolean> who wants no whispers
-
----A macro for the action bar (Core/Macros.lua).
----@class AddonMacro
----@field name string at most 16 bytes
----@field pattern? string finds the addon's line in it; without it the macro is never changed
----@field Shows? fun(): string what #showtooltip names
----@field Icon? fun(): number for a macro without #showtooltip
----@field Line fun(room: number): string? the addon's lines in it, in so many bytes; nil when there is nothing to cast

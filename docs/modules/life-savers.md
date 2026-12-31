@@ -89,8 +89,9 @@ for the shield and again for the stone, and stand still.
 ## On your action bar
 
 *For the action bar*, beside each of the three keys, makes a macro and puts it on your mouse: click a place on your bar.
-Not in a fight, as the game allows no macros to change then. It is a macro of your character; only when those are full it
-goes among the general ones.
+Not in a fight, as the game allows no macros to change then. It is a macro of your character, or with *Macros for all
+characters* under General one of the general ones. When there is no room it goes among the others. One you have already
+stays where it is.
 
 | Macro | What is in it |
 |---|---|

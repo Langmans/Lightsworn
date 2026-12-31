@@ -120,7 +120,15 @@ describe("a macro for the action bar", function()
         args().interveneMacro.func()
         assert.is_nil(made("Lightwork DI"))
         assert.is_nil(client.pickedMacro)
-        assert.is_truthy(client.printed[1]:find(client.Addon.L.MACRO_FULL, 1, true))
+        assert.is_truthy(client.printed[1]:find("no room", 1, true))
+    end)
+
+    it("goes among the general ones when you want that", function()
+        login()
+        client.Addon.db.profile.macrosGeneral = true
+        args().escapeMacro.func()
+        assert.is_false(made("Lightwork Home").character)
+        assert.are.equal("Lightwork Home", client.pickedMacro)
     end)
 
     it("is not made in a fight, also when it began with the options open", function()

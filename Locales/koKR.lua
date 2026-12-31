@@ -696,12 +696,6 @@ L.DISPELS_EMPTY_DESC = "아래에 플레이어 이름이 표시됩니다. 끄면
 L.DISPELS_SIZE = "칸 크기"
 L.DISPELS_PER_ROW = "한 줄의 칸 수"
 
--- Macros for the action bar.
-L.MACRO = "행동 단축바에 놓기"
-L.MACRO_DESC = "매크로 \"%s\"을(를) 만들어 마우스에 올립니다: 행동 단축바의 칸을 클릭하세요. 전투 중에는 안 됩니다."
-L.MACRO_PICKED = "매크로 \"%s\"이(가) 마우스에 있습니다: 행동 단축바의 칸을 클릭하세요."
-L.MACRO_FULL = "매크로를 더 만들 자리가 없습니다. 먼저 /macro 에서 하나를 지우세요."
-
 -- The key for the way home.
 L.ESCAPE = "천상의 보호막, 그다음 귀환석"
 L.ESCAPE_DESC = "두 번 누르세요: 먼저 천상의 보호막, 그다음 아무도 해칠 수 없는 동안 귀환석. 움직이지 마세요. 귀환석이 재사용 대기 중이면 아무 일도 없어 보호막을 낭비하지 않습니다."

@@ -67,20 +67,24 @@ local function Macro(room)
     return macro .. " " .. spell
 end
 
----@type AddonMacro
-M.interveneMacro = {
-    name = Addon.NAME .. " DI",
-    pattern = "^/cast %[@",
-    Shows = function()
-        return C_Spell.GetSpellName(INTERVENTION)
+M.interveneMacro = Addon.NewMacro({
+    name = "DI",
+    ---@return string
+    head = function()
+        return "#showtooltip " .. C_Spell.GetSpellName(INTERVENTION)
+    end,
+    ---@param line string
+    ---@return boolean
+    Ours = function(line)
+        return line:find("^/cast %[@") ~= nil
     end,
     ---@param room number
     ---@return string?
-    Line = function(room)
+    Text = function(room)
         FindRaisers()
         return Macro(room)
     end,
-}
+})
 
 ---Shown, or the game would not click it, but without a size.
 ---@return Button
@@ -97,5 +101,5 @@ function M:AimIntervene()
     self.intervene = self.intervene or NewButton()
     FindRaisers()
     self.intervene:SetAttribute("macrotext", self:IsEnabled() and Macro(MAX_MACRO) or nil)
-    Addon.KeepMacro(self.interveneMacro)
+    self.interveneMacro:Update()
 end

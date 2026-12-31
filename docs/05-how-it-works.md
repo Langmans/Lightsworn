@@ -42,7 +42,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\ReadyCheck.lua` | a ready check: what must last longer, tanks without Righteous Fury |
 | `Core\Remind.lua` | the toasts: what is needed, when to say it |
 | `Core\Broker.lua`, `Commands.lua`, `Options.lua` | minimap button, slash command, options |
-| `Core\Macros.lua` | the macros for the action bar, made from the options and kept up to date. A `/click` in a macro runs no macro text, so those hold the line itself |
+| `Core\Macros.lua` | the macros for the action bar, made from the options. A `/click` in a macro runs no macro text, so those hold the line itself, kept up to date by [LibMacroManage-1.0](https://github.com/Langmans/LibMacroManage-1.0) |
 | `UI\Skin.lua` | the look, plain or ElvUI's |
 | `UI\Common.lua` | names, colours and tooltips both frames use |
 | `UI\Matrix.lua` | the window |

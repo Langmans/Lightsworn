@@ -59,7 +59,7 @@
 
 - A button beside each key in the options makes a macro for your action bar and puts it on your mouse: for the blessings,
   Divine Intervention, resurrecting, and Divine Shield with Hearthstone. The addon keeps its line up to date and leaves
-  yours alone.
+  yours alone. They are macros of your character, or of all of them if you like.
 
 ### Life savers
 

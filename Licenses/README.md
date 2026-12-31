@@ -16,6 +16,6 @@ This addon is under the [MIT license](../LICENSE). It brings these libraries, un
 | [LibAnimate](https://github.com/Xerrion/LibAnimate) (Forever only) | Xerrion | MIT, in its folder |
 | [LibSharedMedia-3.0](https://www.curseforge.com/wow/addons/libsharedmedia-3-0) (Forever only) | Elkano | its file says [LGPL 2.1](LGPL-2.1.txt), its page on CurseForge All Rights Reserved |
 | [LibDataBroker-1.1](https://github.com/tekkub/libdatabroker-1-1) | Tekkub | names none; its page on CurseForge says All Rights Reserved. Many addons bring it along |
-| LibAskAround-1.0 (Forever only), LibCheers-1.0, LibComeAlive-1.0 (Forever only), LibElvLook-1.0, LibGoThere-1.0, LibLeaveItOut-1.0 (Forever only), LibPallyPowerSync-1.0, LibPutItThere-1.0, LibShowMe-1.0, LibTakeYourPick-1.0 (Forever only), LibWasThatMe-1.0 (Forever only), LibWellFed-1.0 | [Langmans](https://github.com/Langmans), as this addon | MIT, in its folder |
+| LibAskAround-1.0 (Forever only), LibCheers-1.0, LibComeAlive-1.0 (Forever only), LibElvLook-1.0, LibGoThere-1.0, LibLeaveItOut-1.0 (Forever only), LibMacroManage-1.0, LibPallyPowerSync-1.0, LibPutItThere-1.0, LibShowMe-1.0, LibTakeYourPick-1.0 (Forever only), LibWasThatMe-1.0 (Forever only), LibWellFed-1.0 | [Langmans](https://github.com/Langmans), as this addon | MIT, in its folder |
 
 Who made the sounds: [Sounds/CREDITS.md](../Sounds/CREDITS.md).

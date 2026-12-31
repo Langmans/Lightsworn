@@ -44,16 +44,16 @@ local function Line()
     return spell and MACRO:format(spell) or nil
 end
 
----@type AddonMacro
-M.escapeMacro = {
-    name = Addon.NAME .. " Home",
-    pattern = "^/castsequence .*item:" .. HEARTHSTONE .. "$",
-    -- So the action button shows its cooldown.
-    Shows = function()
-        return "item:" .. HEARTHSTONE
+M.escapeMacro = Addon.NewMacro({
+    name = "Home",
+    head = "#showtooltip item:" .. HEARTHSTONE, -- so the action button shows its cooldown
+    ---@param line string
+    ---@return boolean
+    Ours = function(line)
+        return line:find("^/castsequence .*item:" .. HEARTHSTONE) ~= nil
     end,
-    Line = Line,
-}
+    Text = Line,
+})
 
 ---Shown, or the game would not click it, but without a size.
 ---@return Button
@@ -77,7 +77,7 @@ function M:AimEscape()
     if InCombatLockdown() or not self.escape and not self.CanEscape() then return end
     self.escape = self.escape or NewButton()
     self.escape:SetAttribute("macrotext", Line())
-    Addon.KeepMacro(self.escapeMacro)
+    self.escapeMacro:Update()
 end
 
 ---Where it takes you, and whether the shield lasts that long.

@@ -139,6 +139,10 @@ externals:
   Libs/LibLeaveItOut-1.0:
     url: https://github.com/Langmans/LibLeaveItOut-1.0.git
     tag: 1
+  # Macros for the action bar that stay up to date; our own library; the tag is its MINOR.
+  Libs/LibMacroManage-1.0:
+    url: https://github.com/Langmans/LibMacroManage-1.0.git
+    tag: 2
   # Whether a hit on your target was yours; our own library; the tag is its MINOR.
   Libs/LibWasThatMe-1.0:
     url: https://github.com/Langmans/LibWasThatMe-1.0.git

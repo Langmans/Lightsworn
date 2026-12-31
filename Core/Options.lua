@@ -186,18 +186,17 @@ function Addon:ApplySettings()
     self:FollowErrors()
 end
 
----@type AddonMacro
-local BLESS_MACRO = {
-    name = Addon.NAME .. " Bless",
+local BLESS_MACRO = Addon.NewMacro({
+    name = "Bless",
     ---@return number
-    Icon = function()
+    icon = function()
         return C_Spell.GetSpellTexture(20217) -- Blessing of Kings
     end,
     ---@return string
-    Line = function()
+    Text = function()
         return Addon.ClickLines(Addon.Global("Bless"))
     end,
-}
+})
 
 ---The key of one of the buttons: the same one as in the game's Key Bindings.
 ---@param command string
@@ -733,6 +732,7 @@ local function GeneralOptions()
             }),
             elvui = LookOption("elvui", "ElvUI", 3.5),
             ellesmere = LookOption("ellesmere", "EllesmereUI", 3.51),
+            macrosGeneral = Setting(LibStub("LibMacroManage-1.0"):GeneralOption(5.9)),
             windowBox = Box(L.WINDOW, 6, {
                 windowScale = Setting({
                     type = "range",
