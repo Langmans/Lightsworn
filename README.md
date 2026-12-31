@@ -154,4 +154,4 @@ Next to Lightwork on your own paladin it too tells the group a row for you, so r
 
 ## License
 
-MIT. Libraries keep their own. Most sounds are made from CC0 ones on Freesound: [who made them](Sounds/CREDITS.md).
+MIT. The libraries it brings keep [their own](Licenses/README.md). Most sounds are made from CC0 ones on Freesound: [who made them](Sounds/CREDITS.md).
