@@ -143,21 +143,31 @@ function Addon:SetAura(name, aura)
     return true
 end
 
+---The next aura or seal of those somebody knows, then none, then the first again.
+---@param order string[]
+---@param known table<string, AddonKnown>
+---@param current string?
+---@param step number 1 or -1
+---@return string? key nil for none
+function Addon.NextKnown(order, known, current, step)
+    ---@type string[]
+    local keys = {}
+    local index = 0
+    for _, key in ipairs(order) do
+        if known[key] then
+            keys[#keys + 1] = key
+            if key == current then index = #keys end
+        end
+    end
+    return keys[(index + step) % (#keys + 1)]
+end
+
 ---The next aura a paladin knows, then none, then the first again.
 ---@param name string
 ---@param step number 1 or -1
 function Addon:CycleAura(name, step)
     local paladin = self.plan.paladins[name]
-    ---@type string[]
-    local auras = {}
-    local index = 0
-    for _, aura in ipairs(self.AURA_ORDER) do
-        if paladin.auras[aura] then
-            auras[#auras + 1] = aura
-            if aura == paladin.aura then index = #auras end
-        end
-    end
-    self:SetAura(name, auras[(index + step) % (#auras + 1)])
+    self:SetAura(name, self.NextKnown(self.AURA_ORDER, paladin.auras, paladin.aura, step))
 end
 
 ---Makes a paladin's whole part as given, and tells the group what changed. Ask CanEdit first, and end
@@ -166,7 +176,8 @@ end
 ---@param assign table<string, string>
 ---@param overrides table<string, string>
 ---@param aura string?
-function Addon:SetPart(name, assign, overrides, aura)
+---@param seal string?
+function Addon:SetPart(name, assign, overrides, aura, seal)
     local paladin = self.plan.paladins[name]
     local before = Wire.Row(name, paladin.assign)
     self.plan:SetRow(name, assign)
@@ -190,10 +201,14 @@ function Addon:SetPart(name, assign, overrides, aura)
         paladin.aura = aura
         self:Send(Wire.Aura(name, aura))
     end
+    if paladin.seal ~= seal then
+        paladin.seal = seal
+        self:SendSeal(name, seal)
+    end
 end
 
----Hands out the blessings and auras over the paladins you may change. The only paladin keeps the aura that
----is on, unless the options name one.
+---Hands out the blessings, auras and seals over the paladins you may change. The only paladin keeps the aura that
+---is on, unless the options name one, and the seal they had.
 function Addon:AutoAssignAll()
     local rows = self.AutoAssign.Blessings(self.plan, self.CLASS_ORDER, self.members, CanEdit)
     if not next(rows) then
@@ -206,8 +221,12 @@ function Addon:AutoAssignAll()
     if not self.AutoAssign.wishes.aura and self:IsOnlyPaladin() then
         auras[self.player] = self:AuraOn() or auras[self.player]
     end
+    local handsOut = self.db.profile.seals and #self.plan:Names() > 1 --[[@as boolean]]
+    local seals = self.AutoAssign.Seals(self.plan, CanEdit)
     for name, assign in pairs(rows) do
-        self:SetPart(name, assign, overrides[name], auras[name])
+        local paladin = self.plan.paladins[name]
+        if not handsOut then seals[name] = paladin.seal end
+        self:SetPart(name, assign, overrides[name], auras[name], seals[name])
     end
     self:ForgetPicks()
     self:PlanChanged()
@@ -220,7 +239,7 @@ function Addon:ClearAll()
     self:ForgetReload()
     local before = self:Snapshot()
     for _, name in ipairs(self.plan:Names()) do
-        if self:CanEdit(name) then self:SetPart(name, {}, {}, nil) end
+        if self:CanEdit(name) then self:SetPart(name, {}, {}) end
     end
     self:PlanChanged()
     self:KeepUndo(before, L.CLEAR)

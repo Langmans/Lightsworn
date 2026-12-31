@@ -45,6 +45,7 @@ protocol, so you see the assignments of PallyPower and Benediction users and the
 
 - **On your own** it needs no click: your row fills itself in, in a battleground too.
 - **Setups:** save who gives what under a name and put it back with one click.
+- **Seals:** who keeps which Judgement on the boss, shared with players of Sealed & Blessed.
 - **Paladins without an addon** get a place too, and a whisper with their part.
 - **Reminders** as a toast: your aura, Righteous Fury, who misses a blessing, and what won't last the pull.
 

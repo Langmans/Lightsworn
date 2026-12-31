@@ -103,6 +103,7 @@ local DEFAULTS = {
         soloAssign = true,
         -- single: on Era the plain blessing is over in five minutes.
         wishes = { skip = {}, players = {}, first = {}, never = {}, single = not Addon.isEra },
+        seals = true,
         answer = true,
         bar = Addon.barModes.group,
         barLocked = true,
@@ -238,6 +239,7 @@ end
 function Addon:PlanChanged(byGroup)
     self:NotePicks(byGroup or false)
     self.db.char.aura = self.me and self.me.aura
+    self.db.char.seal = self.me and self.me.seal
     self:SendMessage(self.messages.planChanged)
     self:DelayWhisper(byGroup)
     self:QueueRefresh()

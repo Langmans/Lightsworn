@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Seals
+
+- Hand out who keeps which Judgement on the boss: Wisdom, Light, the Crusader or Justice. In the window it is the icon at
+  the end of each paladin; Auto-assign gives them out too, no two the same.
+- Your own is on the bar: a click casts the seal, so that you can judge the boss with it.
+- Players with Sealed & Blessed see what you hand out, and you what they do. Who has an addon that doesn't show seals, or
+  none, gets a whisper.
+- Setups, undo and "Last group" have the seals too. An option switches them off.
+
 ### What to press next (Forever)
 
 - The button of the next spell glows on your own action bars: the game's, ElvUI's and Bartender's, also when the spell is

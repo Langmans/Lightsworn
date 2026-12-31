@@ -62,6 +62,7 @@ local function Parts()
             assign = CopyTable(paladin.assign),
             overrides = CopyTable(paladin.overrides),
             aura = paladin.aura,
+            seal = paladin.seal,
         }
     end
     return parts
@@ -142,7 +143,7 @@ end
 ---@param part AddonPart
 ---@return number
 local function Fit(paladin, part)
-    local score = Worth(paladin.auras[part.aura or ""])
+    local score = Worth(paladin.auras[part.aura or ""]) + Worth(paladin.seals[part.seal or ""])
     for _, key in pairs(part.assign) do
         score = score + Worth(paladin.known[key])
     end
@@ -210,8 +211,15 @@ local function Give(name, part)
     local overrides, noOverrides = Split(part.overrides, paladin.known)
     local aura = part.aura
     local knows = aura ~= nil and paladin.auras[aura] ~= nil
-    Addon:SetPart(name, assign, overrides, knows and aura or nil)
-    local rest = { assign = noAssign, overrides = noOverrides, aura = not knows and aura or nil }
+    local seal = part.seal
+    local judges = seal ~= nil and paladin.seals[seal] ~= nil
+    Addon:SetPart(name, assign, overrides, knows and aura or nil, judges and seal or nil)
+    local rest = {
+        assign = noAssign,
+        overrides = noOverrides,
+        aura = not knows and aura or nil,
+        seal = not judges and seal or nil,
+    }
     PrintPart(rest, L.SETUP_CANT:format(name))
 end
 
@@ -242,6 +250,7 @@ function Addon:KeepUndo(before, label)
         local now = self.plan.paladins[name]
         if
             now.aura ~= part.aura
+            or now.seal ~= part.seal
             or not IsSame(now.assign, part.assign)
             or not IsSame(now.overrides, part.overrides)
         then
@@ -305,7 +314,7 @@ local function PutBack(parts, label)
         if given[paladin] then Give(paladin, given[paladin]) end
     end
     for _, paladin in ipairs(free) do
-        self:SetPart(paladin, {}, {}, nil)
+        self:SetPart(paladin, {}, {})
     end
     if #free > 0 then self:Print(L.SETUP_SPARE:format(table.concat(free, ", "))) end
     for _, owner in ipairs(left) do
@@ -331,7 +340,8 @@ end
 ---nowhere else. Only when somebody besides you has a part.
 function Addon:KeepLastGroup()
     for name, paladin in pairs(self.plan.paladins) do
-        if name ~= self.player and (next(paladin.assign) or next(paladin.overrides) or paladin.aura) then
+        local hasPart = next(paladin.assign) or next(paladin.overrides) or paladin.aura or paladin.seal
+        if name ~= self.player and hasPart then
             self.db.char.last = Parts()
             return
         end

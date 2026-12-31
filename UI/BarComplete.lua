@@ -29,7 +29,7 @@ local function NewCell(row)
     return cell
 end
 
----The squares before the classes: your own aura and Righteous Fury, with its time left beside it, and the
+---The squares before the classes: your own aura, seal and Righteous Fury, with its time left beside it, and the
 ---number of your symbols. The rest of that row opens the window.
 ---@param bar Frame
 ---@return AddonOwnRow
@@ -38,10 +38,13 @@ local function NewOwnRow(bar)
     own.aura = NewSquare(bar, function()
         Parts.ShowAuraTooltip(own.aura.frame)
     end)
+    own.seal = NewSquare(bar, function()
+        Parts.ShowSealTooltip(own.seal.frame)
+    end)
+    own.seal.frame:SetPoint("LEFT", own.aura.frame, "RIGHT", GAP, 0)
     own.fury = NewSquare(bar, function()
         Parts.ShowFuryTooltip(own.fury.frame, L.OWN_FURY_HINT)
     end)
-    own.fury.frame:SetPoint("LEFT", own.aura.frame, "RIGHT", GAP, 0)
     own.fury.frame:SetAttribute("type2", "cancelaura")
     own.label = Skin.Text(bar)
     own.label:SetPoint("LEFT", own.fury.frame, "RIGHT", 4, 0)
@@ -239,7 +242,12 @@ end
 ---@param height number
 local function LayOutOwn(own, width, height)
     ResizeSquare(own.aura, width, height)
+    ResizeSquare(own.seal, width, height)
     ResizeSquare(own.fury, width, height)
+    local before = Parts.DressSeal(own.seal) and own.seal or own.aura
+    own.fury.frame:ClearAllPoints()
+    own.fury.frame:SetPoint("LEFT", before.frame, "RIGHT", GAP, 0)
+    Skin.Border(own.seal.frame, true)
     own.rest:SetHeight(height)
     local key = Addon.me and Addon.me.aura
     local aura, fury = Addon:OwnAuraSpell(), Addon:FurySpell()
@@ -322,6 +330,7 @@ local function WidthFor(bar, widest, width)
     local step, text = width + GAP, 4 + LABEL_WIDTH
     local own = width
     if bar.own.fury.frame:IsShown() then own = own + step + text end
+    if bar.own.seal.frame:IsShown() then own = own + step end
     if Addon:Symbols() then own = own + LABEL_WIDTH end
     if Addon:OffersStrangers() then own = own + step end
     return 2 * PAD + math.max(own, width + widest * step + text)

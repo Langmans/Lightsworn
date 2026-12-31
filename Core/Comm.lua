@@ -10,8 +10,8 @@ local Wire = Addon.Wire
 
 local ANSWER_DELAY = 1 -- seconds to gather several questions, or changes of your own, into one answer
 
--- Texts waiting for the chat to open.
----@type string[]
+-- Texts waiting for the chat to open, each with its prefix.
+---@type { text: string, prefix: string? }[]
 local waiting = {}
 -- Your spells and assignments as last told.
 local toldSelf, toldAuras = "", ""
@@ -39,12 +39,18 @@ end
 
 ---Sends a text to the group, if there is one.
 ---@param text string
-function Addon:Send(text)
+---@param prefix string? not PallyPower's
+function Addon:Send(text, prefix)
     local channel = self:Blesses() and self.Channel()
     if not channel then return end
     if self.ChatClosed() then
-        waiting[#waiting + 1] = text
+        waiting[#waiting + 1] = { text = text, prefix = prefix }
         self.Log("out", text, "waits")
+        return
+    end
+    if prefix then
+        self.Log("out", text)
+        ChatThrottleLib:SendAddonMessage("NORMAL", prefix, text, channel)
         return
     end
     -- Another addon on LibPallyPowerSync may have just said the same: the library sends it once.
@@ -54,8 +60,8 @@ end
 ---The chat may have opened: says what was waiting.
 function Addon:SendWaiting()
     if self.ChatClosed() then return end
-    for _, text in ipairs(waiting) do
-        self:Send(text)
+    for _, one in ipairs(waiting) do
+        self:Send(one.text, one.prefix)
     end
     wipe(waiting)
     self:QueueRefresh()
@@ -129,12 +135,14 @@ function Addon:AnnounceChanges()
     if Wire.Self(me.known, me.assign) ~= toldSelf or Wire.Auras(me.auras, me.aura) ~= toldAuras then
         self:Soon("Announce", ANSWER_DELAY)
     end
+    self:AnnounceSealChanges()
 end
 
 ---Just joined: says who you are and asks the same.
 function Addon:Greet()
     self:Announce()
     self:Send(Wire.REQ)
+    self:GreetSeals()
 end
 
 ---@param _ string the event
@@ -143,7 +151,13 @@ end
 ---@param _channel string
 ---@param sender string
 function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
-    if prefix ~= Wire.PREFIX or not self:Blesses() or not self.Readable(text) or not self.Readable(sender) then
+    local ofSeals = self.IsSealPrefix(prefix)
+    if
+        prefix ~= Wire.PREFIX and not ofSeals
+        or not self:Blesses()
+        or not self.Readable(text)
+        or not self.Readable(sender)
+    then
         return
     end
     local name = self.SenderName(sender)
@@ -151,6 +165,10 @@ function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
     local line = sender .. ": " .. text
     if not name then
         self.Log("in", line, "not in the group")
+        return
+    end
+    if ofSeals then
+        self.Log("in", line, not self:HearSeals(name, text) and "not understood or not allowed" or nil)
         return
     end
     local message = Wire.Decode(text)
@@ -164,6 +182,8 @@ function Addon:OnAddonMessage(_, prefix, text, _channel, sender)
     elseif self.plan:Apply(name, message, self.IsLead) then
         -- A leader's message can name someone who has just left.
         self:PrunePlan()
+        local paladin = self.plan.paladins[name]
+        if paladin then self:GuessSeals(paladin, self.memberByName[name].level) end
         self:PlanChanged(true)
         self:FillShared()
     else
@@ -175,6 +195,7 @@ end
 
 function Addon:SetupComm()
     C_ChatInfo.RegisterAddonMessagePrefix(Wire.PREFIX)
+    self.SetupSeals()
     self:RegisterEvent("CHAT_MSG_ADDON", "OnAddonMessage")
     if C_EventUtils.IsEventValid("ADDON_RESTRICTION_STATE_CHANGED") then
         self:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", "SendWaiting")

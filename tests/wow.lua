@@ -63,6 +63,11 @@ local SPELLS = {
     [20166] = { "Seal of Wisdom", { 20166 } },
     [20164] = { "Seal of Justice", { 20164 } },
     [20271] = { "Judgement", { 20271 } },
+    -- What a judged seal leaves on the target.
+    [20186] = { "Judgement of Wisdom", { 20186 } },
+    [20185] = { "Judgement of Light", { 20185 } },
+    [21183] = { "Judgement of the Crusader", { 21183 } },
+    [20184] = { "Judgement of Justice", { 20184 } },
     [20925] = { "Holy Shield", { 20925 } },
     [20128] = { "Redoubt", { 20128 } },
     [1328551] = { "Shieldsworn", { 1328551 } },

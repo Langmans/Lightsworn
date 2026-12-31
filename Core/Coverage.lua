@@ -163,6 +163,18 @@ function Coverage.Build(coverage, plan, members, buffs, now)
     end
 end
 
+---Whether another paladin keeps the same Judgement on the boss.
+---@param plan AddonPlan
+---@param name string
+---@return boolean
+function Coverage.SealConflict(plan, name)
+    local seal = plan.paladins[name].seal
+    for other, paladin in pairs(plan.paladins) do
+        if seal and other ~= name and paladin.seal == seal then return true end
+    end
+    return false
+end
+
 ---Whether another paladin whose aura reaches the same players holds the same one.
 ---@param plan AddonPlan
 ---@param name string

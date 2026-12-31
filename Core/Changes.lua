@@ -52,7 +52,7 @@ function Addon:WatchChange(sender, message)
             local change = kept[name]
             if not change then
                 change = { assign = CopyTable(paladin.assign), overrides = CopyTable(paladin.overrides) } --[[@as AddonChange]]
-                change.aura, kept[name] = paladin.aura, change
+                change.aura, change.seal, kept[name] = paladin.aura, paladin.seal, change
             end
             change.by, changedAt = sender, GetTime()
             self:Soon("TellChanges", self.db.profile.tellDelay)
@@ -66,7 +66,12 @@ end
 ---@return string
 local function Difference(was, is)
     ---@type AddonPart
-    local new = { assign = {}, overrides = {}, aura = is.aura ~= was.aura and is.aura or nil }
+    local new = {
+        assign = {},
+        overrides = {},
+        aura = is.aura ~= was.aura and is.aura or nil,
+        seal = is.seal ~= was.seal and is.seal or nil,
+    }
     ---@type string[], string[]
     local none, back = {}, {}
     for _, row in ipairs(Addon.coverage.rows) do
@@ -87,6 +92,7 @@ local function Difference(was, is)
     if #none > 0 then parts[#parts + 1] = L.CHANGE_NONE:format(table.concat(none, ", ")) end
     if #back > 0 then parts[#parts + 1] = L.CHANGE_BACK:format(table.concat(back, ", ")) end
     if was.aura and not is.aura then parts[#parts + 1] = L.CHANGE_NO_AURA end
+    if was.seal and not is.seal and Addon.db.profile.seals then parts[#parts + 1] = L.CHANGE_NO_SEAL end
     return table.concat(parts, "; ")
 end
 

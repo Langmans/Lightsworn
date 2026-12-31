@@ -230,6 +230,31 @@ function Parts.ShowAuraTooltip(owner)
     GameTooltip:Show()
 end
 
+---The tooltip of your seal.
+---@param owner Frame
+function Parts.ShowSealTooltip(owner)
+    local key = Addon:SealToKeep()
+    if not key then return end
+    Addon.OpenTooltip(owner, Addon.SealName(key))
+    GameTooltip:AddLine(L.OWN_SEAL, 1, 1, 1, true)
+    Addon.AddHint(L.OWN_SEAL_HINT)
+    GameTooltip:Show()
+end
+
+---Gives the button of your seal its cast and icon, or hides it when you have none to keep on the boss. It says
+---nothing of whether the Judgement is on the boss.
+---@param button AddonSquare|AddonWideButton
+---@return boolean shown
+function Parts.DressSeal(button)
+    local key, spell = Addon:SealToKeep()
+    Parts.SetCast(button.frame, "1", spell, spell and "player")
+    button.frame:SetShown(key ~= nil)
+    if not key then return false end
+    button.icon:SetTexture(Addon.GiftIcon(Addon.sealDefs[key]))
+    Parts.Paint(button, status.none, true)
+    return true
+end
+
 ---The tooltip of Righteous Fury.
 ---@param owner Frame
 ---@param hint string?

@@ -22,8 +22,8 @@ then shows what the [Group check](modules/group-check.md) finds.
 - **Last group:** Setups > "Last group" gives everybody the part they had before a reload, a logout or the end of the
   group. It is there once another paladin is with you. After a reload, what you gave paladins without an addon comes
   back by itself, some ten seconds later.
-- **Undo:** the first entry under Setups takes back your last Auto-assign, Clear or loaded setup, with the blessings
-  and auras as they were; once more does it again. Also as `/lightwork undo`, until you join or leave a group.
+- **Undo:** the first entry under Setups takes back your last Auto-assign, Clear or loaded setup, with the blessings,
+  auras and seals as they were; once more does it again. Also as `/lightwork undo`, until you join or leave a group.
 - **The only paladin of a group** needs no click at all: every class gets its best by itself, and your
   aura is the one that is on. What you choose yourself there stays, in the next group too; what you empty
   stays empty until you leave. Auto-assign starts over. The options can switch it off.
@@ -43,6 +43,14 @@ then shows what the [Group check](modules/group-check.md) finds.
   takes it away.
 - **Auras:** each paladin above the matrix shows the aura they hold; click or wheel for another. Two
   paladins in reach with the same aura turn red.
+- **Seals:** the icon at the end of each paladin says whose Judgement stays on the boss: Wisdom, Light, the Crusader or
+  Justice. Click or wheel for another; the same one twice turns red. With two or more paladins Auto-assign hands them out,
+  first Wisdom, then Light, or the one you pick in the options. Yours is on the bar: a click casts the seal, and with
+  Judgement you put it on the boss. Whether it is still there you have to see for yourself: Lightwork doesn't watch
+  that, as Forever hides a boss's debuffs in a fight. The idea, and the messages for it, are of
+  [Sealed & Blessed](https://www.curseforge.com/wow/addons/sealed-blessed): its players see your seals and you theirs.
+  PallyPower doesn't show them, so its players get theirs as a whisper, with the button that is also for paladins without
+  an addon. *Hand out seals too* on the Auto-assign page switches it off.
 - **Paladins without an addon:** who stays silent for some ten seconds gets a place too, with "no addon"
   under their name and what their level gives them (a talent's blessing once somebody has it). Assign
   them like the others; Auto-assign does, and gives you another aura than the one they run when they are not

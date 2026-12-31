@@ -104,6 +104,20 @@ local allAuras = {
     sanctity = { wire = 7, ranks = { 20218 }, levels = { 30 }, eraOnly = true, talented = true },
 }
 
+-- The seals whose Judgement stays on the boss, each a paladin's to keep there, in the order they are handed out in.
+Addon.SEAL_ORDER = { "wisdom", "light", "crusader", "justice" }
+---@type table<string, AddonSeal>
+Addon.sealDefs = {
+    wisdom = { ranks = { 20166, 20356, 20357 }, levels = { 38, 48, 58 }, judgement = 20186 },
+    light = { ranks = { 20165, 20347, 20348, 20349 }, levels = { 30, 40, 50, 60 }, judgement = 20185 },
+    crusader = {
+        ranks = { 21082, 20162, 20305, 20306, 20307, 20308 },
+        levels = { 6, 12, 22, 32, 42, 52 },
+        judgement = 21183,
+    },
+    justice = { ranks = { 20164 }, levels = { 22 }, judgement = 20184 },
+}
+
 ---What of `order` this client has: the list, its definitions and the enum of its keys.
 ---@param order string[]
 ---@param all table<string, AddonGift>

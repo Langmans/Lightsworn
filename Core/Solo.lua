@@ -167,7 +167,7 @@ function Addon:FillNow()
     if not seen or not next(me.known) then return end
     local picks = self.db.char.picks --[[@as AddonPicks]]
     local assign = Blessings(picks)
-    self:SetPart(me.name, assign, Overrides(picks, assign), Aura(picks))
+    self:SetPart(me.name, assign, Overrides(picks, assign), Aura(picks), me.seal)
     Remember()
     self:PlanChanged()
 end

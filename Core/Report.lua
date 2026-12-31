@@ -46,7 +46,8 @@ local function AddTarget(start, key, first, target)
     end
 end
 
----A paladin's part as chat lines: "Might to Warrior, Rogue; Wisdom to Priest; Devotion Aura", for the
+---A paladin's part as chat lines: "Might to Warrior, Rogue; Wisdom to Priest; Devotion Aura;
+---Judgement of Light on the boss", for the
 ---classes and players who are here. The table is used again by the next call.
 ---@param part AddonPart
 ---@param start string what every line begins with
@@ -73,6 +74,10 @@ function Addon:PartLines(part, start, first)
     if part.aura then
         local aura = self.AuraName(part.aura)
         Append(start, "; ", aura, aura)
+    end
+    if part.seal and self.db.profile.seals then
+        local task = self.SealTask(part.seal)
+        Append(start, "; ", task, task)
     end
     return lines
 end

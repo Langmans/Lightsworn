@@ -1,13 +1,16 @@
 local _, ns = ...
 
 -- A setup as text, to copy to somebody else: "SETUP1;name;", then for each paladin
--- "their name;aura;class=blessing,...;player=blessing,...;", and "end;", which shows that nothing is cut off.
+-- "their name;aura;class=blessing,...;player=blessing,...;", and "end;", which shows that nothing is cut off. With a
+-- seal in it the text begins with SETUP2, and each paladin ends with "seal;".
 
 ---@type Addon
 local Addon = ns
 
-local HEAD, TAIL = "SETUP1", "end"
-local FIELDS = 4 -- a paladin's: name, aura, assign, overrides
+local HEAD, SEALS_HEAD, TAIL = "SETUP1", "SETUP2", "end"
+-- How many fields a paladin has: name, aura, assign, overrides, and the seal.
+---@type table<string, number>
+local FIELDS = { [HEAD] = 4, [SEALS_HEAD] = 5 }
 
 local SetupText = {}
 Addon.SetupText = SetupText
@@ -69,13 +72,18 @@ end
 ---@param parts table<string, AddonPart>
 ---@return string
 function SetupText.Write(name, parts)
+    local head = HEAD
+    for _, part in pairs(parts) do
+        if part.seal then head = SEALS_HEAD end
+    end
     ---@type string[]
-    local fields = { HEAD, Encode(name) }
+    local fields = { head, Encode(name) }
     for paladin, part in pairs(parts) do
         fields[#fields + 1] = Encode(paladin)
         fields[#fields + 1] = part.aura or ""
         fields[#fields + 1] = Pairs(part.assign)
         fields[#fields + 1] = Pairs(part.overrides)
+        if head == SEALS_HEAD then fields[#fields + 1] = part.seal or "" end
     end
     fields[#fields + 1] = TAIL
     return table.concat(fields, ";") .. ";"
@@ -93,12 +101,13 @@ function SetupText.Read(text)
         fields[#fields + 1] = field
     end
     local last = #fields
-    local whole = last > 3 and (last - 3) % FIELDS == 0 and fields[1] == HEAD and fields[last] == TAIL
-    if not whole then return nil, parts end
-    for at = 3, last - 1, FIELDS do
-        local aura = fields[at + 1]
+    local size = FIELDS[fields[1] or ""]
+    if not size or last <= 3 or (last - 3) % size ~= 0 or fields[last] ~= TAIL then return nil, parts end
+    for at = 3, last - 1, size do
+        local aura, seal = fields[at + 1], size > FIELDS[HEAD] and fields[at + 4] or ""
         parts[Decode(fields[at])] = {
             aura = Addon.auraDefs[aura] and aura or nil,
+            seal = Addon.sealDefs[seal] and seal or nil,
             assign = ReadPairs(fields[at + 2], Addon.coverage.pool),
             overrides = ReadPairs(fields[at + 3]),
         }

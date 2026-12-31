@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- The window: a chip per paladin with the aura they hold, then the matrix, a row per class (folding
+-- The window: a chip per paladin with the aura and the seal they hold, then the matrix, a row per class (folding
 -- out to its players) and a column per blessing, then what other classes give and the buttons. Nothing
 -- in it casts, so it works in combat too.
 
@@ -285,28 +285,67 @@ local function FillRow(window, index, y, class, member)
     end
 end
 
+---A menu of what a paladin knows of `order`, and none.
+---@param chip AddonChip
+---@param order string[]
+---@param known table<string, AddonKnown>
+---@param Label fun(key: string): string
+---@param Get fun(): string?
+---@param Set fun(key: string?)
+local function OpenChoice(chip, order, known, Label, Get, Set)
+    MenuUtil.CreateContextMenu(chip.frame, function(_, root)
+        root:CreateTitle(chip.name)
+        if not Addon:CanEdit(chip.name) then return end
+        for _, key in ipairs(order) do
+            if known[key] then
+                root:CreateRadio(Label(key), function()
+                    return Get() == key
+                end, function()
+                    Set(key)
+                end)
+            end
+        end
+        root:CreateRadio(L.NONE, function()
+            return Get() == nil
+        end, function()
+            Set(nil)
+        end)
+    end)
+end
+
+---@param key string
+---@return string
+local function AuraLabel(key)
+    return Addon.WithIcon(Addon.GiftIcon(Addon.auraDefs[key]), Addon.AuraName(key))
+end
+
+---@param key string
+---@return string
+local function SealLabel(key)
+    return Addon.WithIcon(Addon.GiftIcon(Addon.sealDefs[key]), Addon.SealName(key))
+end
+
 ---The auras a paladin knows, and none.
 ---@param chip AddonChip
 local function OpenAuraMenu(chip)
     local name = chip.name
     local paladin = Addon.plan.paladins[name]
-    MenuUtil.CreateContextMenu(chip.frame, function(_, root)
-        root:CreateTitle(name)
-        if not Addon:CanEdit(name) then return end
-        for _, aura in ipairs(Addon.AURA_ORDER) do
-            if paladin.auras[aura] then
-                root:CreateRadio(Addon.WithIcon(Addon.GiftIcon(Addon.auraDefs[aura]), Addon.AuraName(aura)), function()
-                    return paladin.aura == aura
-                end, function()
-                    Addon:SetAura(name, aura)
-                end)
-            end
-        end
-        root:CreateRadio(L.NONE, function()
-            return paladin.aura == nil
-        end, function()
-            Addon:SetAura(name, nil)
-        end)
+    OpenChoice(chip, Addon.AURA_ORDER, paladin.auras, AuraLabel, function()
+        return paladin.aura
+    end, function(key)
+        Addon:SetAura(name, key)
+    end)
+end
+
+---The Judgements a paladin can keep on the boss, and none.
+---@param chip AddonChip
+local function OpenSealMenu(chip)
+    local name = chip.name
+    local paladin = Addon.plan.paladins[name]
+    OpenChoice(chip, Addon.SEAL_ORDER, paladin.seals, SealLabel, function()
+        return paladin.seal
+    end, function(key)
+        Addon:SetSeal(name, key)
     end)
 end
 
@@ -341,6 +380,61 @@ local function ShowChipTooltip(chip)
     if chip.conflict:IsShown() then GameTooltip:AddLine(L.AURA_CONFLICT, 1, 0.4, 0.3, true) end
     Addon.AddHint(Addon:CanEdit(chip.name) and L.PALADIN_HINT or L.PALADIN_LOCKED)
     GameTooltip:Show()
+end
+
+---Which Judgement a paladin keeps on the boss.
+---@param chip AddonChip
+local function ShowSealTooltip(chip)
+    local paladin = Addon.plan.paladins[chip.name]
+    Addon.OpenTooltip(chip.seal.frame, chip.name)
+    GameTooltip:AddLine(paladin.seal and Addon.SealTask(paladin.seal) or L.SEAL_NONE, 1, 1, 1)
+    if chip.seal.conflict:IsShown() then GameTooltip:AddLine(L.SEAL_CONFLICT, 1, 0.4, 0.3, true) end
+    if paladin.seal and not paladin.sealsHeard and chip.name ~= Addon.player then
+        GameTooltip:AddLine(L.SEAL_UNSEEN, 0.8, 0.8, 0.8, true)
+    end
+    Addon.AddHint(Addon:CanEdit(chip.name) and L.SEAL_HINT or L.PALADIN_LOCKED)
+    GameTooltip:Show()
+end
+
+---The red over an icon: another paladin holds the same.
+---@param frame Frame
+---@param icon Texture
+---@return Texture
+local function NewConflict(frame, icon)
+    local conflict = frame:CreateTexture(nil, "OVERLAY")
+    conflict:SetAllPoints(icon)
+    conflict:SetColorTexture(0.9, 0.1, 0.1, 0.45)
+    return conflict
+end
+
+---The seal at the end of a chip, with clicks of its own.
+---@param chip AddonChip
+---@return AddonChipSeal
+local function NewSeal(chip)
+    local frame = CreateFrame("Button", nil, chip.frame) --[[@as Button]]
+    frame:SetSize(ICON, ICON)
+    frame:SetPoint("RIGHT", -3, 0)
+    -- Also seen while there is none: here one can be given.
+    local empty = frame:CreateTexture(nil, "BACKGROUND")
+    empty:SetAllPoints(frame)
+    empty:SetColorTexture(1, 1, 1, 0.06)
+    local seal = { frame = frame, icon = Skin.Icon(frame, ICON) } --[[@as AddonChipSeal]]
+    seal.icon:SetPoint("CENTER")
+    seal.conflict = NewConflict(frame, seal.icon)
+    frame:SetScript("OnClick", function()
+        OpenSealMenu(chip)
+    end)
+    frame:EnableMouseWheel(true)
+    ---@param _ Button
+    ---@param delta number
+    frame:SetScript("OnMouseWheel", function(_, delta)
+        Addon:CycleSeal(chip.name, -delta)
+    end)
+    frame:SetScript("OnEnter", function()
+        ShowSealTooltip(chip)
+    end)
+    frame:SetScript("OnLeave", Addon.CloseTooltip)
+    return seal
 end
 
 ---Gives the cell under the mouse to the dragged paladin.
@@ -383,12 +477,11 @@ local function NewChip(window)
     local chip = { frame = frame, icon = Skin.Icon(frame, ICON) } --[[@as AddonChip]]
     chip.icon:SetPoint("LEFT", 3, 0)
     -- Red over the aura: another paladin in reach holds the same one.
-    chip.conflict = frame:CreateTexture(nil, "OVERLAY")
-    chip.conflict:SetAllPoints(chip.icon)
-    chip.conflict:SetColorTexture(0.9, 0.1, 0.1, 0.45)
+    chip.conflict = NewConflict(frame, chip.icon)
+    chip.seal = NewSeal(chip)
     chip.label, chip.talents = Skin.Text(frame, 12), Skin.Text(frame, 9)
     chip.talents:SetPoint("BOTTOMLEFT", ICON + 8, 4)
-    chip.talents:SetPoint("RIGHT", -3, 0)
+    chip.talents:SetPoint("RIGHT", chip.seal.frame, "LEFT", -2, 0)
     chip.talents:SetJustifyH("LEFT")
 
     frame:SetScript("OnClick", function()
@@ -447,6 +540,11 @@ local function FillChip(window, index, name, perLine)
     chip.label:SetTextColor(color[1], color[2], color[3])
     chip.icon:SetTexture(paladin.aura and Addon.GiftIcon(Addon.auraDefs[paladin.aura]) or nil)
     chip.conflict:SetShown(Addon.Coverage.AuraConflict(Addon.plan, name, Addon.GroupOf))
+    local seals = Addon.db.profile.seals --[[@as boolean]]
+    chip.seal.frame:SetShown(seals)
+    chip.seal.frame:SetWidth(seals and ICON or 1) -- its room is for the talents
+    chip.seal.icon:SetTexture(paladin.seal and Addon.GiftIcon(Addon.sealDefs[paladin.seal]) or nil)
+    chip.seal.conflict:SetShown(Addon.Coverage.SealConflict(Addon.plan, name))
     wipe(talents)
     if not paladin.heard then talents[1] = L.NO_ADDON end
     for _, key in ipairs(Addon.BLESSING_ORDER) do

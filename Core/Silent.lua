@@ -1,7 +1,8 @@
 local _, ns = ...
 
--- Paladins without an addon: who stays silent on PallyPower's channel is in the plan with what their
--- level lets them give, and is told their part by whisper, at the press of a button or by itself.
+-- Paladins without an addon, and those whose addon knows no seals: who stays silent on PallyPower's channel is in
+-- the plan with what their level lets them give, and is told their part by whisper, at the press of a button or by
+-- itself.
 
 ---@type Addon
 local Addon = ns
@@ -62,13 +63,15 @@ local function Prune(byName)
     end
 end
 
+---Whether a paladin was given anything, a seal aside: their own addon may tell that one.
 ---@param paladin AddonPaladin
 ---@return boolean
 local function HasPart(paladin)
     return next(paladin.assign) ~= nil or next(paladin.overrides) ~= nil or paladin.aura ~= nil
 end
 
----Keeps the parts of paladins without an addon through a reload: nobody else tells them again.
+---Keeps the parts of paladins without an addon through a reload, and the seal of who has one without: nobody else
+---tells them again.
 function Addon:KeepForReload()
     ---@type table<string, AddonKeptPart>
     local kept = {}
@@ -76,11 +79,12 @@ function Addon:KeepForReload()
         if self.memberByName[name] and not self.plan.paladins[name] then kept[name] = part end
     end
     for name, paladin in pairs(self.plan.paladins) do
-        if not paladin.heard and HasPart(paladin) then
+        if not paladin.heard and HasPart(paladin) or not paladin.sealsHeard and paladin.seal then
             kept[name] = {
                 assign = CopyTable(paladin.assign),
                 overrides = CopyTable(paladin.overrides),
                 aura = paladin.aura,
+                seal = paladin.seal,
                 told = told[name],
             }
         end
@@ -122,8 +126,32 @@ local function GiveBack(paladin)
         Learn(paladin.known, key)
     end
     if part.aura then Learn(paladin.auras, part.aura) end
-    Addon:SetPart(name, part.assign, part.overrides, part.aura)
+    local seal = paladin.seal
+    if part.seal and not paladin.sealsHeard then
+        seal = part.seal
+        Learn(paladin.seals, seal)
+    end
+    Addon:SetPart(name, part.assign, part.overrides, part.aura, seal)
     told[name] = part.told
+end
+
+---Does what goes by level for the seals of a paladin whose addon says nothing of them, and gives back the one of
+---before the reload.
+---@param member AddonMember
+---@return boolean changed
+local function FindSeals(member)
+    local name = member.name
+    local paladin = Addon.plan.paladins[name]
+    if not paladin or name == Addon.player or paladin.sealsHeard then return false end
+    local changed = Addon:GuessSeals(paladin, member.level)
+    local part = paladin.heard and returning[name]
+    if not part then return changed end
+    returning[name] = nil
+    if part.seal and not paladin.seal and Addon:CanEdit(name) then
+        Addon:SetPart(name, CopyTable(paladin.assign), CopyTable(paladin.overrides), paladin.aura, part.seal)
+        told[name] = part.told
+    end
+    return true
 end
 
 ---Takes the paladins who have been silent for long enough into the plan. Silence says nothing while
@@ -150,6 +178,7 @@ function Addon:FindSilent()
                 changed = changed or blessings or auras
             end
         end
+        changed = FindSeals(member) or changed
     end
     if not changed then return end
     self:PlanChanged()
@@ -203,38 +232,59 @@ function Addon:SeenFrom(unit, key, receiver)
     self:FillShared()
 end
 
+-- Only the seal of a paladin, for the whisper.
+---@type AddonPart
+local sealOnly = { assign = {}, overrides = {} }
+
 ---A paladin's part as whispers.
----@param name string
+---@param part AddonPart
 ---@return string[]
-local function Part(name)
-    return Addon:PartLines(Addon.plan.paladins[name], L.WHISPER_START:format(Addon.NAME))
+local function Lines(part)
+    return Addon:PartLines(part, L.WHISPER_START:format(Addon.NAME))
+end
+
+---What of a paladin's part their own addon doesn't show them: all of it without one, else the seal.
+---@param paladin AddonPaladin
+---@return AddonPart
+local function Unseen(paladin)
+    if not paladin.heard then return paladin end
+    sealOnly.seal = not paladin.sealsHeard and paladin.seal or nil
+    return sealOnly
+end
+
+---Whispers these lines to a paladin, and keeps what they know now.
+---@param name string
+---@param target string the name as the game takes it for a whisper
+---@param lines string[]
+local function Tell(name, target, lines)
+    for _, line in ipairs(lines) do
+        Addon:Say(line, "WHISPER", target)
+    end
+    told[name] = table.concat(Lines(Unseen(Addon.plan.paladins[name])), "\n")
+    Addon:UpdateMatrix()
 end
 
 ---Whispers a paladin their part, or that they have none yet.
 ---@param name string
 ---@param target string the name as the game takes it for a whisper
 function Addon:TellPart(name, target)
-    local part = self.plan.paladins[name] and Part(name)
+    local part = self.plan.paladins[name] and Lines(self.plan.paladins[name])
     if not part or #part == 0 then
         self:Say(L.NO_PART:format(self.NAME), "WHISPER", target)
         return
     end
-    told[name] = table.concat(part, "\n")
-    for _, line in ipairs(part) do
-        self:Say(line, "WHISPER", target)
-    end
-    self:UpdateMatrix()
+    Tell(name, target, part)
 end
 
----What a paladin without an addon should hear from you now; nil when there is nothing new, or it is
----not yours to say.
+---What a paladin should hear from you now, as their own addon doesn't show it; nil when there is nothing new, or
+---it is not yours to say.
 ---@param name string
 ---@return string[]?
 function Addon:News(name)
     local member = self.memberByName[name]
     if not member or not member.online or self.IsQuiet(name) or self.ChatClosed() then return nil end
-    if self.plan.paladins[name].heard or not self:CanEdit(name) then return nil end
-    local part = Part(name)
+    if name == self.player or not self:CanEdit(name) then return nil end
+    local part = Lines(Unseen(self.plan.paladins[name]))
     if #part == 0 or table.concat(part, "\n") == told[name] then return nil end
     return part
 end
@@ -247,12 +297,13 @@ function Addon:HasNews()
     return false
 end
 
----Whispers every paladin without an addon what is new in their part.
+---Whispers every paladin what is new in their part and their own addon doesn't show.
 function Addon:WhisperNews()
     whisperAt = nil
     for _, name in ipairs(self.plan:Names()) do
-        if self:News(name) then
-            self:TellPart(name, name)
+        local news = self:News(name)
+        if news then
+            Tell(name, name, news)
             self:OfferStop(name)
         end
     end

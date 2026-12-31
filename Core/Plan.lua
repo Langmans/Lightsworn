@@ -34,7 +34,8 @@ end
 function Plan:Paladin(name)
     local paladin = self.paladins[name]
     if not paladin then
-        paladin = { name = name, known = {}, auras = {}, assign = {}, overrides = {}, free = false, symbols = 0 }
+        paladin =
+            { name = name, known = {}, auras = {}, seals = {}, assign = {}, overrides = {}, free = false, symbols = 0 }
         paladin.heard = name == self.me
         self.paladins[name] = paladin
         self:ListNames()
@@ -84,12 +85,14 @@ end
 
 ---Takes away every assignment of a paladin.
 ---@param name string
----@param keepAura boolean?
+---@param keepAura boolean? the seal too
 function Plan:Clear(name, keepAura)
     local paladin = self:Paladin(name)
     wipe(paladin.assign)
     wipe(paladin.overrides)
-    if not keepAura then paladin.aura = nil end
+    if not keepAura then
+        paladin.aura, paladin.seal = nil, nil
+    end
 end
 
 -- What a message about one paladin changes, for a sender who may.
@@ -141,8 +144,18 @@ local reports = {
     end,
 }
 
----Takes a message from a group member. PallyPower's rule: your own row is yours; a leader or
+---Whether a group member may change a paladin. PallyPower's rule: your own row is yours; a leader or
 ---assistant may change everyone's, and anyone may change one with free assign on.
+---@param sender string
+---@param name string
+---@param isLead fun(name: string): boolean
+---@return boolean
+function Plan:MayChange(sender, name, isLead)
+    local paladin = self.paladins[name]
+    return name == sender or isLead(sender) or (paladin ~= nil and paladin.free)
+end
+
+---Takes a message from a group member.
 ---@param sender string
 ---@param message AddonMessage
 ---@param isLead fun(name: string): boolean
@@ -156,18 +169,13 @@ function Plan:Apply(sender, message, isLead)
             -- Their addon says it all; what was guessed and given until now goes.
             paladin.heard = true
             paladin.known, paladin.auras = {}, {}
+            -- But not the seal, of which most addons say nothing.
+            local seal = paladin.seal
             self:Clear(sender)
+            paladin.seal = seal
         end
         report(paladin, message)
         return true, sender == self.me
-    end
-
-    local lead = isLead(sender)
-    ---@param name string
-    ---@return boolean
-    local function MayChange(name)
-        local paladin = self.paladins[name]
-        return name == sender or lead or (paladin ~= nil and paladin.free)
     end
 
     local changed, mine = false, false
@@ -177,20 +185,20 @@ function Plan:Apply(sender, message, isLead)
     end
 
     local edit = edits[message.kind]
-    if edit and MayChange(message.name) then
+    if edit and self:MayChange(sender, message.name, isLead) then
         edit(self:Paladin(message.name), message)
         Changed(message.name)
     elseif message.kind == kinds.nassign then
         for _, entry in ipairs(message.entries) do
             local name = entry.name
-            if name and MayChange(name) then
+            if name and self:MayChange(sender, name, isLead) then
                 self:Paladin(name).overrides[entry.player] = entry.key
                 Changed(name)
             end
         end
     elseif message.kind == kinds.clear then
         for name in pairs(self.paladins) do
-            if MayChange(name) then
+            if self:MayChange(sender, name, isLead) then
                 self:Clear(name, message.keepAuras)
                 Changed(name)
             end

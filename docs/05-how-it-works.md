@@ -25,11 +25,12 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Data\<client>\SymbolVendors.lua` | who sells them, and where |
 | `Core\Own.lua` | your own aura and Righteous Fury: on, wanted, due; whether you tank |
 | `Core\Comm.lua` | talking to the group |
+| `Core\Seals.lua` | who keeps which Judgement on the boss: the messages about it, setting one |
 | `Core\Edit.lua` | changes made here: checked, made, sent |
 | `Core\Report.lua` | the plan in words, for the chat |
 | `Core\Solo.lua` | your own row filled in by itself, but for your own choices: as the only paladin, and in a group the game made |
 | `Core\Setups.lua`, `SetupText.lua`, `UI\SetupMenu.lua` | named setups: saving, loading, as text, their menu |
-| `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered |
+| `Core\Silent.lua` | paladins without an addon: found, guessed at, whispered; a seal also to who has one that doesn't show it |
 | `Core\Changes.lua` | the line in your chat when somebody else changed the assignments |
 | `Core\Ask.lua` | the answer to `!bless` |
 | `Core\Quiet.lua` | who whispered `!stop`: no more whispers for them |
@@ -105,9 +106,22 @@ PallyPower's, prefix `PLPWR`, raw text on the group's channel. Writing, reading 
 messages; `Core\Wire.lua` sets it up for the client's classes, blessings and auras. Another addon that
 embeds the library and sends the same at the same moment, sends it once with Lightwork.
 
+PallyPower has nothing for seals. For those Lightwork speaks the messages of
+[Sealed & Blessed](https://www.curseforge.com/wow/addons/sealed-blessed), prefix `BLESSED1`, on the same channel:
+
+| Message | Says |
+|---|---|
+| `H;<version>;<specialization>;<seals known>;<seal>` | about the sender: the seals they know, with commas between, and the one they keep on the boss. The version is `Lightwork` here, the specialization `0` |
+| `J;<paladin>;<seal>` | an assignment, by who may change that paladin |
+| `R` | asks everybody for their `H` |
+
+The seals are `wisdom`, `light`, `crusader` and `justice`, and `-` is none. As leader or assistant you also answer an `R`
+with a `J` for each paladin whose addon doesn't say it. Until somebody's `H` comes, what they know goes by their level.
+A setup as text begins with `SETUP2` when there is a seal in it, else with `SETUP1`, which older versions read as well.
+
 ## Messages for other addons
 
-Through AceEvent: `LIGHTWORK_PLAN_CHANGED` (an assignment, override or aura changed, here or by the
+Through AceEvent: `LIGHTWORK_PLAN_CHANGED` (an assignment, override, aura or seal changed, here or by the
 group) and `LIGHTWORK_COVERAGE_CHANGED` (the coverage was computed again).
 On Forever also `LIGHTWORK_SEAL_LOST`, with the key of the seal ("command"): yours is gone before you cast another.
 The addon object is

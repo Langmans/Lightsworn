@@ -67,7 +67,7 @@ end
 ---@param plan AddonPlan
 ---@param free string[]
 ---@param key string
----@param field "known"|"auras"
+---@param field "known"|"auras"|"seals"
 ---@return number? index in free
 local function Best(plan, free, key, field)
     local best, bestRank, bestTalent, bestReserve = nil, 0, 0, 0
@@ -94,7 +94,7 @@ end
 ---@param plan AddonPlan
 ---@param name string
 ---@param key string
----@param field "known"|"auras"
+---@param field "known"|"auras"|"seals"
 ---@return number score -math.huge when they can't
 local function Score(plan, name, key, field)
     ---@type table<string, AddonKnown>
@@ -109,7 +109,7 @@ end
 ---@param plan AddonPlan
 ---@param free string[] emptied of who gets one
 ---@param keys string[]
----@param field "known"|"auras"
+---@param field "known"|"auras"|"seals"
 ---@return table<string, string> given name -> key
 local function HandOut(plan, free, keys, field)
     ---@type table<string, string>
@@ -327,6 +327,29 @@ function AutoAssign.AuraOf(plan, name)
     return not paladin.heard and Addon.running[name] or paladin.aura
 end
 local AuraOf = AutoAssign.AuraOf
+
+---A seal for every paladin you may change, as long as there are any: no two the same.
+---@param plan AddonPlan
+---@param canEdit fun(name: string): boolean
+---@return table<string, string> seals name -> seal
+function AutoAssign.Seals(plan, canEdit)
+    ---@type string[], string[]
+    local free, keys = {}, {}
+    ---@type table<string, boolean>
+    local given = {}
+    for _, name in ipairs(plan:Names()) do
+        local seal = plan.paladins[name].seal
+        if canEdit(name) then
+            free[#free + 1] = name
+        elseif seal then
+            given[seal] = true
+        end
+    end
+    for _, key in ipairs(Order(Addon.SEAL_ORDER, AutoAssign.wishes.seal)) do
+        if not given[key] then keys[#keys + 1] = key end
+    end
+    return HandOut(plan, free, keys, "seals")
+end
 
 ---An aura for every paladin you may change: no two the same where both reach.
 ---@param plan AddonPlan

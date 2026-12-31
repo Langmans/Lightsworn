@@ -1,8 +1,8 @@
 local _, ns = ...
 
--- The bar's look for who is used to PallyPower: a wide button for Righteous Fury, one for your aura and one per class
--- you bless, red, yellow or green, with who still needs it and the time left. The mouse on a class folds its players
--- out beside it. The game shows and hides those itself (its secure handlers), so that goes on in combat.
+-- The bar's look for who is used to PallyPower: a wide button for Righteous Fury, for your aura and your seal, and one
+-- per class you bless, red, yellow or green, with who still needs it and the time left. The mouse on a class folds its
+-- players out beside it. The game shows and hides those itself (its secure handlers), so that goes on in combat.
 
 ---@type Addon
 local Addon = ns
@@ -103,6 +103,9 @@ local function Make(bar, frame)
     pally.aura = NewButton(frame, function()
         Parts.ShowAuraTooltip(pally.aura.frame)
     end, 4)
+    pally.seal = NewButton(frame, function()
+        Parts.ShowSealTooltip(pally.seal.frame)
+    end, 4)
     pally.social = NewButton(frame, function()
         Parts.ShowStrangerTooltip(pally.social.frame)
     end, 4)
@@ -184,6 +187,7 @@ local function LayOut(bar, next, side)
     slot = Put(pally.aura, slot, side, true)
     Parts.SetCast(pally.aura.frame, "1", aura, aura and "player")
     pally.aura.icon:SetTexture(key and Addon.GiftIcon(Addon.auraDefs[key]) or nil)
+    slot = Put(pally.seal, slot, side, Parts.DressSeal(pally.seal))
     local urgent = next.own and pally[next.own].spot --[[@as Frame?]]
 
     local leftward = (Addon.db.profile.barPlace.point or ""):find("RIGHT$") ~= nil

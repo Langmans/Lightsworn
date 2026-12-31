@@ -96,6 +96,8 @@
 ---@field blessingDefs table<string, AddonGift>
 ---@field blessings table<string, string> blessings.might is "might"
 ---@field AURA_ORDER string[]
+---@field SEAL_ORDER string[]
+---@field sealDefs table<string, AddonSeal>
 ---@field auraDefs table<string, AddonGift>
 ---@field auras table<string, string>
 ---@field blessingBySpell table<number, string>
@@ -152,7 +154,7 @@
 ---@field CastFor fun(self: Addon, key: string, member: AddonMember|AddonStranger, greater: boolean?): (string?, number?)
 ---@field SetupComm fun(self: Addon)
 ---@field Log fun(category: string, text: string, problem: string?)
----@field Send fun(self: Addon, text: string)
+---@field Send fun(self: Addon, text: string, prefix: string?)
 ---@field SendOverrides fun(self: Addon, name: string, overrides: table<string, string|false>)
 ---@field ChatClosed fun(): boolean
 ---@field FindSilent fun(self: Addon)
@@ -207,6 +209,21 @@
 ---@field SetOverride fun(self: Addon, name: string, member: AddonMember, key: string?): boolean
 ---@field SetWish fun(self: Addon, player: string, key: string?)
 ---@field SetAura fun(self: Addon, name: string, aura: string?): boolean
+---@field NextKnown fun(order: string[], known: table<string, AddonKnown>, current: string?, step: number): string?
+---@field SealName fun(key: string): string
+---@field SealTask fun(key: string): string
+---@field ReadSeals fun(self: Addon)
+---@field SealToKeep fun(self: Addon): string?, string?
+---@field GuessSeals fun(self: Addon, paladin: AddonPaladin, level: number): boolean
+---@field SendSeal fun(self: Addon, name: string, seal: string?)
+---@field AnnounceSeals fun(self: Addon)
+---@field AnnounceSealChanges fun(self: Addon)
+---@field GreetSeals fun(self: Addon)
+---@field HearSeals fun(self: Addon, name: string, text: string): boolean
+---@field SetSeal fun(self: Addon, name: string, seal: string?): boolean
+---@field CycleSeal fun(self: Addon, name: string, step: number)
+---@field IsSealPrefix fun(prefix: string): boolean
+---@field SetupSeals fun()
 ---@field CycleAura fun(self: Addon, name: string, step: number)
 ---@field AutoAssignAll fun(self: Addon)
 ---@field ClearAll fun(self: Addon)
@@ -225,7 +242,7 @@
 ---@field ClassName fun(class: string): string
 ---@field SetClassIcon fun(texture: Texture, class: string)
 ---@field BlessingName fun(key: string): string
----@field GiftIcon fun(gift: AddonGift|AddonOther): string|number|nil
+---@field GiftIcon fun(gift: AddonGift|AddonOther|AddonSeal): string|number|nil
 ---@field otherDefs table<string, AddonOther>
 ---@field OTHER_ORDER string[]
 ---@field IsPaladin fun(): boolean
@@ -308,6 +325,12 @@
 ---@field optional? boolean its column shows once a paladin has it
 ---@field raidWide? boolean an aura that reaches the whole raid
 
+---A seal whose Judgement stays on the boss.
+---@class AddonSeal
+---@field ranks number[] spell IDs from low to high
+---@field levels number[] the level each rank is learned at
+---@field judgement number what it leaves on the target
+
 -- PallyPower's messages are LibPallyPowerSync's; these are its types under the names the addon uses.
 ---@alias AddonKnown LibPallyPowerSyncKnown
 ---@alias AddonOverride LibPallyPowerSyncOverride
@@ -319,6 +342,7 @@
 ---@field assign table<string, string> class -> blessing
 ---@field overrides table<string, string> player -> blessing
 ---@field aura? string the one held
+---@field seal? string whose Judgement they keep on the boss
 
 ---@class AddonSetupText
 ---@field Write fun(name: string, parts: table<string, AddonPart>): string
@@ -348,6 +372,8 @@
 ---@field name string
 ---@field known table<string, AddonKnown> blessings
 ---@field auras table<string, AddonKnown>
+---@field seals table<string, AddonKnown> whose Judgement they can keep on the boss
+---@field sealsHeard? boolean their addon says which; until then it goes by their level
 ---@field free boolean anyone may change them
 ---@field symbols number of Kings
 ---@field heard boolean their addon has spoken; until then what they know is a guess
@@ -463,10 +489,12 @@
 ---@field Has fun(buffs: table<string, number>?, key: string, now: number): boolean?
 ---@field Tally fun(count: AddonCount, buffs: table<string, number>?, key: string, till: number): boolean?
 ---@field StatusOf fun(cell: AddonCount): string
+---@field SealConflict fun(plan: AddonPlan, name: string): boolean
 ---@field AuraConflict fun(plan: AddonPlan, name: string, groupOf: fun(name: string): number?): boolean
 
 ---How the player bends the automatic assignment.
 ---@class AddonWishes
+---@field seal? string the seal to hand out first
 ---@field players table<string, string> player -> the blessing they always get
 ---@field first table<string, string> class -> the blessing it gets first
 ---@field never table<string, boolean> blessings not to hand out
@@ -481,6 +509,7 @@
 ---@field Blessings fun(plan: AddonPlan, classes: string[], members: AddonMember[], canEdit: fun(name: string): boolean): table<string, table<string, string>>
 ---@field Overrides fun(plan: AddonPlan, rows: table<string, table<string, string>>, members: AddonMember[]): table<string, table<string, string>>
 ---@field AuraOf fun(plan: AddonPlan, name: string): string?
+---@field Seals fun(plan: AddonPlan, canEdit: fun(name: string): boolean): table<string, string>
 ---@field Auras fun(plan: AddonPlan, groupOf: (fun(name: string): number?), canEdit: fun(name: string): boolean): table<string, string>
 
 ---@class AddonSkin
@@ -514,6 +543,7 @@
 
 ---The bar's squares for yourself.
 ---@class AddonOwnRow
+---@field seal AddonSquare
 ---@field aura AddonSquare
 ---@field fury AddonSquare
 ---@field label FontString Righteous Fury's time left
@@ -562,6 +592,12 @@
 ---@field label FontString
 ---@field talents FontString
 ---@field name string
+---@field seal AddonChipSeal
+
+---@class AddonChipSeal
+---@field frame Button
+---@field icon Texture
+---@field conflict Texture
 
 ---@class AddonGhost
 ---@field frame Frame
@@ -637,6 +673,8 @@
 ---@field ShowAuraTooltip fun(owner: Frame)
 ---@field ShowFuryTooltip fun(owner: Frame, hint: string?)
 ---@field ShowStrangerTooltip fun(owner: Frame)
+---@field ShowSealTooltip fun(owner: Frame)
+---@field DressSeal fun(button: AddonSquare|AddonWideButton): boolean
 ---@field SetName fun(text: FontString, name: string, class: string)
 ---@field DropGlow fun(bar: AddonBar)
 
@@ -669,6 +707,7 @@
 ---@field side? string
 
 ---@class AddonSlim
+---@field seal AddonSquare
 ---@field frame Frame
 ---@field hero AddonHero
 ---@field squares AddonSlimSquare[]
@@ -692,6 +731,7 @@
 ---@field shown number how many of them show
 
 ---@class AddonPally
+---@field seal AddonPallyButton
 ---@field frame Frame
 ---@field fury AddonPallyButton
 ---@field aura AddonPallyButton
@@ -780,6 +820,7 @@
 ---@field autoWhisper boolean paladins without an addon are whispered their part by itself
 ---@field whisperDelay number seconds without a change before they are
 ---@field soloAssign boolean the only paladin of a group is assigned everything by itself
+---@field seals boolean hand out who keeps which Judgement on the boss
 ---@field wishes AddonWishes
 ---@field answer boolean a paladin who says !bless hears their part
 ---@field bar string an Addon.barModes value
@@ -832,6 +873,7 @@
 ---@field assign table<string, string>
 ---@field overrides table<string, string>
 ---@field aura? string
+---@field seal? string
 ---@field picks AddonPicks
 ---@field beside table<string, boolean> other paladin addons you keep next to this one
 ---@field last? table<string, AddonPart> who gave what in the last group with another paladin

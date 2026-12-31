@@ -864,6 +864,16 @@ local function AutoOptions()
         Addon.db.char.picks.aura = nil
     end)
     aura.name, aura.desc, aura.order, aura.width = L.FIRST_AURA, L.FIRST_AURA_DESC, 3, "double"
+    local seal = FirstChoice(Addon.SEAL_ORDER, Addon.SealName, Addon.SEAL_ORDER[1], function()
+        return Wishes().seal
+    end, function(key)
+        Wishes().seal = key
+    end)
+    seal.name, seal.order, seal.width = L.FIRST_SEAL, 3.2, "double"
+    ---@return boolean
+    seal.disabled = function()
+        return not Addon.db.profile.seals
+    end
     ---@type table<string, string>
     local blessings = {}
     for _, key in ipairs(Addon.BLESSING_ORDER) do
@@ -889,6 +899,14 @@ local function AutoOptions()
             firstBox = Box(L.FIRST, 2, classes),
             skipBox = Box(L.SKIP, 6, skips),
             aura = aura,
+            seals = Setting({
+                type = "toggle",
+                name = L.SEALS,
+                desc = L.SEALS_DESC,
+                order = 3.1,
+                width = "full",
+            }),
+            seal = seal,
             wished = WishedOption(),
             never = {
                 type = "multiselect",

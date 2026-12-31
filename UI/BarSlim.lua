@@ -2,7 +2,8 @@ local _, ns = ...
 
 -- The bar's slim look: one large button for who is next, with how far the group is, and below it a square for each
 -- player you bless in a party, or for each class in a raid. Your own aura, Righteous Fury and, with nothing left to do
--- for the group, somebody outside it come on the large button too. A right-click there skips a player.
+-- for the group, somebody outside it come on the large button too. A right-click there skips a player. The seal whose
+-- Judgement you keep on the boss is beside it.
 
 ---@type Addon
 local Addon = ns
@@ -96,7 +97,14 @@ end
 ---@param bar AddonBar
 ---@param frame Frame its own
 local function Make(bar, frame)
-    bar.slim = { frame = frame, hero = NewHero(frame), squares = {}, count = 0 } --[[@as AddonSlim]]
+    local slim = { frame = frame, hero = NewHero(frame), squares = {}, count = 0 } --[[@as AddonSlim]]
+    slim.seal = Parts.NewSquare(frame, function()
+        Parts.ShowSealTooltip(slim.seal.frame)
+    end)
+    Parts.ResizeSquare(slim.seal, HEIGHT, HEIGHT)
+    slim.seal.frame:SetPoint("LEFT", slim.hero.frame, "RIGHT", Parts.GAP, 0)
+    Skin.Border(slim.seal.frame, true)
+    bar.slim = slim
 end
 
 ---Has the large button say there is nobody to bless now.
@@ -237,6 +245,7 @@ local function LayOut(bar, next, side)
     if Parts.Resize(hero, width, HEIGHT) then hero.name:SetWidth(width - ICON - COUNT - 10) end
     LayOutHero(bar, next)
     local strip = slim.count > 0 and 4 + SQUARE + LABEL or 0
+    if Parts.DressSeal(slim.seal) then width = width + Parts.GAP + HEIGHT end
     return width, HEIGHT + strip, next.spell and hero.spot or nil
 end
 

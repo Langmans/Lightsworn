@@ -60,6 +60,7 @@ function Addon:ReadSpells()
     if not self.me then return end
     ReadTalents()
     self.me.known, self.me.auras = Known(self.blessingDefs), Known(self.auraDefs)
+    self:ReadSeals()
 end
 
 function Addon:OnSpellsChanged()
@@ -82,7 +83,7 @@ function Addon:SetupPlan()
     if not self.IsPaladin() then return end
     local saved = self.db.char
     local me = self.plan:Paladin(self.player)
-    me.assign, me.overrides, me.aura = saved.assign, saved.overrides, saved.aura
+    me.assign, me.overrides, me.aura, me.seal = saved.assign, saved.overrides, saved.aura, saved.seal
     self.me = me
     self:ReadSpells()
 end

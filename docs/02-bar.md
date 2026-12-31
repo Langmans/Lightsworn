@@ -50,6 +50,8 @@ the rest follows after the fight.
   Red is off: click to cast. Right-click takes Righteous Fury off; it is yellow when it is on while
   you don't tank. It counts as missing only while you tank, always, or never, as the options say. You
   tank in a tank specialization on Forever, and with most of your talent points in Protection on Era.
+- **Your seal,** when you are to keep a Judgement on the boss: in the same row, a button under your aura, or beside the
+  slim look's large button. A click casts the seal. It never glows and the key leaves it alone.
 - **A key** for what is needed most, your own aura and Righteous Fury (missing, or under five minutes)
   before the blessings: set it in the options, or in the game's own Key Bindings. A blessing counts from a
   minute before it runs out (an option under Reminders), after everyone who has none.
