@@ -21,6 +21,48 @@ const still = (path) =>
   `<div class="still">${readFileSync(resolve(media, path), "utf8")}</div><script>for (const s of document.querySelectorAll(".still svg")) { s.pauseAnimations(); s.setCurrentTime(${HELD_AT}) }
 for (const a of document.getAnimations()) { a.pause(); a.currentTime = ${HELD_AT} * 1000 }</script>`;
 
+const SEALS = ["righteousness", "crusader", "command", "justice", "light", "wisdom", "fury"];
+const inPage = (path, type) => `data:${type};base64,${readFileSync(resolve(media, "..", path)).toString("base64")}`;
+
+// A row per seal: the waves of its cast and its Judgement, cut out of the seal's painted material.
+const waves = () =>
+  `<div class="waves"><i></i><b>You cast it</b><b>You judge with it</b>${SEALS.map(
+    (seal) =>
+      `<span>${seal[0].toUpperCase()}${seal.slice(1)}</span>${["cast", "judge"]
+        .map(
+          (kind) =>
+            `<canvas width="920" height="120" data-sound="${inPage(`Sounds/${seal}-${kind}-1.ogg`, "audio/ogg")}" data-paint="${inPage(`tools/materials/${seal}.webp`, "image/webp")}"></canvas>`,
+        )
+        .join("")}`,
+  ).join("")}</div><script>(${drawWaves})()</script>`;
+
+/** Runs in the page: 92 bars per sound, each as high as the loudest moment in it. */
+async function drawWaves() {
+  const BARS = 92;
+  await Promise.all(
+    [...document.querySelectorAll("canvas")].map(async (canvas) => {
+      const raw = Uint8Array.from(atob(canvas.dataset.sound.split(",")[1]), (c) => c.charCodeAt(0)).buffer;
+      const sound = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(raw)).getChannelData(0);
+      const paint = new Image();
+      paint.src = canvas.dataset.paint;
+      await paint.decode();
+      const step = Math.floor(sound.length / BARS);
+      const peaks = Array.from({ length: BARS }, (_, i) =>
+        sound.subarray(i * step, (i + 1) * step).reduce((most, v) => Math.max(most, Math.abs(v)), 0),
+      );
+      const top = Math.max(...peaks);
+      const pen = canvas.getContext("2d");
+      peaks.forEach((peak, i) => {
+        const height = Math.max(4, (peak / top) * canvas.height);
+        pen.fillRect(i * 10, (canvas.height - height) / 2, 7, height);
+      });
+      pen.globalCompositeOperation = "source-in";
+      pen.filter = "brightness(1.5)";
+      pen.drawImage(paint, 0, 0, canvas.width, canvas.width / 2);
+    }),
+  );
+}
+
 const SLIDES = [
   {
     name: "lightwork",
@@ -40,7 +82,7 @@ const SLIDES = [
     name: "one-key",
     title: "One key",
     text: "Your key casts the blessing that is needed most. A hint shows whom it is for, before you press it.",
-    picture: image(file("hint.svg")),
+    picture: still("hint.svg"),
   },
   {
     name: "combat-tracker",
@@ -53,6 +95,13 @@ const SLIDES = [
     title: "Your look",
     text: "Pick the shape of the arcs, what fills them and how they move. Straight bars are there too.",
     picture: still("tracker/looks.svg"),
+  },
+  {
+    name: "sounds",
+    wide: true,
+    title: "Hear your seal",
+    text: "Each seal and its Judgement sound like themselves, and you hear it before a seal runs out. Over a hundred sounds to pick from. For WoW: Forever.",
+    picture: waves(),
   },
   {
     name: "dispels",
@@ -99,11 +148,15 @@ p { font-size: 28px; line-height: 1.42 }
 .still { width: 100%; filter: drop-shadow(0 18px 40px #0009) } .still svg { display: block; width: 100%; height: auto; max-height: 780px }
 .pair { width: 100%; display: flex; flex-direction: column; gap: 50px }
 .pair img { width: 100%; filter: drop-shadow(0 18px 40px #0009) }
+.waves { width: 100%; height: 100%; display: grid; grid-template-columns: 210px 1fr 1fr; gap: 10px 34px; align-items: center;
+  padding: 22px 34px; border-radius: 16px; background: #1b1e26; box-shadow: 0 18px 40px #0009; font-size: 25px }
+.waves b { font-size: 21px; color: #ffd65a }
+.waves canvas { width: 100%; height: 48px }
 `;
 
 /** Draws one slide, with a browser profile of its own so that several can run at once. */
-async function draw(slide, index) {
-  const name = `${String(index + 1).padStart(2, "0")}-${slide.name}`;
+async function draw(slide) {
+  const { name } = slide;
   const page = join(work, `${name}.html`);
   const picture = join(work, `${name}.png`);
   const header = slide.big ? "" : `<header>${image(file("logo.png"))}Lightwork</header>`;
@@ -137,7 +190,7 @@ async function draw(slide, index) {
 }
 
 // Four at a time.
-const queue = SLIDES.map((slide, index) => () => draw(slide, index));
+const queue = SLIDES.map((slide) => () => draw(slide));
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     while (queue.length) console.log(await queue.shift()());

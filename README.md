@@ -9,7 +9,7 @@ A paladin's addon for WoW: Forever and Classic Era, in three parts:
 Use what you like: each part is a module with a switch of its own. Only want the Combat Tracker? Switch *Blessings* off,
 and PallyPower can stay.
 
-[![Lightwork's logo and name, with the arcs of the Combat Tracker around a character: the seal and Judgement on the left, the Echo and Vengeance with their stacks on the right](media/gallery/01-lightwork.jpg)](https://langmans.github.io/Lightwork/)
+[![Lightwork's logo and name, with the arcs of the Combat Tracker around a character: the seal and Judgement on the left, the Echo and Vengeance with their stacks on the right](media/gallery/lightwork.jpg)](https://langmans.github.io/Lightwork/)
 
 ## In a fight
 
@@ -46,10 +46,10 @@ protocol, so you see the assignments of PallyPower and Benediction users and the
 
 | | |
 |---|---|
-| ![Who gives what: the window with a row per class and a column per blessing, and the bar that casts](media/gallery/02-blessings.jpg) | ![One key: the hint with the wheel, the jump key or your own key, the blessing and whom it is for](media/gallery/03-one-key.jpg) |
-| ![Combat Tracker, in the game: a golden arc runs down on the left of the character](media/gallery/04-combat-tracker.jpg) | ![Your look: the arcs as thin crescents, bold crescents, bands and bars](media/gallery/05-looks.jpg) |
-| ![Dispels and what to press next: a square per player, two with a debuff; and the next spell with its key](media/gallery/06-dispels.jpg) | ![Ready to pull: who has no flask, food, boss mod or whole gear](media/gallery/07-group-check.jpg) |
-| ![Only what you use: the options with a page and a switch per module](media/gallery/08-options.jpg) | |
+| ![Who gives what: the window with a row per class and a column per blessing, and the bar that casts](media/gallery/blessings.jpg) | ![One key: the hint with the wheel, the jump key or your own key, the blessing and whom it is for](media/gallery/one-key.jpg) |
+| ![Combat Tracker, in the game: a golden arc runs down on the left of the character](media/gallery/combat-tracker.jpg) | ![Your look: the arcs as thin crescents, bold crescents, bands and bars](media/gallery/looks.jpg) |
+| ![Dispels and what to press next: a square per player, two with a debuff; and the next spell with its key](media/gallery/dispels.jpg) | ![Ready to pull: who has no flask, food, boss mod or whole gear](media/gallery/group-check.jpg) |
+| ![Only what you use: the options with a page and a switch per module](media/gallery/options.jpg) | ![Hear your seal: the waves of the sound of each seal, when you cast it and when you judge with it, in the colours of its own material](media/gallery/sounds.jpg) |
 
 ## Modules
 
