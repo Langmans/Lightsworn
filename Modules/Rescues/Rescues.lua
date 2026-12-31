@@ -15,7 +15,7 @@ M.title, M.description = L.RESCUES, L.RESCUES_DESC
 -- When it shows: in a raid or in any group, if there is another paladin, or always.
 M.SHOW_ORDER = { "raid", "group", "always" }
 M.showModes = Addon.SelfKeyed(M.SHOW_ORDER)
-M.defaults = { profile = { show = M.showModes.raid, scale = 1, x = 500, y = 200 } }
+M.defaults = { profile = { show = M.showModes.raid, announce = false, scale = 1, x = 500, y = 200 } }
 M.rows = {}
 
 local ICON, ROW, GAP, EDGE = 16, 18, 4, 5
@@ -161,11 +161,15 @@ function M:OnEnable()
     Place()
     self:SetPreview(false)
     self:AimIntervene()
+    self:SetupResurrect()
     self:RegisterMessage(Addon.messages.coverageChanged, function()
         self:UpdateRescues()
         self:AimIntervene()
     end)
-    self:RegisterEvent("PLAYER_REGEN_ENABLED", "AimIntervene")
+    self:RegisterEvent("PLAYER_REGEN_ENABLED", function()
+        self:AimIntervene()
+        self:SetupResurrect()
+    end)
     self:RegisterEvent("PLAYER_REGEN_DISABLED", function()
         if self.previewing then self:SetPreview(false) end
     end)

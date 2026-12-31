@@ -22,6 +22,7 @@ function Tests:CallsExist()
     Exists(GetPartyAssignment)
     Exists(C_ChatInfo.RegisterAddonMessagePrefix)
     Exists(MenuUtil.CreateContextMenu)
+    Exists(UnitHasIncomingResurrection)
     Exists(CLASS_ICON_TCOORDS)
     Exists(PETS)
 end

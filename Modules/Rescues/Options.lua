@@ -22,6 +22,12 @@ function M:GetOptions()
     end
     local key = Addon.KeyOption(self.INTERVENE_COMMAND, L.RESCUES_INTERVENE, L.RESCUES_INTERVENE_DESC, 6)
     key.hidden = NoButton
+    ---@return boolean
+    local function NoSpell()
+        return not self.CanResurrect()
+    end
+    local resurrect = Addon.KeyOption(self.RESURRECT_COMMAND, L.RESURRECT, L.RESURRECT_DESC, 8)
+    resurrect.hidden = NoSpell
     return {
         args = {
             intervene = key,
@@ -36,6 +42,14 @@ function M:GetOptions()
                     return L.RESCUES_FIRST:format(table.concat(names, ", "))
                 end,
             },
+            resurrect = resurrect,
+            announce = Addon.ModuleSetting(self, {
+                type = "toggle",
+                name = L.RESURRECT_ANNOUNCE,
+                order = 9,
+                width = "full",
+                hidden = NoSpell,
+            }),
             preview = {
                 type = "toggle",
                 name = L.TRACKER_PREVIEW,

@@ -90,6 +90,9 @@ local SPELLS = {
     [879] = { "Exorcism", { 879, 5614, 5615, 10312, 10313, 10314 } },
     [20473] = { "Holy Shock", { 20473, 20929, 20930, 1311606 } },
     [19752] = { "Divine Intervention", { 19752 } },
+    [7328] = { "Redemption", { 7328, 10322, 10324, 20772, 20773 } },
+    [2006] = { "Resurrection", { 2006, 2010, 10880, 10881, 20770 } },
+    [437138] = { "Revive", { 437138, 1237948, 1237949, 1237950, 1237951 } },
     [1311015] = { "Templar's Bulwark", { 1311015 } },
     [2812] = { "Holy Wrath", { 2812, 10318 } },
     [853] = { "Hammer of Justice", { 853, 5588, 5589, 10308 } },
@@ -390,6 +393,9 @@ function NewClient(opts)
         return unitOf(token) ~= nil and unitOf(token).dead == true
     end
     UnitIsDead = UnitIsDeadOrGhost
+    function UnitHasIncomingResurrection(token)
+        return unitOf(token) ~= nil and unitOf(token).resurrecting == true
+    end
     function UnitIsVisible(token)
         return unitOf(token) ~= nil and not unitOf(token).away
     end

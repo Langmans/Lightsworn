@@ -7,10 +7,10 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 
--- By the names LibPallyPowerSync gives them, in PallyPower's order; the highest rank first.
+-- By the names LibPallyPowerSync gives them, in PallyPower's order; the lowest rank first.
 Addon.RESCUE_ORDER = Addon.Sync.COOLDOWNS
 ---@type table<string, number[]>
-Addon.rescueSpells = { layOnHands = { 10310, 2800, 633 }, divineIntervention = { 19752 } }
+Addon.rescueSpells = { layOnHands = { 633, 2800, 10310 }, divineIntervention = { 19752 } }
 ---@type table<number, string>
 local rescueBySpell = {}
 for key, spells in pairs(Addon.rescueSpells) do
@@ -59,20 +59,12 @@ function Addon.TakeRescues(paladin, cooldowns)
     end
 end
 
----@param spells number[] the highest rank first
----@return number? spell
-local function KnownRank(spells)
-    for _, spell in ipairs(spells) do
-        if C_SpellBook.IsSpellKnown(spell) then return spell end
-    end
-end
-
 ---Reads your own. In a fight Forever hides them: then what is known stays.
 function Addon:ReadRescues()
     local me = self.me
     if not me then return end
     for key, spells in pairs(self.rescueSpells) do
-        local known = KnownRank(spells)
+        local known = Addon.HighestKnown(spells)
         local info = known and C_Spell.GetSpellCooldown(known)
         local start = info and info.startTime --[[@as number]]
         local total = info and info.duration --[[@as number]]

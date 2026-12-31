@@ -37,15 +37,6 @@ function Addon.OwnSeal(unit, spell)
     if unit == "player" and Addon.Readable(spell) then return Addon.sealBySpell[spell] end
 end
 
----The highest rank you know, as that is the one you cast.
----@param ranks number[] from low to high
----@return number? id
-function Addon.HighestKnown(ranks)
-    for rank = #ranks, 1, -1 do
-        if C_SpellBook.IsSpellKnown(ranks[rank]) then return ranks[rank] end
-    end
-end
-
 ---What turns the time left of a cooldown, which the game keeps secret in combat, into something to draw by.
 ---@param kind number a LuaCurveType
 ---@param points number[][] seconds left and the value there

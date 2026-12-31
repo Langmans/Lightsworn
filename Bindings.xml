@@ -2,5 +2,6 @@
     <!-- The buttons are made in UI\Bar.lua and Modules\Rescues; the game shows the names from the globals set there. -->
     <Binding name="CLICK LightworkBless:LeftButton" header="LIGHTWORK" category="ADDONS"/>
     <Binding name="CLICK LightworkIntervene:LeftButton" category="ADDONS"/>
+    <Binding name="CLICK LightworkResurrect:LeftButton" category="ADDONS"/>
     <Binding name="CLICK LightworkMove:LeftButton" category="ADDONS"/>
 </Bindings>

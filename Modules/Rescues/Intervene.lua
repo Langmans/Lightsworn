@@ -24,18 +24,22 @@ local RAISERS = {
 ---@type string[]
 local units, names = {}, {}
 
+---Where a player comes among who can resurrect: 1 is best.
+---@param member AddonMember
+---@return number? rank nil when they can't
+function M.RaiserRank(member)
+    for rank, raiser in ipairs(RAISERS) do
+        if member.class == raiser.class and member.level >= raiser.level then return rank end
+    end
+end
+
 ---Finds who can resurrect, but for you and who is offline: their units and names, the best first.
 local function FindRaisers()
     wipe(units)
     wipe(names)
-    for _, raiser in ipairs(RAISERS) do
+    for rank in ipairs(RAISERS) do
         for _, member in ipairs(Addon.members) do
-            if
-                member.class == raiser.class
-                and member.level >= raiser.level
-                and member.online
-                and member.name ~= Addon.player
-            then
+            if M.RaiserRank(member) == rank and member.online and member.name ~= Addon.player then
                 units[#units + 1] = member.unit
                 names[#names + 1] = Addon.ShortName(member.name)
             end

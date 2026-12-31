@@ -1000,7 +1000,7 @@
 
 ---Who has Lay on Hands and Divine Intervention ready (Modules\Rescues).
 ---@class AddonRescues: AddonModule
----@field db { profile: { show: string, scale: number, x: number, y: number } }
+---@field db { profile: { show: string, announce: boolean, scale: number, x: number, y: number } }
 ---@field SHOW_ORDER string[]
 ---@field showModes table<string, string>
 ---@field frame Frame
@@ -1011,6 +1011,14 @@
 ---@field INTERVENE_COMMAND string
 ---@field intervene? Button casts Divine Intervention
 ---@field AimIntervene fun(self: AddonRescues)
+---@field RaiserRank fun(member: AddonMember): number?
+---@field RESURRECT_COMMAND string
+---@field resurrect? Button resurrects whoever is next
+---@field CanResurrect fun(): boolean
+---@field SetupResurrect fun(self: AddonRescues)
+---@field OnIncoming fun(self: AddonRescues, event: string, unit: string)
+---@field OnRaiseSent fun(self: AddonRescues, event: string, unit: string, name: string)
+---@field OnRaiseStart fun(self: AddonRescues, event: string, unit: string, cast: string, spell: number)
 ---@field Raisers fun(self: AddonRescues): string[] the names of who can resurrect, the best first; reused
 
 ---@class AddonRescueRow: Frame

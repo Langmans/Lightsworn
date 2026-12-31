@@ -130,3 +130,12 @@ function Addon:CastFor(key, member, greater)
     end
     return nil
 end
+
+---The highest rank you know, as that is the one you cast.
+---@param ranks number[] from low to high
+---@return number? id
+function Addon.HighestKnown(ranks)
+    for rank = #ranks, 1, -1 do
+        if C_SpellBook.IsSpellKnown(ranks[rank]) then return ranks[rank] end
+    end
+end

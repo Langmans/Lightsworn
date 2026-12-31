@@ -1,5 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <Script file="Rescues.lua"/>
     <Script file="Intervene.lua"/>
+    <Script file="Resurrect.lua"/>
     <Script file="Options.lua"/>
 </Ui>

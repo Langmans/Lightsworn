@@ -1,7 +1,7 @@
 # Life savers
 
 Which paladin can still save somebody: Lay on Hands and Divine Intervention, ready or how long until they are. And a key
-that casts Divine Intervention on who can bring the group back.
+that casts Divine Intervention on who can bring the group back. After the wipe another key resurrects whoever is next.
 
 ## The list
 
@@ -39,6 +39,27 @@ Divinity, and your life.
 - **Out of range is not skipped:** a macro cannot ask for it. The game then says so, and nothing is cast.
 - About eight players fit in it.
 
+## Resurrecting after a wipe
+
+For priests, shamans, paladins, and druids on Forever. Give *Resurrect whoever is next* a key, and press it until everybody
+stands. Each press casts your resurrection on somebody dead in range, without a target:
+
+1. who can resurrect too: priests, shamans, paladins, druids;
+2. the tanks;
+3. the others.
+
+- **Among equals** the highest level goes first, then by a draw that each player makes, so that two who press at the same
+  time rarely choose the same one.
+- **It skips** who is being resurrected already, by anybody, with or without an addon.
+- **For last** comes who was resurrected in the past minute: they may only have to accept. A cast that was broken off counts
+  the same, as the game doesn't tell the difference.
+- **Say in the group's chat whom you resurrect** is an option, off at first.
+- It works outside of a fight, as the spells do. A macro can press it: `/click LightworkResurrect LeftButton 1` and the
+  same line with `0`.
+
+[SmartRes2](https://www.curseforge.com/wow/addons/smartres2) does more: bars for every cast, warnings when two choose the
+same player. With it you don't need this key.
+
 ## Options
 
-![The options of Lightwork: Life savers: Switched on; Preview; Show it; Scale; Left or right; Down or up; Divine Intervention for a wipe; Reset](../../media/options/life-savers.svg)
+![The options of Lightwork: Life savers: Switched on; Preview; Show it; Scale; Left or right; Down or up; Divine Intervention for a wipe; Resurrect whoever is next; Say in the group's chat whom you resurrect; Reset](../../media/options/life-savers.svg)
