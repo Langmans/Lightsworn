@@ -1,0 +1,524 @@
+-- Seal sounds (Modules/SealSounds): what plays when you cast a seal, when it is about to run out and when it is gone.
+
+local JUDGEMENT = 20271
+
+---Logs in as a paladin who knows Judgement.
+local function login(opts)
+    opts = opts or {}
+    opts.known = opts.known or { 19740, JUDGEMENT }
+    local client = NewClient(opts)
+    client:login()
+    return client, client.Addon:GetModule("SealSounds")
+end
+
+---The page of a module.
+local function options(module)
+    local all = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1")
+    return all.args.modules.args[module or "SealSounds"].args
+end
+
+---Sets an option of the page by its path.
+local function set(client, path, ...)
+    local node, info = nil, {}
+    local args = options()
+    for index, key in ipairs(path) do
+        node = assert(args[key], "no option " .. key)
+        args, info[index] = node.args, key
+    end
+    node.set(info, ...)
+    client:advance(1)
+end
+
+describe("the sounds of your seals", function()
+    ---@param file string in Sounds
+    local function played(file)
+        return "Interface\\AddOns\\Lightsworn\\Sounds\\" .. file .. ".ogg Master"
+    end
+    local SOON, GONE = played("command-soon-1"), played("command-gone-1")
+    local GAME = { [567953] = true, [568511] = true, [569015] = true } -- the game's own, one for every seal
+    local function cast(client, spell, unit)
+        client:fire("UNIT_SPELLCAST_SUCCEEDED", unit or "player", "cast", spell)
+    end
+    ---@return table client where every seal has its own sound when it is cast
+    local function voiced()
+        local client, module = login()
+        set(client, { "sealCast" }, "each")
+        return client, module
+    end
+    ---@return boolean whether the question is up
+    local function asks(client)
+        return client.popup ~= nil and client.popup.shown
+    end
+
+    it("sound as in the game until you say otherwise: it asks after the first one", function()
+        local client = login()
+        cast(client, JUDGEMENT)
+        assert.is_false(asks(client))
+        client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+        cast(client, 20375)
+        assert.are.same({}, client.muted)
+        assert.are.same({}, client.played)
+        assert.is_true(asks(client))
+        assert.is_truthy(client.popup.said:find("Lightsworn can give each seal its own", 1, true))
+        assert.are.equal("Lightsworn's", client.popup.info.button1)
+        client:choose(3)
+        assert.is_truthy(client.played[1]:find("command%-cast%-[123]%.ogg"), "to hear it first")
+        assert.is_true(asks(client), "and choose after")
+        client:choose(1)
+        assert.is_false(asks(client))
+        assert.are.equal("each", options().sealCast.get({ "sealCast" }))
+        client.popup = nil
+        cast(client, 20375)
+        assert.is_false(asks(client))
+    end)
+
+    it("are asked about after the fight, and not again when you keep the game's", function()
+        local client = login()
+        client:combat(true)
+        cast(client, 20375)
+        assert.is_false(asks(client))
+        client:combat(false)
+        assert.is_true(asks(client))
+        client:choose(2)
+        client.popup = nil
+        cast(client, 20375)
+        client:combat(true)
+        client:combat(false)
+        assert.is_false(asks(client))
+        assert.are.equal("game", options().sealCast.get({ "sealCast" }))
+    end)
+
+    it("are not asked about when you chose already, or with the module off", function()
+        local client = voiced()
+        cast(client, 20375)
+        assert.is_false(asks(client))
+        local other, module = login()
+        other:combat(true)
+        cast(other, 20375)
+        module:Disable()
+        other:combat(false)
+        assert.is_false(asks(other))
+    end)
+
+    it("have one of their own for the cast, in place of the game's", function()
+        local client = voiced()
+        client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+        assert.are.same(GAME, client.muted)
+        assert.are.same({}, client.played)
+        cast(client, 20375)
+        assert.are.equal(1, #client.played)
+        assert.is_truthy(client.played[1]:find("command%-cast%-[123]%.ogg"))
+        client:advance(2)
+        client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20166)
+        client:advance(2)
+        assert.are.same(GAME, client.muted, "the last cast counts")
+        client:advance(2)
+        assert.are.same({}, client.muted, "others may be heard again")
+    end)
+
+    it("leave the game's when you want that, and for other spells", function()
+        local client = login()
+        client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", JUDGEMENT)
+        client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", SECRET)
+        assert.are.same({}, client.muted)
+        client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+        cast(client, 20375)
+        assert.are.same({}, client.muted)
+        assert.are.same({}, client.played)
+    end)
+
+    it("do not need the Combat Tracker: it can be off, or not show your seal", function()
+        for name, without in pairs({
+            off = function(client)
+                client.Addon:SetModuleOn("CombatTracker", false)
+            end,
+            ["not showing it"] = function(client)
+                local tracker = client.Addon:GetModule("CombatTracker")
+                tracker.db.char.places.seal = "never"
+                tracker:UpdateTracker()
+            end,
+        }) do
+            local client = voiced()
+            without(client)
+            client:combat(true)
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+            assert.are.same(GAME, client.muted, name)
+            cast(client, 20375)
+            client:advance(31)
+            assert.are.equal(3, #client.played, name)
+            assert.are.equal(SOON, client.played[2], name)
+            assert.are.equal(GONE, client.played[3], name)
+            assert.are.same({}, client.errors)
+        end
+    end)
+
+    it("keep what was set while they were part of the Combat Tracker", function()
+        local client, module = login({
+            saved = {
+                namespaces = {
+                    CombatTracker = {
+                        profiles = {
+                            Default = {
+                                sealCast = "each",
+                                sealWeapon = false,
+                                sealSounds = { command = { sealGone = "Lightsworn: Shimmer" } },
+                                band = 0.5,
+                            },
+                        },
+                    },
+                },
+            },
+        })
+        local profile = module.db.profile
+        assert.are.equal("each", profile.sealCast)
+        assert.is_false(profile.sealWeapon)
+        assert.are.equal("Lightsworn: Shimmer", profile.sealSounds.command.sealGone)
+        assert.are.equal("Lightsworn: Seal of Command, fading 1", profile.sealSounds.command.sealSoon)
+        local tracker = client.Addon:GetModule("CombatTracker").db.profile
+        assert.are.equal(0.5, tracker.band)
+        assert.is_nil(tracker.sealCast)
+    end)
+
+    it("have a page of their own, and none in the Combat Tracker's", function()
+        login()
+        assert.are.equal("each", options().sealGone.get({ "sealGone" }))
+        assert.are.equal("each", options().sealSoon.get({ "sealSoon" }))
+        assert.are.equal("Each seal its own", options().sealSoon.values().each)
+        assert.are.same({ "each", "none" }, { unpack(options().sealSoon.sorting(), 1, 2) })
+        assert.are.same({ "each", "game", "none" }, { unpack(options().sealCast.sorting(), 1, 3) })
+        local tracker = options("CombatTracker").soundsBox.args
+        assert.is_table(tracker.soundGain)
+        assert.is_nil(tracker.sealCast)
+    end)
+
+    it("can stay the game's for one seal, while another has its own", function()
+        local client = voiced()
+        client.weapon, client.kits = { 19364, Enum.ItemWeaponSubclass.Sword2H }, {}
+        set(client, { "eachBox", "seal" }, "command")
+        local box = options().eachBox.args
+        assert.are.equal("As in the game", box.sealCast.values().game)
+        assert.is_nil(box.sealSoon.values().game, "the game has no sound for that")
+        set(client, { "eachBox", "sealCast" }, "game")
+        client.played, client.kits = {}, {}
+        client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20166)
+        assert.are.same(GAME, client.muted)
+        client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+        assert.are.same({}, client.muted, "right after another seal too")
+        cast(client, 20375)
+        client:advance(1)
+        assert.are.same({}, client.played)
+        assert.are.same({}, client.kits)
+    end)
+
+    it("vary with every cast, never the same twice in a row, or are the one you pick", function()
+        local client = voiced()
+        local box = function()
+            return options().eachBox.args
+        end
+        for _ = 1, 40 do
+            cast(client, 20375)
+        end
+        local heard, last = {}, nil
+        for _, file in ipairs(client.played) do
+            assert.are_not.equal(last, file)
+            heard[file], last = true, file
+        end
+        assert.are.same({
+            [played("command-cast-1")] = true,
+            [played("command-cast-2")] = true,
+            [played("command-cast-3")] = true,
+        }, heard)
+        set(client, { "eachBox", "seal" }, "command")
+        assert.are.equal("varied", box().sealCast.get())
+        assert.are.equal("A different one each time", box().sealCast.values().varied)
+        assert.are.equal("Lightsworn: Seal of Command, fading 1", box().sealSoon.get(), "a warning is always the same")
+        set(client, { "eachBox", "sealCast" }, "Lightsworn: Seal of Command, cast 2")
+        client.played = {}
+        cast(client, 20375)
+        cast(client, 20375)
+        assert.are.same({ played("command-cast-2"), played("command-cast-2") }, client.played)
+        client.played = {}
+        set(client, { "eachBox", "sealGone" }, "varied")
+        assert.is_truthy(client.played[1]:find("command%-gone%-[123]%.ogg"), "picking plays one")
+    end)
+
+    it("have the weapon in your hand in the cast: its swing, and then its blow", function()
+        local client = voiced()
+        local SUBCLASS = Enum.ItemWeaponSubclass
+        for name, case in pairs({
+            ["a wooden two-handed mace"] = { 6953, SUBCLASS.Mace2H, 237, 953 },
+            ["a metal one"] = { 17182, SUBCLASS.Mace2H, 237, 981 },
+            ["a two-handed axe"] = { 12784, SUBCLASS.Axe2H, 237, 159 },
+            ["a two-handed sword"] = { 19364, SUBCLASS.Sword2H, 237, 131 },
+            ["a one-handed sword"] = { 1, SUBCLASS.Sword1H, 235, 145 },
+            ["a one-handed axe"] = { 1, SUBCLASS.Axe1H, 235, 173 },
+            ["a one-handed mace"] = { 1, SUBCLASS.Mace1H, 235, 939 },
+            ["a polearm"] = { 1, SUBCLASS.Polearm, 237, 131 },
+        }) do
+            client.weapon, client.kits = { case[1], case[2] }, {}
+            cast(client, 20375)
+            assert.are.same({ case[3] .. " Master" }, client.kits, name)
+            client:advance(0.5)
+            assert.are.same({ case[3] .. " Master", case[4] .. " Master" }, client.kits, name)
+        end
+    end)
+
+    it("leave the weapon out when you want that, without one, and with the game's sound", function()
+        local client = voiced()
+        client.kits = {}
+        cast(client, 20375)
+        client.weapon = { 1, 10 } -- a staff
+        cast(client, 20375)
+        client.weapon = { 19364, Enum.ItemWeaponSubclass.Sword2H }
+        assert.is_true(options().sealWeapon.get({ "sealWeapon" }))
+        set(client, { "sealWeapon" }, false)
+        cast(client, 20375)
+        set(client, { "sealWeapon" }, true)
+        for _, sound in ipairs({ "game", "none" }) do
+            set(client, { "sealCast" }, sound)
+            assert.is_true(options().sealWeapon.hidden())
+            cast(client, 20375)
+        end
+        client:advance(1)
+        assert.are.same({}, client.kits)
+    end)
+
+    it("leave the weapon out for a seal that has no sound of its own", function()
+        local client = voiced()
+        client.weapon, client.kits = { 19364, Enum.ItemWeaponSubclass.Sword2H }, {}
+        set(client, { "eachBox", "seal" }, "command")
+        set(client, { "eachBox", "sealCast" }, "none")
+        client.kits = {}
+        cast(client, 20375)
+        client:advance(1)
+        assert.are.same({}, client.kits)
+    end)
+
+    it("have the weapon in what you listen to", function()
+        local client = login()
+        client.weapon = { 19364, Enum.ItemWeaponSubclass.Sword2H }
+        cast(client, 20375)
+        assert.are.same({}, client.kits)
+        client:choose(3)
+        assert.are.same({ "237 Master", "131 Master" }, client.kits)
+    end)
+
+    it("can be cast in silence", function()
+        local client = login()
+        set(client, { "sealCast" }, "none")
+        client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+        cast(client, 20375)
+        assert.are.same(GAME, client.muted)
+        assert.are.same({}, client.played)
+    end)
+
+    it("give the game's back with the module off, and after a reload in between", function()
+        local client, module = voiced()
+        client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", 20375)
+        module:Disable()
+        assert.are.same({}, client.muted)
+        client.muted = { [567953] = true }
+        module:Enable()
+        assert.are.same({}, client.muted)
+    end)
+
+    it("warn before it runs out and when it has, in a fight", function()
+        local client = login()
+        client:combat(true)
+        cast(client, 20375)
+        client:advance(24.5)
+        assert.are.same({}, client.played)
+        client:advance(1)
+        assert.are.same({ SOON }, client.played)
+        client:advance(5)
+        assert.are.same({ SOON, GONE }, client.played)
+    end)
+
+    describe("when it is purged", function()
+        ---Judgement can be cast only with a seal on you.
+        local function usable(client, state)
+            client.unusable[JUDGEMENT] = not state
+            client:fire("SPELL_UPDATE_USABLE")
+        end
+        ---@return table client in a fight with a seal on
+        local function sealed(opts)
+            local client = login(opts)
+            client:combat(true)
+            cast(client, 20375)
+            client:advance(1)
+            client.lost = {}
+            LibStub("AceEvent-3.0"):Embed(client.lost)
+            client.lost:RegisterMessage("LIGHTSWORN_SEAL_LOST", function(_, seal)
+                table.insert(client.lost, seal)
+            end)
+            return client
+        end
+
+        it("sound at once, and then not again when its time is over", function()
+            local client = sealed()
+            usable(client, false)
+            client:advance(0.5)
+            assert.are.same({ GONE }, client.played)
+            assert.are.same({ "command" }, { unpack(client.lost) })
+            usable(client, false)
+            client:advance(31)
+            assert.are.same({ GONE }, client.played)
+            usable(client, true)
+            cast(client, 20375)
+            client:advance(1)
+            usable(client, false)
+            client:advance(0.5)
+            assert.are.same({ GONE, GONE }, client.played)
+        end)
+
+        it("sound once when it simply runs out", function()
+            local client = sealed()
+            client:advance(28.9)
+            usable(client, false)
+            client:advance(2)
+            assert.are.same({ SOON, GONE }, client.played)
+            assert.are.same({ "command" }, { unpack(client.lost) })
+        end)
+
+        it("are quiet when you change seals, or do not have the mana", function()
+            local client = sealed()
+            usable(client, false)
+            cast(client, 21082)
+            client:advance(0.1)
+            usable(client, true)
+            client:advance(1)
+            client.unusable[JUDGEMENT] = "mana"
+            client:fire("SPELL_UPDATE_USABLE"):advance(1)
+            assert.are.same({}, client.played)
+            assert.are.same({}, { unpack(client.lost) })
+        end)
+
+        it("are quiet when you die, out of a fight, and when the game will not say", function()
+            local client = sealed()
+            client.units.player.dead = true
+            usable(client, false)
+            client:advance(1)
+            assert.are.same({}, client.played)
+            client = sealed()
+            client.unusable[JUDGEMENT] = SECRET
+            client:fire("SPELL_UPDATE_USABLE"):advance(1)
+            assert.are.same({}, client.played)
+            client:combat(false)
+            usable(client, false)
+            client:advance(1)
+            assert.are.same({}, client.played)
+            assert.are.same({ "command" }, { unpack(client.lost) })
+        end)
+
+        it("go by the clock alone before you have Judgement", function()
+            local client = sealed({ known = { 19740, 20375 } })
+            client:fire("SPELL_UPDATE_USABLE"):advance(30)
+            assert.are.same({ SOON, GONE }, client.played)
+        end)
+
+        it("say in the log once per cast what the game tells", function()
+            local lines = {}
+            _G.DLAPI = {
+                DebugLog = function(_, _, text)
+                    lines[#lines + 1] = text
+                end,
+            }
+            local client = sealed()
+            usable(client, true)
+            client:advance(1)
+            client.unusable[JUDGEMENT] = SECRET
+            client:fire("SPELL_UPDATE_USABLE"):advance(1)
+            client:fire("SPELL_UPDATE_USABLE"):advance(1)
+            usable(client, false)
+            client:advance(1)
+            _G.DLAPI = nil
+            local said = {}
+            for _, line in ipairs(lines) do
+                if line:find("seal", 1, true) then said[#said + 1] = line end
+            end
+            assert.are.same({
+                "seal~command: seen",
+                "WARN~seal~hidden by the game: command",
+                "seal~command: lost",
+            }, said)
+        end)
+    end)
+
+    it("start again with every seal cast, of the player's own", function()
+        local client = login()
+        client:combat(true)
+        cast(client, 20375)
+        client:advance(20)
+        cast(client, 21082)
+        client:advance(20)
+        assert.are.same({}, client.played)
+        cast(client, 20375, "party1")
+        cast(client, JUDGEMENT)
+        cast(client, SECRET)
+        client:advance(6)
+        assert.are.same({ played("crusader-soon-1") }, client.played)
+    end)
+
+    it("are silent out of a fight, and with the module off", function()
+        local client, module = login()
+        cast(client, 20375)
+        client:advance(31)
+        assert.are.same({}, client.played)
+        client:combat(true)
+        cast(client, 20375)
+        module:Disable()
+        client:advance(31)
+        assert.are.same({}, client.played)
+    end)
+
+    it("come as many seconds before as you set, or not at all", function()
+        local client = login()
+        set(client, { "soonSeconds" }, 10)
+        client:combat(true)
+        cast(client, 20375)
+        client:advance(20.5)
+        assert.are.same({ SOON }, client.played)
+        client:combat(false)
+        set(client, { "sealSoon" }, "none")
+        set(client, { "sealGone" }, "none")
+        client:combat(true)
+        cast(client, 20375)
+        client:advance(31)
+        assert.are.same({ SOON }, client.played)
+    end)
+
+    it("are each seal's own, which you can change, or one for all", function()
+        local client = login()
+        local box = function()
+            return options()
+        end
+        assert.are.equal("righteousness", box().eachBox.args.seal.get())
+        set(client, { "eachBox", "seal" }, "command")
+        assert.are.equal("Lightsworn: Seal of Command, gone 1", box().eachBox.args.sealGone.get())
+        set(client, { "eachBox", "sealGone" }, "Lightsworn: Shimmer")
+        assert.are.same({ played("shimmer") }, client.played, "picking plays it")
+        set(client, { "eachBox", "sealSoon" }, "none")
+        client.played = {}
+        client:combat(true)
+        cast(client, 20375)
+        client:advance(31)
+        assert.are.same({ played("shimmer") }, client.played)
+        cast(client, 20166)
+        client:advance(31)
+        assert.are.same({ played("shimmer"), played("wisdom-soon-1"), played("wisdom-gone-1") }, client.played)
+        client:combat(false)
+        assert.are.equal("As in the game", box().sealCast.values().game)
+        assert.is_true(box().eachBox.args.sealCast.hidden())
+        assert.is_false(box().eachBox.hidden())
+        set(client, { "sealGone" }, "Lightsworn: Low bell")
+        assert.is_true(box().eachBox.args.sealGone.hidden())
+        assert.is_false(box().eachBox.args.sealSoon.hidden())
+        set(client, { "sealSoon" }, "none")
+        assert.is_true(box().eachBox.hidden())
+        client.played = {}
+        client:combat(true)
+        cast(client, 20166)
+        client:advance(31)
+        assert.are.same({ played("low-bell") }, client.played)
+    end)
+end)

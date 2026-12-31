@@ -36,6 +36,13 @@
         "each": true
     },
     {
+        "out": "media/options/seal-sounds.svg",
+        "path": [
+            "modules",
+            "SealSounds"
+        ]
+    },
+    {
         "out": "media/options/what-to-press-next.svg",
         "path": [
             "modules",

@@ -17,5 +17,5 @@ python tools/sounds/spells.py <work>
 python tools/sounds/stereo.py <work> Sounds
 ```
 
-Needs numpy, scipy and soundfile. A new sound also needs its name in `Modules/CombatTracker/Sounds.lua`, which knows the
+Needs numpy, scipy and soundfile. A new sound also needs its name in `Modules/Sounds.lua`, which knows the
 seals' by themselves, and its maker in the credits. The game only knows it after a full restart.

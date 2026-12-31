@@ -12,9 +12,6 @@
     <Script file="Release.lua"/>
     <Script file="Draw.lua"/>
     <Script file="AuraBars.lua"/>
-    <Script file="WeaponData.lua"/>
-    <Script file="Weapon.lua"/>
     <Script file="Sounds.lua"/>
-    <Script file="AskSound.lua"/>
     <Script file="Options.lua"/>
 </Ui>

@@ -50,7 +50,7 @@ end
 ---@return boolean
 function M:WantsRelease()
     local profile = self.db.profile
-    return (profile.burst or profile.soundBurst ~= self.NO_SOUND) and self:ShowsEcho() and self:Has(echo)
+    return (profile.burst or profile.soundBurst ~= Addon.NO_SOUND) and self:ShowsEcho() and self:Has(echo)
 end
 
 ---You swung.
@@ -71,7 +71,7 @@ function M:HitLanded(school)
     stored, storedEnds = leaves[with] and with or nil, now + KEPT
     if not released or not self.build or not self:WantsRelease() then return end
     self:Burst(self.build, released)
-    self:PlaySound(self.db.profile.soundBurst)
+    Addon.PlaySound(self.db.profile.soundBurst)
 end
 
 ---A whole bar of the Echo that grows and fades, on a frame of the addon's own. Its painting does not turn meanwhile.

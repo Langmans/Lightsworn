@@ -50,7 +50,8 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\GroupCheck\Repairs.lua` | whose gear in a raid is worn down or broken |
 | `Modules\PassersBy\` | who outside the group to bless next |
 | `Modules\CastKey\Borrow.lua`, `Hint.lua` | the scroll wheel or the jump key that casts; the hint of what a press casts |
-| `Modules\Shared.lua` | what both modules below go by: the seals, and when something shows |
+| `Modules\Shared.lua` | what the modules below go by: the seals, and when something shows |
+| `Modules\Sounds.lua` | the sounds that come with the addon, playing one, and the dropdown to pick one from |
 | `Modules\SealWatch.lua` | notices a purged seal: in a fight the game hides your buffs, but not whether Judgement, which needs a seal, can be cast |
 | `Modules\CombatTracker\CombatTracker.lua` | the module: its settings, when it shows |
 | `Modules\CombatTracker\Buffs.lua`, `Layout.lua` | the buffs, their spell IDs and colours; which goes where |
@@ -60,10 +61,11 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\Draw.lua` | puts those together, and again when a setting changes |
 | `Modules\CombatTracker\Motion.lua` | how the textures move and which light each has; [LibComeAlive-1.0](https://github.com/Langmans/LibComeAlive-1.0) makes the animations, also how a buff comes in |
 | `Modules\CombatTracker\React.lua` | what each bar reacts to in the fight, and how wild that makes it; [LibWasThatMe-1.0](https://github.com/Langmans/LibWasThatMe-1.0) says which hits are yours |
-| `Modules\CombatTracker\Sounds.lua` | the sounds of a seal: cast, about to run out, gone; muting the game's own; those of the other buffs |
-| `Modules\CombatTracker\AskSound.lua` | asks once whether each seal may have its own cast sound |
-| `Modules\CombatTracker\Weapon.lua`, `WeaponData.lua` | the swing and the blow of your weapon with a cast; the maces and polearms of another material than most (made by `tools/weapons.mjs`) |
+| `Modules\CombatTracker\Sounds.lua` | the sounds of the buffs: when one comes, stacks or goes |
 | `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | which buffs to leave out of ElvUI's aura bars, by [LibLeaveItOut-1.0](https://github.com/Langmans/LibLeaveItOut-1.0); the page in the options |
+| `Modules\SealSounds\SealSounds.lua`, `Options.lua` | the sounds of a seal: cast, about to run out, gone; muting the game's own; its page |
+| `Modules\SealSounds\AskSound.lua` | asks once whether each seal may have its own cast sound |
+| `Modules\SealSounds\Weapon.lua`, `WeaponData.lua` | the swing and the blow of your weapon with a cast; the maces and polearms of another material than most (made by `tools/weapons.mjs`) |
 | `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
 | `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |
 | `Modules\Priority\Providers.lua`, `OtherAddons.lua` | choosing another addon that can say what is next, drawing its answer and hiding its icons; those that come with the addon. [LibAskAround-1.0](https://github.com/Langmans/LibAskAround-1.0) asks them: one that breaks costs only its own answer |

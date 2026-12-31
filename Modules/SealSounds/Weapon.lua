@@ -5,7 +5,7 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 
-local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
+local M = Addon:GetModule("SealSounds") --[[@as AddonSealSounds]]
 
 local CHANNEL = "Master"
 local BLOW = 0.28 -- seconds after the swing

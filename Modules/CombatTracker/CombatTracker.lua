@@ -47,10 +47,6 @@ M.STACK_ORDER = { "rim", "over", "fill" }
 M.stacks = Addon.SelfKeyed(M.STACK_ORDER)
 
 M.NO_ANIMATION = "none"
-M.NO_SOUND = "none"
-M.EACH_SEAL = "each" -- in place of a sound: every seal has its own, in sealSounds
-M.VARIED = "varied" -- in place of a sound of one seal: any of its tries, another one each time
-M.GAME_SOUND = "game" -- in place of a sound: what the game plays itself
 
 -- The dark background: fading away inwards, or even.
 M.BACK_ORDER = { "faded", "even" }
@@ -99,17 +95,10 @@ M.defaults = {
         x = 0,
         y = 0,
         band = 0.6,
-        sealCast = M.GAME_SOUND, -- until the player says otherwise (AskSound.lua): EACH_SEAL, or a name as below
-        castAsked = false, -- whether that was asked
-        sealWeapon = true, -- the weapon in your hand sounds with a cast
-        sealSoon = M.EACH_SEAL, -- or a name in LibSharedMedia (Sounds.lua), as those below
-        soonSeconds = 5, -- how long before the seal runs out that one sounds
-        sealGone = M.EACH_SEAL,
-        sealSounds = {}, -- seal -> its own sealCast, sealSoon and sealGone, filled by Sounds.lua
-        soundGain = M.NO_SOUND,
-        soundStack = M.NO_SOUND,
-        soundLost = M.NO_SOUND,
-        soundBurst = M.NO_SOUND, -- when the copies of the Echo go off
+        soundGain = Addon.NO_SOUND,
+        soundStack = Addon.NO_SOUND,
+        soundLost = Addon.NO_SOUND,
+        soundBurst = Addon.NO_SOUND, -- when the copies of the Echo go off
         own = { ["*"] = {} }, -- buff -> its own look, fill, media, motion, stacks, entrance and sounds, in place of those for all
         colors = {}, -- by colour key, filled by Buffs.lua
     },
@@ -202,10 +191,8 @@ function M:OnEnable()
     self:RegisterEvent("PLAYER_TARGET_CHANGED")
     self:RegisterEvent("PLAYER_REGEN_DISABLED")
     self:RegisterEvent("PLAYER_REGEN_ENABLED")
-    self:RegisterEvent("UNIT_SPELLCAST_SENT", "OnSpellSent")
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
     self:RegisterMessage(Addon.messages.sealLost, "OnSealLost")
-    self:UnmuteGame()
     self:RegisterEvent("PLAYER_SWING")
     self:QueueUpdate()
 end
@@ -214,8 +201,6 @@ function M:OnDisable()
     self.previewing = false
     self:Clear()
     self:ClearSounds()
-    self:UnmuteGame()
-    self.askAbout = nil
     self.auraBars:Rest()
     self.frame:Hide()
 end
@@ -236,5 +221,20 @@ function M:PLAYER_REGEN_ENABLED()
     self.fighting = false
     self:UpdateShown()
     self:QueueUpdate()
-    self:AskSound()
+end
+
+---@param _ string the event
+---@param unit string
+---@param _cast string
+---@param spell number
+function M:OnSpellCast(_, unit, _cast, spell)
+    local seal = Addon.OwnSeal(unit, spell)
+    if not seal then return end
+    self:SealCast(seal.key)
+    self:SealOn(seal.key)
+end
+
+---Your seal is gone, by a purge or by its time.
+function M:OnSealLost()
+    self:SealOff()
 end

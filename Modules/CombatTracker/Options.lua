@@ -58,8 +58,8 @@ end
 
 local Alive = LibStub("LibComeAlive-1.0") --[[@as LibComeAlive]]
 local LSM = LibStub("LibSharedMedia-3.0") --[[@as LibSharedMedia-3.0]]
--- Dropdowns of LibTakeYourPick, which stay quick with hundreds of sounds and show what they list.
-local SOUND_PICKER, BAR_PICKER = "TakeYourPick-Sound", "TakeYourPick-Statusbar"
+-- A dropdown of LibTakeYourPick, which stays quick with hundreds of textures and shows what it lists.
+local BAR_PICKER = "TakeYourPick-Statusbar"
 
 ---The bar textures of LibSharedMedia, by name.
 ---@return table<string, string>
@@ -195,126 +195,26 @@ local function OwnOpacity()
     }
 end
 
-local SHARED_SILENCE = "None" -- LibSharedMedia's own "no sound"; the dropdowns have one already
-
----A dropdown of the sounds addons share, ours among them; picking one plays it.
+---The dropdown of a sound for all bars; picking one plays it.
 ---@param setting string
 ---@param order number
----@param extra table<string, string>? choices above the sounds -> what they are called
 ---@return table
-local function SoundOption(setting, order, extra)
-    local option =
-        { type = "select", name = L["TRACKER_" .. setting:upper()], order = order, dialogControl = SOUND_PICKER }
-    ---@return string[]
-    option.sorting = function()
-        ---@type string[]
-        local names = {}
-        for name in pairs(LSM:HashTable("sound")) do
-            if name ~= SHARED_SILENCE then names[#names + 1] = name end
-        end
-        table.sort(names)
-        table.insert(names, 1, M.NO_SOUND)
-        for _, key in ipairs({ M.GAME_SOUND, M.VARIED, M.EACH_SEAL, AS_ALL }) do
-            if extra and extra[key] then table.insert(names, 1, key) end
-        end
-        return names
-    end
-    ---@return table<string, string>
-    option.values = function()
-        ---@type table<string, string>
-        local values = { [M.NO_SOUND] = L.TRACKER_NO_SOUND }
-        for key, name in pairs(extra or {}) do
-            values[key] = name
-        end
-        for name in pairs(LSM:HashTable("sound")) do
-            if name ~= SHARED_SILENCE then values[name] = name end
-        end
-        return values
-    end
-    if extra and extra[AS_ALL] then
-        ---@param buff AddonTrackerBuff
-        ---@return boolean
-        Own(option, function(buff)
-            return not M:CanSound(buff, setting)
-        end)
-    else
-        Setting(option)
-    end
-    local Save = option.set --[[@as fun(info: table, name: string)]]
-    ---@param info table AceConfig's info
-    ---@param name string
-    option.set = function(info, name)
-        Save(info, name)
-        M:PlaySound(name)
-    end
-    return option
+local function SoundOption(setting, order)
+    return Addon.PlayPicked(Setting(Addon.SoundOption(L["TRACKER_" .. setting:upper()], order)))
 end
 
-local SEAL_SOUNDS = { "sealCast", "sealSoon", "sealGone" }
-
----The sounds each seal has of its own: first which seal, then its sounds. Only for what is not one sound for all.
+---The same for one bar.
+---@param setting string
 ---@param order number
 ---@return table
-local function EachSealBox(order)
-    ---@type table<string, string>
-    local names = {}
-    ---@type string[]
-    local sorting = {}
-    for index, seal in ipairs(Addon.SEALS) do
-        names[seal.key], sorting[index] = Label(seal.key), seal.key
-    end
-    local args = {
-        seal = {
-            type = "select",
-            name = L.TRACKER_SOUND_SEAL,
-            order = 1,
-            values = names,
-            sorting = sorting,
-            ---@return string
-            get = function()
-                return M.soundSeal
-            end,
-            ---@param _ table AceConfig's info
-            ---@param key string
-            set = function(_, key)
-                M.soundSeal = key
-            end,
-        },
-    }
-    for index, setting in ipairs(SEAL_SOUNDS) do
-        local extra = { [M.VARIED] = L.TRACKER_VARIED }
-        if setting == "sealCast" then extra[M.GAME_SOUND] = L.TRACKER_GAME_SOUND end
-        local option = SoundOption(setting, 1 + index, extra)
-        ---@return string
-        option.get = function()
-            return M.db.profile.sealSounds[M.soundSeal][setting]
-        end
-        ---@param _ table AceConfig's info
-        ---@param name string
-        option.set = function(_, name)
-            M.db.profile.sealSounds[M.soundSeal][setting] = name
-            M:PlaySeal(M.soundSeal, setting)
-        end
-        ---@return boolean
-        option.hidden = function()
-            return M.db.profile[setting] ~= M.EACH_SEAL
-        end
-        args[setting] = option
-    end
-    return {
-        type = "group",
-        inline = true,
-        name = L.TRACKER_EACH_SEAL,
-        order = order,
-        ---@return boolean
-        hidden = function()
-            for _, setting in ipairs(SEAL_SOUNDS) do
-                if M.db.profile[setting] == M.EACH_SEAL then return false end
-            end
-            return true
-        end,
-        args = args,
-    }
+local function OwnSound(setting, order)
+    local option = Addon.SoundOption(L["TRACKER_" .. setting:upper()], order, { { AS_ALL, L.TRACKER_OWN_NONE } })
+    ---@param buff AddonTrackerBuff
+    ---@return boolean
+    Own(option, function(buff)
+        return not M:CanSound(buff, setting)
+    end)
+    return Addon.PlayPicked(option)
 end
 
 ---The settings one bar has of its own: first which bar, then what is different there.
@@ -390,7 +290,7 @@ local function OwnOptions()
     args.appear = Own(AppearOption(5.5, true))
     args.opacity = OwnOpacity()
     for index, setting in ipairs(M.SOUND_ORDER) do
-        args[setting] = SoundOption(setting, 5 + index, { [AS_ALL] = L.TRACKER_OWN_NONE })
+        args[setting] = OwnSound(setting, 5 + index)
     end
     return args
 end
@@ -553,29 +453,8 @@ function M:GetOptions()
         places[buff.key] = PlaceOption(buff, order)
     end
     local sounds = { desc = { type = "description", name = L.TRACKER_SOUNDS_DESC, order = 0 } }
-    sounds.sealCast = SoundOption(
-        "sealCast",
-        0.5,
-        { [self.EACH_SEAL] = L.TRACKER_EACH_SEAL, [self.GAME_SOUND] = L.TRACKER_GAME_SOUND }
-    )
-    sounds.sealWeapon = Setting({
-        type = "toggle",
-        name = L.TRACKER_WEAPON,
-        desc = L.TRACKER_WEAPON_DESC,
-        order = 0.7,
-        ---@return boolean
-        hidden = function()
-            local sound = self.db.profile.sealCast
-            return sound == self.GAME_SOUND or sound == self.NO_SOUND
-        end,
-    })
-    sounds.sealSoon = SoundOption("sealSoon", 1, { [self.EACH_SEAL] = L.TRACKER_EACH_SEAL })
-    sounds.sealGone = SoundOption("sealGone", 3, { [self.EACH_SEAL] = L.TRACKER_EACH_SEAL })
-    sounds.eachBox = EachSealBox(3.5)
-    sounds.soonSeconds = Slider(L.TRACKER_SOONSECONDS, 2, 1, 15, 1)
-    sounds.all = { type = "header", name = L.TRACKER_SOUNDS_ALL, order = 4 }
     for order, setting in ipairs(self.SOUND_ORDER) do
-        sounds[setting] = SoundOption(setting, 4 + order)
+        sounds[setting] = SoundOption(setting, order)
     end
     sounds.soundBurst = SoundOption("soundBurst", 8)
     sounds.soundBurst.desc, sounds.soundBurst.hidden = L.TRACKER_SOUNDBURST_DESC, NoEcho

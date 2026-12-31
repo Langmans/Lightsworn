@@ -7,7 +7,7 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
+local M = Addon:GetModule("SealSounds") --[[@as AddonSealSounds]]
 
 local POPUP = Addon.NAME:upper() .. "_SEAL_SOUND"
 
@@ -19,10 +19,10 @@ end
 
 -- Its data is the key of the seal that was cast. Closed without an answer, it comes back after the next login.
 StaticPopupDialogs[POPUP] = {
-    text = L.TRACKER_ASK_CAST,
-    button1 = L.TRACKER_ASK_OWN:format(Addon.NAME),
-    button2 = L.TRACKER_GAME_SOUND,
-    button3 = L.TRACKER_ASK_LISTEN,
+    text = L.SEALSOUNDS_ASK,
+    button1 = L.SEALSOUNDS_ASK_OWN:format(Addon.NAME),
+    button2 = L.SEALSOUNDS_GAME,
+    button3 = L.SEALSOUNDS_ASK_LISTEN,
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
@@ -37,7 +37,7 @@ StaticPopupDialogs[POPUP] = {
     ---@param seal string
     ---@return boolean open the popup stays
     OnButton3 = function(_, seal)
-        M:PlaySound(M.OwnSound(seal, "sealCast"))
+        Addon.PlaySound(M.OwnSound(seal, "sealCast"))
         M:PlayWeapon()
         return true
     end,
@@ -48,7 +48,7 @@ StaticPopupDialogs[POPUP] = {
 function M:AskSound(seal)
     self.askAbout = seal or self.askAbout
     local profile = self.db.profile
-    if not self.askAbout or self.asked or self.fighting then return end
+    if not self.askAbout or self.asked or InCombatLockdown() then return end
     if profile.castAsked or profile.sealCast ~= self.GAME_SOUND then return end
     self.asked = true
     StaticPopup_Show(POPUP, Addon.NAME, nil, self.askAbout)

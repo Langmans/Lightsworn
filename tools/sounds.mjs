@@ -1,4 +1,4 @@
-// Makes the Combat Tracker's sounds from sine waves, as Ogg Vorbis files in Sounds/. Modules/CombatTracker/Sounds.lua
+// Makes the addon's plain sounds from sine waves, as Ogg Vorbis files in Sounds/. Modules/Sounds.lua
 // lists them.
 //
 //   node tools/sounds.mjs                 (needs VLC, which does the encoding; its path is in VLC when it is elsewhere)

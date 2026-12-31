@@ -1,0 +1,76 @@
+# Seal sounds
+
+For paladins on Forever. You hear which seal you cast, when it is about to run out and when it is gone. It needs nothing
+else of Lightsworn: the [Combat Tracker](combat-tracker.md) can be off.
+
+- **When you cast it:** every seal can have a sound of its own, in place of the one the game plays for all of them. A
+  popup asks which you want after your first seal, and lets you listen; until then you hear the game's. That one can
+  stay for all your seals, or for some of them.
+- **With your weapon:** the weapon in your hand sounds with the cast, as heavy as it is.
+- **Before it runs out:** in a fight, as many seconds before as you set, and again when it has.
+- **When it goes too soon,** by a purge or a click, you hear at once that it is gone. Not when you change seals.
+- **Each seal its own, or one for all.** Every seal comes with three sounds for each moment. Every sound in the list has a
+  speaker, to hear it before you pick it.
+- **Seventy-nine sounds** come with the addon. The list has all your addons share through SharedMedia too, and those
+  addons have these. [Who made them](../../Sounds/CREDITS.md).
+- For your other buffs, see the sounds of the [Combat Tracker](combat-tracker.md).
+
+## Options
+
+![The options of Lightsworn: Seal sounds: Switched on; You cast the seal; The seal runs out soon; Seconds before; The seal ran out; Seal; The seal runs out soon; The seal ran out; Reset](../../media/options/seal-sounds.svg)
+
+## How the sounds were made
+
+Each seal has a spell of its own. Three tries of each, called *Seal of Righteousness, cast 1* and so on in the list of sounds. A
+cast sounds different each time, as it does in the game; a warning is always the first of its three, so you know it at
+once. Both can be changed per seal: varied, one sound, or none.
+
+| Seal | You cast it | It runs out soon, *fading* | It ran out, *gone* |
+|---|---|---|---|
+| <img src="../../tools/materials/righteousness.webp" width="150" alt="Righteousness: lightning on steel"><br>**Righteousness** | lightning that strikes, with thunder under it<br>[1](../../Sounds/righteousness-cast-1.ogg "Seal of Righteousness, cast 1") [2](../../Sounds/righteousness-cast-2.ogg "Seal of Righteousness, cast 2") [3](../../Sounds/righteousness-cast-3.ogg "Seal of Righteousness, cast 3") | it strikes twice, the second time duller, and jumps from left to right<br>[1](../../Sounds/righteousness-soon-1.ogg "Seal of Righteousness, fading 1") [2](../../Sounds/righteousness-soon-2.ogg "Seal of Righteousness, fading 2") [3](../../Sounds/righteousness-soon-3.ogg "Seal of Righteousness, fading 3") | one dull strike that rolls off to the right<br>[1](../../Sounds/righteousness-gone-1.ogg "Seal of Righteousness, gone 1") [2](../../Sounds/righteousness-gone-2.ogg "Seal of Righteousness, gone 2") [3](../../Sounds/righteousness-gone-3.ogg "Seal of Righteousness, gone 3") |
+| <img src="../../tools/materials/crusader.webp" width="150" alt="Crusader: sunfire"><br>**Crusader** | a ball of fire that flies past, with a bright blow in it<br>[1](../../Sounds/crusader-cast-1.ogg "Seal of the Crusader, cast 1") [2](../../Sounds/crusader-cast-2.ogg "Seal of the Crusader, cast 2") [3](../../Sounds/crusader-cast-3.ogg "Seal of the Crusader, cast 3") | two of them, to and fro<br>[1](../../Sounds/crusader-soon-1.ogg "Seal of the Crusader, fading 1") [2](../../Sounds/crusader-soon-2.ogg "Seal of the Crusader, fading 2") [3](../../Sounds/crusader-soon-3.ogg "Seal of the Crusader, fading 3") | one that flies past<br>[1](../../Sounds/crusader-gone-1.ogg "Seal of the Crusader, gone 1") [2](../../Sounds/crusader-gone-2.ogg "Seal of the Crusader, gone 2") [3](../../Sounds/crusader-gone-3.ogg "Seal of the Crusader, gone 3") |
+| <img src="../../tools/materials/command.webp" width="150" alt="Command: flame"><br>**Command** | a huge blow, low and heavy<br>[1](../../Sounds/command-cast-1.ogg "Seal of Command, cast 1") [2](../../Sounds/command-cast-2.ogg "Seal of Command, cast 2") [3](../../Sounds/command-cast-3.ogg "Seal of Command, cast 3") | two blows, the second weaker<br>[1](../../Sounds/command-soon-1.ogg "Seal of Command, fading 1") [2](../../Sounds/command-soon-2.ogg "Seal of Command, fading 2") [3](../../Sounds/command-soon-3.ogg "Seal of Command, fading 3") | one blow that dies out<br>[1](../../Sounds/command-gone-1.ogg "Seal of Command, gone 1") [2](../../Sounds/command-gone-2.ogg "Seal of Command, gone 2") [3](../../Sounds/command-gone-3.ogg "Seal of Command, gone 3") |
+| <img src="../../tools/materials/fury.webp" width="150" alt="Fury: lava"><br>**Fury** | a burning ball that is flung<br>[1](../../Sounds/fury-cast-1.ogg "Seal of Fury, cast 1") [2](../../Sounds/fury-cast-2.ogg "Seal of Fury, cast 2") [3](../../Sounds/fury-cast-3.ogg "Seal of Fury, cast 3") | it flares up twice, the second time weaker<br>[1](../../Sounds/fury-soon-1.ogg "Seal of Fury, fading 1") [2](../../Sounds/fury-soon-2.ogg "Seal of Fury, fading 2") [3](../../Sounds/fury-soon-3.ogg "Seal of Fury, fading 3") | one dark burst that is snuffed out<br>[1](../../Sounds/fury-gone-1.ogg "Seal of Fury, gone 1") [2](../../Sounds/fury-gone-2.ogg "Seal of Fury, gone 2") [3](../../Sounds/fury-gone-3.ogg "Seal of Fury, gone 3") |
+| <img src="../../tools/materials/light.webp" width="150" alt="Light: honey-gold light"><br>**Light** | a soft choir over a rising harp<br>[1](../../Sounds/light-cast-1.ogg "Seal of Light, cast 1") [2](../../Sounds/light-cast-2.ogg "Seal of Light, cast 2") [3](../../Sounds/light-cast-3.ogg "Seal of Light, cast 3") | the choir swells twice, the second time softer<br>[1](../../Sounds/light-soon-1.ogg "Seal of Light, fading 1") [2](../../Sounds/light-soon-2.ogg "Seal of Light, fading 2") [3](../../Sounds/light-soon-3.ogg "Seal of Light, fading 3") | it sighs once and is gone<br>[1](../../Sounds/light-gone-1.ogg "Seal of Light, gone 1") [2](../../Sounds/light-gone-2.ogg "Seal of Light, gone 2") [3](../../Sounds/light-gone-3.ogg "Seal of Light, gone 3") |
+| <img src="../../tools/materials/wisdom.webp" width="150" alt="Wisdom: water"><br>**Wisdom** | a clear, friendly shimmer<br>[1](../../Sounds/wisdom-cast-1.ogg "Seal of Wisdom, cast 1") [2](../../Sounds/wisdom-cast-2.ogg "Seal of Wisdom, cast 2") [3](../../Sounds/wisdom-cast-3.ogg "Seal of Wisdom, cast 3") | it flows by twice, from right to left<br>[1](../../Sounds/wisdom-soon-1.ogg "Seal of Wisdom, fading 1") [2](../../Sounds/wisdom-soon-2.ogg "Seal of Wisdom, fading 2") [3](../../Sounds/wisdom-soon-3.ogg "Seal of Wisdom, fading 3") | one glimmer that sinks away<br>[1](../../Sounds/wisdom-gone-1.ogg "Seal of Wisdom, gone 1") [2](../../Sounds/wisdom-gone-2.ogg "Seal of Wisdom, gone 2") [3](../../Sounds/wisdom-gone-3.ogg "Seal of Wisdom, gone 3") |
+| <img src="../../tools/materials/justice.webp" width="150" alt="Justice: hammered gold with red"><br>**Justice** | a magic strike on metal<br>[1](../../Sounds/justice-cast-1.ogg "Seal of Justice, cast 1") [2](../../Sounds/justice-cast-2.ogg "Seal of Justice, cast 2") [3](../../Sounds/justice-cast-3.ogg "Seal of Justice, cast 3") | two strikes, from left to right<br>[1](../../Sounds/justice-soon-1.ogg "Seal of Justice, fading 1") [2](../../Sounds/justice-soon-2.ogg "Seal of Justice, fading 2") [3](../../Sounds/justice-soon-3.ogg "Seal of Justice, fading 3") | one strike that closes<br>[1](../../Sounds/justice-gone-1.ogg "Seal of Justice, gone 1") [2](../../Sounds/justice-gone-2.ogg "Seal of Justice, gone 2") [3](../../Sounds/justice-gone-3.ogg "Seal of Justice, gone 3") |
+
+Rather have another? These belong to no seal: [Bright blade](../../Sounds/bright-blade.ogg "Bright blade"), [Daybreak](../../Sounds/daybreak.ogg "Daybreak"), [Doomgong](../../Sounds/doomgong.ogg "Doomgong"), [Fervor](../../Sounds/fervor.ogg "Fervor"), [Icefall](../../Sounds/icefall.ogg "Icefall"), [Mending](../../Sounds/mending.ogg "Mending"), [Quake](../../Sounds/quake.ogg "Quake"), [Rime](../../Sounds/rime.ogg "Rime"), [Thunderhead](../../Sounds/thunderhead.ogg "Thunderhead"), [Volley](../../Sounds/volley.ogg "Volley"), [War drum](../../Sounds/war-drum.ogg "War drum").
+
+The game has one sound for every seal, in three takes, and other spells have it too: Divine Favor, Inner Fire, Inner
+Focus, Sweeping Strikes, Blade Flurry. So it is muted for three seconds from your own cast, not all the time. One of
+those cast right then, by you or by somebody near, is not heard either.
+
+### With your weapon
+
+Over the sound of a cast comes the weapon in your main hand: its swing, and a moment later its blow. Both are the game's
+own, so they are not in the addon, and not on this page either. **With your weapon** in the options turns it off.
+
+| In your hand | Swing | Blow |
+|---|---|---|
+| One-handed axe, mace or sword | medium | that of its kind |
+| Two-handed axe, mace or sword | heavy | that of its kind, heavier |
+| Polearm | heavy | that of a two-handed sword |
+
+The game picks the blow by the kind of weapon and by what it is made of. An addon can ask for the kind, not for the
+material, and that matters for maces: most are of wood and sound dull, some are of metal and ring. Those that are not
+like the rest of their kind are in a list, made from the game's own table of items. So Sulfuras rings, and Verigan's
+Fist does not.
+
+<details>
+<summary>From a spell to a seal's three sounds</summary>
+
+1. **Found, not recorded.** The spells come from people who share theirs on [Freesound](https://freesound.org) for
+   anybody to use. [Who made which](../../Sounds/CREDITS.md).
+2. **Cut into three moments by a script.** The slow start goes, so that you hear it at once. A cast is the whole spell;
+   *fading* is the spell twice, the second time softer and duller; *gone* is one short, dull one. A spell that takes
+   long is played faster in the same pitch: a cast takes 1.9 seconds, *gone* 1.3.
+3. **Three tries.** Righteousness and Command are made of three spells each. Crusader is two
+   spells over each other and the others are one, each as it is, a little lower and a little higher.
+4. **One family.** All get the same echo, the heavy ones a low thump under each beat, and the quick ones move from side to
+   side. In the end all are as loud as each other, and as the five plain ones, which are sine waves from
+   [`tools/sounds.mjs`](../../tools/sounds.mjs).
+
+The scripts are in [`tools/sounds/`](../../tools/sounds/README.md).
+
+</details>

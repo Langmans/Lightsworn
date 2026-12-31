@@ -153,11 +153,13 @@ function Addon.ModuleChoice(module, modes, prefix, option)
     return Addon.ModuleSetting(module, option)
 end
 
----Moves the settings in a module's `moved` from the addon's own profiles, all of them, to the module's.
+---Moves the settings in a module's `moved` to its own profiles, all of them, from those of the module `movedFrom` or
+---else the addon's.
 ---@param module AddonModule
 local function TakeOver(module)
     local saved = Addon.db.sv --[[@as AddonSaved]]
-    for profile, old in pairs(saved.profiles or {}) do
+    local from = module.movedFrom and (saved.namespaces or {})[module.movedFrom] or not module.movedFrom and saved
+    for profile, old in pairs(from and from.profiles or {}) do
         for _, key in ipairs(module.moved or {}) do
             if old[key] ~= nil then
                 local name = module:GetName()
