@@ -12,7 +12,7 @@ local FLOW = 24 -- seconds in which the painting moves on by its own length
 -- How far a wheel or a ring turns for that: tools/bend.mjs puts the painting on it three times and twice.
 local WHEEL_TURN, RING_TURN = 120, 180
 
--- The light of each variant, by its key. `art`: as tools/bend.mjs names it. `seconds`: as FLOW, for the light.
+-- The light of each painting. `art`: as tools/bend.mjs names it. `seconds`: as FLOW, for the light.
 ---@type table<string, AddonTrackerLight>
 local LIGHTS = {
     righteousness = { art = "lightning", color = { 0.65, 1, 0.95 }, seconds = 15, rhythm = "flicker" },
@@ -23,30 +23,32 @@ local LIGHTS = {
     wisdom = { art = "glint", color = { 0.8, 0.95, 1 }, seconds = 9 }, -- running water
     justice = { art = "sheen", color = { 1, 0.95, 0.75 }, seconds = 11 }, -- light along a blade
     holyShield = { art = "flare", color = { 1, 0.8, 0.35 }, seconds = 12, rhythm = "breath" },
-    redoubt = { art = "sheen", color = { 0.75, 0.9, 1 }, seconds = 14 },
+    redoubt = { art = "sheen", color = { 1, 0.8, 0.55 }, seconds = 14 },
     shieldsworn = { art = "glint", color = { 0.8, 0.95, 1 }, seconds = 8, rhythm = "swell" },
     ironCreed = { art = "sheen", color = { 0.7, 1, 0.95 }, seconds = 18, rhythm = "breath" },
     infusion = { art = "sparks", color = { 1, 0.95, 0.65 }, seconds = 12 },
     divineFavor = { art = "sparks", color = { 1, 0.9, 0.55 }, seconds = 15, rhythm = "twinkle" },
     defensive = { art = "sparks", color = { 1, 1, 1 }, seconds = 36, rhythm = "twinkle" },
     forbearance = { art = "sheen", color = { 1, 0.85, 0.5 }, seconds = 20, rhythm = "breath" },
-    vengeance = { art = "lightning", color = { 1, 1, 1 }, seconds = 21, rhythm = "heartbeat" },
+    vengeance = { art = "lightning", color = { 0.6, 1, 0.9 }, seconds = 21, rhythm = "heartbeat" },
     reckoning = { art = "lightning", color = { 1, 1, 1 }, seconds = 12, rhythm = "flicker" },
+    paleIron = { art = "sheen", color = { 0.75, 0.9, 1 }, seconds = 14 },
+    paleMarble = { art = "lightning", color = { 1, 1, 1 }, seconds = 21, rhythm = "heartbeat" },
 }
 
 ---Whether a buff's fill moves: only a painting does.
 ---@param buff AddonTrackerBuff
 ---@return boolean
 function M:Moves(buff)
-    return self:Of(buff, "fill") == self.fills.texture and self:Of(buff, "motion") ~= self.motions.still
+    return self:Painted(buff) and self:Of(buff, "motion") ~= self.motions.still
 end
 
----The light over a variant's fill.
+---The light over a variant's fill, when that is a painting.
 ---@param buff AddonTrackerBuff
 ---@param key string the variant's
 ---@return AddonTrackerLight?
 function M:LightOf(buff, key)
-    return self:Of(buff, "motion") == self.motions.alive and LIGHTS[key] or nil
+    return self:Of(buff, "motion") == self.motions.alive and LIGHTS[self:Art(buff, key)] or nil
 end
 
 ---What turns in a button that is being drawn, until ComeIn has it move.

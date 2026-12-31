@@ -2,6 +2,7 @@
     <!-- The module object first (CombatTracker.lua); every other file adds to it. -->
     <Script file="CombatTracker.lua"/>
     <Script file="Buffs.lua"/>
+    <Script file="Materials.lua"/>
     <Script file="Follow.lua"/>
     <Script file="Layout.lua"/>
     <Include file="Slides.xml"/>

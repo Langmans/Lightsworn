@@ -22,8 +22,8 @@ const MATERIALS = {
     wisdom: "bright azure blue energy flowing like water, with white crests and deep navy between them",
     justice: { even: true, paint: "hammered bright gold metal plates with thick crimson red gaps between them, large simple shapes" },
     holyShield: "golden-yellow holy fire around a dark ember-red core, hot white edges",
-    vengeance: { seed: 3, paint: "pale white-grey marble with large cracks full of bright icy teal light, glowing cyan between large white shapes" },
-    redoubt: { even: true, seed: 3, paint: "battered light grey iron plates with large pale highlights and dark dents, a soft cool blue glow shining out of the cracks between them, a few small bronze rivets" },
+    vengeance: { even: true, paint: "dark slate-blue marble in large broken shapes, with wide cracks full of glowing icy teal light between them" },
+    redoubt: { even: true, seed: 3, paint: "overlapping dark charcoal and gunmetal steel armour plates with broad worn silver-grey edges, slanting dents and scratches, warm bronze trim, only a thin glint of pale blue in the gaps" },
     shieldsworn: "pale ice-blue crystal with sharp light rays over deep royal blue",
     ironCreed: "luminous turquoise energy in thick, clean, even bands, like a force field",
     infusion: { even: true, paint: "interwoven ribbons of pale gold light and dark chocolate brown shadow, twisting around each other" },
@@ -31,6 +31,9 @@ const MATERIALS = {
     divineFavor: "radiant amber-gold aura like slow glowing smoke, deep black gaps",
     defensive: { even: true, paint: "large translucent facets of rose pink, coral and peach crystal with deep raspberry shadows" },
     forbearance: { even: true, seed: 3, paint: "slanted stripes like a barber pole from the top edge to the bottom edge: broad bright shining gold bands, as wide as the stripes of rich violet cloth and burnt orange-red parchment between them" },
+    // Lighter ones for Redoubt and Vengeance, for a player to pick.
+    paleIron: { even: true, seed: 3, paint: "battered light grey iron plates with large pale highlights and dark dents, a soft cool blue glow shining out of the cracks between them, a few small bronze rivets" },
+    paleMarble: { seed: 3, paint: "pale white-grey marble with large cracks full of bright icy teal light, glowing cyan between large white shapes" },
 };
 
 /** The prompt. Turbo has no negative prompt, so it says only what should be there. */

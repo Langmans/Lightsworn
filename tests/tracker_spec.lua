@@ -1151,6 +1151,110 @@ describe("what the game draws", function()
         end)
     end)
 
+    describe("with one of its own paintings for another bar", function()
+        ---Picks one for Vengeance, and gives what that draws.
+        local function pick(client, name)
+            local drawn = newArt(client)
+            drawn()
+            set(client, { "ownBox", "buff" }, "vengeance")
+            set(client, { "ownBox", "fill" }, "media")
+            set(client, { "ownBox", "media" }, "Lightwork: " .. name)
+            return drawn()
+        end
+
+        it("shares them all, for other addons too", function()
+            local client, module = login()
+            local library, count = LibStub("LibSharedMedia-3.0"), 0
+            for name, art in pairs(module.MATERIALS) do
+                local path = library:Fetch("statusbar", name, true)
+                assert.are.equal("Interface\\AddOns\\Lightwork\\Art\\materials\\" .. art .. "-bar", path)
+                assert(io.open("Art/materials/" .. art .. "-bar.tga", "rb"), art):close()
+                count = count + 1
+            end
+            assert.are.equal(#module.COLOR_ORDER + 2, count)
+            assert.are.equal("Lightwork: Pale iron", options().media.values()["Lightwork: Pale iron"])
+            assert.are.same({}, client.errors)
+        end)
+
+        it("is the painting itself, in its own colours, that flows, with its pieces", function()
+            local client = login({ traits = { VENGEANCE } })
+            local art = pick(client, "Pale marble")
+            assert.is_nil(art["materials\\paleMarble-bar"])
+            assert.are.equal(1, #art["materials\\paleMarble-wheel-calm"])
+            assert.are.same({ 1, 1, 1 }, art["materials\\paleMarble-wheel-calm"][1].vertexColor)
+            assert.are.equal(5, #art["materials\\paleMarble-arcrim-calm"])
+            assert.is_nil(art["materials\\vengeance-wheel-calm"])
+            assert.is_truthy(art["materials\\righteousness-wheel-calm"], "the seal keeps its own")
+            assert.is_false(options().ownBox.args.motion.hidden())
+            assert.are.same({}, client.errors)
+        end)
+
+        it("changes at once when you pick another", function()
+            local client = login({ traits = { VENGEANCE } })
+            pick(client, "Pale iron")
+            local drawn = newArt(client)
+            drawn()
+            set(client, { "ownBox", "media" }, "Lightwork: Pale marble")
+            assert.is_truthy(drawn()["materials\\paleMarble-wheel-calm"])
+        end)
+
+        it("comes alive in its own light, and reacts as the buff does", function()
+            local client, module = login({ traits = { VENGEANCE } })
+            pick(client, "Fury")
+            set(client, { "ownBox", "motion" }, "alive")
+            local vengeance
+            for _, buff in ipairs(module.buffs) do
+                if buff.key == "vengeance" then vengeance = buff end
+            end
+            assert.are.equal(21, module:LightOf(vengeance, "vengeance").seconds)
+            local _, kind = module:WildLight(vengeance, "vengeance")
+            assert.are.equal("crit", kind)
+            for _, name in ipairs({ "Pale iron", "Pale marble" }) do
+                set(client, { "ownBox", "media" }, "Lightwork: " .. name)
+                assert.is_truthy(module:LightOf(vengeance, "vengeance"), name)
+            end
+            assert.are.same({}, client.errors)
+        end)
+
+        it("has pieces in the buff's colour when the painting has none for that many", function()
+            local client, module = login({ traits = { VENGEANCE } })
+            local art = pick(client, "Wisdom")
+            assert.is_nil(art["materials\\wisdom-arcrim-calm"])
+            local found = false
+            for _, texture in ipairs(art["tracker-arcs-calm"]) do
+                local color = texture.vertexColor
+                if color and color[1] == module:Color("vengeance")[1] then found = true end
+            end
+            assert.is_true(found)
+            -- Of a whole arc any number of pieces can be cut.
+            local drawn = newArt(client)
+            drawn()
+            set(client, { "stacks" }, "fill")
+            assert.are.equal(5, #drawn()["materials\\wisdom-arc-calm"])
+            assert.are.same({}, client.errors)
+        end)
+
+        it("is a ring or a lying bar too", function()
+            for _, below in ipairs({ "ring", "bar" }) do
+                for _, stacks in ipairs({ "rim", "over", "fill" }) do
+                    local client = login({ traits = { VENGEANCE } })
+                    set(client, { "placesBox", "vengeance" }, "center")
+                    set(client, { "below" }, below)
+                    set(client, { "stacks" }, stacks)
+                    local art = pick(client, "Pale iron")
+                    local drew = false
+                    for name in pairs(art) do
+                        local file = name:match("^materials\\(.+)$")
+                        if file then assert(io.open("Art/materials/" .. file .. ".tga", "rb"), file):close() end
+                        drew = drew or name:find("paleIron", 1, true) ~= nil
+                    end
+                    assert.is_true(drew, below .. " " .. stacks)
+                    assert.are.same({}, client.errors)
+                end
+            end
+        end)
+    end)
+
     it("has upright bars that are all as high, with the icon below and nothing to run out along a circle", function()
         local client = login({ traits = { UNSEALED, VENGEANCE } })
         local drawn = newArt(client)

@@ -129,11 +129,13 @@ function Shape:Painting(key)
     return MATERIALS .. key .. "-" .. self.kind .. self:Ending()
 end
 
----The painted pieces of a variant's stacks.
+---The pieces of stacks in a painting.
 ---@param key string
 ---@param part string a PARTS value
----@return string
-function Shape:PaintedPieces(key, part)
+---@param count number
+---@return string? nil when it is not painted in that many
+function Shape:PaintedPieces(key, part, count)
+    if not (self.cutsFill and part == PARTS.fill) and M.PIECES[key] ~= count then return end
     return MATERIALS .. key .. (part == PARTS.rim and self.rimPieces or self.fillPieces) .. self:Ending()
 end
 
@@ -287,6 +289,7 @@ local Arc = setmetatable({
     kind = "arc",
     sheets = "tracker-arcs",
     fillPieces = "-arc", -- the whole, of which each piece is cut
+    cutsFill = true,
     rimPieces = "-arcrim",
     reach = math.sin(math.rad(SPAN)),
 }, Shape)
@@ -683,8 +686,9 @@ end
 ---The pieces are cut from the whole.
 ---@param key string
 ---@param _part string
+---@param _count number
 ---@return string
-function Beam:PaintedPieces(key, _part)
+function Beam:PaintedPieces(key, _part, _count)
     return self:Painting(key)
 end
 

@@ -282,7 +282,7 @@ local function OwnOptions()
             ---@param buff AddonTrackerBuff
             ---@return boolean
             function(buff)
-                return M:Of(buff, "fill") ~= M.fills.texture
+                return not M:Painted(buff)
             end
         ),
         stacks = OwnChoice(
@@ -305,7 +305,7 @@ local function OwnOptions()
 end
 
 ---Whether a buff that shows has this value of a setting.
----@param setting "look"|"fill"|"motion"|"stacks"
+---@param setting "look"|"motion"|"stacks"
 ---@param value string
 ---@param is boolean false: whether one has another value
 ---@return boolean
@@ -316,10 +316,20 @@ local function AnyOf(setting, value, is)
     return false
 end
 
+---Whether a buff that shows is filled with a painting.
+---@param is boolean false: whether one is not
+---@return boolean
+local function AnyPainted(is)
+    for _, placed in ipairs(M.layout) do
+        if M:Painted(placed.buff) == is then return true end
+    end
+    return false
+end
+
 ---Whether no buff that shows has a texture that is alive, so none reacts to the fight.
 ---@return boolean
 local function NoneAlive()
-    return not AnyOf("fill", M.fills.texture, true) or not AnyOf("motion", M.motions.alive, true)
+    return not AnyPainted(true) or not AnyOf("motion", M.motions.alive, true)
 end
 
 ---@return boolean
@@ -447,7 +457,7 @@ local function ColorGroups()
                 -- A texture has its own colours; the pieces that lie over it have these.
                 ---@return boolean
                 hidden = function()
-                    return not AnyOf("fill", M.fills.texture, false) and not AnyOf("stacks", M.stacks.over, true)
+                    return not AnyPainted(false) and not AnyOf("stacks", M.stacks.over, true)
                 end,
                 args = {},
             }
@@ -611,7 +621,7 @@ function M:GetOptions()
                         order = 4.5,
                         ---@return boolean
                         hidden = function()
-                            return not AnyOf("fill", M.fills.texture, true)
+                            return not AnyPainted(true)
                         end,
                     }),
                     react = Setting({
@@ -643,8 +653,7 @@ function M:GetOptions()
                         isPercent = true,
                         ---@return boolean
                         hidden = function()
-                            return not AnyOf("fill", M.fills.texture, true)
-                                or not AnyOf("motion", M.motions.still, false)
+                            return not AnyPainted(true) or not AnyOf("motion", M.motions.still, false)
                         end,
                     }),
                 }),

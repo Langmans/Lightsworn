@@ -1236,6 +1236,10 @@ function Icons:EnumerateActive() end
 ---@field ShowsEcho fun(self: AddonCombatTracker): boolean
 ---@field WantsRelease fun(self: AddonCombatTracker): boolean
 ---@field OnEchoReleased fun(self: AddonCombatTracker, message: string, key: string)
+---@field MATERIALS table<string, string> its paintings: the name in LibSharedMedia -> of the files
+---@field PIECES table<string, number> in how many pieces a painting has its rim, by the name of its files
+---@field Art fun(self: AddonCombatTracker, buff: AddonTrackerBuff, key: string): string?
+---@field Painted fun(self: AddonCombatTracker, buff: AddonTrackerBuff): boolean
 ---@field SHIELD_LASTS table<number, number> seconds by spell
 ---@field Follows fun(self: AddonCombatTracker, buff: AddonTrackerBuff): AddonTrackerBuff?
 ---@field ShowAfter fun(self: AddonCombatTracker)
@@ -1430,7 +1434,8 @@ function Icons:EnumerateActive() end
 ---@field Sheet fun(self: AddonTrackerShape, part: string): string
 ---@field RoundArt fun(self: AddonTrackerShape): string
 ---@field Painting fun(self: AddonTrackerShape, key: string): string
----@field PaintedPieces fun(self: AddonTrackerShape, key: string, part: string): string
+---@field PaintedPieces fun(self: AddonTrackerShape, key: string, part: string, count: number): string?
+---@field cutsFill? boolean pieces of its fill are cut from the whole painting
 ---@field IsBar fun(self: AddonTrackerShape): boolean
 ---@field HasRoundIcon fun(self: AddonTrackerShape): boolean
 ---@field RunsRound fun(self: AddonTrackerShape): boolean

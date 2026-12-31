@@ -16,6 +16,8 @@
 - Forbearance: how long it takes before Divine Shield, Divine Protection, Templar's Bulwark or Blessing of Protection can
   save you again. It shows in the place of Divine Shield once that has run out, or in a place of its own; give Divine
   Shield a place to see it. With a texture of its own, and a sound when it goes if you pick one.
+- Any bar can have the texture of any other: they are all in SharedMedia, also for your other addons. Redoubt and
+  Vengeance have new, darker ones; what they had is there as Pale iron and Pale marble.
 
 ### Spell sounds (Forever)
 

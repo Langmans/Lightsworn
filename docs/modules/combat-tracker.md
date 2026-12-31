@@ -134,9 +134,16 @@ Six of the 46 animations, slower here than the 0.4 seconds at first:
 
 ## The textures
 
-Seventeen of them, here as crescents. Each in the colours of its icon.
+Seventeen of them, here as crescents, each in the colours of its icon. And two lighter ones, for who finds Redoubt and
+Vengeance too dark.
 
-![The seventeen textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt iron with a blue glow, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Forbearance violet and red with a gold cord wound round it, Vengeance cracked stone and Reckoning slashes](../../media/modules/tracker-textures.webp)
+![The nineteen textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt steel plates with bronze, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Forbearance violet and red with a gold cord wound round it, Vengeance dark blue stone with teal cracks, Reckoning slashes, Pale iron with a blue glow and Pale marble white with teal cracks](../../media/modules/tracker-textures.webp)
+
+**Any bar can have any of them.** Under *One bar different* pick the bar, fill it with *Bar texture (SharedMedia)* and
+choose one that begins with *Lightwork:*, such as *Lightwork: Pale marble* for Vengeance. It is bent to the shape and moves
+as the bar's own texture does. The pieces along the rim are painted too when the texture has as many as the buff stacks;
+both pale ones have five, as Redoubt and Vengeance do. Else they have the buff's colour. Other addons with a list of bar
+textures have them in it as well.
 
 ### How they move
 
@@ -260,7 +267,7 @@ The light, its colour and its rhythm per buff are a table in
 
 ### How the textures were made
 
-![A straight painting of lightning on steel, and what it becomes: an arc in each of the four looks and a ring. Below it the same for Redoubt, iron plates with a blue glow between them](../../media/modules/tracker-making.webp)
+![A straight painting of lightning on steel, and what it becomes: an arc in each of the four looks and a ring. Below it the same for Redoubt, steel plates with bronze edges](../../media/modules/tracker-making.webp)
 
 <details>
 <summary>From a painting to an arc, step by step</summary>

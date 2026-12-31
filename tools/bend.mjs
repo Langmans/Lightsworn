@@ -23,7 +23,7 @@ const SAMPLES = 4; // per pixel, across and down
 // How often a buff stacks; the seals are there for their Echo. As `max` in Buffs.lua.
 const STACKS = {
     righteousness: 3, command: 3, fury: 3, light: 3, wisdom: 3, justice: 3,
-    holyShield: 4, reckoning: 4, vengeance: 5, redoubt: 5,
+    holyShield: 4, reckoning: 4, vengeance: 5, redoubt: 5, paleIron: 5, paleMarble: 5,
 };
 const STEP = 8; // between two shades of a colour: finer cannot be seen on an arc, and doubles the download
 // The lights that Modules/CombatTracker/Motion.lua lays over them: what is bright in a painting, or drawn here.
@@ -63,6 +63,20 @@ function effect({ from, bright, drawn }) {
         pixels.fill(edge * Math.max(0, Math.min(255, value)), i, i + 3);
     }
     return pixels;
+}
+
+/** A strip lying down, smaller, as BGRA from the bottom row up. */
+function straight(pixels, width, height) {
+    const out = Buffer.alloc(width * height * 4, 255), step = STRIP.width / width;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const from = Math.floor(((height - 1 - y) / height) * STRIP.height), to = Math.floor(((height - y) / height) * STRIP.height);
+        for (let c = 0; c < 3; c++) {
+            let sum = 0;
+            for (let row = from; row < to; row++) for (let i = 0; i < step; i++) sum += pixels[(row * STRIP.width + x * step + i) * 3 + 2 - c];
+            out[(y * width + x) * 4 + c] = Math.min(255, Math.round(sum / step / (to - from) / STEP) * STEP);
+        }
+    }
+    return out;
 }
 
 /** A strip standing up, as BGRA from the bottom row up: its left to right goes up, its top is at the right. */
@@ -180,6 +194,8 @@ if (!preview) {
     for (const name of names.filter((name) => !EFFECTS[name])) {
         const pixels = strip(name);
         move(name, pixels);
+        // As it is, for the lists of LibSharedMedia.
+        writeFileSync(join(art, `${name}-bar.tga`), tga(straight(pixels, 256, 32), 256, 32));
         const count = STACKS[name], light = count && strip(name, true);
         for (const [look, arc] of Object.entries(ARCS)) {
             save(`${name}-arc-${look}`, pixels, { width: 512, height: 512, box: ROUND_BOX, shape: arc.fill });

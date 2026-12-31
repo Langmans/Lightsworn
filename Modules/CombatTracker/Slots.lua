@@ -29,18 +29,12 @@ local function RunOut(button, bar)
     })
 end
 
----The bar texture chosen from LibSharedMedia, when that is the fill and it is still there.
+---The bar texture chosen from LibSharedMedia, when that is the fill, none of our own paintings, and still there.
 ---@param buff AddonTrackerBuff
 ---@return string?
 function M:SharedBar(buff)
-    if self:Of(buff, "fill") ~= self.fills.media then return end
+    if self:Of(buff, "fill") ~= self.fills.media or self:Painted(buff) then return end
     return LSM:Fetch("statusbar", self:Of(buff, "media"), true) --[[@as string?]]
-end
-
----@param buff AddonTrackerBuff
----@return boolean
-local function Textured(buff)
-    return M:Of(buff, "fill") == M.fills.texture
 end
 
 ---Whether the fill is the stacks, and the time runs along the border.
@@ -56,7 +50,8 @@ end
 ---@param key string the variant's
 function M:Fill(button, shape, key)
     local buff = shape.buff
-    local painted = Textured(buff) and shape:Painting(key)
+    local art = self:Art(buff, key)
+    local painted = art and shape:Painting(art)
     -- A painting has its own colours.
     local color = painted and LIT or self:Color(key)
     local shared, moves = self:SharedBar(buff), self:Moves(buff)
@@ -64,9 +59,9 @@ function M:Fill(button, shape, key)
     ---@return Texture
     ---@return Texture? light
     local function Paint(on)
-        if moves then
+        if moves and art then
             local light = self:LightOf(buff, key)
-            local fill = shape:MovingFill(button, on, key, color, light and UNDER_LIGHT or 1)
+            local fill = shape:MovingFill(button, on, art, color, light and UNDER_LIGHT or 1)
             return fill, light and shape:MovingFill(button, on, light.art, light.color, 1, light) or nil
         end
         if painted then return shape:PaintedFill(on, painted, color) end
@@ -181,9 +176,9 @@ local function Stack(button, parent, shape, key, count, max)
     end
     local part = stacks == M.stacks.fill and PARTS.fill or PARTS.rim
     local painted ---@type string?
-    if Textured(buff) then
-        painted, color = shape:PaintedPieces(key, part), LIT
-    end
+    local art = M:Art(buff, key)
+    if art then painted = shape:PaintedPieces(art, part, max) end
+    if painted then color = LIT end
     return shape:Piece(parent, part, count, max, "OVERLAY", color, painted)
 end
 

@@ -140,7 +140,7 @@ local function Signature()
         parts[#parts + 1] = M:Of(buff, "stacks")
         parts[#parts + 1] = M:Of(buff, "appear")
         parts[#parts + 1] = M:Of(buff, "motion")
-        parts[#parts + 1] = M:SharedBar(buff) or M:Of(buff, "fill")
+        parts[#parts + 1] = M:SharedBar(buff) or M:Art(buff, buff.key) or M:Of(buff, "fill")
         parts[#parts + 1] = tostring(M:Opacity(buff.key))
     end
     for _, key in ipairs(M.COLOR_ORDER) do
