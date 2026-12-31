@@ -8,6 +8,11 @@ client only assumes.
 A copy straight from the repository has a *Dev screenshots* switch in its options: the first time each
 kind of moment happens it says so in chat and takes one screenshot.
 
+## Pictures
+
+The slides in the README and in CurseForge's gallery come from `node media/gallery/draw.mjs`, which puts the drawings of
+`media/` in them. After a change to one of those drawings run it again, and replace the slide on CurseForge.
+
 ## Translations
 
 A file per language in `Locales/`: German, French, Spanish, Russian and Korean, and English for the rest. No native
