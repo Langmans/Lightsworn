@@ -24,5 +24,6 @@
     <Include file="Libs\LibDeflate\lib.xml"/>
     <Include file="Libs\LibSerialize\lib.xml"/>
     <Script file="Libs\LibDurability\LibDurability.lua"/>
+    <Include file="Libs\LibResInfo-2.0\lib.xml"/>
     <!-- LibSpecialization, LibSharedMedia, LibTakeYourPick, LibAnimate, LibComeAlive, LibLeaveItOut, LibWasThatMe and LibAskAround are for Forever only: its .toc names them. -->
 </Ui>

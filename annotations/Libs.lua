@@ -1,6 +1,6 @@
 ---@meta
 -- The libraries and addons that ship no types, as far as this addon uses them: LibSpecialization,
--- LibDurability, LibDeflate, LibSerialize, LibClassicInspector, LibButtonGlow, LibAboutPanel, ElvUI, WoWUnit and _DebugLog.
+-- LibDurability, LibResInfo, LibDeflate, LibSerialize, LibClassicInspector, LibButtonGlow, LibAboutPanel, ElvUI, WoWUnit and _DebugLog.
 
 ---LibSpecialization; nil on Era, which does not load it.
 ---@class AddonLibSpecialization
@@ -13,6 +13,10 @@
 ---@field Unregister fun(self: AddonLibDurability, owner: table)
 ---@field RequestDurability fun(self: AddonLibDurability, channel: string?)
 ---@field GetDurability fun(): (percent: number, broken: number) your own
+
+---@class AddonLibResInfo
+---@field RegisterCallback fun(owner: table, event: "ResCast_Started", method: string) the method gets the event, the caster's GUID and the GUID of whom they cast on, or "UNKNOWN"
+---@field UnitHasResWaiting fun(self: AddonLibResInfo, unit: string): (waiting: boolean, left: number?) somebody resurrected them, and they didn't accept yet
 
 ---LibClassicInspector, which another addon on Era may bring (TacoTip).
 ---@class AddonLibClassicInspector

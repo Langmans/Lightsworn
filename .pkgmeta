@@ -108,6 +108,11 @@ externals:
     url: https://repos.wowace.com/wow/libdurability/trunk/LibDurability
     tag: v12.1.1
     type: svn
+  # Who is being resurrected, and who still has to accept; SmartRes2 brings it too.
+  Libs/LibResInfo-2.0:
+    url: https://github.com/Myrroddin/libresinfo-2.0.git
+    tag: 1.08
+    path: LibResInfo-2.0
   # Forever only: the group's specializations.
   Libs/LibSpecialization:
     url: https://github.com/BigWigsMods/LibSpecialization.git

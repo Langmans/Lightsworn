@@ -7,6 +7,7 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 local M = Addon:GetModule("Rescues") --[[@as AddonRescues]]
+local ResInfo = LibStub("LibResInfo-2.0") --[[@as AddonLibResInfo]]
 
 M.RESURRECT_COMMAND = "CLICK " .. Addon.Global("Resurrect") .. ":LeftButton"
 _G["BINDING_NAME_" .. M.RESURRECT_COMMAND] = L.RESURRECT
@@ -18,36 +19,24 @@ local SPELLS = {
     PALADIN = { 7328, 10322, 10324, 20772, 20773 },
     DRUID = not Addon.isEra and { 437138, 1237948, 1237949, 1237950, 1237951 } or nil,
 }
----@type table<number, boolean>
-local raises = {}
-for _, ranks in pairs(SPELLS) do
-    for _, id in ipairs(ranks) do
-        raises[id] = true
-    end
-end
-local OFFER_LASTS = 60 -- seconds somebody has to accept
--- The order after who can resurrect.
+-- The order after who can resurrect. OFFERED: somebody resurrected them, and they have a minute to accept.
 local TANK, OTHER, OFFERED = 10, 20, 100
 -- The others by how much they have to do before the next pull, less than OTHER: a mage makes water for all who drink; a
 -- warlock calls a demon, makes healthstones and a soulstone; a hunter raises the pet; a rogue poisons two weapons.
 ---@type table<string, number>
 local BUSY = { MAGE = 11, WARLOCK = 12, HUNTER = 13, ROGUE = 14 }
 
--- Who is being resurrected, and when that stopped: done, so they have the question on their screen, or broken off.
----@type table<string, boolean>, table<string, number>
-local coming, offered = {}, {}
 -- A number per player, drawn once: two who press at the same time then choose differently among equals.
 ---@type table<string, number>
 local luck = {}
 local mySpells ---@type number[]?
-local target ---@type string? whom you began to cast on, by the name the game gives
 
 ---How soon somebody's turn is: the lowest is first.
 ---@param member AddonMember
 ---@return number
 local function Turn(member)
     local turn = M.RaiserRank(member) or Addon.Tanks(member) and TANK or BUSY[member.class] or OTHER
-    if GetTime() - (offered[member.name] or -OFFER_LASTS) < OFFER_LASTS then turn = turn + OFFERED end
+    if ResInfo:UnitHasResWaiting(member.unit) then turn = turn + OFFERED end
     luck[member.name] = luck[member.name] or math.random()
     -- Then the highest level, then the draw.
     return turn - member.level / 100 + luck[member.name] / 1000
@@ -105,32 +94,21 @@ local function NewButton()
     return button
 end
 
+---Tells the group whom you resurrect, when you want that.
 ---@param _ string the event
----@param unit string
-function M:OnIncoming(_, unit)
-    local member = Addon.memberByUnit[unit]
-    if not member then return end
-    local now = Addon.Yes(UnitHasIncomingResurrection(unit))
-    if coming[member.name] and not now then offered[member.name] = GetTime() end
-    coming[member.name] = now
-end
-
----@param _ string the event
----@param unit string
----@param name string whom it is cast on
-function M:OnRaiseSent(_, unit, name)
-    if unit == "player" then target = Addon.Readable(name) and name ~= "" and name or nil end
-end
-
----@param _ string the event
----@param unit string
----@param _cast string
----@param spell number
-function M:OnRaiseStart(_, unit, _cast, spell)
-    if unit ~= "player" or not self.db.profile.announce or not target then return end
+---@param caster string GUID
+---@param target string GUID
+function M:OnRaiseStart(_, caster, target)
     local channel = Addon.Channel()
-    if not channel or not Addon.Readable(spell) or not raises[spell] then return end
-    Addon:Say(L.RESURRECT_SAY:format(target), channel)
+    if not self:IsEnabled() or not self.db.profile.announce or not channel or caster ~= UnitGUID("player") then
+        return
+    end
+    for _, member in ipairs(Addon.members) do
+        local guid = UnitGUID(member.unit) --[[@as string]]
+        if not member.owner and Addon.Readable(guid) and guid == target then
+            Addon:Say(L.RESURRECT_SAY:format(member.name), channel)
+        end
+    end
 end
 
 ---Whether your class can resurrect outside of a fight.
@@ -145,7 +123,5 @@ function M:SetupResurrect()
     mySpells = SPELLS[class]
     if not mySpells or InCombatLockdown() then return end
     self.resurrect = self.resurrect or NewButton()
-    self:RegisterEvent("INCOMING_RESURRECT_CHANGED", "OnIncoming")
-    self:RegisterEvent("UNIT_SPELLCAST_SENT", "OnRaiseSent")
-    self:RegisterEvent("UNIT_SPELLCAST_START", "OnRaiseStart")
+    ResInfo.RegisterCallback(self, "ResCast_Started", "OnRaiseStart")
 end

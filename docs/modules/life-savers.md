@@ -63,9 +63,11 @@ a mage and a warlock have to drink in between. The numbers are from the game's o
 - **Within a class, and among the tanks,** the highest level goes first, then by a draw that each player makes,
   so that two who press at the same time rarely choose the same one.
 - **It skips** who is being resurrected already, by anybody, with or without an addon.
-- **For last** comes who was resurrected in the past minute: they may only have to accept. A cast that was broken off counts
-  the same, as the game doesn't tell the difference.
-- **Say in the group's chat whom you resurrect** is an option, off at first.
+- **For last** comes who somebody resurrected in the past minute: they only have to accept. Whose resurrection was broken
+  off is next again at once. [LibResInfo](https://www.curseforge.com/wow/addons/libresinfo-2-0) tells the one from the
+  other; SmartRes2 uses it too.
+- **Say in the group's chat whom you resurrect** is an option, off at first. With it on, [BattleCry](https://github.com/Langmans/BattleCry)
+  leaves that to this addon.
 - It works outside of a fight, as the spells do. A macro can press it: `/click LightworkResurrect LeftButton 1` and the
   same line with `0`.
 

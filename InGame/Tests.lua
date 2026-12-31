@@ -23,6 +23,7 @@ function Tests:CallsExist()
     Exists(C_ChatInfo.RegisterAddonMessagePrefix)
     Exists(MenuUtil.CreateContextMenu)
     Exists(UnitHasIncomingResurrection)
+    Exists(UnitSpellTargetName) -- for LibResInfo
     Exists(CLASS_ICON_TCOORDS)
     Exists(PETS)
 end

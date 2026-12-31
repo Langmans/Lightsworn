@@ -31,9 +31,19 @@ local function press(client)
     return UnitName(button:GetAttribute("unit")), button:GetAttribute("spell")
 end
 
----The client says that somebody begins to resurrect a unit, or stops.
-local function coming(client, unit, on)
-    client.units[unit].resurrecting = on
+local casts = 0
+---Somebody begins to resurrect a member, by any addon or none; `ending`: the event it ends with.
+local function raise(client, caster, unit, ending)
+    casts = casts + 1
+    local by, spell, cast = client.units[caster], RESURRECTION, "cast" .. casts
+    by.casting = { spell = spell, target = client.units[unit].name }
+    client.units[unit].resurrecting = true
+    if caster == "player" then client:fire("UNIT_SPELLCAST_SENT", caster, by.casting.target, cast, spell) end
+    client:fire("UNIT_SPELLCAST_START", caster, cast, spell)
+    client:fire("INCOMING_RESURRECT_CHANGED", unit)
+    if not ending then return end
+    by.casting, client.units[unit].resurrecting = nil, false
+    client:fire(ending, caster, cast, spell)
     client:fire("INCOMING_RESURRECT_CHANGED", unit)
 end
 
@@ -99,24 +109,29 @@ describe("the key that resurrects", function()
             dead("Gil", "PRIEST", { away = true }),
             dead("Bo", "PALADIN"),
             dead("Anna", "MAGE"),
+            { name = "Hal", class = "PRIEST" },
         }, nil, true)
         assert.are.equal("Bo", (press(client)))
-        coming(client, "raid5", true)
+        raise(client, "raid7", "raid5")
         assert.are.equal("Anna", (press(client)))
     end)
 
-    it("leaves who was just resurrected for last: they may still have to accept", function()
-        local client = login({ dead("Bo", "PALADIN"), dead("Anna", "MAGE") })
-        coming(client, "party1", true)
-        coming(client, "party1", false)
+    it("leaves who was resurrected for last: they still have to accept", function()
+        local client = login({ dead("Bo", "PALADIN"), dead("Anna", "MAGE"), { name = "Hal", class = "PRIEST" } })
+        raise(client, "party3", "party1", "UNIT_SPELLCAST_SUCCEEDED")
         assert.are.equal("Anna", (press(client)))
-        coming(client, "party2", true)
-        assert.are.equal("Bo", (press(client)))
-        coming(client, "party2", false)
+        client.units.party2.dead = false
+        assert.are.equal("Bo", (press(client)), "nobody else is left")
+        client.units.party2.dead = true
         client:advance(61)
         assert.are.equal("Bo", (press(client)), "the offer is over")
-        client:fire("INCOMING_RESURRECT_CHANGED", "nameplate1")
         assert.are.same({}, client.errors)
+    end)
+
+    it("takes somebody again at once whose resurrection was broken off", function()
+        local client = login({ dead("Bo", "PALADIN"), dead("Anna", "MAGE"), { name = "Hal", class = "PRIEST" } })
+        raise(client, "party3", "party1", "UNIT_SPELLCAST_INTERRUPTED")
+        assert.are.equal("Bo", (press(client)))
     end)
 
     it("stays as it is in a fight, and does nothing with the module off", function()
@@ -132,27 +147,36 @@ describe("the key that resurrects", function()
     end)
 
     it("tells the group whom, when you want that", function()
-        local client = login({ dead("Bo", "PALADIN") })
-        local function cast(target, spell)
-            client:fire("UNIT_SPELLCAST_SENT", "player", target, "cast", spell or REDEMPTION_2)
-            client:fire("UNIT_SPELLCAST_START", "player", "cast", spell or REDEMPTION_2)
-            client:advance(1)
-        end
+        local client = login({ dead("Bo", "PALADIN"), { name = "Hal", class = "PRIEST" } })
         local before = #client.said
-        cast("Bo")
-        assert.are.equal(before, #client.said)
+        ---How many lines went out on a cast.
+        local function said(caster)
+            raise(client, caster, "party1", "UNIT_SPELLCAST_INTERRUPTED")
+            client:advance(1)
+            local lines = #client.said - before
+            before = #client.said
+            return lines
+        end
+        assert.are.equal(0, said("player"))
         page().announce.set({ "announce" }, true)
-        cast("Bo", 19740)
-        cast("")
-        client:fire("UNIT_SPELLCAST_START", "party1", "cast", REDEMPTION)
+        assert.are.equal(0, said("party2"))
+        assert.are.equal(1, said("player"))
+        assert.are.same({ "Resurrecting Bo.", "PARTY" }, { client.said[#client.said][1], client.said[#client.said][2] })
+        client.Addon:SetModuleOn("Rescues", false)
+        assert.are.equal(0, said("player"))
+        client.Addon:SetModuleOn("Rescues", true)
+        assert.are.equal(1, said("player"))
+        assert.are.same({}, client.errors)
+    end)
+
+    it("tells nobody about somebody outside of the group", function()
+        local client = login({ dead("Bo", "PALADIN") })
+        page().announce.set({ "announce" }, true)
+        client.units.target = dead("Far", "MAGE")
+        local before = #client.said
+        raise(client, "player", "target", "UNIT_SPELLCAST_SUCCEEDED")
         client:advance(1)
         assert.are.equal(before, #client.said)
-        cast("Bo")
-        assert.are.equal(before + 1, #client.said)
-        assert.are.same({ "Resurrecting Bo.", "PARTY" }, { client.said[#client.said][1], client.said[#client.said][2] })
-        client:group({}):advance(1)
-        cast("Bo")
-        assert.are.equal(before + 1, #client.said, "nobody to tell")
     end)
 
     it("has a key in the options", function()

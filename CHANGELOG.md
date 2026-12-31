@@ -50,7 +50,8 @@
 - A key for a wipe: Divine Intervention on the first living player who can resurrect, a priest before the others. Give it
   a key on the module's page.
 - Another key resurrects whoever is next, for every class that can: who can resurrect too, then tanks, then who has
-  most to do before the next pull, such as a mage. It skips who is being resurrected already. If you want, it says in the group's chat whom.
+  most to do before the next pull, such as a mage. It skips who is being resurrected already, and leaves who still has to
+  accept for last. If you want, it says in the group's chat whom.
 
 ### Spell sounds (Forever)
 

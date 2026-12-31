@@ -393,6 +393,29 @@ function NewClient(opts)
         return unitOf(token) ~= nil and unitOf(token).dead == true
     end
     UnitIsDead = UnitIsDeadOrGhost
+    function UnitHealth(token)
+        return unitOf(token) and not unitOf(token).dead and 100 or 0
+    end
+    C_NamePlate = {
+        GetNamePlates = function()
+            return {}
+        end,
+    }
+    C_DeathInfo = {}
+    function canaccessvalue(value)
+        return value ~= SECRET
+    end
+    -- unit.casting: { spell, target }, the spell's ID and the name of whom it is cast on.
+    function UnitCastingInfo(token)
+        local cast = unitOf(token) and unitOf(token).casting
+        if not cast then return nil end
+        local from = client.time * 1000
+        return SPELL_NAMES[cast.spell], "", 0, from, from + 10000, false, "cast", false, cast.spell
+    end
+    function UnitSpellTargetName(token)
+        local cast = unitOf(token) and unitOf(token).casting
+        return cast and cast.target
+    end
     function UnitHasIncomingResurrection(token)
         return unitOf(token) ~= nil and unitOf(token).resurrecting == true
     end
@@ -505,6 +528,7 @@ function NewClient(opts)
             local expires = (unitOf("player").buffs or {})[id]
             return expires and { spellId = id, expirationTime = expires, applications = client.applications[id] }
         end,
+        GetUnitAuraBySpellID = function() end,
         GetAuraDataBySpellName = function(token, name)
             if client.aurasSecret then return nil end
             for id, expires in pairs(unitOf(token).buffs or {}) do
