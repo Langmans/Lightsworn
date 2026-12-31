@@ -107,6 +107,9 @@ local function Signature()
         profile.react,
         profile.speed,
         profile.appearTime,
+        profile.arcGap,
+        profile.middleGap,
+        profile.belowGap,
     }) do
         parts[#parts + 1] = tostring(value)
     end

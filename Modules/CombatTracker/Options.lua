@@ -424,9 +424,10 @@ end
 ---@param min number
 ---@param max number
 ---@param step number
+---@param desc string?
 ---@return table
-local function Slider(name, order, min, max, step)
-    return Setting({ type = "range", name = name, order = order, min = min, max = max, step = step })
+local function Slider(name, order, min, max, step, desc)
+    return Setting({ type = "range", name = name, desc = desc, order = order, min = min, max = max, step = step })
 end
 
 ---Where a buff goes; automatic says where that is now.
@@ -628,6 +629,9 @@ function M:GetOptions()
                     scale = Slider(L.TRACKER_SCALE, 1, 0.5, 2, 0.05),
                     x = Slider(L.TRACKER_X, 2, -600, 600, 1),
                     y = Slider(L.TRACKER_Y, 3, -400, 400, 1),
+                    arcGap = Slider(L.TRACKER_ARCGAP, 4, -15, 30, 1, L.TRACKER_GAP_DESC),
+                    middleGap = Slider(L.TRACKER_MIDDLEGAP, 5, -60, 200, 1, L.TRACKER_GAP_DESC),
+                    belowGap = Slider(L.TRACKER_BELOWGAP, 6, -10, 60, 1, L.TRACKER_GAP_DESC),
                 }),
             }),
             lookTab = Tab(L.TRACKER_LOOK, 11, {

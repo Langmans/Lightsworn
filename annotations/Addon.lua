@@ -1084,6 +1084,9 @@
 ---@field empty boolean the stacks you do not have, in grey
 ---@field swing boolean the swing timer along the seal's border
 ---@field scale number
+---@field arcGap number more pixels between two arcs beside each other
+---@field middleGap number more pixels on both sides of the middle
+---@field belowGap number more pixels between what is below the character
 ---@field opacity number
 ---@field opacities table<string, number> buff -> its own
 ---@field x number from the middle of the screen

@@ -90,6 +90,10 @@ M.defaults = {
         empty = false,
         swing = false,
         scale = 1,
+        -- In pixels before the scale, more or less than by itself.
+        arcGap = 0, -- between two arcs or bars beside each other
+        middleGap = 0, -- on both sides of the middle
+        belowGap = 0, -- between the rings or lying bars below the character
         opacity = 1,
         opacities = {}, -- buff -> its own opacity
         x = 0,
@@ -148,6 +152,7 @@ local function Place()
     M.frame:SetScale(scale)
     M.frame:ClearAllPoints()
     M.frame:SetPoint("CENTER", UIParent, "CENTER", profile.x / scale, profile.y / scale)
+    M.area:SetSize(AREA.width + 2 * math.max(0, profile.middleGap), AREA.top - AREA.bottom)
 end
 
 ---Brings everything in line with the talents and the settings. In combat nothing can be made: the end of
@@ -186,7 +191,6 @@ function M:OnEnable()
         self.frame:SetSize(1, 1)
         self.frame:SetFrameStrata("LOW")
         self.area = CreateFrame("Frame", nil, self.frame)
-        self.area:SetSize(AREA.width, AREA.top - AREA.bottom)
         self.area:SetPoint("TOP", self.frame, "CENTER", 0, AREA.top)
     end
     self.frame:Show()

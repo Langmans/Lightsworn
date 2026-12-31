@@ -485,6 +485,46 @@ describe("what the game draws", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("has as much space between two arcs, in the middle and below the character as you set", function()
+        local client, module = login({ traits = { UNSEALED, RECKONING, FAVOR } })
+        module:SetPlace("seal", "leftOuter")
+        module:SetPlace("echo", "leftInner")
+        module:SetPlace("judgement", "rightOuter")
+        client:advance(1)
+        ---Where the middle of a buff's drawing is, and how large it is.
+        local function at(key)
+            for index, placed in ipairs(module.layout) do
+                if placed.buff.key == key then
+                    local shape = module.build.shapes[index]
+                    local point = shape.frame.points[1]
+                    return { point[4], point[5], shape.radius }
+                end
+            end
+        end
+        assert.are.same({ 0, 0, 150 }, at("seal"))
+        assert.are.same({ 0, 0, 110 }, at("echo"))
+        assert.are.same({ -34, -165, 24 }, at("reckoning"))
+        local wide = module:PreviewArea():GetWidth()
+
+        set(client, { "arcGap" }, 10)
+        set(client, { "middleGap" }, 25)
+        set(client, { "belowGap" }, 12)
+        assert.are.same({ -25, 0, 150 }, at("seal"), "the outer one keeps its size")
+        assert.are.same({ -25, 0, 100 }, at("echo"))
+        assert.are.same({ 25, 0, 150 }, at("judgement"))
+        assert.are.same({ -40, -165, 24 }, at("reckoning"))
+        assert.are.same({ 40, -165, 24 }, at("divineFavor"))
+        assert.are.equal(wide + 50, module:PreviewArea():GetWidth(), "the tour points at all of it")
+
+        set(client, { "look" }, "bar")
+        assert.are.same({ -25, 0, 150 }, at("seal"))
+        assert.are.same({ 25, 0, 150 }, at("echo"), "50 beside the seal")
+        assert.are.equal(-38 - 12, at("divineFavor")[2] - at("reckoning")[2], "one under the other")
+        set(client, { "middleGap" }, -20)
+        assert.are.equal(wide, module:PreviewArea():GetWidth())
+        assert.are.same({}, client.errors)
+    end)
+
     it("has a light run over the piece of each new stack, from a bar that glides to the count", function()
         local client = login({ traits = { UNSEALED, VENGEANCE } })
         local function slots()

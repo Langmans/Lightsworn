@@ -69,12 +69,13 @@ M.PARTS = { rim = "", over = "-over", back = "-back", fill = "-fill" }
 local PARTS = M.PARTS
 local FIRST_RIM = 3 -- the fewest pieces a rim is drawn in: the next column or row, and so on
 
--- Where the places are, in pixels before the scale. side: -1 is left of the character, 1 right.
+-- Where the places are, in pixels before the scale and without the gaps of the settings. side: -1 is left of the
+-- character, 1 right.
 local ARCS = {
     leftOuter = { side = -1, radius = 150 },
-    leftInner = { side = -1, radius = 110 },
+    leftInner = { side = -1, radius = 110, inner = true },
     rightOuter = { side = 1, radius = 150 },
-    rightInner = { side = 1, radius = 110 },
+    rightInner = { side = 1, radius = 110, inner = true },
 }
 local RING_RADIUS, RING_STEP, RING_Y = 24, 68, -165
 local ICON_RADIUS = 0.935 -- in R: the middle of the fill
@@ -293,14 +294,15 @@ Arc.__index = Arc
 
 ---@param frame Frame
 ---@param buff AddonTrackerBuff
----@param place { side: number, radius: number }
+---@param place { side: number, radius: number, inner: boolean? }
 ---@return AddonTrackerShape
 local function NewArc(frame, buff, place)
-    local arc =
-        setmetatable({ frame = frame, buff = buff, side = place.side, radius = place.radius, x = 0, y = 0 }, Arc)
-    local x = 0
+    local profile, side = M.db.profile, place.side
+    local radius = place.radius - (place.inner and profile.arcGap or 0)
+    local arc = setmetatable({ frame = frame, buff = buff, side = side, radius = radius, x = 0, y = 0 }, Arc)
+    local x = side * profile.middleGap
     if arc:IsBar() then
-        x, arc.radius = place.side * (place.radius - BAR_RADIUS), BAR_RADIUS
+        x, arc.radius = x + side * (radius - BAR_RADIUS), BAR_RADIUS
     end
     frame:SetPoint("CENTER", frame:GetParent(), "CENTER", x, 0)
     frame:SetSize(1, 1)
@@ -506,7 +508,7 @@ Ring.__index = Ring
 ---@param count number how many there are
 ---@return AddonTrackerShape
 local function NewRing(frame, buff, index, count)
-    local x = (index - (count + 1) / 2) * RING_STEP
+    local x = (index - (count + 1) / 2) * (RING_STEP + M.db.profile.belowGap)
     frame:SetPoint("CENTER", frame:GetParent(), "CENTER", x, RING_Y)
     frame:SetSize(2 * RING_BOX * RING_RADIUS, 2 * RING_BOX * RING_RADIUS)
     return setmetatable({ frame = frame, buff = buff, radius = RING_RADIUS, x = x, y = RING_Y }, Ring)
@@ -793,6 +795,7 @@ end
 ---@return AddonTrackerShape[]
 function M.NewShapes(parent)
     local rings, ring, beams = 0, 0, 0
+    local gap = M.db.profile.belowGap
     for _, placed in ipairs(M.layout) do
         if not ARCS[placed.place] and not Lies(placed.buff) then rings = rings + 1 end
     end
@@ -806,7 +809,8 @@ function M.NewShapes(parent)
             shapes[index] = NewArc(frame, buff, place)
         elseif Lies(buff) then
             -- One under the other, and under the rings.
-            shapes[index] = NewBeam(frame, buff, BEAM.y - beams * BEAM.step - (rings > 0 and RING_STEP or 0))
+            local under = rings > 0 and RING_STEP + gap or 0
+            shapes[index] = NewBeam(frame, buff, BEAM.y - beams * (BEAM.step + gap) - under)
             beams = beams + 1
         else
             ring = ring + 1
