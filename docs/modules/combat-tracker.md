@@ -83,7 +83,7 @@ What the texture does: [Flows](../../media/tracker/shockadin.svg#flow) · [Comes
   round: the fill is the stacks and the border the time. In the texture of the buff: an Echo has that of its seal. The
   stacks you do not have yet can be shown in grey.
 - **Sounds** for when a buff comes, stacks or goes, off at first, for all of them or for one. Every sound in the list has a
-  speaker, to hear it before you pick it. Those of your seals are a module of their own, [Seal sounds](seal-sounds.md).
+  speaker, to hear it before you pick it. Those of your seals are a module of their own, [Spell sounds](spell-sounds.md).
 - **A buff comes in with an animation,** one of the 46 of
   [LibAnimate](https://www.curseforge.com/wow/addons/libanimate): fading and growing at first, or bouncing, sliding,
   a heartbeat, or at once. As long as you like, and one bar can have another one. See [how a buff comes in](#how-a-buff-comes-in).

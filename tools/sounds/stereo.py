@@ -16,7 +16,7 @@ HALL = (1.1, 0.45)  # a hall around it: seconds until it is silent, and how loud
 LOWEST = 40  # Hz: what is below it nobody hears, but it would count as loud
 DEEP = 0.8  # more of it than this under 250 Hz is lost on small speakers
 EMPTY = 0.03  # softer than this the model made next to nothing
-LONGEST = {"cast": 1.9, "soon": 2.0, "gone": 1.3}  # seconds, with the hall: the next thing happens soon in a fight
+LONGEST = {"cast": 1.9, "soon": 2.0, "gone": 1.3, "judge": 1.4}  # seconds, with the hall: the next thing happens soon in a fight
 BRIGHT = {"righteousness": 1.0}  # keeps its highs: lightning has to crack
 DEPTH = {"righteousness": 0.5, "command": 0.4, "fury": 0.5, "justice": 0.35}  # a low thump under every beat, and how loud
 # Where a sound moves: seconds and place, -1 left to 1 right. What is not here stays in the middle, as a cast is yours.

@@ -90,6 +90,12 @@ def together(*parts):
     return whole
 
 
+def gavel():
+    """The blow that every Judgement has in it, like a judge's hammer: a boom with a bright strike over it."""
+    boom, strike = spell("jm-fx-boom-01a", 1.15, 0), spell("nice-anime-sword-hit", 0.8, 0)
+    return together((0, hit(boom / abs(boom).max(), 0.9)), (0, hit(strike / abs(strike).max(), 0.5, 0.35)))
+
+
 for seal, (sources, start) in SEALS.items():
     for number, (name, pitch) in enumerate(sources, 1):
         sound = spell(name, pitch, start)
@@ -101,6 +107,7 @@ for seal, (sources, start) in SEALS.items():
             "cast": hit(sound, 2.6),
             "soon": together((0, hit(sound, 0.9)), (0.75, hit(sound, 1.4, 0.6, 3500))),
             "gone": hit(sound, 1.5, dark=2500),
+            "judge": together((0, gavel() * 0.8), (0.05, hit(sound / abs(sound).max(), 1.2))),
         }
         for moment, what in made.items():
             soundfile.write(f"{sys.argv[1]}/{seal}-{moment}-{number}.wav", what, RATE)

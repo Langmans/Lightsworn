@@ -63,9 +63,9 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\CombatTracker\React.lua` | what each bar reacts to in the fight, and how wild that makes it; [LibWasThatMe-1.0](https://github.com/Langmans/LibWasThatMe-1.0) says which hits are yours |
 | `Modules\CombatTracker\Sounds.lua` | the sounds of the buffs: when one comes, stacks or goes |
 | `Modules\CombatTracker\AuraBars.lua`, `Options.lua` | which buffs to leave out of ElvUI's aura bars, by [LibLeaveItOut-1.0](https://github.com/Langmans/LibLeaveItOut-1.0); the page in the options |
-| `Modules\SealSounds\SealSounds.lua`, `Options.lua` | the sounds of a seal: cast, about to run out, gone; muting the game's own; its page |
-| `Modules\SealSounds\AskSound.lua` | asks once whether each seal may have its own cast sound |
-| `Modules\SealSounds\Weapon.lua`, `WeaponData.lua` | the swing and the blow of your weapon with a cast; the maces and polearms of another material than most (made by `tools/weapons.mjs`) |
+| `Modules\SpellSounds\SpellSounds.lua`, `Options.lua` | the sounds of a seal: cast, judged, about to run out, gone; muting the game's own; its page |
+| `Modules\SpellSounds\AskSound.lua` | asks once whether seals and Judgement may have sounds of their own |
+| `Modules\SpellSounds\Weapon.lua`, `WeaponData.lua` | the swing and the blow of your weapon with a cast; the maces and polearms of another material than most (made by `tools/weapons.mjs`) |
 | `Modules\Priority\Priority.lua`, `Options.lua` | what to press next: spells, orders per build, icons; its page |
 | `Modules\Priority\Keys.lua` | which key casts a spell, from the action bars and macros |
 | `Modules\Priority\Providers.lua`, `OtherAddons.lua` | choosing another addon that can say what is next, drawing its answer and hiding its icons; those that come with the addon. [LibAskAround-1.0](https://github.com/Langmans/LibAskAround-1.0) asks them: one that breaks costs only its own answer |

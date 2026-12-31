@@ -76,7 +76,7 @@
 ---@field SEAL_LASTS number
 ---@field NO_SOUND string in place of the name of a sound
 ---@field SOUND_TRIES number how many sounds a seal has for each moment
----@field sealSounds table<string, table<string, string[]>> seal -> sealCast, sealSoon or sealGone -> the names of its sounds
+---@field sealSounds table<string, table<string, string[]>> seal -> sealCast, judgement, sealSoon or sealGone -> the names of its sounds
 ---@field SoundFile fun(name: string): (string|number)?
 ---@field PlaySound fun(name: string)
 ---@field SoundOption fun(name: string, order: number, extra: string[][]?): table
@@ -962,36 +962,35 @@
 ---@field cooldown AddonPriorityCooldown
 ---@field duration? LuaDurationObject
 
----The sounds of your seals (Modules\SealSounds).
----@class AddonSealSounds: AddonModule
----@field db AddonSealSoundsDB
+---The sounds of your spells (Modules\SpellSounds).
+---@class AddonSpellSounds: AddonModule
+---@field db AddonSpellSoundsDB
 ---@field EACH_SEAL string
 ---@field GAME_SOUND string
 ---@field VARIED string
 ---@field shownSeal string the seal whose own sounds the options show
 ---@field OwnSound fun(seal: string, setting: string): string
----@field PlaySeal fun(self: AddonSealSounds, seal: string, setting: string)
----@field PlayWeapon fun(self: AddonSealSounds)
----@field AskSound fun(self: AddonSealSounds, seal: string?)
+---@field PlaySeal fun(self: AddonSpellSounds, seal: string, setting: string)
+---@field PlayWeapon fun(self: AddonSpellSounds)
+---@field AskSound fun(self: AddonSpellSounds, seal: string?)
 ---@field askAbout? string the key of the seal that was cast last
 ---@field asked? boolean which sound a cast has was asked since login
----@field muteEnds? number when the game's own sound for a seal comes back, by GetTime
----@field UnmuteGame fun(self: AddonSealSounds)
----@field OnSpellSent fun(self: AddonSealSounds, event: string, unit: string, target: string?, cast: string, spell: number)
----@field OnSpellCast fun(self: AddonSealSounds, event: string, unit: string, cast: string, spell: number)
----@field OnSealLost fun(self: AddonSealSounds, message: string, seal: string)
+---@field OnSpellSent fun(self: AddonSpellSounds, event: string, unit: string, target: string?, cast: string, spell: number)
+---@field OnSpellCast fun(self: AddonSpellSounds, event: string, unit: string, cast: string, spell: number)
+---@field OnSealLost fun(self: AddonSpellSounds, message: string, seal: string)
 
----@class AddonSealSoundsDB: AceDBObject-3.0
----@field profile AddonSealSoundsProfile
+---@class AddonSpellSoundsDB: AceDBObject-3.0
+---@field profile AddonSpellSoundsProfile
 
----@class AddonSealSoundsProfile
+---@class AddonSpellSoundsProfile
 ---@field sealCast string a name in LibSharedMedia for casting a seal, or EACH_SEAL or GAME_SOUND
+---@field judgement string the same for Judgement
 ---@field sealWeapon boolean the weapon in your hand sounds with a cast
 ---@field castAsked boolean whether the player was asked about that
 ---@field sealSoon string a name in LibSharedMedia, for a seal that is about to run out, or EACH_SEAL
 ---@field soonSeconds number how long before that sounds
 ---@field sealGone string the same for a seal that ran out
----@field sealSounds table<string, table<string, string>> seal -> its own sealCast, sealSoon and sealGone
+---@field sealSounds table<string, table<string, string>> seal -> its own sealCast, judgement, sealSoon and sealGone
 
 ---The Combat Tracker (Modules\CombatTracker).
 ---@class AddonCombatTracker: AddonModule

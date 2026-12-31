@@ -1,6 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-    <!-- The module object first (SealSounds.lua); every other file adds to it. -->
-    <Script file="SealSounds.lua"/>
+    <!-- The module object first (SpellSounds.lua); every other file adds to it. -->
+    <Script file="SpellSounds.lua"/>
     <Script file="WeaponData.lua"/>
     <Script file="Weapon.lua"/>
     <Script file="AskSound.lua"/>

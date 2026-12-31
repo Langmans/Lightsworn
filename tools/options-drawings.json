@@ -36,10 +36,10 @@
         "each": true
     },
     {
-        "out": "media/options/seal-sounds.svg",
+        "out": "media/options/spell-sounds.svg",
         "path": [
             "modules",
-            "SealSounds"
+            "SpellSounds"
         ]
     },
     {

@@ -1,0 +1,209 @@
+local _, ns = ...
+
+-- A sound of its own for a spell, in place of the game's: casting a seal, and Judgement, which sounds like the seal it
+-- judges. In a fight also when your seal is about to run out and when it is gone. The seal has a clock here, from your
+-- cast on, as the game hides your buffs in combat.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+
+---@type AddonSpellSounds
+local M = Addon:NewModule("SpellSounds")
+M.title, M.description = L.SPELLSOUNDS, L.SPELLSOUNDS_DESC
+M.paladinOnly = true
+
+M.EACH_SEAL = "each" -- in place of a sound: every seal has its own, in sealSounds
+M.VARIED = "varied" -- in place of a sound of one seal: any of its tries, another one each time
+M.GAME_SOUND = "game" -- in place of a sound: what the game plays itself
+
+M.defaults = {
+    profile = {
+        sealCast = M.GAME_SOUND, -- until the player says otherwise (AskSound.lua): EACH_SEAL, or a name as below
+        judgement = M.GAME_SOUND, -- the same
+        castAsked = false, -- whether those two were asked
+        sealWeapon = true, -- the weapon in your hand sounds with the cast of a seal
+        sealSoon = M.EACH_SEAL, -- or a name in LibSharedMedia, as the one below
+        soonSeconds = 5, -- how long before the seal runs out that one sounds
+        sealGone = M.EACH_SEAL,
+        sealSounds = {}, -- seal -> its own sealCast, judgement, sealSoon and sealGone
+    },
+}
+M.movedFrom = "CombatTracker"
+M.moved = { "sealCast", "castAsked", "sealWeapon", "sealSoon", "soonSeconds", "sealGone", "sealSounds" }
+
+for seal, own in pairs(Addon.sealSounds) do
+    -- A cast comes often, so it varies; a warning is known by its one sound.
+    M.defaults.profile.sealSounds[seal] =
+        { sealCast = M.VARIED, judgement = M.VARIED, sealSoon = own.sealSoon[1], sealGone = own.sealGone[1] }
+end
+
+M.shownSeal = Addon.SEALS[1].key -- the seal whose own sounds the options show
+
+local JUDGEMENT = 20271
+
+-- What the game plays itself: file -> how many seconds it is muted from your cast on, a bit longer than it takes.
+-- Other spells have these too, so never longer than that. A seal has one of three each time, as do Inner Fire and
+-- Sweeping Strikes. The first of Judgement is under nearly every holy spell, the second also under Consecration.
+---@type table<string, table<number, number>>
+local GAME_FILES = {
+    sealCast = { [567953] = 3, [568511] = 3, [569015] = 3 },
+    judgement = { [569763] = 1, [569768] = 2 },
+}
+---@type table<number, number>
+local muted = {} -- file -> when it may be heard again, by GetTime
+
+---Lets the game's own sounds for a spell be heard again.
+---@param setting string sealCast or judgement
+local function Unmute(setting)
+    for file in pairs(GAME_FILES[setting]) do
+        UnmuteSoundFile(file)
+        muted[file] = nil
+    end
+end
+
+local function UnmuteWhenDone()
+    for file, ends in pairs(muted) do
+        if GetTime() >= ends then
+            UnmuteSoundFile(file)
+            muted[file] = nil
+        end
+    end
+end
+
+---A mute outlives a reload, so the module starts with this too.
+local function UnmuteAll()
+    for setting in pairs(GAME_FILES) do
+        Unmute(setting)
+    end
+end
+
+---Whether a spell sounds as in the game: for all seals, or for this one.
+---@param seal string its key
+---@param setting string sealCast or judgement
+---@return boolean
+local function SoundsAsGame(seal, setting)
+    local profile = M.db.profile
+    local name = profile[setting] --[[@as string]]
+    if name == M.EACH_SEAL then name = profile.sealSounds[seal][setting] end
+    return name == M.GAME_SOUND
+end
+
+local casts = 0 -- of seals: a clock only goes on while its cast is the last
+---@type string?
+local current -- the key of the seal on you, as far as is known
+
+---What a spell of yours is here.
+---@param unit string
+---@param spell number
+---@return string? setting sealCast or judgement
+---@return string? seal the key of the one that is cast or judged
+local function Heard(unit, spell)
+    local seal = Addon.OwnSeal(unit, spell)
+    if seal then return "sealCast", seal.key end
+    if current and unit == "player" and Addon.Readable(spell) and spell == JUDGEMENT then
+        return "judgement", current
+    end
+end
+
+---A spell is on its way: the game's sound has to be off before it is there, or on again when it stays.
+---@param _ string the event
+---@param unit string
+---@param _target string?
+---@param _cast string
+---@param spell number
+function M:OnSpellSent(_, unit, _target, _cast, spell)
+    local setting, seal = Heard(unit, spell)
+    if not setting or not seal then return end
+    if SoundsAsGame(seal, setting) then
+        Unmute(setting)
+        return
+    end
+    for file, seconds in pairs(GAME_FILES[setting]) do
+        MuteSoundFile(file)
+        muted[file] = GetTime() + seconds
+        C_Timer.After(seconds, UnmuteWhenDone)
+    end
+end
+
+local lastTry = 1 -- of a sound that varies
+
+---The sound a seal has of its own; of one that varies, another try than the last.
+---@param seal string its key
+---@param setting string sealCast, judgement, sealSoon or sealGone
+---@return string name
+function M.OwnSound(seal, setting)
+    local name = M.db.profile.sealSounds[seal][setting]
+    if name ~= M.VARIED then return name end
+    lastTry = (lastTry + math.random(Addon.SOUND_TRIES - 1) - 1) % Addon.SOUND_TRIES + 1
+    return Addon.sealSounds[seal][setting][lastTry]
+end
+
+---Plays what is set for a seal.
+---@param seal string its key
+---@param setting string sealCast, judgement, sealSoon or sealGone
+function M:PlaySeal(seal, setting)
+    local name = self.db.profile[setting] --[[@as string]]
+    if name == self.EACH_SEAL then name = self.OwnSound(seal, setting) end
+    Addon.PlaySound(name)
+    if setting == "sealCast" and name ~= self.GAME_SOUND and name ~= Addon.NO_SOUND then self:PlayWeapon() end
+end
+
+---Plays a seal's sound in a fight, while it is on you. Its last is that it is gone.
+---@param seal string its key
+---@param setting "sealSoon"|"sealGone"
+local function Warn(seal, setting)
+    if not current or not M:IsEnabled() then return end
+    if setting == "sealGone" then current = nil end
+    if InCombatLockdown() then M:PlaySeal(seal, setting) end
+end
+
+---Plays a seal's sound so many seconds from now, when no seal was cast since.
+---@param seal string its key
+---@param setting "sealSoon"|"sealGone"
+---@param delay number
+local function SealSound(seal, setting, delay)
+    local cast = casts
+    C_Timer.After(delay, function()
+        if cast == casts then Warn(seal, setting) end
+    end)
+end
+
+---Your seal is gone, by a purge or by its time.
+---@param _ string the message
+---@param seal string its key
+function M:OnSealLost(_, seal)
+    Warn(seal, "sealGone")
+end
+
+---@param _ string the event
+---@param unit string
+---@param _cast string
+---@param spell number
+function M:OnSpellCast(_, unit, _cast, spell)
+    local setting, seal = Heard(unit, spell)
+    if not setting or not seal then return end
+    self:PlaySeal(seal, setting)
+    if setting == "judgement" then return end
+    casts, current = casts + 1, seal
+    self:AskSound(seal)
+    SealSound(seal, "sealSoon", Addon.SEAL_LASTS - self.db.profile.soonSeconds)
+    SealSound(seal, "sealGone", Addon.SEAL_LASTS)
+end
+
+function M:PLAYER_REGEN_ENABLED()
+    self:AskSound()
+end
+
+function M:OnEnable()
+    UnmuteAll()
+    self:RegisterEvent("UNIT_SPELLCAST_SENT", "OnSpellSent")
+    self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
+    self:RegisterEvent("PLAYER_REGEN_ENABLED")
+    self:RegisterMessage(Addon.messages.sealLost, "OnSealLost")
+end
+
+function M:OnDisable()
+    UnmuteAll()
+    self.askAbout, current = nil, nil
+end

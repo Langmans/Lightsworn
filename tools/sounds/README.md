@@ -1,6 +1,6 @@
 # The sounds
 
-Seventy-four sounds for the Combat Tracker, in `Sounds/`: a seal that is cast, one that is about to run out and one that
+Ninety-five sounds, in `Sounds/`: a seal that is cast, one that is judged, one that is about to run out and one that
 has, three tries of each, for all seven seals, and eleven that belong to no seal. The plain five come from
 [`../sounds.mjs`](../sounds.mjs).
 

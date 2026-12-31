@@ -19,6 +19,8 @@ another name here.
 | Light | [Healing Spell](https://freesound.org/people/Qvantor/sounds/880761/) | [Qvantor](https://freesound.org/people/Qvantor/) |
 | Wisdom | [Magic spell (small positive)](https://freesound.org/people/Nakhas/sounds/506939/) | [Nakhas](https://freesound.org/people/Nakhas/) |
 | Justice | [Magic Strike](https://freesound.org/people/Aleks41/sounds/406063/) | [Aleks41](https://freesound.org/people/Aleks41/) |
+| Every Judgement, the blow in it | [JM_FX_Boom 01a](https://freesound.org/people/Julien_Matthey/sounds/201571/) | [Julien_Matthey](https://freesound.org/people/Julien_Matthey/) |
+| Every Judgement, over the blow | [Nice anime sword hit](https://freesound.org/people/xkeril/sounds/706204/) | [xkeril](https://freesound.org/people/xkeril/) |
 | Bright blade | [Nice anime sword hit](https://freesound.org/people/xkeril/sounds/706204/) | [xkeril](https://freesound.org/people/xkeril/) |
 | Daybreak | [Magic Spell Cast](https://freesound.org/people/Qvantor/sounds/880759/) | [Qvantor](https://freesound.org/people/Qvantor/) |
 | Doomgong | [FragSound Gong](https://freesound.org/people/obstgegenrechz/sounds/267980/) | [obstgegenrechz](https://freesound.org/people/obstgegenrechz/) |

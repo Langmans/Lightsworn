@@ -15,10 +15,10 @@
   along the border of your seal. A buff comes in with an animation of LibAnimate, a light runs over each new stack, a renewed bar glides back to full and a lost stack runs empty, the Echo of Unsealed Wrath bursts when its copies go off, with a sound if you like, all of it or one bar can be see-through, icons are round or square with a shadow like Eltruism's or WindTools', what is below the character a ring or a lying bar, and
   with ElvUI's look the time is written as ElvUI writes its countdowns.
 - The space between the arcs, bars and rings of the Combat Tracker can be set, also beside your character.
-- Seal sounds, a module of its own that works without the Combat Tracker, on Forever: in a fight you hear when your seal is
-  about to run out and when it has, or when it is purged. Each seal has its own, or one for all, and one for the cast in
-  place of the game's if you want (it asks), for every seal or only some; the weapon in your hand sounds with it.
-  Seventy-nine sounds come with the addon, most of them in stereo.
+- Spell sounds, a module of its own that works without the Combat Tracker, on Forever: a sound for each seal you cast, and
+  for Judgement one that goes with the seal it judges, in place of the game's if you want (it asks), for every seal or
+  only some; the weapon in your hand sounds with a seal. In a fight you hear when your seal is about to run out and when
+  it has, or when it is purged. A hundred sounds come with the addon, most of them in stereo.
 - Each module has a button that puts its settings back to how they were at first.
 - No more warnings at login that `LibComeAlive10SlideUp` already exists, next to another addon with that library.
 - The textures of the Combat Tracker flow along the arcs and rings at the speed you set. They went faster and faster.

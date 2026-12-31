@@ -1,4 +1,4 @@
-// node tools/weapons.mjs <folder with Item.csv>: writes Modules/SealSounds/WeaponData.lua, the maces and polearms that
+// node tools/weapons.mjs <folder with Item.csv>: writes Modules/SpellSounds/WeaponData.lua, the maces and polearms that
 // sound of another material than most of their kind. The game does not tell an addon what an item is made of; for swords
 // and axes it makes no difference. Item.csv is the client's table, from wago.tools.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -19,7 +19,7 @@ for (const id of odd) {
     if (last && `${last} ${id},`.length <= 112) rows[rows.length - 1] += ` ${id},`;
     else rows.push(`${id},`);
 }
-writeFileSync("Modules/SealSounds/WeaponData.lua", `local _, ns = ...
+writeFileSync("Modules/SpellSounds/WeaponData.lua", `local _, ns = ...
 
 -- Written by tools/weapons.mjs. Most maces are of wood and most polearms of metal; these are the other way round.
 

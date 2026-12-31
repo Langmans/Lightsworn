@@ -1,28 +1,29 @@
 local _, ns = ...
 
--- The game has one sound for every seal. Ours take its place only when the player wants that, so a popup asks, once,
+-- The game has one sound for every seal, and one for Judgement. Ours take its place only when the player wants that, so a popup asks, once,
 -- after the first seal that is cast; in a fight it waits for the end.
 
 ---@type Addon
 local Addon = ns
 local L = Addon.L
 
-local M = Addon:GetModule("SealSounds") --[[@as AddonSealSounds]]
+local M = Addon:GetModule("SpellSounds") --[[@as AddonSpellSounds]]
 
 local POPUP = Addon.NAME:upper() .. "_SEAL_SOUND"
 
 ---Keeps the answer.
----@param sound string for sealCast
+---@param sound string for the cast of a seal and for Judgement
 local function Answer(sound)
-    M.db.profile.sealCast, M.db.profile.castAsked = sound, true
+    local profile = M.db.profile
+    profile.sealCast, profile.judgement, profile.castAsked = sound, sound, true
 end
 
 -- Its data is the key of the seal that was cast. Closed without an answer, it comes back after the next login.
 StaticPopupDialogs[POPUP] = {
-    text = L.SEALSOUNDS_ASK,
-    button1 = L.SEALSOUNDS_ASK_OWN:format(Addon.NAME),
-    button2 = L.SEALSOUNDS_GAME,
-    button3 = L.SEALSOUNDS_ASK_LISTEN,
+    text = L.SPELLSOUNDS_ASK,
+    button1 = L.SPELLSOUNDS_ASK_OWN:format(Addon.NAME),
+    button2 = L.SPELLSOUNDS_GAME,
+    button3 = L.SPELLSOUNDS_ASK_LISTEN,
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
@@ -43,7 +44,7 @@ StaticPopupDialogs[POPUP] = {
     end,
 }
 
----Asks which sound a cast has, unless that is known.
+---Asks which sounds those have, unless that is known.
 ---@param seal string? the key of the seal that was cast; nil after a fight, for the one in it
 function M:AskSound(seal)
     self.askAbout = seal or self.askAbout

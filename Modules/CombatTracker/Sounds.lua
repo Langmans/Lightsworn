@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- A sound when a buff comes, gets another stack or goes. In combat the game keeps auras secret, but it can be
 -- told before the fight to play a file by itself. That goes by spell, so what is on the target is left out:
--- it may be another paladin's. That your seal is gone is for the module SealSounds, which knows when you only changed it.
+-- it may be another paladin's. That your seal is gone is for the module SpellSounds, which knows when you only changed it.
 
 ---@type Addon
 local Addon = ns

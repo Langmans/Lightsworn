@@ -35,7 +35,12 @@ local OWN = {
 }
 
 -- What a seal sounds at -> the word in the file, and in the name.
-local MOMENTS = { sealCast = { "cast", "cast" }, sealSoon = { "soon", "fading" }, sealGone = { "gone", "gone" } }
+local MOMENTS = {
+    sealCast = { "cast", "cast" },
+    judgement = { "judge", "judgement" },
+    sealSoon = { "soon", "fading" },
+    sealGone = { "gone", "gone" },
+}
 Addon.SOUND_TRIES = 3
 ---@type table<string, table<string, string[]>>
 Addon.sealSounds = {}

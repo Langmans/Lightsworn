@@ -1,4 +1,4 @@
--- Seal sounds (Modules/SealSounds): what plays when you cast a seal, when it is about to run out and when it is gone.
+-- Spell sounds (Modules/SpellSounds): what plays when you cast a seal, when it is about to run out and when it is gone.
 
 local JUDGEMENT = 20271
 
@@ -8,13 +8,13 @@ local function login(opts)
     opts.known = opts.known or { 19740, JUDGEMENT }
     local client = NewClient(opts)
     client:login()
-    return client, client.Addon:GetModule("SealSounds")
+    return client, client.Addon:GetModule("SpellSounds")
 end
 
 ---The page of a module.
 local function options(module)
     local all = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1")
-    return all.args.modules.args[module or "SealSounds"].args
+    return all.args.modules.args[module or "SpellSounds"].args
 end
 
 ---Sets an option of the page by its path.
@@ -29,7 +29,7 @@ local function set(client, path, ...)
     client:advance(1)
 end
 
-describe("the sounds of your seals", function()
+describe("the sounds of your spells", function()
     ---@param file string in Sounds
     local function played(file)
         return "Interface\\AddOns\\Lightsworn\\Sounds\\" .. file .. ".ogg Master"
@@ -59,7 +59,7 @@ describe("the sounds of your seals", function()
         assert.are.same({}, client.muted)
         assert.are.same({}, client.played)
         assert.is_true(asks(client))
-        assert.is_truthy(client.popup.said:find("Lightsworn can give each seal its own", 1, true))
+        assert.is_truthy(client.popup.said:find("Lightsworn can give each seal its own for both", 1, true))
         assert.are.equal("Lightsworn's", client.popup.info.button1)
         client:choose(3)
         assert.is_truthy(client.played[1]:find("command%-cast%-[123]%.ogg"), "to hear it first")
@@ -189,6 +189,92 @@ describe("the sounds of your seals", function()
         local tracker = options("CombatTracker").soundsBox.args
         assert.is_table(tracker.soundGain)
         assert.is_nil(tracker.sealCast)
+    end)
+
+    describe("for Judgement", function()
+        -- What nearly every holy spell sounds like when it is cast, and the blow it shares with Consecration.
+        local CAST, BLOW = 569763, 569768
+
+        local function judge(client)
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", JUDGEMENT)
+            cast(client, JUDGEMENT)
+        end
+        ---@return table client with a seal of Command on, and nothing heard yet
+        local function sealed()
+            local client, module = login()
+            set(client, { "judgement" }, "each")
+            cast(client, 20375)
+            client:advance(4)
+            client.played = {}
+            return client, module
+        end
+
+        it("stay the game's until you say otherwise, also with the question", function()
+            local client = login()
+            cast(client, 20375)
+            judge(client)
+            assert.are.same({}, client.played)
+            assert.are.same({}, client.muted)
+            client:choose(1)
+            assert.are.equal("each", options().judgement.get({ "judgement" }))
+            judge(client)
+            assert.is_truthy(client.played[1]:find("command%-judge%-[123]%.ogg"))
+        end)
+
+        it("are those of the seal it judges, with the game's off for as short as can be", function()
+            local client = sealed()
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", JUDGEMENT)
+            assert.are.same({ [CAST] = true, [BLOW] = true }, client.muted)
+            assert.are.same({}, client.played)
+            cast(client, JUDGEMENT)
+            assert.are.equal(1, #client.played)
+            assert.is_truthy(client.played[1]:find("command%-judge%-[123]%.ogg"))
+            client:advance(1.6)
+            assert.are.same({ [BLOW] = true }, client.muted, "your next spell is heard")
+            client:advance(1)
+            assert.are.same({}, client.muted)
+            cast(client, 20166)
+            judge(client)
+            assert.is_truthy(client.played[2]:find("wisdom%-judge%-[123]%.ogg"))
+            assert.are.same({}, client.errors)
+        end)
+
+        it("are the game's when no seal of yours is known, and for one that keeps it", function()
+            local client = login()
+            set(client, { "judgement" }, "each")
+            judge(client)
+            assert.are.same({}, client.muted)
+            assert.are.same({}, client.played)
+            client = sealed()
+            client:advance(30)
+            client.played = {}
+            judge(client)
+            assert.are.same({}, client.played, "the seal ran out")
+            client = sealed()
+            set(client, { "eachBox", "seal" }, "command")
+            assert.are.equal("As in the game", options().eachBox.args.judgement.values().game)
+            set(client, { "eachBox", "judgement" }, "game")
+            judge(client)
+            assert.are.same({}, client.muted)
+            assert.are.same({}, client.played)
+        end)
+
+        it("can be one for all, without the weapon", function()
+            local client = sealed()
+            client.weapon, client.kits = { 19364, Enum.ItemWeaponSubclass.Sword2H }, {}
+            set(client, { "judgement" }, "Lightsworn: Quake")
+            client.played = {}
+            judge(client)
+            assert.are.same({ played("quake") }, client.played)
+            assert.are.same({}, client.kits)
+        end)
+
+        it("give the game's back with the module off", function()
+            local client, module = sealed()
+            client:fire("UNIT_SPELLCAST_SENT", "player", nil, "cast", JUDGEMENT)
+            module:Disable()
+            assert.are.same({}, client.muted)
+        end)
     end)
 
     it("can stay the game's for one seal, while another has its own", function()

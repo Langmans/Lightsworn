@@ -4,18 +4,19 @@ local _, ns = ...
 
 ---@type Addon
 local Addon = ns
-local M = Addon:GetModule("SealSounds") --[[@as AddonSealSounds]]
+local M = Addon:GetModule("SpellSounds") --[[@as AddonSpellSounds]]
 local L = Addon.L
 
-local MOMENTS = { "sealCast", "sealSoon", "sealGone" }
-local EACH_SEAL = { M.EACH_SEAL, L.SEALSOUNDS_EACH }
-local GAME_SOUND = { M.GAME_SOUND, L.SEALSOUNDS_GAME }
-local VARIED = { M.VARIED, L.SEALSOUNDS_VARIED }
+local MOMENTS = { "sealCast", "judgement", "sealSoon", "sealGone" }
+local IN_GAME = { sealCast = true, judgement = true } -- what the game has a sound for
+local EACH_SEAL = { M.EACH_SEAL, L.SPELLSOUNDS_EACH }
+local GAME_SOUND = { M.GAME_SOUND, L.SPELLSOUNDS_GAME }
+local VARIED = { M.VARIED, L.SPELLSOUNDS_VARIED }
 
 ---@param setting string
 ---@return string
 local function Name(setting)
-    return L["SEALSOUNDS_" .. setting:upper()]
+    return L["SPELLSOUNDS_" .. setting:upper()]
 end
 
 ---One sound for all seals, or each its own.
@@ -32,7 +33,7 @@ end
 ---@param order number
 ---@return table
 local function ForOne(setting, order)
-    local extra = setting == "sealCast" and { VARIED, GAME_SOUND } or { VARIED }
+    local extra = IN_GAME[setting] and { VARIED, GAME_SOUND } or { VARIED }
     local option = Addon.SoundOption(Name(setting), order, extra)
     ---@return string
     option.get = function()
@@ -67,7 +68,7 @@ local function EachSealBox(order)
     local args = {
         seal = {
             type = "select",
-            name = L.SEALSOUNDS_SEAL,
+            name = L.SPELLSOUNDS_SEAL,
             order = 1,
             values = names,
             sorting = sorting,
@@ -88,7 +89,7 @@ local function EachSealBox(order)
     return {
         type = "group",
         inline = true,
-        name = L.SEALSOUNDS_EACH,
+        name = L.SPELLSOUNDS_EACH,
         order = order,
         ---@return boolean
         hidden = function()
@@ -106,12 +107,12 @@ end
 function M:GetOptions()
     return {
         args = {
-            desc = { type = "description", name = L.SEALSOUNDS_PAGE_DESC, order = 1 },
+            desc = { type = "description", name = L.SPELLSOUNDS_PAGE_DESC, order = 1 },
             sealCast = ForAll("sealCast", 2, { EACH_SEAL, GAME_SOUND }),
             sealWeapon = Addon.ModuleSetting(self, {
                 type = "toggle",
-                name = L.SEALSOUNDS_WEAPON,
-                desc = L.SEALSOUNDS_WEAPON_DESC,
+                name = L.SPELLSOUNDS_WEAPON,
+                desc = L.SPELLSOUNDS_WEAPON_DESC,
                 order = 3,
                 ---@return boolean
                 hidden = function()
@@ -119,10 +120,11 @@ function M:GetOptions()
                     return sound == self.GAME_SOUND or sound == Addon.NO_SOUND
                 end,
             }),
+            judgement = ForAll("judgement", 3.5, { EACH_SEAL, GAME_SOUND }),
             sealSoon = ForAll("sealSoon", 4, { EACH_SEAL }),
             soonSeconds = Addon.ModuleSetting(
                 self,
-                { type = "range", name = L.SEALSOUNDS_SECONDS, order = 5, min = 1, max = 15, step = 1 }
+                { type = "range", name = L.SPELLSOUNDS_SECONDS, order = 5, min = 1, max = 15, step = 1 }
             ),
             sealGone = ForAll("sealGone", 6, { EACH_SEAL }),
             eachBox = EachSealBox(7),
