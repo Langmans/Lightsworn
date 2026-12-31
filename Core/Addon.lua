@@ -123,6 +123,7 @@ local DEFAULTS = {
         furyMode = Addon.furyModes.tank,
         ownErrors = true,
         minimap = {},
+        remindOn = true,
         remindAura = true,
         remindFury = true,
         remindBless = true,

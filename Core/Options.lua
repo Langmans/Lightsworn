@@ -46,6 +46,19 @@ local BLESSING_TOASTS = {
     "remindSalvation",
     "blessLow",
 }
+-- What the page of the reminders has about toasts alone; the key and the bar go by the rest too.
+local TOASTS_ONLY = {
+    "remindAura",
+    "remindFury",
+    "remindBless",
+    "remindTanks",
+    "remindDoubled",
+    "remindSalvation",
+    "look",
+    "test",
+    "place",
+    "lookOptions",
+}
 
 -- The options' own window: the size it opens at and the least it can be dragged to. AceGUI's
 -- frames are shared between addons, so its own least size comes back when the window closes.
@@ -95,6 +108,12 @@ local function WithBlessings(args, keys)
             return NoBlessings() or Hidden ~= nil and Hidden()
         end
     end
+end
+
+---Whether no toast comes at all: greys out what is about toasts alone.
+---@return boolean
+local function NoToasts()
+    return not Addon.db.profile.remindOn
 end
 
 ---A setting bound to the profile field of its own key.
@@ -361,6 +380,13 @@ local function RemindOptions()
     end
     local args = {
         desc = { type = "description", name = L.REMIND_DESC, order = 1, hidden = NoPaladin },
+        remindOn = Setting({
+            type = "toggle",
+            name = L.REMIND_ON,
+            desc = L.REMIND_ON_DESC,
+            order = 1.5,
+            width = "full",
+        }),
         remindAura = Setting({ type = "toggle", name = L.REMIND_AURA, order = 2, hidden = NoPaladin }),
         remindFury = Setting({ type = "toggle", name = L.FURY_MODE, order = 3, hidden = NoPaladin }),
         remindBless = Setting({ type = "toggle", name = L.REMIND_BLESSINGS, order = 4, hidden = NoPaladin }),
@@ -445,6 +471,9 @@ local function RemindOptions()
         },
         lookOptions = lookOptions,
     }
+    for _, key in ipairs(TOASTS_ONLY) do
+        if args[key] then args[key].disabled = NoToasts end
+    end
     return { type = "group", name = L.REMINDERS, order = 3, args = args }
 end
 

@@ -438,6 +438,8 @@ L.OWN_ERRORS_DESC = "When a blessing of yours does not reach somebody, the game'
 L.REMINDERS = "Reminders"
 L.REMIND_DESC =
     "A toast when one of these is missing or runs out. It comes out of combat, where the bar is shown, and not in a town, on a mount or on a flight."
+L.REMIND_ON = "Show the toasts"
+L.REMIND_ON_DESC = "One switch for all of them, also those of the modules. The key, the bar and its glow go on without them."
 L.REMIND_AURA = "Your aura"
 L.REMIND_BLESSINGS = "Your blessings"
 L.LOOK = "Look"

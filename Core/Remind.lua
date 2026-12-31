@@ -282,7 +282,9 @@ function Addon:Remind()
     local blesses, profile = self:Blesses(), self.db.profile
     for _, reminder in ipairs(reminders) do
         local awake = afield
-        if reminder.forGroup then
+        if not profile.remindOn then
+            awake = false
+        elseif reminder.forGroup then
             awake = not busy
         elseif reminder.inTown then
             awake = inTown

@@ -10,9 +10,9 @@ The first four pages are about the blessings and the bar. The Combat Tracker and
 
 ![The options window on its Bar page: when the bar shows and which way it grows, showing only your own blessings, fading out and the lock; the key that casts what is needed most, the glow, saying who is out of range or sight, from how many players the greater blessing is cast, when Righteous Fury counts as missing; the background, button size and scale](../media/options-bar.svg)
 
-**Reminders** has a switch for each toast, and their look:
+**Reminders** has a switch for all toasts and one for each, and their look:
 
-![The options window on its Reminders page: a switch for your aura, Righteous Fury, your blessings, other tanks' Righteous Fury and another paladin with your aura; the seconds left at which a blessing is cast again; the minutes left at a ready check; the look, an example and the place of the toasts](../media/options-remind.svg)
+![The options window on its Reminders page: a switch for all toasts; one for your aura, Righteous Fury, your blessings, other tanks' Righteous Fury and another paladin with your aura; the seconds left at which a blessing is cast again; the minutes left at a ready check; the look, an example and the place of the toasts](../media/options-remind.svg)
 
 **Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as

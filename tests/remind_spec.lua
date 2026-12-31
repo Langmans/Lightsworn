@@ -196,6 +196,23 @@ describe("a reminder", function()
         assert.is_nil(up())
     end)
 
+    it("stays away with all toasts switched off, whatever the other switches say", function()
+        start()
+        aura()
+        assert.is_table(up())
+        Addon.db.profile.remindOn = false
+        Addon:ApplySettings()
+        assert.is_nil(up())
+        finish()
+        client:group({ { name = "Bo", surname = "Lee", class = "PALADIN", role = "TANK" } })
+        client:fire("READY_CHECK"):advance(5)
+        assert.is_nil(up(), "for the group")
+        Addon.db.profile.remindOn = true
+        client:fire("READY_CHECK"):advance(0.5)
+        assert.is_table(up())
+        assert.are.same({}, client.errors)
+    end)
+
     describe("has options:", function()
         ---An option of the reminders' box, and AceConfig's info for it.
         local function option(key)
@@ -212,6 +229,20 @@ describe("a reminder", function()
             assert.is_true(option("remindSalvation").hidden(), "no Salvation on Forever")
             start({ era = true })
             assert.is_false(option("remindSalvation").hidden())
+        end)
+
+        it("one switch for all, which greys out what is about toasts alone", function()
+            start()
+            local all, info = option("remindOn")
+            assert.is_true(all.get(info))
+            assert.is_false(option("remindBless").disabled())
+            all.set(info, false)
+            for _, key in ipairs({ "remindAura", "remindBless", "remindTanks", "look", "test", "place" }) do
+                assert.is_true(option(key).disabled(), key)
+            end
+            for _, key in ipairs({ "remindOn", "blessLow", "pullMinutes" }) do
+                assert.is_nil(option(key).disabled, key)
+            end
         end)
 
         it("the look, which starts as the best there is", function()

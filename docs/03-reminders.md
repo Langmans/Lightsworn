@@ -4,7 +4,7 @@
   (or have less than a minute left, an option), with their names and your key. The key, the
   [scroll wheel or jump key](modules/cast-key.md) and the glow go by that same time. The toast comes where the bar is shown, out
   of combat, and not in a town, on a mount or on a flight: once for each thing, again after five minutes,
-  at a ready check and when you are alive again. Each has a switch. Drag a toast to move it, right-click to close it; the
+  at a ready check and when you are alive again. Each has a switch, and *Show the toasts* silences them all, also those of the modules. Drag a toast to move it, right-click to close it; the
   options change its look, such as ElvUI's, big text, or through LibSink floating text or chat. The toasts come from
   [LibCheers](https://github.com/Langmans/LibCheers-1.0).
 - **Ready check:** what would not last the pull is needed too, for two minutes or until the fight starts:

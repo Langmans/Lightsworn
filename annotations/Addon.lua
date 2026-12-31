@@ -680,6 +680,7 @@
 ---@field furyMode string an Addon.furyModes value
 ---@field ownErrors boolean a message of its own in place of the game's when a blessing is out of range or sight
 ---@field minimap LibDBIcon.button.DB
+---@field remindOn boolean false for no toasts at all, whatever the other switches say
 ---@field remindAura boolean
 ---@field remindFury boolean
 ---@field remindBless boolean

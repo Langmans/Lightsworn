@@ -55,6 +55,7 @@
 - With nothing left for the group, the key blesses the passer-by the bar offers.
 - The key, the scroll wheel, the jump key and the glow take a blessing that runs out soon too, from the moment the toast
   says so: a minute before, or as many seconds as you set. Who has none goes first.
+- One switch for all toasts, also those of the modules.
 - A toast when another paladin runs the aura you do.
 - Auto-assign, and your row where it fills itself in, leave the aura that a paladin without an addon runs when you
   may not assign them.
