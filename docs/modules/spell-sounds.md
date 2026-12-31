@@ -1,7 +1,7 @@
 # Spell sounds
 
 For paladins on Forever. You hear which seal you cast and which one you judge, and when your seal is about to run out or
-gone. It needs nothing else of Lightsworn: the [Combat Tracker](combat-tracker.md) can be off.
+gone. It needs nothing else of Lightwork: the [Combat Tracker](combat-tracker.md) can be off.
 
 - **When you cast a seal:** each can have a sound of its own, in place of the one the game plays for all of them.
 - **When you cast Judgement:** one blow, like a judge's hammer, in the element of the seal it judges. No seal known to the
@@ -22,7 +22,7 @@ gone. It needs nothing else of Lightsworn: the [Combat Tracker](combat-tracker.m
 
 ## Options
 
-![The options of Lightsworn: Spell sounds: Switched on; You cast the seal; With your weapon; You cast Judgement; The seal runs out soon; Seconds before; The seal ran out; The first copy; The second copy; The third: change seals; Again with every hit; Seal; You cast the seal; You cast Judgement; The seal runs out soon; The seal ran out; Reset](../../media/options/spell-sounds.svg)
+![The options of Lightwork: Spell sounds: Switched on; You cast the seal; With your weapon; You cast Judgement; The seal runs out soon; Seconds before; The seal ran out; The first copy; The second copy; The third: change seals; Again with every hit; Seal; You cast the seal; You cast Judgement; The seal runs out soon; The seal ran out; Reset](../../media/options/spell-sounds.svg)
 
 ## How the sounds were made
 
@@ -56,7 +56,7 @@ them, a bit more of it each time, is that of your seal. How loud they are differ
 other sounds, only to be noticed, the second at half, and the third as loud as the rest. They are never varied, for
 each has to mean one number.
 
-The game itself has no sound for these copies. In a fight it hides from addons how many there are, so Lightsworn counts
+The game itself has no sound for these copies. In a fight it hides from addons how many there are, so Lightwork counts
 your swings that land. A copy comes with the swing, and your buffs change at that moment; when they do not, the hit on
 your target tells it, about half a second later. Another buff that changes just when you miss can make it one too many.
 After each fight the count is set right.

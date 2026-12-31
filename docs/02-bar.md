@@ -31,8 +31,8 @@
   A macro does the same. Only one of its lines casts: the first when the game casts on key press, the second on release.
 
   ```
-  /click LightswornBless LeftButton 1
-  /click LightswornBless LeftButton 0
+  /click LightworkBless LeftButton 1
+  /click LightworkBless LeftButton 0
   ```
 
 The scroll wheel or the jump key can cast it too: see [Cast key and hint](modules/cast-key.md). The squares for
@@ -41,12 +41,12 @@ flasks and food are under [Group check](modules/group-check.md), the one for who
 
 ## Placing it
 
-The bar starts locked. Type `/lightsworn unlock` (or untick the lock in the options), put the mouse on the bar, out
+The bar starts locked. Type `/lightwork unlock` (or untick the lock in the options), put the mouse on the bar, out
 of combat, and drag it by the small square with four dots that comes up at its corner: the bar hangs from it.
-`/lightsworn lock` locks it again. With ElvUI the square holds a paperclip instead: a click turns ElvUI's move mode
+`/lightwork lock` locks it again. With ElvUI the square holds a paperclip instead: a click turns ElvUI's move mode
 on for the bar's mover alone, and off again; `/moveui` shows it among ElvUI's other frames. With EllesmereUI the
 paperclip opens its Unlock Mode, where the bar has a mover too. A key can do the same
-(Key Bindings > AddOns > Lightsworn > Move the bar): the mover on and off, or without one the lock. In the lower half of the screen it grows up, with your own row at the bottom, else down; in the right half
+(Key Bindings > AddOns > Lightwork > Move the bar): the mover on and off, or without one the lock. In the lower half of the screen it grows up, with your own row at the bottom, else down; in the right half
 it grows wider to the left, else to the right. Two options settle either way. While you drag, the square stays on
 the mouse and the bar turns over as it crosses the middle. A
 click on the square opens the window, a right-click the options, which lock the bar, scale it and size

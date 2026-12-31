@@ -61,7 +61,7 @@ do
     TEMPLATES[name] = { looping = looping, type = type, key = key, offset = { tonumber(u), tonumber(v) } }
 end
 for client, suffix in pairs({ forever = "Forever", era = "Vanilla" }) do
-    local files, metadata = readToc("Lightsworn_" .. suffix .. ".toc")
+    local files, metadata = readToc("Lightwork_" .. suffix .. ".toc")
     TOCS[client] = { files = files, metadata = metadata }
 end
 TOC_SAVED = TOCS.forever.metadata.SavedVariables

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 746" width="900" height="746" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
-  <title>Lightsworn's options on their Bar page, as they are set at first on Forever: when the bar shows and which way it grows, showing only your own blessings, a letter that whispers the other paladins what is missing, fading out and the lock; the key that casts what is needed most, the glow, saying who is out of range or sight, from how many players the greater blessing is cast, when Righteous Fury counts as missing; the background, button size and scale, each with what it does</title>
+  <title>Lightwork's options on their Bar page, as they are set at first on Forever: when the bar shows and which way it grows, showing only your own blessings, a letter that whispers the other paladins what is missing, fading out and the lock; the key that casts what is needed most, the glow, saying who is out of range or sight, from how many players the greater blessing is cast, when Righteous Fury counts as missing; the background, button size and scale, each with what it does</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -33,7 +33,7 @@
 
   <g transform="translate(20,52)">
     <rect class="panel" width="560" height="674"/>
-    <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
+    <text class="gold mid" x="280" y="18" font-size="12">Lightwork</text>
 
     <rect class="tab" x="26" y="32" width="68" height="24"/><text class="gold mid" x="60" y="48">General</text>
     <rect class="tabOn" x="100" y="32" width="40" height="24"/><text class="gold mid" x="120" y="48">Bar</text>

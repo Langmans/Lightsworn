@@ -39,17 +39,17 @@
 - Whoever whispers you `!stop` gets no more whispers from the addon. The first whisper of a session says so.
 - After a reload, paladins without an addon have the part again that you gave them.
 - "Last group" under Setups puts back who gave what before a reload, a logout or the end of the group.
-- `/lsw whisper`, and an entry under To chat, whisper the paladins what is missing without the bar, also for a leader of
+- `/lw whisper`, and an entry under To chat, whisper the paladins what is missing without the bar, also for a leader of
   another class.
 - An option for a letter on the bar: a click whispers every other paladin what they still have to give, by class where a
   greater blessing does it.
-- `/lsw missing`, or the last entry under To chat, tells only you who misses which blessing and who gives it.
+- `/lw missing`, or the last entry under To chat, tells only you who misses which blessing and who gives it.
 - The guide tells of a player's own wish, undo, sharing setups, a class's never and the datatext. On Classic Era it says
   after what they are that blessings for single players are off.
 - Blessings Auto-assign never gives can be set per class too.
 - Setups can be copied as text and pasted, to share them or take them to another account.
 - How many blessings are missing as a text for ElvUI's datatexts, Titan Panel and the like, with which ones in the tooltip.
-- Undo and redo for Auto-assign, Clear and loading a setup, under Setups or with `/lsw undo`.
+- Undo and redo for Auto-assign, Clear and loading a setup, under Setups or with `/lw undo`.
 - A blessing you gave one player by hand while there was another paladin stays when you are the only one again.
 - Blessings somebody has from outside the plan show too.
 - While "Show the bar" hides the bar, the wheel, jump key and toasts still cast and remind, also for yourself.
@@ -80,7 +80,7 @@
 - Free assign is on by itself in a party; the options can also set it always or never.
 - The bar hangs from a small square with four dots at the corner it grows from, which also comes up when the mouse
   goes straight to its place. While you drag it, the bar turns over as it crosses the middle of the screen.
-- The bar starts locked: `/lightsworn unlock` and `/lightsworn lock`. With ElvUI it has a mover of its own, turned
+- The bar starts locked: `/lightwork unlock` and `/lightwork lock`. With ElvUI it has a mover of its own, turned
   on by a click on the paperclip at the bar's corner, the button in the options, or `/moveui`; the paperclip can be
   hidden. EllesmereUI's Unlock Mode moves it too. A key binding, Move the bar, toggles the mover, or without one
   the lock.

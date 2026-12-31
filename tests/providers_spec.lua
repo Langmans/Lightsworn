@@ -7,7 +7,7 @@ local ICON = 135000 -- the fake client's textures are this plus the spell ID
 local client, module
 
 local function options()
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.Priority.args
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.modules.args.Priority.args
 end
 
 local function login(setup)
@@ -57,12 +57,12 @@ describe("who says what to press next", function()
         _G.MaxDps, _G.MaxDpsSpellFrame, _G.Hekili, _G.HekiliDisplayPrimary = nil, nil, nil, nil
     end)
 
-    it("is Lightsworn itself, with no question asked while there is nobody else", function()
+    it("is Lightwork itself, with no question asked while there is nobody else", function()
         login()
         assert.is_true(options().source.hidden())
         assert.is_true(options().hideTheirs.hidden())
         assert.are.equal("own", options().source.get({ "source" }))
-        assert.are.same({ own = "Lightsworn" }, options().source.values())
+        assert.are.same({ own = "Lightwork" }, options().source.values())
         client:combat(true)
         assert.is_nil(picks())
         assert.is_true(module.listFrame:IsShown())
@@ -71,7 +71,7 @@ describe("who says what to press next", function()
     it("can be MaxDps, whose own icon goes and comes back", function()
         login(maxDps)
         assert.is_false(options().source.hidden())
-        assert.are.same({ own = "Lightsworn", maxdps = "MaxDps" }, options().source.values())
+        assert.are.same({ own = "Lightwork", maxdps = "MaxDps" }, options().source.values())
         assert.are.same({ "own", "maxdps" }, options().source.sorting())
         choose("maxdps")
         client:combat(true)
@@ -301,7 +301,7 @@ describe("who says what to press next", function()
             assert.are.equal(1, said, name .. ", which breaks now and then")
         end
         broken.IsAvailable = true
-        assert.are.same({ own = "Lightsworn" }, options().source.values())
+        assert.are.same({ own = "Lightwork" }, options().source.values())
         choose("own")
         assert.are.same({}, client.errors)
     end)

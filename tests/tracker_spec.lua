@@ -47,7 +47,7 @@ local BOXES = { "lookBox", "stacksBox", "motionBox", "appearBox", "placeBox" }
 ---The page's options by key, whatever box they are in.
 local function options()
     local args =
-        LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.CombatTracker.args
+        LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.modules.args.CombatTracker.args
     return setmetatable({}, {
         __index = function(_, key)
             if args[key] then return args[key] end
@@ -941,8 +941,8 @@ describe("what the game draws", function()
                 if bar.crop and bar.crop[2] == 1 and bar.crop[6] == 0 then turned = turned + 1 end
             end
             assert.are.equal(1, turned)
-            assert.are.equal("Interface\\AddOns\\Lightsworn\\Art\\tracker-round-arc-calm", cuts[1].texture)
-            assert.are.equal("Interface\\AddOns\\Lightsworn\\Art\\tracker-round-ring-calm", cuts[#cuts].texture)
+            assert.are.equal("Interface\\AddOns\\Lightwork\\Art\\tracker-round-arc-calm", cuts[1].texture)
+            assert.are.equal("Interface\\AddOns\\Lightwork\\Art\\tracker-round-ring-calm", cuts[#cuts].texture)
             assert.is_false(options().colorsBox.args.seals.hidden())
 
             before = #client.textures
@@ -1565,11 +1565,11 @@ describe("ElvUI's aura bars", function()
         local filters, groups = elv(client)
         client.Addon:GetModule("CombatTracker").db.global.auraBars.DPS =
             { group1 = { useBlocklist = false, blockList = "Blacklist" } }
-        groups.group1.useBlocklist, groups.group1.blockList = true, "Lightsworn 1"
-        filters["Lightsworn 1"] = { type = "Blacklist", spells = {} }
+        groups.group1.useBlocklist, groups.group1.blockList = true, "Lightwork 1"
+        filters["Lightwork 1"] = { type = "Blacklist", spells = {} }
         client:fire("SPELLS_CHANGED"):advance(1)
         assert.are.equal("Shown elsewhere 1", groups.group1.blockList)
-        assert.is_nil(filters["Lightsworn 1"])
+        assert.is_nil(filters["Lightwork 1"])
         set(client, { "auraBars" }, false)
         assert.are.equal("Blacklist", groups.group1.blockList)
     end)
@@ -1612,132 +1612,132 @@ describe("the tracker's sounds", function()
         local box = options().soundsBox.args
         assert.are.same({
             "none",
-            "Lightsworn: Bright blade",
-            "Lightsworn: Daybreak",
-            "Lightsworn: Doomgong",
-            "Lightsworn: Fading light",
-            "Lightsworn: Fervor",
-            "Lightsworn: Holy chime",
-            "Lightsworn: Icefall",
-            "Lightsworn: Low bell",
-            "Lightsworn: Mending",
-            "Lightsworn: Quake",
-            "Lightsworn: Rime",
-            "Lightsworn: Seal of Command, cast 1",
-            "Lightsworn: Seal of Command, cast 2",
-            "Lightsworn: Seal of Command, cast 3",
-            "Lightsworn: Seal of Command, copy 1",
-            "Lightsworn: Seal of Command, copy 2",
-            "Lightsworn: Seal of Command, copy 3",
-            "Lightsworn: Seal of Command, fading 1",
-            "Lightsworn: Seal of Command, fading 2",
-            "Lightsworn: Seal of Command, fading 3",
-            "Lightsworn: Seal of Command, gone 1",
-            "Lightsworn: Seal of Command, gone 2",
-            "Lightsworn: Seal of Command, gone 3",
-            "Lightsworn: Seal of Command, judgement 1",
-            "Lightsworn: Seal of Command, judgement 2",
-            "Lightsworn: Seal of Command, judgement 3",
-            "Lightsworn: Seal of Fury, cast 1",
-            "Lightsworn: Seal of Fury, cast 2",
-            "Lightsworn: Seal of Fury, cast 3",
-            "Lightsworn: Seal of Fury, copy 1",
-            "Lightsworn: Seal of Fury, copy 2",
-            "Lightsworn: Seal of Fury, copy 3",
-            "Lightsworn: Seal of Fury, fading 1",
-            "Lightsworn: Seal of Fury, fading 2",
-            "Lightsworn: Seal of Fury, fading 3",
-            "Lightsworn: Seal of Fury, gone 1",
-            "Lightsworn: Seal of Fury, gone 2",
-            "Lightsworn: Seal of Fury, gone 3",
-            "Lightsworn: Seal of Fury, judgement 1",
-            "Lightsworn: Seal of Fury, judgement 2",
-            "Lightsworn: Seal of Fury, judgement 3",
-            "Lightsworn: Seal of Justice, cast 1",
-            "Lightsworn: Seal of Justice, cast 2",
-            "Lightsworn: Seal of Justice, cast 3",
-            "Lightsworn: Seal of Justice, copy 1",
-            "Lightsworn: Seal of Justice, copy 2",
-            "Lightsworn: Seal of Justice, copy 3",
-            "Lightsworn: Seal of Justice, fading 1",
-            "Lightsworn: Seal of Justice, fading 2",
-            "Lightsworn: Seal of Justice, fading 3",
-            "Lightsworn: Seal of Justice, gone 1",
-            "Lightsworn: Seal of Justice, gone 2",
-            "Lightsworn: Seal of Justice, gone 3",
-            "Lightsworn: Seal of Justice, judgement 1",
-            "Lightsworn: Seal of Justice, judgement 2",
-            "Lightsworn: Seal of Justice, judgement 3",
-            "Lightsworn: Seal of Light, cast 1",
-            "Lightsworn: Seal of Light, cast 2",
-            "Lightsworn: Seal of Light, cast 3",
-            "Lightsworn: Seal of Light, copy 1",
-            "Lightsworn: Seal of Light, copy 2",
-            "Lightsworn: Seal of Light, copy 3",
-            "Lightsworn: Seal of Light, fading 1",
-            "Lightsworn: Seal of Light, fading 2",
-            "Lightsworn: Seal of Light, fading 3",
-            "Lightsworn: Seal of Light, gone 1",
-            "Lightsworn: Seal of Light, gone 2",
-            "Lightsworn: Seal of Light, gone 3",
-            "Lightsworn: Seal of Light, judgement 1",
-            "Lightsworn: Seal of Light, judgement 2",
-            "Lightsworn: Seal of Light, judgement 3",
-            "Lightsworn: Seal of Righteousness, cast 1",
-            "Lightsworn: Seal of Righteousness, cast 2",
-            "Lightsworn: Seal of Righteousness, cast 3",
-            "Lightsworn: Seal of Righteousness, copy 1",
-            "Lightsworn: Seal of Righteousness, copy 2",
-            "Lightsworn: Seal of Righteousness, copy 3",
-            "Lightsworn: Seal of Righteousness, fading 1",
-            "Lightsworn: Seal of Righteousness, fading 2",
-            "Lightsworn: Seal of Righteousness, fading 3",
-            "Lightsworn: Seal of Righteousness, gone 1",
-            "Lightsworn: Seal of Righteousness, gone 2",
-            "Lightsworn: Seal of Righteousness, gone 3",
-            "Lightsworn: Seal of Righteousness, judgement 1",
-            "Lightsworn: Seal of Righteousness, judgement 2",
-            "Lightsworn: Seal of Righteousness, judgement 3",
-            "Lightsworn: Seal of Wisdom, cast 1",
-            "Lightsworn: Seal of Wisdom, cast 2",
-            "Lightsworn: Seal of Wisdom, cast 3",
-            "Lightsworn: Seal of Wisdom, copy 1",
-            "Lightsworn: Seal of Wisdom, copy 2",
-            "Lightsworn: Seal of Wisdom, copy 3",
-            "Lightsworn: Seal of Wisdom, fading 1",
-            "Lightsworn: Seal of Wisdom, fading 2",
-            "Lightsworn: Seal of Wisdom, fading 3",
-            "Lightsworn: Seal of Wisdom, gone 1",
-            "Lightsworn: Seal of Wisdom, gone 2",
-            "Lightsworn: Seal of Wisdom, gone 3",
-            "Lightsworn: Seal of Wisdom, judgement 1",
-            "Lightsworn: Seal of Wisdom, judgement 2",
-            "Lightsworn: Seal of Wisdom, judgement 3",
-            "Lightsworn: Seal of the Crusader, cast 1",
-            "Lightsworn: Seal of the Crusader, cast 2",
-            "Lightsworn: Seal of the Crusader, cast 3",
-            "Lightsworn: Seal of the Crusader, fading 1",
-            "Lightsworn: Seal of the Crusader, fading 2",
-            "Lightsworn: Seal of the Crusader, fading 3",
-            "Lightsworn: Seal of the Crusader, gone 1",
-            "Lightsworn: Seal of the Crusader, gone 2",
-            "Lightsworn: Seal of the Crusader, gone 3",
-            "Lightsworn: Seal of the Crusader, judgement 1",
-            "Lightsworn: Seal of the Crusader, judgement 2",
-            "Lightsworn: Seal of the Crusader, judgement 3",
-            "Lightsworn: Shimmer",
-            "Lightsworn: Soft tick",
-            "Lightsworn: Thunderhead",
-            "Lightsworn: Volley",
-            "Lightsworn: War drum",
+            "Lightwork: Bright blade",
+            "Lightwork: Daybreak",
+            "Lightwork: Doomgong",
+            "Lightwork: Fading light",
+            "Lightwork: Fervor",
+            "Lightwork: Holy chime",
+            "Lightwork: Icefall",
+            "Lightwork: Low bell",
+            "Lightwork: Mending",
+            "Lightwork: Quake",
+            "Lightwork: Rime",
+            "Lightwork: Seal of Command, cast 1",
+            "Lightwork: Seal of Command, cast 2",
+            "Lightwork: Seal of Command, cast 3",
+            "Lightwork: Seal of Command, copy 1",
+            "Lightwork: Seal of Command, copy 2",
+            "Lightwork: Seal of Command, copy 3",
+            "Lightwork: Seal of Command, fading 1",
+            "Lightwork: Seal of Command, fading 2",
+            "Lightwork: Seal of Command, fading 3",
+            "Lightwork: Seal of Command, gone 1",
+            "Lightwork: Seal of Command, gone 2",
+            "Lightwork: Seal of Command, gone 3",
+            "Lightwork: Seal of Command, judgement 1",
+            "Lightwork: Seal of Command, judgement 2",
+            "Lightwork: Seal of Command, judgement 3",
+            "Lightwork: Seal of Fury, cast 1",
+            "Lightwork: Seal of Fury, cast 2",
+            "Lightwork: Seal of Fury, cast 3",
+            "Lightwork: Seal of Fury, copy 1",
+            "Lightwork: Seal of Fury, copy 2",
+            "Lightwork: Seal of Fury, copy 3",
+            "Lightwork: Seal of Fury, fading 1",
+            "Lightwork: Seal of Fury, fading 2",
+            "Lightwork: Seal of Fury, fading 3",
+            "Lightwork: Seal of Fury, gone 1",
+            "Lightwork: Seal of Fury, gone 2",
+            "Lightwork: Seal of Fury, gone 3",
+            "Lightwork: Seal of Fury, judgement 1",
+            "Lightwork: Seal of Fury, judgement 2",
+            "Lightwork: Seal of Fury, judgement 3",
+            "Lightwork: Seal of Justice, cast 1",
+            "Lightwork: Seal of Justice, cast 2",
+            "Lightwork: Seal of Justice, cast 3",
+            "Lightwork: Seal of Justice, copy 1",
+            "Lightwork: Seal of Justice, copy 2",
+            "Lightwork: Seal of Justice, copy 3",
+            "Lightwork: Seal of Justice, fading 1",
+            "Lightwork: Seal of Justice, fading 2",
+            "Lightwork: Seal of Justice, fading 3",
+            "Lightwork: Seal of Justice, gone 1",
+            "Lightwork: Seal of Justice, gone 2",
+            "Lightwork: Seal of Justice, gone 3",
+            "Lightwork: Seal of Justice, judgement 1",
+            "Lightwork: Seal of Justice, judgement 2",
+            "Lightwork: Seal of Justice, judgement 3",
+            "Lightwork: Seal of Light, cast 1",
+            "Lightwork: Seal of Light, cast 2",
+            "Lightwork: Seal of Light, cast 3",
+            "Lightwork: Seal of Light, copy 1",
+            "Lightwork: Seal of Light, copy 2",
+            "Lightwork: Seal of Light, copy 3",
+            "Lightwork: Seal of Light, fading 1",
+            "Lightwork: Seal of Light, fading 2",
+            "Lightwork: Seal of Light, fading 3",
+            "Lightwork: Seal of Light, gone 1",
+            "Lightwork: Seal of Light, gone 2",
+            "Lightwork: Seal of Light, gone 3",
+            "Lightwork: Seal of Light, judgement 1",
+            "Lightwork: Seal of Light, judgement 2",
+            "Lightwork: Seal of Light, judgement 3",
+            "Lightwork: Seal of Righteousness, cast 1",
+            "Lightwork: Seal of Righteousness, cast 2",
+            "Lightwork: Seal of Righteousness, cast 3",
+            "Lightwork: Seal of Righteousness, copy 1",
+            "Lightwork: Seal of Righteousness, copy 2",
+            "Lightwork: Seal of Righteousness, copy 3",
+            "Lightwork: Seal of Righteousness, fading 1",
+            "Lightwork: Seal of Righteousness, fading 2",
+            "Lightwork: Seal of Righteousness, fading 3",
+            "Lightwork: Seal of Righteousness, gone 1",
+            "Lightwork: Seal of Righteousness, gone 2",
+            "Lightwork: Seal of Righteousness, gone 3",
+            "Lightwork: Seal of Righteousness, judgement 1",
+            "Lightwork: Seal of Righteousness, judgement 2",
+            "Lightwork: Seal of Righteousness, judgement 3",
+            "Lightwork: Seal of Wisdom, cast 1",
+            "Lightwork: Seal of Wisdom, cast 2",
+            "Lightwork: Seal of Wisdom, cast 3",
+            "Lightwork: Seal of Wisdom, copy 1",
+            "Lightwork: Seal of Wisdom, copy 2",
+            "Lightwork: Seal of Wisdom, copy 3",
+            "Lightwork: Seal of Wisdom, fading 1",
+            "Lightwork: Seal of Wisdom, fading 2",
+            "Lightwork: Seal of Wisdom, fading 3",
+            "Lightwork: Seal of Wisdom, gone 1",
+            "Lightwork: Seal of Wisdom, gone 2",
+            "Lightwork: Seal of Wisdom, gone 3",
+            "Lightwork: Seal of Wisdom, judgement 1",
+            "Lightwork: Seal of Wisdom, judgement 2",
+            "Lightwork: Seal of Wisdom, judgement 3",
+            "Lightwork: Seal of the Crusader, cast 1",
+            "Lightwork: Seal of the Crusader, cast 2",
+            "Lightwork: Seal of the Crusader, cast 3",
+            "Lightwork: Seal of the Crusader, fading 1",
+            "Lightwork: Seal of the Crusader, fading 2",
+            "Lightwork: Seal of the Crusader, fading 3",
+            "Lightwork: Seal of the Crusader, gone 1",
+            "Lightwork: Seal of the Crusader, gone 2",
+            "Lightwork: Seal of the Crusader, gone 3",
+            "Lightwork: Seal of the Crusader, judgement 1",
+            "Lightwork: Seal of the Crusader, judgement 2",
+            "Lightwork: Seal of the Crusader, judgement 3",
+            "Lightwork: Shimmer",
+            "Lightwork: Soft tick",
+            "Lightwork: Thunderhead",
+            "Lightwork: Volley",
+            "Lightwork: War drum",
         }, box.soundGain.sorting())
         local library = LibStub("LibSharedMedia-3.0")
         for index, name in ipairs(box.soundGain.sorting()) do
             local file = index > 1 and library:Fetch("sound", name, true):match("Sounds\\(.+)$")
             if file then assert(io.open("Sounds/" .. file, "rb"), name):close() end
         end
-        set(client, { "soundsBox", "soundGain" }, "Lightsworn: Shimmer")
-        assert.are.same({ "Interface\\AddOns\\Lightsworn\\Sounds\\shimmer.ogg Master" }, client.played)
+        set(client, { "soundsBox", "soundGain" }, "Lightwork: Shimmer")
+        assert.are.same({ "Interface\\AddOns\\Lightwork\\Sounds\\shimmer.ogg Master" }, client.played)
         assert.is_truthy(next(client.auraSounds))
     end)
 
@@ -1769,7 +1769,7 @@ describe("the tracker's sounds", function()
         client.Addon.Log = function(_, ...)
             logged = table.concat({ ... }, " ")
         end
-        client.Addon.PlaySound("Lightsworn: Shimmer")
+        client.Addon.PlaySound("Lightwork: Shimmer")
         assert.is_truthy(logged:find("shimmer", 1, true))
         assert.are.same({}, client.errors)
     end)
@@ -1792,7 +1792,7 @@ describe("the tracker's sounds", function()
         set(client, { "ownBox", "buff" }, "vengeance")
         local own = options().ownBox.args.soundLost
         assert.are.equal("", own.get({ "ownBox", "soundLost" }))
-        assert.are.same({ "", "none", "Bell", "Gong", "Lightsworn: Bright blade" }, { unpack(own.sorting(), 1, 5) })
+        assert.are.same({ "", "none", "Bell", "Gong", "Lightwork: Bright blade" }, { unpack(own.sorting(), 1, 5) })
         assert.are.equal("Bell", own.values().Bell)
         set(client, { "ownBox", "soundLost" }, "Gong")
         assert.are.same({ [20050] = true }, sounding(client)[GONG .. " " .. REMOVED])

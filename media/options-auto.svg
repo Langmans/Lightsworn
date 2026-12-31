@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 712" width="900" height="712" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
-  <title>Lightsworn's options on their Auto-assign page, on Forever: filling in your own row by itself, a dropdown per class for its first blessing with Warrior set to Might, the first aura, the blessings never to hand out, and a dropdown per class for those it never gets, with Kings for Warrior, each with what it does</title>
+  <title>Lightwork's options on their Auto-assign page, on Forever: filling in your own row by itself, a dropdown per class for its first blessing with Warrior set to Might, the first aura, the blessings never to hand out, and a dropdown per class for those it never gets, with Kings for Warrior, each with what it does</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -29,7 +29,7 @@
 
   <g transform="translate(20,52)">
     <rect class="panel" width="560" height="640"/>
-    <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
+    <text class="gold mid" x="280" y="18" font-size="12">Lightwork</text>
 
     <rect class="tab" x="26" y="32" width="68" height="24"/><text class="gold mid" x="60" y="48">General</text>
     <rect class="tab" x="100" y="32" width="40" height="24"/><text class="gold mid" x="120" y="48">Bar</text>

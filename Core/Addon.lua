@@ -10,7 +10,7 @@ Addon.L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 
 -- The folder's name; the slash command is NAME in lower case, plus SLASH_ALIAS.
 Addon.NAME = addonName
-Addon.SLASH_ALIAS = "lsw"
+Addon.SLASH_ALIAS = "lw"
 
 -- Classic Era, where paladins have more blessings and pets can have them; else WoW: Forever.
 Addon.isEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC

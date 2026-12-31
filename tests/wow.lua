@@ -159,7 +159,7 @@ end
 ---@param opts TestClientOptions?
 function NewClient(opts)
     opts = opts or {}
-    local addonName = opts.addonName or "Lightsworn"
+    local addonName = opts.addonName or "Lightwork"
     local function noop() end
     local toc = opts.era and TOCS.era or TOCS.forever
     local client = {

@@ -153,7 +153,7 @@ describe("talking to the group", function()
         end
         Addon:SetBlessing(ME, "WARRIOR", "kings")
         client:advance(1)
-        assert.are.same({ LIGHTSWORN_PLAN_CHANGED = true, LIGHTSWORN_COVERAGE_CHANGED = true }, seen)
+        assert.are.same({ LIGHTWORK_PLAN_CHANGED = true, LIGHTWORK_COVERAGE_CHANGED = true }, seen)
     end)
 
     it("a player of another class only listens and asks", function()

@@ -3,7 +3,7 @@
     "library": ["annotations/", "Libs/"],
     "ignore": ["tests/", "tasks/", "coverage/", ".release/", ".lua/", ".luarocks/", ".cache/", ".busted", ".luacov", "*.rockspec"],
     "globals": {
-        "write": ["LightswornDB"]
+        "write": ["LightworkDB"]
     },
     "diagnostics": {
         "enable": [

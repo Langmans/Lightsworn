@@ -1,13 +1,13 @@
 # Handing out blessings
 
-What Lightsworn does in a group. For your own seal and procs in a fight there is the
+What Lightwork does in a group. For your own seal and procs in a fight there is the
 [Combat Tracker](modules/combat-tracker.md); the [README](../README.md#modules) lists all modules.
 
-The blessings are a module too: switched off, the window, the bar, its key and their toasts are gone, and Lightsworn
+The blessings are a module too: switched off, the window, the bar, its key and their toasts are gone, and Lightwork
 tells the group nothing and hears nothing. The Combat Tracker goes on, also beside PallyPower. In a group the window
 then shows what the [Group check](modules/group-check.md) finds.
 
-- **The window** (`/lightsworn`): a row per class, a column per blessing. A cell shows the paladin
+- **The window** (`/lightwork`): a row per class, a column per blessing. A cell shows the paladin
   who gives it, how many have it (`4/5`) or when the first runs out (`12m`), in green, yellow or red.
 - **Assign** by clicking a cell, by dragging a paladin onto it, or with the mouse wheel. When a
   paladin takes another's cell the two swap. **Auto-assign** hands everything out, each blessing to
@@ -23,7 +23,7 @@ then shows what the [Group check](modules/group-check.md) finds.
   group. It is there once another paladin is with you. After a reload, what you gave paladins without an addon comes
   back by itself, some ten seconds later.
 - **Undo:** the first entry under Setups takes back your last Auto-assign, Clear or loaded setup, with the blessings
-  and auras as they were; once more does it again. Also as `/lightsworn undo`, until you join or leave a group.
+  and auras as they were; once more does it again. Also as `/lightwork undo`, until you join or leave a group.
 - **The only paladin of a group** needs no click at all: every class gets its best by itself, and your
   aura is the one that is on. What you choose yourself there stays, in the next group too; what you empty
   stays empty until you leave. Auto-assign starts over. The options can switch it off.
@@ -52,12 +52,12 @@ then shows what the [Group check](modules/group-check.md) finds.
 - **!bless:** a paladin of the group who says this, in a whisper to you or in the group's chat, gets
   their part whispered back. In the group's chat one of you answers: of the paladins with an addon the
   leader, else an assistant, else the first by name. The options can switch it off.
-- **!stop:** who whispers you this gets no more whispers from your Lightsworn, today or later; the first one of a session
+- **!stop:** who whispers you this gets no more whispers from your Lightwork, today or later; the first one of a session
   says so. Your chat tells who did, and the General page has a list to end it. They still get an answer to !bless.
 - **To chat:** tells the party or raid who gives what, a line per paladin, of everyone or only of those
   without an addon. A raid's leader and assistants can make it a raid warning.
-- **Who misses what:** `/lightsworn missing`, or the last entry under To chat, says it in your own chat only: a line per
-  paladin with the players they still have to bless. `/lightsworn whisper`, or the entry above it, whispers each
+- **Who misses what:** `/lightwork missing`, or the last entry under To chat, says it in your own chat only: a line per
+  paladin with the players they still have to bless. `/lightwork whisper`, or the entry above it, whispers each
   paladin their own part of it, also when you are no paladin yourself.
 - **For a raid leader of any class:** you need no paladin for this. The window shows every blessing, the other
   buffs, flasks, food, boss mods and repairs in one place, and the toasts at a ready check come to you too. As leader or assistant

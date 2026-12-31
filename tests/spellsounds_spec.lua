@@ -13,7 +13,7 @@ end
 
 ---The page of a module.
 local function options(module)
-    local all = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1")
+    local all = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1")
     return all.args.modules.args[module or "SpellSounds"].args
 end
 
@@ -32,7 +32,7 @@ end
 describe("the sounds of your spells", function()
     ---@param file string in Sounds
     local function played(file)
-        return "Interface\\AddOns\\Lightsworn\\Sounds\\" .. file .. ".ogg Master"
+        return "Interface\\AddOns\\Lightwork\\Sounds\\" .. file .. ".ogg Master"
     end
     local SOON, GONE = played("command-soon-1"), played("command-gone-1")
     local GAME = { [567953] = true, [568511] = true, [569015] = true } -- the game's own, one for every seal
@@ -121,7 +121,7 @@ describe("the sounds of your spells", function()
                             Default = {
                                 sealCast = "each",
                                 sealWeapon = false,
-                                sealSounds = { command = { sealGone = "Lightsworn: Shimmer" } },
+                                sealSounds = { command = { sealGone = "Lightwork: Shimmer" } },
                                 band = 0.5,
                             },
                         },
@@ -132,8 +132,8 @@ describe("the sounds of your spells", function()
         local profile = module.db.profile
         assert.are.equal("each", profile.sealCast)
         assert.is_false(profile.sealWeapon)
-        assert.are.equal("Lightsworn: Shimmer", profile.sealSounds.command.sealGone)
-        assert.are.equal("Lightsworn: Seal of Command, fading 1", profile.sealSounds.command.sealSoon)
+        assert.are.equal("Lightwork: Shimmer", profile.sealSounds.command.sealGone)
+        assert.are.equal("Lightwork: Seal of Command, fading 1", profile.sealSounds.command.sealSoon)
         local tracker = client.Addon:GetModule("CombatTracker").db.profile
         assert.are.equal(0.5, tracker.band)
         assert.is_nil(tracker.sealCast)
@@ -208,7 +208,7 @@ describe("the sounds of your spells", function()
         it("can be one for all, without the weapon", function()
             local client = sealed()
             client.weapon, client.kits = { 19364, Enum.ItemWeaponSubclass.Sword2H }, {}
-            set(client, { "judgement" }, "Lightsworn: Quake")
+            set(client, { "judgement" }, "Lightwork: Quake")
             client.played = {}
             judge(client)
             assert.are.same({ played("quake") }, client.played)
@@ -263,8 +263,8 @@ describe("the sounds of your spells", function()
         set(client, { "eachBox", "seal" }, "command")
         assert.are.equal("varied", box().sealCast.get())
         assert.are.equal("A different one each time", box().sealCast.values().varied)
-        assert.are.equal("Lightsworn: Seal of Command, fading 1", box().sealSoon.get(), "a warning is always the same")
-        set(client, { "eachBox", "sealCast" }, "Lightsworn: Seal of Command, cast 2")
+        assert.are.equal("Lightwork: Seal of Command, fading 1", box().sealSoon.get(), "a warning is always the same")
+        set(client, { "eachBox", "sealCast" }, "Lightwork: Seal of Command, cast 2")
         client.played = {}
         cast(client, 20375)
         cast(client, 20375)
@@ -371,7 +371,7 @@ describe("the sounds of your spells", function()
             client:advance(1)
             client.lost = {}
             LibStub("AceEvent-3.0"):Embed(client.lost)
-            client.lost:RegisterMessage("LIGHTSWORN_SEAL_LOST", function(_, seal)
+            client.lost:RegisterMessage("LIGHTWORK_SEAL_LOST", function(_, seal)
                 table.insert(client.lost, seal)
             end)
             return client
@@ -517,8 +517,8 @@ describe("the sounds of your spells", function()
         end
         assert.are.equal("righteousness", box().eachBox.args.seal.get())
         set(client, { "eachBox", "seal" }, "command")
-        assert.are.equal("Lightsworn: Seal of Command, gone 1", box().eachBox.args.sealGone.get())
-        set(client, { "eachBox", "sealGone" }, "Lightsworn: Shimmer")
+        assert.are.equal("Lightwork: Seal of Command, gone 1", box().eachBox.args.sealGone.get())
+        set(client, { "eachBox", "sealGone" }, "Lightwork: Shimmer")
         assert.are.same({ played("shimmer") }, client.played, "picking plays it")
         set(client, { "eachBox", "sealSoon" }, "none")
         client.played = {}
@@ -533,7 +533,7 @@ describe("the sounds of your spells", function()
         assert.are.equal("No custom sound", box().sealCast.values().game)
         assert.is_true(box().eachBox.args.sealCast.hidden())
         assert.is_false(box().eachBox.hidden())
-        set(client, { "sealGone" }, "Lightsworn: Low bell")
+        set(client, { "sealGone" }, "Lightwork: Low bell")
         assert.is_true(box().eachBox.args.sealGone.hidden())
         assert.is_false(box().eachBox.args.sealSoon.hidden())
         set(client, { "sealSoon" }, "none")

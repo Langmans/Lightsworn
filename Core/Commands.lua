@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- The slash command: /lightsworn, or /lsw.
+-- The slash command: /lightwork, or /lw.
 
 ---@type Addon
 local Addon = ns

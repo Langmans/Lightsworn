@@ -14,7 +14,7 @@ local function login(known, members, raid)
 end
 
 local function page()
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.Dispels.args
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.modules.args.Dispels.args
 end
 
 local function set(client, key, value)

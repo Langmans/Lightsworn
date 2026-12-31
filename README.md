@@ -1,4 +1,4 @@
-# Lightsworn
+# Lightwork
 
 A paladin's addon for WoW: Forever and Classic Era, in three parts:
 
@@ -32,7 +32,7 @@ protocol, so you see the assignments of PallyPower and Benediction users and the
 
 ![The window with a row per class and a column per blessing: the paladin who gives it and how many have it or the time left, in green, yellow or red, with the druids folded out; the bar with the same cells as small squares, yours with a gold border and the most urgent one glowing; and that square's tooltip with the two mages who miss Wisdom](media/coverage.svg)
 
-- **The window** (`/lightsworn`): a row per class, a column per blessing. Who gives it, how many have it, when the first
+- **The window** (`/lightwork`): a row per class, a column per blessing. Who gives it, how many have it, when the first
   runs out. Click, drag or let Auto-assign hand everything out.
 - **The bar:** the same matrix as small squares that cast. The most urgent one glows, and one key casts what is needed most.
 - **On your own** it needs no click: your row fills itself in, in a battleground too.
@@ -63,7 +63,7 @@ need another, the blessings: they cast with their bar and key.
   what to click, from the window to the bar and your key, and goes on once you did it. Then it shows an
   example of the Combat Tracker, and where to switch each part on or off. Who would rather
   read gets the guide: pages on who gets what, the window, the bar, the auras, other paladins and the modules. Both are
-  in the options and behind `/lightsworn tutorial` and `/lightsworn guide`; the `?` in the window opens the
+  in the options and behind `/lightwork tutorial` and `/lightwork guide`; the `?` in the window opens the
   guide. They come from [LibShowMe](https://github.com/Langmans/LibShowMe-1.0).
 - **ElvUI:** with ElvUI loaded, everything takes ElvUI's look; an option switches that off.
 - **EllesmereUI:** with EllesmereUI loaded, the window, the bar and the toasts take its font and its borders;
@@ -87,7 +87,7 @@ need another, the blessings: they cast with their bar and key.
 
 ## With other paladin addons
 
-Run one paladin addon at a time: with PallyPower or PP Forever next to Lightsworn both tell the group your
+Run one paladin addon at a time: with PallyPower or PP Forever next to Lightwork both tell the group your
 assignments, and they may differ. When another one is on, a popup at login asks a paladin which to keep;
 the other is switched off for that character, until you put it on again in the game's AddOns list. *Both*
 keeps them both and does not ask again. It knows PallyPower, PP Forever, Benediction, Forever Blessings,
@@ -95,7 +95,7 @@ PallyBuffs, HolyOrders and Dalorrian's Blessings & Buffs.
 
 ## Commands
 
-`/lightsworn`, or `/lsw`:
+`/lightwork`, or `/lw`:
 
 | Command | Does |
 |---|---|

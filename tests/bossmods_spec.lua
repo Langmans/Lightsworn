@@ -134,7 +134,7 @@ describe("boss mods", function()
         client.said = {}
         client:run(box().frame, "OnClick")
         client:advance(1)
-        assert.are.same({ { "[Lightsworn] Missing Boss mod: Wyn", "RAID" } }, client.said)
+        assert.are.same({ { "[Lightwork] Missing Boss mod: Wyn", "RAID" } }, client.said)
         -- One who plays with BigWigs may answer as DBM too.
         hearBigWigs("Wyn")
         hearDBM("Wyn")

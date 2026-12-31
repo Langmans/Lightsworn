@@ -99,12 +99,12 @@ How a rotation addon offers itself is under [What to press next](modules/what-to
 PallyPower's, prefix `PLPWR`, raw text on the group's channel. Writing, reading and sending it is
 [LibPallyPowerSync-1.0](https://github.com/Langmans/LibPallyPowerSync-1.0), whose README describes the
 messages; `Core\Wire.lua` sets it up for the client's classes, blessings and auras. Another addon that
-embeds the library and sends the same at the same moment, sends it once with Lightsworn.
+embeds the library and sends the same at the same moment, sends it once with Lightwork.
 
 ## Messages for other addons
 
-Through AceEvent: `LIGHTSWORN_PLAN_CHANGED` (an assignment, override or aura changed, here or by the
-group) and `LIGHTSWORN_COVERAGE_CHANGED` (the coverage was computed again).
-On Forever also `LIGHTSWORN_SEAL_LOST`, with the key of the seal ("command"): yours is gone before you cast another.
+Through AceEvent: `LIGHTWORK_PLAN_CHANGED` (an assignment, override or aura changed, here or by the
+group) and `LIGHTWORK_COVERAGE_CHANGED` (the coverage was computed again).
+On Forever also `LIGHTWORK_SEAL_LOST`, with the key of the seal ("command"): yours is gone before you cast another.
 The addon object is
-`LibStub("AceAddon-3.0"):GetAddon("Lightsworn")`, with `plan` and `coverage` to read.
+`LibStub("AceAddon-3.0"):GetAddon("Lightwork")`, with `plan` and `coverage` to read.

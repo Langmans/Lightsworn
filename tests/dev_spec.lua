@@ -22,7 +22,7 @@ describe("development screenshots", function()
     it("take one the first time, after saying which, and once until forgotten", function()
         local client = shooting()
         client:run(client.Addon.window.close, "OnClick"):slash("")
-        assert.is_true(client:printedContains("|cff888888[Lightsworn dev] window: alone|r"))
+        assert.is_true(client:printedContains("|cff888888[Lightwork dev] window: alone|r"))
         client:advance(1)
         assert.are.equal(1, client.screenshots)
         client:slash(""):advance(3):slash(""):advance(3)
@@ -135,7 +135,7 @@ describe("development screenshots", function()
     it("are in the options, and nowhere in a release", function()
         NewClient({ dev = true }):login()
         local function page()
-            return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.general
+            return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.general
         end
         assert.is_table(page().args.dev)
         local client = NewClient():login()

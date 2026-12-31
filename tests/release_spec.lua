@@ -22,7 +22,7 @@ end
 
 local function args(tab, box)
     local page =
-        LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.CombatTracker.args
+        LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.modules.args.CombatTracker.args
     return box and page[tab].args[box].args or page[tab].args
 end
 

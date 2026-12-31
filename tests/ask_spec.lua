@@ -1,8 +1,8 @@
 -- A paladin asks for their part with !bless (Core/Ask.lua).
 
 local ME, BO, CY = "Aldo Dawn", "Bo Lee", "Cy Moe"
-local PART = "[Lightsworn] Please give: Might to Warrior"
-local NOTHING = "[Lightsworn] Nothing for you yet."
+local PART = "[Lightwork] Please give: Might to Warrior"
+local NOTHING = "[Lightwork] Nothing for you yet."
 
 describe("a paladin who asks for their part", function()
     local client, Addon

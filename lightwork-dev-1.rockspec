@@ -1,11 +1,11 @@
 -- Development dependencies only: the test tools, pinned. The addon itself is not a rock.
--- `luarocks install --only-deps lightsworn-dev-1.rockspec` installs them, locally
+-- `luarocks install --only-deps lightwork-dev-1.rockspec` installs them, locally
 -- (tests/setup-lua.ps1) and in CI alike.
 rockspec_format = "3.0"
-package = "lightsworn"
+package = "lightwork"
 version = "dev-1"
-source = { url = "git+https://github.com/Langmans/Lightsworn.git" }
-description = { summary = "Lightsworn's test tooling", license = "MIT" }
+source = { url = "git+https://github.com/Langmans/Lightwork.git" }
+description = { summary = "Lightwork's test tooling", license = "MIT" }
 dependencies = {
     "lua ~> 5.1",
     "busted == 2.2.0",

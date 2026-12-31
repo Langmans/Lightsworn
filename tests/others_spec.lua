@@ -139,7 +139,7 @@ describe("what other classes give", function()
             assert.are.same({ { "Flask" }, { "Aldo, Wyn" } }, { unpack(client.tooltipLines, 1, 2) })
             wipe(client.said)
             client:run(flask.frame, "OnClick")
-            assert.are.same({ { "[Lightsworn] Missing Flask: Aldo, Wyn", "RAID" } }, client.said)
+            assert.are.same({ { "[Lightwork] Missing Flask: Aldo, Wyn", "RAID" } }, client.said)
             client:group(pair())
             assert.is_false(flask.frame.shown, "a party")
             assert.are.equal(height, bar.frame.height)
@@ -192,7 +192,7 @@ describe("what other classes give", function()
             client.said = {}
             client:run(box("flask").frame, "OnClick")
             client:advance(1)
-            assert.are.same({ { "[Lightsworn] Missing Flask: Aldo, Wyn", "RAID" } }, client.said)
+            assert.are.same({ { "[Lightwork] Missing Flask: Aldo, Wyn", "RAID" } }, client.said)
         end)
 
         it("does not count a flask or food that does nothing for their class, and says so", function()
@@ -465,7 +465,7 @@ describe("what other classes give", function()
         client:run(fortitude.frame, "OnClick")
         client:advance(5) -- ChatThrottleLib holds back just after login
         assert.are.same(
-            { { "[Lightsworn] Missing Power Word: Fortitude: Aldo, Wyn", "WHISPER", "Ana Far" } },
+            { { "[Lightwork] Missing Power Word: Fortitude: Aldo, Wyn", "WHISPER", "Ana Far" } },
             client.said
         )
     end)

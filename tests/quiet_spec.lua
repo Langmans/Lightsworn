@@ -1,8 +1,8 @@
 -- Whoever whispers !stop gets no more whispers (Core/Quiet.lua).
 
 local BO, CY = "Bo Lee", "Cy Moe"
-local OFFER = "[Lightsworn] Whisper !stop and you get no more of these from me."
-local DONE = "[Lightsworn] OK, you get no more whispers from me."
+local OFFER = "[Lightwork] Whisper !stop and you get no more of these from me."
+local DONE = "[Lightwork] OK, you get no more whispers from me."
 
 describe("who wants no whispers", function()
     local client, Addon
@@ -20,7 +20,7 @@ describe("who wants no whispers", function()
         client:advance(0.5)
     end
     local function quietOption()
-        return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.general.args.quiet
+        return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.general.args.quiet
     end
 
     before_each(function()

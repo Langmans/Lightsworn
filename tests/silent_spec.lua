@@ -169,8 +169,7 @@ describe("the whisper to a paladin without an addon", function()
         client:advance(0.5)
         assert.are.same({}, client.said, "not by itself")
         assert.is_true(button.shown)
-        local text =
-            "[Lightsworn] Please give: Might to Warrior, Paladin; Wisdom to Priest; Kings to Wyn; Devotion Aura"
+        local text = "[Lightwork] Please give: Might to Warrior, Paladin; Wisdom to Priest; Kings to Wyn; Devotion Aura"
         client:run(button, "OnEnter")
         assert.are.same({ { "Whisper" }, { BO }, { text } }, { unpack(client.tooltipLines, 1, 3) })
         assert.are.same({ { text, "WHISPER", BO } }, press())
@@ -191,7 +190,7 @@ describe("the whisper to a paladin without an addon", function()
         Addon:SetBlessing(BO, "WARRIOR", "kings")
         client:advance(0.5)
         assert.is_true(button.shown)
-        assert.are.equal("[Lightsworn] Please give: Kings to Warrior", press()[1][1])
+        assert.are.equal("[Lightwork] Please give: Kings to Warrior", press()[1][1])
         client:group({ war() }):advance(6)
         client:group({ bo(), war() })
         wait(client)
@@ -201,7 +200,7 @@ describe("the whisper to a paladin without an addon", function()
     end)
 
     describe("by itself", function()
-        local TEXT = "[Lightsworn] Please give: Might to Warrior"
+        local TEXT = "[Lightwork] Please give: Might to Warrior"
         before_each(function()
             Addon.db.profile.autoWhisper = true
         end)
@@ -310,7 +309,7 @@ describe("the whisper to a paladin without an addon", function()
         local names = 0
         for _, line in ipairs(said) do
             assert.is_true(#line[1] <= 255)
-            assert.are.equal("[Lightsworn] Please give: Might to Wolfgangus", line[1]:sub(1, 45))
+            assert.are.equal("[Lightwork] Please give: Might to Wolfgangus", line[1]:sub(1, 45))
             names = names + select(2, line[1]:gsub("Wolfgangus", ""))
         end
         assert.are.equal(20, names)

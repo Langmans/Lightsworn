@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Talking with the group's PallyPower, Benediction and Lightsworn users: PallyPower's messages as raw
+-- Talking with the group's PallyPower, Benediction and Lightwork users: PallyPower's messages as raw
 -- addon messages, sent by LibPallyPowerSync through ChatThrottleLib. Forever can shut addons out of the
 -- chat for a while; what there was to say waits until it opens.
 

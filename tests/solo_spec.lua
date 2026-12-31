@@ -369,7 +369,7 @@ describe("the only paladin", function()
     end)
 
     it("is a switch in the options", function()
-        local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1")
+        local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1")
         assert.are.equal("toggle", options.args.auto.args.soloAssign.type)
     end)
 end)

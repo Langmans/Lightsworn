@@ -1,6 +1,6 @@
 # Options
 
-`/lightsworn options`, a right-click on the minimap button or on the bar's square, or Options > AddOns:
+`/lightwork options`, a right-click on the minimap button or on the bar's square, or Options > AddOns:
 
 The first four pages are about the blessings and the bar. The Combat Tracker and everything else are under **Modules**.
 

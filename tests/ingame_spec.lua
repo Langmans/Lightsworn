@@ -40,7 +40,7 @@ describe("the in-game tests", function()
             _G.WoWUnit = unit
             NewClient({ dev = true, era = era }):login()
             assert.are.equal(1, #unit.groups)
-            assert.are.equal("Lightsworn", unit.groups[1].name)
+            assert.are.equal("Lightwork", unit.groups[1].name)
             assert.are.same({ "PLAYER_LOGIN" }, unit.groups[1].events)
             assert.are.equal(era and 9 or 11, #unit.groups[1].tests)
             for _, test in ipairs(unit.groups[1].tests) do

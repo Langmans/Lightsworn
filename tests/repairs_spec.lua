@@ -60,7 +60,7 @@ describe("repairs", function()
             client.said = {}
             client:run(box().frame, "OnClick")
             client:advance(5)
-            assert.are.equal("[Lightsworn] Missing Repairs: Wyn (12%), Bo (80%, 2 broken)", client.said[1][1])
+            assert.are.equal("[Lightwork] Missing Repairs: Wyn (12%), Bo (80%, 2 broken)", client.said[1][1])
             hear("Wyn", 100)
             hear("Bo", 30)
             assert.are.same(Addon.STATUS_COLORS.good, box().fill.color)

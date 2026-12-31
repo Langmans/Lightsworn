@@ -19,10 +19,10 @@ off, then it shows in their square. A click casts your spell on them, and your t
 In combat Forever hides debuffs from addons, and lets none change on whom a button casts. So every player has a fixed
 square, and the game itself draws the debuff on it. That means:
 
-- Lightsworn never knows whether there is one: no sound, no glow and no "next" button.
+- Lightwork never knows whether there is one: no sound, no glow and no "next" button.
 - Somebody joins or leaves in a fight: the squares and names follow. A party that becomes a raid waits for the end of the
   fight, and so does a change in the options.
 
 ## Options
 
-![The options of Lightsworn: Dispels: Switched on; Preview; Show it; In a raid; Squares without a debuff; Size of a square; Squares per row; Left or right; Down or up; Reset](../../media/options/dispels.svg)
+![The options of Lightwork: Dispels: Switched on; Preview; Show it; In a raid; Squares without a debuff; Size of a square; Squares per row; Left or right; Down or up; Reset](../../media/options/dispels.svg)

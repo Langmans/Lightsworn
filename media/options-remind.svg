@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 490" width="900" height="490" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="11">
-  <title>Lightsworn's options on their Reminders page, as they are set at first: a switch for all toasts and one for your aura, Righteous Fury, your blessings and other tanks' Righteous Fury, and another paladin with your aura, the seconds left at which a blessing is cast again, the minutes left at a ready check, the toasts' look, an example and their place, each with what it does</title>
+  <title>Lightwork's options on their Reminders page, as they are set at first: a switch for all toasts and one for your aura, Righteous Fury, your blessings and other tanks' Righteous Fury, and another paladin with your aura, the seconds left at which a blessing is cast again, the minutes left at a ready check, the toasts' look, an example and their place, each with what it does</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -31,7 +31,7 @@
 
   <g transform="translate(20,52)">
     <rect class="panel" width="560" height="418"/>
-    <text class="gold mid" x="280" y="18" font-size="12">Lightsworn</text>
+    <text class="gold mid" x="280" y="18" font-size="12">Lightwork</text>
 
     <rect class="tab" x="26" y="32" width="68" height="24"/><text class="gold mid" x="60" y="48">General</text>
     <rect class="tab" x="100" y="32" width="40" height="24"/><text class="gold mid" x="120" y="48">Bar</text>

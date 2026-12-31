@@ -1,4 +1,4 @@
-# Lightsworn — plan
+# Lightwork — plan
 
 A paladin blessing addon whose whole UI is one idea: a **coverage matrix**, classes as rows and
 blessings as columns, each cell saying *which paladin* gives it and *how many players have it*.
@@ -7,7 +7,8 @@ Benediction and PP Forever. Targets: WoW: Forever (16001) and Classic Era.
 
 This file is the design and the research behind it; `README.md` says how the addon works.
 
-**Name**: Lightsworn (free on CurseForge on 2026-11-15; pairs with Huntsworn). Every name the
+**Name**: Lightwork (free on CurseForge on 2026-12-31, when Lightsworn had been taken; it fits every part of the
+addon). Every name the
 game sees is built from the folder name, as in Huntsworn.
 
 ## 1. Why: what the existing addons show
@@ -93,7 +94,7 @@ assistant (`leaders[]`), or the target has Free Assign on, or sender = target
   revision number. Its own class order (Warrior, Rogue, Priest, Mage, Warlock, Hunter, Druid,
   Paladin, Shaman) and blessings (1 Might, 2 Wisdom, 3 Kings, 4 Light; Salvation is a separate
   per-class tick cast with right-click). The sender states its own authority (`authority=1`) and
-  the receiver trusts it. A PallyBuffs paladin is invisible to PLPWR addons, and to Lightsworn v1.
+  the receiver trusts it. A PallyBuffs paladin is invisible to PLPWR addons, and to Lightwork v1.
 - `HolyOrders` (HolyOrders): its own versioned protocol. Toward PLPWR it only **sends** (its
   own `SELF` plus `PASSIGN`/`NASSIGN` for the rows it holds), never reads, and that is off by
   default (`legacyBroadcast`). So a HolyOrders group can drive PallyPower paladins, but sees
@@ -119,7 +120,7 @@ It's a partial dialect, so a paladin running it looks different from a PallyPowe
   but a change to *your own* row by someone else shows an accept popup first. Worth copying.
 - `CLEAR` from an organizer wipes only greater blessings (ignores `SKIP`, keeps auras).
 
-For Lightsworn: mark FB paladins (blessings known = M/W/K only, no override support) so the
+For Lightwork: mark FB paladins (blessings known = M/W/K only, no override support) so the
 matrix doesn't offer them a per-player override they'll drop.
 
 ### What a Forever paladin can learn (WhatsTraining, `Classes/Camelot/Paladin.lua`)
@@ -207,7 +208,7 @@ What exists where (talent data, `.spelldata`, Era 1.15.9.70576 / Forever 1.60.1.
 **Season of Discovery runes** (Era client data, `.spelldata` 1.15.9.70576, engravings with
 "Engrave …" names). The paladin runes that touch blessings or auras:
 
-| Rune | Slot | Effect for Lightsworn |
+| Rune | Slot | Effect for Lightwork |
 |---|---|---|
 | Improved Sanctuary (429133) | Helm | Sanctuary prevents more and deals more damage: a "better Sanctuary" badge, like a talent. |
 | Aura Mastery (407624) | Pants | An active ability that strengthens the held aura for a short time; a cooldown on the aura chip. |
@@ -217,7 +218,7 @@ What exists where (talent data, `.spelldata`, Era 1.15.9.70576 / Forever 1.60.1.
 The Forever column rests on the client's `TraitDefinition.csv` and on PallyPower and Benediction, which
 both find no talent there that improves a blessing.
 
-PLPWR carries no runes, so other paladins' runes are unknown unless they run Lightsworn. Your own
+PLPWR carries no runes, so other paladins' runes are unknown unless they run Lightwork. Your own
 come from `C_Engraving.GetRuneForEquipmentSlot(slot)` (Era client, checked 2026-12-12). Not in v1:
 a badge on only your own chip says little.
 
@@ -238,7 +239,7 @@ today. The feature is mainly for Era; on Forever it shows whatever talent digit 
 
 ### 3.3 Native ElvUI skin
 
-When ElvUI is loaded, Lightsworn's frames look like ElvUI's own, built in rather than through a
+When ElvUI is loaded, Lightwork's frames look like ElvUI's own, built in rather than through a
 separate skin addon (`## OptionalDeps: ElvUI`):
 
 - Window, chips, cells and bar squares get ElvUI's backdrop template (`SetTemplate`, Transparent
@@ -246,7 +247,7 @@ separate skin addon (`## OptionalDeps: ElvUI`):
 - Buttons, close button, edit boxes and icons through ElvUI's Skins module (`S:HandleFrame`,
   `S:HandleButton`, `S:HandleEditBox`, `S:HandleIcon`; `ElvUI\Game\Shared\Modules\Skins\Skins.lua`),
   registered with `S:AddCallbackForAddon`, and only when ElvUI's skinning for addons is on.
-- Status colours (green/yellow/red) and paladin colours stay Lightsworn's; only the chrome changes.
+- Status colours (green/yellow/red) and paladin colours stay Lightwork's; only the chrome changes.
 - One skin layer (`UI/Skin.lua`): a plain default look and an ElvUI look, chosen at load. The UI
   code asks the skin layer for a frame and never calls ElvUI directly. ElvUI_ZygorSkin
   (`Style.lua`) is the local example of the same calls.
@@ -263,7 +264,7 @@ addon with a window and dev screenshots), the in-game tests from LibDataGrid-1.0
   auto-assign when nobody gives their class Might).
 - The bar stays out of Blizzard's Edit Mode (Ruben, 2026-12-12): a strip above it, there only out of
   combat with the mouse on the bar, drags it. One place and scale, the same on both clients.
-- A `.toc` per client (`Lightsworn_Forever.toc`, `Lightsworn_Vanilla.toc`): only Forever loads
+- A `.toc` per client (`Lightwork_Forever.toc`, `Lightwork_Vanilla.toc`): only Forever loads
   LibSpecialization; the code tells the client apart by `WOW_PROJECT_ID`.
 - The key is the game's own `Bindings.xml` with a secure button, not LibKeyBound: its newest tagged
   release misses the Classic templates.
@@ -274,7 +275,7 @@ addon with a window and dev screenshots), the in-game tests from LibDataGrid-1.0
 - `Core/Dev.lua`: dev screenshots, debug only, off until switched on.
 - Every game-visible name from the folder name; `tests/names_spec.lua` loads it as "Tester".
 - Fixed sets are named tables: `Addon.blessings.might`, `Addon.auras.devotion`, `Addon.status.good`.
-- Options: plain AceConfig in their own window (`/lightsworn options`) and in Settings.
+- Options: plain AceConfig in their own window (`/lightwork options`) and in Settings.
 - Nothing builds tables in the aura scan, the coverage refresh or the bar's ticker.
 - The `C_UnitAuras`, `C_Spell` and `C_SpellBook` calls it needs exist on both clients (checked with
   the API data 2026-12-12), so no compatibility layer; C_Everywhere (Jaliborc) is the fallback idea.
@@ -296,8 +297,8 @@ addon with a window and dev screenshots), the in-game tests from LibDataGrid-1.0
 
 Public AceEvent messages (hook points for other addons and later modules):
 
-- `LIGHTSWORN_PLAN_CHANGED`: an assignment, override or aura changed, by you or over the wire.
-- `LIGHTSWORN_COVERAGE_CHANGED`: buffs, roster or plan changed and the coverage is recomputed.
+- `LIGHTWORK_PLAN_CHANGED`: an assignment, override or aura changed, by you or over the wire.
+- `LIGHTWORK_COVERAGE_CHANGED`: buffs, roster or plan changed and the coverage is recomputed.
 
 Secure buttons: the target unit of a cast can't change in combat. Out of combat each of your
 squares gets `spell` = greater blessing and `unit` = a class member in range; in combat it keeps
@@ -345,7 +346,7 @@ supports Forever. Not for v1.
 
 ## 5. Open questions (for Ruben)
 
-None left. Decided 2026-11-15: name Lightsworn; auto-assign = priority table; auras = strip above the matrix, plus talents
+None left. Decided 2026-11-15: name (since changed to Lightwork); auto-assign = priority table; auras = strip above the matrix, plus talents
 made visible; Era gets a Pets row, Forever doesn't.
 
 ## 6. Needs the real client

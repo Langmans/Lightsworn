@@ -2,7 +2,7 @@
 -- the real LibShowMe.
 
 local MIGHT, WISDOM, KINGS, DEVOTION = 19740, 19742, 20217, 465
-local KEY = "CLICK LightswornBless:LeftButton"
+local KEY = "CLICK LightworkBless:LeftButton"
 
 local client, Addon, lib
 
@@ -62,7 +62,7 @@ describe("the tutorial", function()
         click(lib.tip.stop)
         assert.is_false(asks())
         assert.is_true(lib.window.frame:IsVisible())
-        assert.are.equal("Lightsworn", lib.window.title.text)
+        assert.are.equal("Lightwork", lib.window.title.text)
     end)
 
     it("goes on when you do what it says", function()
@@ -101,8 +101,8 @@ describe("the tutorial", function()
         assert.is_true(Addon.window.frame.shown)
         click(Addon.window.buttons.options)
         assert.is_nil(at())
-        assert.is_table(LibStub("AceConfigDialog-3.0").OpenFrames.Lightsworn)
-        assert.is_true(client:printedContains("/lightsworn tutorial"))
+        assert.is_table(LibStub("AceConfigDialog-3.0").OpenFrames.Lightwork)
+        assert.is_true(client:printedContains("/lightwork tutorial"))
         assert.are.same({}, client.errors)
     end)
 
@@ -193,18 +193,18 @@ describe("the tutorial", function()
     it("starts from the options too, whose window makes room", function()
         Addon:OpenOptions()
         local dialog = LibStub("AceConfigDialog-3.0")
-        assert.is_table(dialog.OpenFrames.Lightsworn)
-        local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "Test-1.0")
+        assert.is_table(dialog.OpenFrames.Lightwork)
+        local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "Test-1.0")
         local box = options.args.general.args.helpBox.args
         box.tour.func()
         -- AceConfigDialog lets the window go on the next frame drawn.
         client:nextFrame()
         assert.are.equal(Addon.window.rows[1].frame, at())
-        assert.is_nil(dialog.OpenFrames.Lightsworn)
+        assert.is_nil(dialog.OpenFrames.Lightwork)
         box.guide.func()
         client:nextFrame()
         assert.is_true(lib.window.frame:IsVisible())
-        assert.is_nil(dialog.OpenFrames.Lightsworn, "not opened again")
+        assert.is_nil(dialog.OpenFrames.Lightwork, "not opened again")
     end)
 end)
 
@@ -331,7 +331,7 @@ describe("the guide", function()
         local text = everything()
         assert.is_truthy(text:find("|cffffd200F|r", 1, true))
         for _, word in ipairs({ "auto", "save", "options", "tutorial", "guide" }) do
-            assert.is_truthy(text:find("/lightsworn " .. word, 1, true), word)
+            assert.is_truthy(text:find("/lightwork " .. word, 1, true), word)
         end
     end)
 end)

@@ -65,7 +65,7 @@ describe("a reminder", function()
 
     it("names the key, when there is one", function()
         start()
-        client.bindings["CLICK LightswornBless:LeftButton"] = "SHIFT-B"
+        client.bindings["CLICK LightworkBless:LeftButton"] = "SHIFT-B"
         aura()
         assert.are.equal("Press SHIFT-B.", up().hint)
     end)

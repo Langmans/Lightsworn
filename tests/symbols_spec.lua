@@ -105,7 +105,7 @@ describe("the Symbols of Kings", function()
     it("turn red at the number you set", function()
         carry(45)
         local page =
-            LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.Symbols
+            LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.modules.args.Symbols
         page.args.symbolsLow.set({ "symbolsLow" }, 50)
         client:advance(0.5)
         assert.is_truthy(Addon.bar.own.symbols.text:find("|cffff4d4d45|r", 1, true))
@@ -168,11 +168,11 @@ describe("the Symbols of Kings", function()
 
         it("is by the route addon chosen on the module's page", function()
             local option =
-                LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.Symbols.args.route
+                LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.modules.args.Symbols.args.route
             assert.are.equal("select", option.type)
-            assert.are.equal("auto", client.routeChoice("Lightsworn"))
+            assert.are.equal("auto", client.routeChoice("Lightwork"))
             option.set({}, "tomtom")
-            assert.are.equal("tomtom", client.routeChoice("Lightsworn"))
+            assert.are.equal("tomtom", client.routeChoice("Lightwork"))
             assert.are.equal("tomtom", Addon:GetModule("Symbols").db.profile.route)
         end)
 
@@ -181,7 +181,7 @@ describe("the Symbols of Kings", function()
             carry(3)
             assert.is_nil(client.wentTo)
             up().OnClick()
-            assert.are.equal("Lightsworn", client.wentTo[1])
+            assert.are.equal("Lightwork", client.wentTo[1])
             assert.is_true(names()["Owen Vaughn"])
         end)
 

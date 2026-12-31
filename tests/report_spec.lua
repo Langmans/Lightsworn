@@ -187,11 +187,11 @@ describe("the bar's letter", function()
         client:run(letter.frame, "OnClick", "LeftButton")
         assert.are.same({
             {
-                "[Lightsworn] I don't see PallyPower on you, so you can't see this yourself. Still missing: Might to Warrior",
+                "[Lightwork] I don't see PallyPower on you, so you can't see this yourself. Still missing: Might to Warrior",
                 "WHISPER",
                 BO,
             },
-            { "[Lightsworn] Still missing: Kings to Wyn", "WHISPER", "Cy Moe" },
+            { "[Lightwork] Still missing: Kings to Wyn", "WHISPER", "Cy Moe" },
         }, client.said, "not to yourself")
     end)
 
@@ -204,7 +204,7 @@ describe("the bar's letter", function()
         assert.are.equal(1, letter.icon.vertexColor[1])
         client:run(letter.frame, "OnClick", "LeftButton")
         assert.are.equal(4, #client.said)
-        assert.are.equal("[Lightsworn] Still missing: Might to Warrior", client.said[3][1], "explained once")
+        assert.are.equal("[Lightwork] Still missing: Might to Warrior", client.said[3][1], "explained once")
     end)
 
     it("shows what it will say, and tells only you with the right button", function()

@@ -14,7 +14,7 @@ describe("the blessings", function()
         client:advance(1)
     end
     local function options()
-        return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args
+        return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args
     end
     local function raid()
         client:group({ { name = "Anna", class = "PALADIN" }, { name = "Bob", class = "WARRIOR" } }, true)
@@ -101,7 +101,7 @@ describe("the blessings", function()
         addon:SetModuleOn("GroupCheck", false)
         client:slash("")
         assert.is_false(window.frame:IsShown())
-        assert.is_truthy(LibStub("AceConfigDialog-3.0").OpenFrames.Lightsworn)
+        assert.is_truthy(LibStub("AceConfigDialog-3.0").OpenFrames.Lightwork)
     end)
 
     it("say they are off when a command or the tour is about them", function()
@@ -135,10 +135,10 @@ describe("the blessings", function()
         raid()
         addon:SetBlessing(addon.player, "WARRIOR", "might")
         client:advance(1)
-        local broker = LibStub("LibDataBroker-1.1"):GetDataObjectByName("Lightsworn")
-        assert.are_not.equal("Lightsworn", broker.text)
+        local broker = LibStub("LibDataBroker-1.1"):GetDataObjectByName("Lightwork")
+        assert.are_not.equal("Lightwork", broker.text)
         switch(false)
-        assert.are.equal("Lightsworn", broker.text)
+        assert.are.equal("Lightwork", broker.text)
     end)
 
     it("don't ask which paladin addon to keep while off, only once they go on", function()

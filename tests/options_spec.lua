@@ -3,7 +3,7 @@
 
 ---The options table as AceConfig gets it.
 local function options()
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1")
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1")
 end
 
 ---The option at a path, and AceConfig's info for it.
@@ -46,7 +46,7 @@ describe("the options", function()
 
     it("are pages in the game's settings", function()
         local client = NewClient():login()
-        local names = { "Lightsworn", "Bar", "Reminders", "Auto-assign", "Modules" }
+        local names = { "Lightwork", "Bar", "Reminders", "Auto-assign", "Modules" }
         names[#names + 1] = "Profiles"
         for index, name in ipairs(names) do
             assert.are.equal(name, client.pageNames[index])
@@ -89,7 +89,7 @@ describe("the options", function()
         NewClient():login()
         assert.are.equal("tab", options().childGroups)
         assert.are.equal("tree", options().args.modules.childGroups)
-        local status = LibStub("AceConfigDialog-3.0"):GetStatusTable("Lightsworn", { "modules" })
+        local status = LibStub("AceConfigDialog-3.0"):GetStatusTable("Lightwork", { "modules" })
         assert.are.equal(170, status.groups.treewidth)
     end)
 
@@ -105,7 +105,7 @@ describe("the options", function()
 
     it("set the key that casts what is needed most", function()
         local client = NewClient():login()
-        local path, command = { "bar", "castBox", "key" }, "CLICK LightswornBless:LeftButton"
+        local path, command = { "bar", "castBox", "key" }, "CLICK LightworkBless:LeftButton"
         local node, info = at(path)
         assert.is_nil(get(path))
         assert.is_false(node.confirm(info, "F"), "free")
@@ -274,7 +274,7 @@ describe("the options", function()
 
     it("the buttons' height is asked only without the size ratio", function()
         NewClient():login()
-        local args = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args
+        local args = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args
         local bar = args.bar.args.lookBox.args
         assert.is_true(get({ "bar", "lookBox", "barKeepRatio" }))
         assert.are.equal("Button size", bar.barSize.name())
@@ -350,11 +350,11 @@ describe("the options", function()
     it("open in a window of their own, and close with the same command", function()
         local client = NewClient():login():slash("options")
         local dialog = LibStub("AceConfigDialog-3.0")
-        local frame = dialog.OpenFrames.Lightsworn.frame
+        local frame = dialog.OpenFrames.Lightwork.frame
         assert.are.same({ 460, 340 }, frame.resizeBounds)
         -- AceConfigDialog lets the window go on the next frame drawn.
         client:slash("options"):nextFrame()
-        assert.is_true(dialog.OpenFrames.Lightsworn == nil)
+        assert.is_true(dialog.OpenFrames.Lightwork == nil)
         assert.are.same({ 400, 200 }, frame.resizeBounds)
         client:slash("options"):slash("options"):nextFrame()
         assert.are.equal(1, #frame.hooks.OnHide, "hooked once")
@@ -371,7 +371,7 @@ describe("the slash command", function()
 
     it("helps with anything it doesn't know", function()
         local client = NewClient():login():slash("bar sideways")
-        assert.is_true(client:printedContains("/lightsworn bar always||group||never"))
+        assert.is_true(client:printedContains("/lightwork bar always||group||never"))
         wipe(client.printed)
         client:slash("what")
         assert.are.equal(14, #client.printed)
@@ -385,10 +385,10 @@ describe("the minimap button", function()
         button.OnClick(nil, "LeftButton")
         assert.is_true(client.Addon.window.frame.shown)
         button.OnClick(nil, "RightButton")
-        assert.is_table(LibStub("AceConfigDialog-3.0").OpenFrames.Lightsworn)
+        assert.is_table(LibStub("AceConfigDialog-3.0").OpenFrames.Lightwork)
         GameTooltip:SetOwner(UIParent)
         button.OnTooltipShow(GameTooltip)
-        assert.are.equal("Lightsworn", client.tooltipLines[1][1])
+        assert.are.equal("Lightwork", client.tooltipLines[1][1])
     end)
 
     describe("as a text for ElvUI's datatexts and the like", function()
@@ -407,7 +407,7 @@ describe("the minimap button", function()
             assert.are.equal("data source", button.type)
             Addon:ClearAll()
             client:advance(1)
-            assert.are.equal("Lightsworn", button.text, "nobody gives anything")
+            assert.are.equal("Lightwork", button.text, "nobody gives anything")
             client:group({ { name = "Wyn", class = "WARRIOR" }, { name = "Ann", class = "WARRIOR" } })
             Addon:ClearAll()
             Addon:SetBlessing(Addon.player, "WARRIOR", "kings")
@@ -441,7 +441,7 @@ describe("the minimap button", function()
             assert.are.equal("Aldo  0/1", lines()[2][2])
             client.units.party1.dead = true
             client:advance(6)
-            assert.are.equal("Lightsworn", button.text)
+            assert.are.equal("Lightwork", button.text)
         end)
     end)
 

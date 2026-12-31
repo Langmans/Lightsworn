@@ -2,7 +2,7 @@
 
 ---The page of a module in the list, or nil.
 local function page(name)
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args[name]
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.modules.args[name]
 end
 
 describe("a module", function()

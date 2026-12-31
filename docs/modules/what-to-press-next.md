@@ -33,15 +33,15 @@ that is ready. Below it, in small, the whole list with its cooldowns.
 A rotation addon can offer itself as a source for what to press next:
 
 ```lua
-local lightsworn = LibStub("AceAddon-3.0"):GetAddon("Lightsworn", true)
-local priority = lightsworn and lightsworn:GetModule("Priority", true) -- only on Forever
+local lightwork = LibStub("AceAddon-3.0"):GetAddon("Lightwork", true)
+local priority = lightwork and lightwork:GetModule("Priority", true) -- only on Forever
 if priority then
     priority:RegisterProvider({
         key = "myrotation",
         name = "My Rotation",
         frame = "MyRotationFrame", -- optional: the global name of your display, which the player can hide
         IsAvailable = function() return true end, -- whether it can be chosen
-        IsReady = function() return MyRotation.enabled end, -- false: Lightsworn's own list shows
+        IsReady = function() return MyRotation.enabled end, -- false: Lightwork's own list shows
         GetIcon = function(place) -- 1 is now, 2 to 4 come after it
             -- The texture; optional: when its time is (GetTime), and its spell ID for the key.
             return MyRotation:Texture(place), MyRotation:ReadyAt(place), MyRotation:Spell(place)
@@ -52,8 +52,8 @@ if priority then
 end
 ```
 
-When one of these gives an error, Lightsworn's own list shows, and the error is in the log of _DebugLog.
+When one of these gives an error, Lightwork's own list shows, and the error is in the log of _DebugLog.
 
 ## Options
 
-![The options of Lightsworn: What to press next: Switched on; Preview; Show it; All spells in small below it; Show the key; Scale; Left or right; Down or up; Automatic; Reset](../../media/options/what-to-press-next.svg)
+![The options of Lightwork: What to press next: Switched on; Preview; Show it; All spells in small below it; Show the key; Scale; Left or right; Down or up; Automatic; Reset](../../media/options/what-to-press-next.svg)

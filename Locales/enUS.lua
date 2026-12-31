@@ -163,7 +163,7 @@ L.SETUP_NO_TEXT = "That is not a whole setup. Copy all of its text."
 L.SETUP_CANT = "%s can't give: "
 L.SETUP_LEFT = "Nobody for the part of %s: "
 L.SETUP_SPARE = "No part in it: %s"
--- /lightsworn help, a line per command.
+-- /lightwork help, a line per command.
 L.HELP_TOGGLE = "opens or closes the window"
 L.HELP_AUTO = "hands out the blessings and auras"
 L.HELP_CLEAR = "takes away every assignment"

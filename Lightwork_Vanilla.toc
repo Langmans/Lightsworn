@@ -1,14 +1,14 @@
 ## Interface: 11509
-## Title: Lightsworn
+## Title: Lightwork
 ## Category: Paladin
 ## Notes: For paladins: who has which blessing and who still misses it, shared with PallyPower. Plus a check of the whole raid, a cast key, blessings for passers-by and more. Each part on or off.
 ## Author: Langmans
 ## Version: @project-version@
-## SavedVariables: LightswornDB
+## SavedVariables: LightworkDB
 ## OptionalDeps: Ace3, LibStub, LibButtonGlow-1.0, LibDBIcon-1.0, LibDurability, LibSharedMedia-3.0, LibSpecialization, ElvUI, EllesmereUI, WoWUnit, _DebugLog
 ## IconTexture: Interface\Icons\Spell_Holy_HolyGuidance
 ## X-License: MIT
-## X-Website: https://github.com/Langmans/Lightsworn
+## X-Website: https://github.com/Langmans/Lightwork
 ## X-Recommended-Addons: Soakbar, Chugalug, BattleCry
 
 embeds.xml

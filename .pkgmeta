@@ -1,4 +1,4 @@
-package-as: Lightsworn
+package-as: Lightwork
 
 # Ace3 is fetched at package time and never committed, pinned to the same commit on master of its
 # GitHub mirror as FishCatchVisualizer and Huntsworn: the latest release (Release-r1403) lacks
@@ -149,7 +149,7 @@ ignore:
   - InGame
   - media
   - tests
-  - lightsworn-dev-1.rockspec
+  - lightwork-dev-1.rockspec
   - stylua.toml
   - tasks
   - tools

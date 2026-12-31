@@ -13,7 +13,7 @@ local function login(opts)
 end
 
 local function options()
-    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1").args.modules.args.CombatTracker.args
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1").args.modules.args.CombatTracker.args
 end
 
 local function switch(client, option, value)

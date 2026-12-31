@@ -381,7 +381,7 @@ describe("a setup", function()
             openMenu()
             client:pick("RAID")
             assert.is_true(client:printedContains("Setup loaded: RAID"))
-            client.popup.info = StaticPopupDialogs.LIGHTSWORN_SAVE_SETUP
+            client.popup.info = StaticPopupDialogs.LIGHTWORK_SAVE_SETUP
             client.popup.shown = true
             client.popup.info.EditBoxOnEscapePressed(client.popup.box)
             assert.is_false(client.popup.shown)

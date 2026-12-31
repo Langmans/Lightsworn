@@ -8,7 +8,7 @@ describe("the debug log", function()
         lines = {}
         _G.DLAPI = {
             DebugLog = function(tab, format, ...)
-                assert.are.equal("Lightsworn", tab)
+                assert.are.equal("Lightwork", tab)
                 lines[#lines + 1] = format:format(...)
             end,
         }

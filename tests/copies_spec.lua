@@ -8,7 +8,7 @@ local MAIN = 0
 local PHYSICAL = 1 -- a school
 
 local function options()
-    local all = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightsworn", "dialog", "test-1")
+    local all = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1")
     return all.args.modules.args.SpellSounds.args.copyBox
 end
 
@@ -175,7 +175,7 @@ describe("the copies Unsealed Wrath keeps", function()
             assert.are.equal("each", options().args[key].get({ key }))
         end
         set(client, "copyFirst", "none")
-        set(client, "copySecond", "Lightsworn: Shimmer")
+        set(client, "copySecond", "Lightwork: Shimmer")
         client:advance(20)
         cast(client, COMMAND)
         client.played = {}
