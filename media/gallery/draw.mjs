@@ -75,7 +75,7 @@ const SLIDES = [
     name: "blessings",
     wide: true,
     title: "Who gives what",
-    text: "A row per class, a column per blessing. See who gives it, who still misses it, and how long it lasts. PallyPower users see the same plan.",
+    text: "Who gives each blessing, who still misses it, how long it lasts. PallyPower users see the same plan. Native in ElvUI and EllesmereUI: their own look, no skin needed.",
     picture: image(file("coverage.svg")),
   },
   {
@@ -107,7 +107,7 @@ const SLIDES = [
     name: "dispels",
     title: "Take it off",
     text: "Dispels gives a square per player with a debuff you can take off. What to press next shows the first spell that is ready, with its key.",
-    picture: `<div class="pair">${image(file("modules/dispels.svg"))}${image(file("modules/what-to-press-next.svg"))}</div>`,
+    picture: `<div class="pair">${still("modules/dispels.svg")}${still("modules/what-to-press-next.svg")}</div>`,
   },
   {
     name: "group-check",
