@@ -17,7 +17,8 @@ LOWEST = 40  # Hz: what is below it nobody hears, but it would count as loud
 DEEP = 0.8  # more of it than this under 250 Hz is lost on small speakers
 EMPTY = 0.03  # softer than this the model made next to nothing
 LONGEST = {"cast": 1.9, "soon": 2.0, "gone": 1.3, "judge": 1.4, "copy": 1.3,
-           "hands": 2.8, "shield": 2.4}  # seconds, with the hall: the next thing happens soon in a fight
+           "hands": 2.8, "shield": 2.4,
+           "hallowed": 2.8, "vespers": 2.8, "reverence": 2.8, "sanctuary": 2.4, "bulwark": 2.4, "rampart": 2.4}  # seconds, with the hall: the next thing happens soon in a fight
 BRIGHT = {"righteousness": 1.0}  # keeps its highs: lightning has to crack
 DEPTH = {"righteousness": 0.5, "command": 0.4, "fury": 0.5, "justice": 0.35}  # a low thump under every beat, and how loud
 SOFTER = {"copy-1": 0.3, "copy-2": 0.55}  # these are only to be noticed: how loud beside the rest
@@ -120,7 +121,7 @@ for file in sorted(glob.glob(work + "/*.wav")):
     mono = thump(overtones(mono, rate), rate, None if "-copy-" in name else DEPTH.get(seal))
     mono, hall = enchant(mono, rate, BRIGHT.get(seal, SOFTEN))
     sound = level(stereo(mono, rate, PATHS.get(name.rsplit("-", 1)[0], [(0, 0)])) + hall, rate)
-    end = min(int(LONGEST.get(name.split("-")[-2] if name[-1].isdigit() else "", 1.9) * rate), len(sound), np.flatnonzero(abs(sound).max(1) > 0.01)[-1] + int(FADE * rate))
+    end = min(int(LONGEST.get(name.split("-")[-2] if name[-1].isdigit() else name, 1.9) * rate), len(sound), np.flatnonzero(abs(sound).max(1) > 0.01)[-1] + int(FADE * rate))
     sound = sound[:end]
     fade = int(FADE * rate)
     sound[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 1.5

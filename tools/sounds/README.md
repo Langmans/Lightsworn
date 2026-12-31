@@ -1,8 +1,8 @@
 # The sounds
 
-A hundred and nineteen sounds, in `Sounds/`: a seal that is cast, one that is judged, one that is about to run out and one that
+A hundred and twenty-five sounds, in `Sounds/`: a seal that is cast, one that is judged, one that is about to run out and one that
 has, three tries of each, for all seven seals, three tries for Lay on Hands and three
-for Divine Shield, and eleven that belong to no spell. The
+for Divine Shield, and seventeen that belong to no spell. The
 copies of Unsealed Wrath have three more for each seal but the Crusader: beats of the war drum with the seal under them. The plain five come from
 [`../sounds.mjs`](../sounds.mjs).
 

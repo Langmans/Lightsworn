@@ -41,22 +41,53 @@ MORE = {
     "war-drum": ("own-war-drum", 0),
 }
 
-# Two abilities that save a life, so larger than a seal: of several spells over each other (see layered). A wave of
-# healing with a choir that answers, and a dome that closes around you with a clang. Low and dark: most of these spells
-# are between 1000 and 3000 Hz, which is shrill when it is loud.
+# Two abilities that save a life, so larger than a seal: of several spells over each other (see layered). A choir that
+# chants over a boom, and a magic shield that closes with a church bell, to which a choir answers. Low and dark: what is
+# between 1000 and 3000 Hz is shrill when it is loud.
 ABILITIES = {
     "lay-on-hands": [
+        ("jm-fx-boom-01a", 1.6, 0, 0, 1.2, 0.5, None),
+        ("orthodox-choir", 1, 4.85, 0, 3.2, 1, 2500),
+    ],
+    "divine-shield": [
+        ("magic-shield", 0.85, 0, 0, 2, 0.9, 2000),
+        ("old-church-bell", 0.7, 0, 0, 1.2, 0.5, None),
+        ("choir-single-chord", 0.75, 0.4, 0.1, 2.6, 0.8, 1500),
+    ],
+}
+# What could have been those, for whoever likes one of them better: one try each.
+OTHERS = {
+    "hallowed": [
+        ("jm-fx-boom-01a", 1.6, 0, 0, 1.2, 0.6, None),
+        ("short-choir", 0.84, 0.1, 0, 3, 1, 1500),
+    ],
+    "vespers": [
+        ("jm-fx-boom-01a", 1.6, 0, 0, 1.2, 0.6, None),
+        ("choir-single-chord", 0.75, 0.4, 0, 3.2, 1, 1500),
+    ],
+    "reverence": [
         ("jm-fx-boom-01a", 1.6, 0, 0, 1.2, 0.9, None),
         ("heal-restore", 0.6, 0, 0, 2.2, 0.9, 900),
         ("healing-spell", 0.5, 0.2, 0.25, 2.6, 0.7, 1100),
     ],
-    "divine-shield": [
+    "sanctuary": [
+        ("jm-fx-boom-01a", 1.8, 0, 0, 1.2, 0.5, None),
+        ("old-church-bell", 0.8, 0, 0, 1.2, 0.8, None),
+        ("holy-light-spell", 0.9, 0.4, 0.05, 3, 0.9, 2500),
+    ],
+    "bulwark": [
+        ("magic-shield", 0.9, 0, 0, 2, 1, 2500),
+        ("old-church-bell", 0.7, 0, 0, 1.2, 0.7, None),
+    ],
+    "rampart": [
         ("jm-fx-boom-01a", 1.8, 0, 0, 0.9, 0.8, None),
         ("fragsound-gong", 1.3, 0, 0, 1.8, 1, 2000),
         ("magic-spell-cast", 0.5, 0.1, 0.05, 1.8, 0.5, 1100),
         ("healing-spell", 0.6, 0.2, 0.3, 1.6, 0.35, 1000),
     ],
 }
+# Voices and bells, which are never played faster.
+WHOLE = {"orthodox-choir", "short-choir", "choir-single-chord", "holy-light-spell", "magic-shield", "old-church-bell"}
 
 
 def faster(sound, much):
@@ -87,7 +118,7 @@ def spell(name, pitch, start):
     sound, rate = soundfile.read(f"{FOUND}/{name}.ogg", always_2d=True)
     sound = resample_poly(sound.mean(1), RATE // 50, round(rate * pitch) // 50)
     sound = sound[int(start * RATE / pitch) :]
-    much = min(2, body(sound) / BODY)
+    much = 1 if name in WHOLE else min(2, body(sound) / BODY)
     return faster(sound, much) if much > 1.05 else sound
 
 
@@ -118,7 +149,7 @@ def layered(layers, pitch):
     take, how loud beside the others, and above how many Hz it goes away."""
     parts = []
     for name, own, start, at, seconds, loud, dark in layers:
-        sound = spell(name, own * pitch, start)
+        sound = spell(name, own * pitch, start)[: int(seconds * RATE)]
         parts.append((at, hit(sound / loudness(sound), seconds, loud, dark)))
     return together(*parts)
 
@@ -169,5 +200,8 @@ for name, layers in ABILITIES.items():
     for number, pitch in enumerate(PITCH, 1):
         what = layered(layers, pitch)
         soundfile.write(f"{sys.argv[1]}/{name}-{number}.wav", what / abs(what).max(), RATE)
+for name, layers in OTHERS.items():
+    what = layered(layers, 1)
+    soundfile.write(f"{sys.argv[1]}/{name}.wav", what / abs(what).max(), RATE)
 for name, (source, start) in MORE.items():
     soundfile.write(f"{sys.argv[1]}/{name}.wav", hit(spell(source, 1, start), 2.6), RATE)

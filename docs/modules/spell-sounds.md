@@ -48,10 +48,14 @@ Rather have another? These belong to no seal: [Bright blade](../../Sounds/bright
 
 Larger than a seal, of several spells over each other. A different one of the three each time.
 
-| Spell | What you hear | |
-|---|---|---|
-| **Lay on Hands** | a deep wave of healing, and a low choir that answers | [1](../../Sounds/lay-on-hands-1.ogg "Lay on Hands 1") [2](../../Sounds/lay-on-hands-2.ogg "Lay on Hands 2") [3](../../Sounds/lay-on-hands-3.ogg "Lay on Hands 3") |
-| **Divine Shield, Divine Protection** | a boom with a deep clang, that closes around you | [1](../../Sounds/divine-shield-1.ogg "Divine Shield 1") [2](../../Sounds/divine-shield-2.ogg "Divine Shield 2") [3](../../Sounds/divine-shield-3.ogg "Divine Shield 3") |
+| Spell | What you hear | | Made from |
+|---|---|---|---|
+| **Lay on Hands** | a church choir that chants over a deep boom | [1](../../Sounds/lay-on-hands-1.ogg "Lay on Hands 1") [2](../../Sounds/lay-on-hands-2.ogg "Lay on Hands 2") [3](../../Sounds/lay-on-hands-3.ogg "Lay on Hands 3") | [CHOIR_Serbian_Orthodox_Ambience_9](https://freesound.org/people/SignatureSoundsOrg/sounds/869841/) by SignatureSoundsOrg<br>[JM_FX_Boom 01a](https://freesound.org/people/Julien_Matthey/sounds/201571/) by Julien_Matthey |
+| **Divine Shield, Divine Protection** | a magic shield that closes with a church bell, and a choir that answers | [1](../../Sounds/divine-shield-1.ogg "Divine Shield 1") [2](../../Sounds/divine-shield-2.ogg "Divine Shield 2") [3](../../Sounds/divine-shield-3.ogg "Divine Shield 3") | [Magic Shield](https://freesound.org/people/Qvantor/sounds/880762/) by Qvantor<br>[Old Church Bell (no noise)](https://freesound.org/people/igroglaz/sounds/633208/) by igroglaz<br>[Choir of Voices - Single Chord](https://freesound.org/people/bone666138/sounds/274121/) by bone666138 |
+
+These were made for the same two spells, and are in the list of sounds too. For Lay on Hands: [Hallowed](../../Sounds/hallowed.ogg "Hallowed"),
+[Vespers](../../Sounds/vespers.ogg "Vespers") and [Reverence](../../Sounds/reverence.ogg "Reverence"). For the shield: [Sanctuary](../../Sounds/sanctuary.ogg "Sanctuary"),
+[Bulwark](../../Sounds/bulwark.ogg "Bulwark") and [Rampart](../../Sounds/rampart.ogg "Rampart").
 
 ### Judgement
 
