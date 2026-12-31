@@ -17,6 +17,7 @@ M.defaults = {
         symbolsLow = 20,
         buySymbols = false,
         symbolsTo = 40,
+        boughtToast = true,
         route = "auto", -- which addon shows the way: a provider's id of LibGoThere
     },
 }
@@ -76,6 +77,14 @@ function M:OnMerchant()
             local count = price and math.min(need, stock, math.floor(GetMoney() / price)) or 0
             if count <= 0 then return end
             Addon:Print(L.SYMBOLS_BUYING:format(count, GetMoneyString(count * price)))
+            if profile.boughtToast then
+                Addon:ToastNews({
+                    key = "bought",
+                    title = L.SYMBOLS_BOUGHT:format(count),
+                    text = GetMoneyString(count * price),
+                    icon = C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS),
+                })
+            end
             local most = GetMerchantItemMaxStack(index)
             while count > 0 do
                 local quantity = math.min(count, most)
@@ -157,6 +166,7 @@ function M:GetOptions()
             symbolsLow = Setting({ type = "range", name = L.SYMBOLS_LOW, order = 2, min = 1, max = 100, step = 1 }),
             buySymbols = Setting({ type = "toggle", name = L.BUY_SYMBOLS, desc = L.BUY_SYMBOLS_DESC, order = 3 }),
             symbolsTo = Setting({ type = "range", name = L.SYMBOLS_TO, order = 4, min = 1, max = 200, step = 1 }),
+            boughtToast = Setting({ type = "toggle", name = L.BOUGHT_TOAST, order = 4.5, width = "full" }),
         },
     }
 end

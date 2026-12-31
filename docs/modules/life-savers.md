@@ -74,6 +74,10 @@ a mage and a warlock have to drink in between. The numbers are from the game's o
 [SmartRes2](https://www.curseforge.com/wow/addons/smartres2) does more: bars for every cast, warnings when two choose the
 same player. With it you don't need this key.
 
+## Your own Lay on Hands
+
+A toast says when it is ready again; in a fight it waits for the end. An option.
+
 ## Options
 
-![The options of Lightwork: Life savers: Switched on; Preview; Show it; Scale; Left or right; Down or up; Divine Intervention for a wipe; Resurrect whoever is next; Say in the group's chat whom you resurrect; Reset](../../media/options/life-savers.svg)
+![The options of Lightwork: Life savers: Switched on; Preview; Show it; Scale; Left or right; Down or up; A toast when your Lay on Hands is ready again; Divine Intervention for a wipe; Resurrect whoever is next; Say in the group's chat whom you resurrect; Reset](../../media/options/life-savers.svg)

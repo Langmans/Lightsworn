@@ -43,6 +43,13 @@ function M:GetOptions()
                 end,
             },
             resurrect = resurrect,
+            readyToast = Addon.ModuleSetting(self, {
+                type = "toggle",
+                name = L.READY_TOAST,
+                order = 5.5,
+                width = "full",
+                hidden = NoButton,
+            }),
             announce = Addon.ModuleSetting(self, {
                 type = "toggle",
                 name = L.RESURRECT_ANNOUNCE,

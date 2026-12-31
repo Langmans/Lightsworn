@@ -15,7 +15,7 @@ M.title, M.description = L.RESCUES, L.RESCUES_DESC
 -- When it shows: in a raid or in any group, if there is another paladin, or always.
 M.SHOW_ORDER = { "raid", "group", "always" }
 M.showModes = Addon.SelfKeyed(M.SHOW_ORDER)
-M.defaults = { profile = { show = M.showModes.raid, announce = false, scale = 1, x = 500, y = 200 } }
+M.defaults = { profile = { show = M.showModes.raid, announce = false, readyToast = true, scale = 1, x = 500, y = 200 } }
 M.rows = {}
 
 local ICON, ROW, GAP, EDGE = 16, 18, 4, 5
@@ -142,6 +142,23 @@ function M:UpdateRescues()
     self.frame:SetSize(WIDTH, count * ROW + 2 * EDGE)
 end
 
+local runs = false -- whether your Lay on Hands was on cooldown at the last look
+
+---Says that your Lay on Hands is ready again.
+function M:CheckReady()
+    local left = Addon.me and Addon.RescueLeft(Addon.me, "layOnHands")
+    if not left then return end
+    local spell = Addon.rescueSpells.layOnHands[1]
+    if runs and left == 0 and self.db.profile.readyToast then
+        Addon:ToastNews({
+            key = "rescue",
+            title = L.RESCUE_READY:format(C_Spell.GetSpellName(spell) or ""),
+            icon = C_Spell.GetSpellTexture(spell),
+        })
+    end
+    runs = left > 0
+end
+
 ---A setting changed.
 function M:QueueUpdate()
     if not self.frame then return end
@@ -165,6 +182,7 @@ function M:OnEnable()
     self:RegisterMessage(Addon.messages.coverageChanged, function()
         self:UpdateRescues()
         self:AimIntervene()
+        self:CheckReady()
     end)
     self:RegisterEvent("PLAYER_REGEN_ENABLED", function()
         self:AimIntervene()

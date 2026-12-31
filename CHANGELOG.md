@@ -18,6 +18,13 @@
   toast names them.
 - Fixed: in a battleground its leader could change what you give.
 
+### Toasts
+
+- Six new ones, each with a switch: somebody outside your group gave you a buff; paladins joined or left, with a click to
+  hand out anew; your last group is back, with a click for who gave what then; Symbols of Kings were bought; your Lay on
+  Hands is ready again; somebody wants no more whispers.
+- What happens in a fight is told after it.
+
 ### Blessing ledger
 
 - A new module that counts the blessings you give: how many, of which kind, to whom, and the Symbols of Kings they took.

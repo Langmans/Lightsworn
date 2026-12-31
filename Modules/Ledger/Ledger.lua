@@ -28,8 +28,6 @@ end
 local session = 0 -- blessings since you logged in or reloaded
 ---@type string?, number?
 local sentTo, sentSpell -- your last cast: at whom, and which spell
----@type number?
-local reached -- a round number that has no toast yet
 ---@type string[]
 local names = {} -- those of Most, reused
 
@@ -112,21 +110,18 @@ local function OpenPage()
     dialog:SelectGroup(Addon.NAME, "modules", M:GetName())
 end
 
----The toast for a round number, once you are out of a fight.
-function M:TellMilestone()
-    if not reached or InCombatLockdown() then return end
-    if self.db.profile.milestones and Addon.db.profile.remindOn then
-        Addon.toasts:Show({
-            key = "ledger",
-            title = L.LEDGER_MILESTONE:format(reached),
-            text = self:Line(1),
-            hint = L.LEDGER_HINT,
-            source = Addon.NAME,
-            icon = C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS),
-            OnClick = OpenPage,
-        })
-    end
-    reached = nil
+---The toast for a round number.
+---@param milestone number
+function M:TellMilestone(milestone)
+    if not self.db.profile.milestones then return end
+    Addon:ToastNews({
+        key = "ledger",
+        title = L.LEDGER_MILESTONE:format(milestone),
+        text = self:Line(1),
+        hint = L.LEDGER_HINT,
+        icon = C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS),
+        OnClick = OpenPage,
+    })
 end
 
 ---@param _ string the event
@@ -155,8 +150,7 @@ function M:OnSpellCast(_, unit, _cast, spell)
     session, ledger.count = session + count, ledger.count + count
     ledger.kinds[kind] = (ledger.kinds[kind] or 0) + count
     if greater and Addon:UsesSymbols() then ledger.symbols = ledger.symbols + 1 end
-    if ledger.count >= milestone then reached = milestone end
-    self:TellMilestone()
+    if ledger.count >= milestone then self:TellMilestone(milestone) end
     LibStub("AceConfigRegistry-3.0"):NotifyChange(Addon.NAME)
 end
 
@@ -225,7 +219,6 @@ function M:OnEnable()
     self:Trim()
     self:RegisterEvent("UNIT_SPELLCAST_SENT", "OnSpellSent")
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
-    self:RegisterEvent("PLAYER_REGEN_ENABLED", "TellMilestone")
 end
 
 function M:GetOptions()

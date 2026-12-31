@@ -16,6 +16,9 @@ For paladins: blessings for who isn't in your group.
   still comes up for who buffed you. On Classic Era the game tells who that was only if you have them
   targeted or see their nameplate.
 
+A toast says who gave you what, once a minute for each of them, and names the key or square that gives something back. Not
+in a dungeon, where they get nothing; it has a switch.
+
 ## Options
 
-![The options of Lightwork: Passers-by: Switched on; Bless outside your group; Not in a crowd of; Reset](../../media/options/passers-by.svg)
+![The options of Lightwork: Passers-by: Switched on; Bless outside your group; Not in a crowd of; A toast when somebody gives you a buff; Reset](../../media/options/passers-by.svg)

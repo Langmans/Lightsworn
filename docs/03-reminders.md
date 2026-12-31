@@ -21,7 +21,16 @@
   changes. It reads the aura each paladin cast on themselves, so it works without their addon.
 - **Your part changed:** somebody else changed what you give, so a toast says who and what is new, once it has been quiet
   for a moment. A click opens the window. Not in combat; there you have the line in the chat.
+- **Paladins come or go:** once you are in a group, a toast names the paladins who joined or left it. A click hands out
+  anew if you lead or assist, else it opens the window. Not in a group the game made.
+- **Your last group is back:** when all paladins of your last group are together again and give something else than
+  then, a click puts it back. Once for each group.
+- **No more whispers:** somebody whispered `!stop`.
+- **Something you got or bought:** a buff from [a passer-by](modules/passers-by.md),
+  [Symbols of Kings](modules/symbols-of-kings.md) at a vendor, or your
+  [Lay on Hands](modules/life-savers.md) ready again. Each has its switch on the page of its module.
 - **A round number of blessings:** 100, 250, 500 and so on, from your [ledger](modules/blessing-ledger.md).
+- What happens in a fight waits for its end; only a change of your part does not, as the chat has that.
 - **WhoDoesWhat's own plan:** a paladin follows [another plan](01-blessings.md) than what is handed out here, so a toast
   names them, once in a group and at a ready check.
 - **Camp Benefits** (Forever): who has only the camp's lesser Might, Wisdom or Kings still needs yours, and a

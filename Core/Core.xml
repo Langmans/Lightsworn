@@ -20,6 +20,7 @@
     <Script file="Sight.lua"/>
     <Script file="ReadyCheck.lua"/>
     <Script file="Remind.lua"/>
+    <Script file="News.lua"/>
     <Script file="Edit.lua"/>
     <Script file="Solo.lua"/>
     <Script file="Report.lua"/>

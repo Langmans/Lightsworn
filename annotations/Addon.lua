@@ -874,6 +874,9 @@
 ---@field remindDoubled boolean a toast when another paladin runs the aura you do
 ---@field remindChanges boolean a toast when somebody else changed your part
 ---@field remindOwnPlans boolean a toast for paladins who follow WhoDoesWhat's own plan
+---@field remindPaladins boolean a toast when paladins came or left
+---@field remindLast boolean a toast when the last group's paladins are here again
+---@field remindStop boolean a toast when somebody wants no more whispers
 ---@field blessLow number seconds left at which a blessing is worth casting again; 0 for when it is gone
 ---@field pullMinutes number what a buff must have left at a ready check; 0 for no more than usual
 ---@field toast LibCheersSettings
@@ -962,7 +965,7 @@
 ---Blessings outside the group (Modules\PassersBy). `social`: an Addon.socialModes value; `crowd`: more
 ---players near than this leave out everyone near, 0 never.
 ---@class AddonPassersBy: AddonModule
----@field db { profile: { social: string, crowd: number } }
+---@field db { profile: { social: string, crowd: number, giftToast: boolean } }
 ---@field answers table<string, function>
 
 ---The settings of Modules\GroupCheck.
@@ -996,7 +999,7 @@
 
 ---The Symbols of Kings (Modules\Symbols).
 ---@class AddonSymbols: AddonModule
----@field db { profile: { remindSymbols: boolean, symbolsLow: number, buySymbols: boolean, symbolsTo: number, route: string } }
+---@field db { profile: { remindSymbols: boolean, symbolsLow: number, buySymbols: boolean, symbolsTo: number, route: string, boughtToast: boolean } }
 ---@field OnMerchant fun(self: AddonSymbols)
 
 ---What a character gave.
@@ -1015,7 +1018,7 @@
 ---@field db { profile: { milestones: boolean }, char: { ledger?: AddonLedger } }
 ---@field Ledger fun(self: AddonLedgerModule): AddonLedger
 ---@field Most fun(self: AddonLedgerModule): string[]
----@field TellMilestone fun(self: AddonLedgerModule)
+---@field TellMilestone fun(self: AddonLedgerModule, milestone: number)
 ---@field OnSpellSent fun(self: AddonLedgerModule, event: string, unit: string, target: string?, cast: string, spell: number)
 ---@field OnSpellCast fun(self: AddonLedgerModule, event: string, unit: string, cast: string, spell: number)
 ---@field Line fun(self: AddonLedgerModule, most: number): string
@@ -1025,13 +1028,14 @@
 
 ---Who has Lay on Hands and Divine Intervention ready (Modules\Rescues).
 ---@class AddonRescues: AddonModule
----@field db { profile: { show: string, announce: boolean, scale: number, x: number, y: number } }
+---@field db { profile: { show: string, announce: boolean, readyToast: boolean, scale: number, x: number, y: number } }
 ---@field SHOW_ORDER string[]
 ---@field showModes table<string, string>
 ---@field frame Frame
 ---@field rows AddonRescueRow[] every one made
 ---@field ticker FunctionContainer
 ---@field UpdateRescues fun(self: AddonRescues)
+---@field CheckReady fun(self: AddonRescues)
 ---@field SetPreview fun(self: AddonRescues, on: boolean)
 ---@field INTERVENE_COMMAND string
 ---@field intervene? Button casts Divine Intervention

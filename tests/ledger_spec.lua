@@ -11,7 +11,7 @@ describe("the ledger", function()
         toast = nil
         local Show = client.Addon.toasts.Show
         client.Addon.toasts.Show = function(toaster, info)
-            if info.key == "ledger" then toast = info end
+            if info.key == "remind:ledger" then toast = info end
             return Show(toaster, info)
         end
         client:group({
@@ -118,6 +118,7 @@ describe("the ledger", function()
         bless("Bo Wall", GREATER_MIGHT)
         assert.is_nil(up())
         client:combat(false)
+        client:advance(6)
         assert.is_truthy(up().title:find("100", 1, true))
         up().OnClick()
         assert.is_table(LibStub("AceConfigDialog-3.0").OpenFrames.Lightwork)

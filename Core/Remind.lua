@@ -116,7 +116,7 @@ local function FindOwnPlans()
 end
 
 ---A click on a toast about the plan.
-local function OpenWindow()
+function Addon.OpenWindow()
     local window = Addon.window
     if not window or not window.frame:IsShown() then Addon:ToggleWindow() end
 end
@@ -267,7 +267,7 @@ local reminders = {
             toast.text = L.REMIND_OWN_PLANS_WHO:format(table.concat(ownPlanned, ", "))
             toast.icon = C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS)
             toast.hint = L.REMIND_OPEN
-            toast.OnClick = OpenWindow
+            toast.OnClick = Addon.OpenWindow
         end,
     },
 }
@@ -304,6 +304,8 @@ local function IsBusy()
     return InCombatLockdown() or UnitIsDeadOrGhost("player") or UnitOnTaxi("player")
 end
 
+Addon.IsBusy = IsBusy
+
 ---Whether you are out there and could cast: not busy, in a town or on a mount.
 ---@param town boolean? a town is fine too
 ---@return boolean
@@ -314,6 +316,7 @@ end
 ---Shows what is needed and takes away what no longer is. What you cast is said where you could cast
 ---it, whether the bar shows or not; what you buy in a town or inn, and what the group needs anywhere.
 function Addon:Remind()
+    self:ShowWaiting()
     local now = GetTime()
     local busy = IsBusy()
     local inTown = not busy and IsResting()
@@ -342,25 +345,6 @@ function Addon:Remind()
             Show(reminder)
         end
     end
-end
-
----Says what somebody else changed in your part. Not in combat: the chat has it too.
----@param by string
----@param text string
-function Addon:ToastChange(by, text)
-    local profile = self.db.profile
-    if not (profile.remindOn and profile.remindChanges) or IsBusy() then return end
-    local key = PREFIX .. "change"
-    toasts:Drop(key) -- a later change says more than the one that is still up
-    toasts:Show({
-        key = key,
-        title = L.REMIND_CHANGE:format(by),
-        text = text,
-        hint = L.REMIND_OPEN,
-        source = self.NAME,
-        icon = C_Item.GetItemIconByID(self.SYMBOL_OF_KINGS),
-        OnClick = OpenWindow,
-    })
 end
 
 ---Has everything that is needed said again: at a ready check, and when you are alive again.

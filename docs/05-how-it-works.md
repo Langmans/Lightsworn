@@ -22,6 +22,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Core\AutoAssign.lua` | the automatic assignment |
 | `Core\Roster.lua`, `Buffs.lua`, `Spells.lua` | the group, its blessings, your own spells |
 | `Core\Symbols.lua` | how many Symbols of Kings you carry |
+| `Core\News.lua` | toasts for what just happened, held until the end of a fight: paladins who come and go, the last group back, `!stop`; modules tell theirs through it too |
 | `Core\Rescues.lua` | when each paladin has Lay on Hands and Divine Intervention ready: yours read, theirs heard or seen cast |
 | `Data\<client>\SymbolVendors.lua` | who sells them, and where |
 | `Core\Own.lua` | your own aura and Righteous Fury: on, wanted, due; whether you tank |

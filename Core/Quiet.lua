@@ -45,6 +45,7 @@ function Addon:HearStop(text, sender)
     if not self.memberByName[name] and not offered[name] or self.IsQuiet(name) then return true end
     self.SetQuiet(name, true)
     self:Print(L.QUIET_NOTE:format(name))
+    self:ToastStop(name)
     if not self.ChatClosed() then self:Say(L.QUIET_DONE:format(self.NAME), "WHISPER", sender) end
     return true
 end

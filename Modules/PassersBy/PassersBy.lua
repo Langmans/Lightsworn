@@ -21,7 +21,7 @@ local M = Addon:NewModule("PassersBy")
 M.title, M.description = L.PASSERS_BY, L.PASSERS_BY_DESC
 M.paladinOnly = true
 M.needsBlessings = true
-M.defaults = { profile = { social = socialModes.target, crowd = 20 } }
+M.defaults = { profile = { social = socialModes.target, crowd = 20, giftToast = true } }
 M.moved = { "social", "crowd" }
 M.answers = {}
 
@@ -245,6 +245,22 @@ function Addon.StrangerMacro(stranger)
     )
 end
 
+---Says who gave you what, where you can give something back.
+---@param giver AddonStranger
+---@param spell number
+local function TellGift(giver, spell)
+    local profile = M.db.profile
+    if not profile.giftToast or profile.social == socialModes.never or IsInInstance() then return end
+    local key = Addon.BlessKey()
+    Addon:ToastNews({
+        key = "gift",
+        title = L.GIFT:format(Addon.ClassTag(giver.class, Addon.ShortName(giver.name))),
+        text = C_Spell.GetSpellName(spell),
+        hint = key and L.REMIND_KEY:format(key) or L.REMIND_CLICK,
+        icon = C_Spell.GetSpellTexture(spell),
+    })
+end
+
 ---Reads your buffs for new or renewed ones from a stranger.
 local function ReadGifts()
     if not Addon.me then return end
@@ -270,7 +286,11 @@ local function ReadGifts()
             else
                 found = ReadCaster(aura, giver)
             end
-            if found then givers[giver.name] = giver end
+            if found then
+                local before = givers[giver.name]
+                if not before or before.till <= GetTime() then TellGift(giver, spell) end
+                givers[giver.name] = giver
+            end
         end
         index = index + 1
     end
@@ -361,6 +381,17 @@ function M:GetOptions()
                 desc = L.SOCIAL_MODE_DESC,
                 order = 1,
                 width = "double",
+            }),
+            giftToast = Addon.ModuleSetting(self, {
+                type = "toggle",
+                name = L.GIFT_TOAST,
+                desc = L.GIFT_TOAST_DESC,
+                order = 3,
+                width = "full",
+                ---@return boolean
+                disabled = function()
+                    return self.db.profile.social == socialModes.never
+                end,
             }),
             crowd = Addon.ModuleSetting(self, {
                 type = "range",
