@@ -1363,7 +1363,8 @@ function Icons:EnumerateActive() end
 ---@field auto string[] the places it takes by itself, the first that is free
 ---@field max? number how often it stacks
 ---@field timeless? boolean lasts until it is used
----@field onTarget? boolean your debuff on the target
+---@field onTarget? boolean yours on the target, a debuff
+---@field helps? boolean and that is a buff
 ---@field debuff? boolean a debuff on yourself
 ---@field follows? string the buff before it, in whose place it can show
 ---@field swings? boolean the swing timer runs along its border

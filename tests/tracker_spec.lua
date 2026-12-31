@@ -3,6 +3,7 @@
 
 local HOLY_SHIELD, UNSEALED, VENGEANCE, REDOUBT, RECKONING = 20925, 1310735, 20049, 20127, 20177
 local INFUSION, FAVOR, IRON_CREED, JUDGEMENT = 426065, 20216, 1311034, 20271
+local LIGHTS_VIGIL = 1310911
 local TEMPLARS_BULWARK = 1311015
 
 ---Logs in, with the buffs that are off at first on, unless `fresh`.
@@ -400,6 +401,18 @@ describe("what the game draws", function()
         local before = target.updates
         client:target({ name = "Boar", npc = true, enemy = true })
         assert.are.equal(before + 1, target.updates)
+    end)
+
+    it("is your Light's Vigil on a friendly target, on the arc a Holy paladin has free", function()
+        local client, module = login({ traits = { INFUSION, FAVOR, LIGHTS_VIGIL } })
+        assert.are.equal("rightInner", places(module).vigil)
+        local slot = live(client).target.slots["vigil:vigil"]
+        assert.are.equal("HELPFUL|PLAYER", slot.filter)
+        assert.are.same({ [1310909] = true, [1311593] = true, [1311597] = true }, slot.spells)
+        set(client, { "ownBox", "buff" }, "vigil")
+        assert.is_true(options().ownBox.args.soundGain.hidden(), "it may be another paladin's")
+        assert.is_nil(places(select(2, login({ traits = { INFUSION } }))).vigil)
+        assert.are.same({}, client.errors)
     end)
 
     it("is Forbearance on yourself, whoever gave it", function()

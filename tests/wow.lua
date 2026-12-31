@@ -80,6 +80,7 @@ local SPELLS = {
     [1044] = { "Blessing of Freedom", { 1044 } },
     [633] = { "Lay on Hands", { 633, 2800, 10310 } },
     [20216] = { "Divine Favor", { 20216 } },
+    [1310909] = { "Light's Vigil", { 1310909 } },
     -- What a paladin hits with.
     [21084] = { "Seal of Righteousness", { 21084 } },
     [1310994] = { "Swift Judgement", { 1310994 } },

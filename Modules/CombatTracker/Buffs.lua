@@ -9,7 +9,7 @@ local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 
 -- The buffs, in the order in which they pick a place for themselves (`auto`, the first that is free).
 -- `needs`: the talents or spells of which you have one, or it has nothing to show. `max`: how often it
--- stacks. `timeless`: it lasts until it is used. `onTarget`: your debuff on the target. `debuff`: one on
+-- stacks. `timeless`: it lasts until it is used. `onTarget`: yours on the target: a debuff, or with `helps` a buff. `debuff`: one on
 -- yourself, whoever gave it. `swings`: the swing timer runs along its border.
 -- `follows`: it can show in the place of that one, the one before it (Follow.lua). An Echo and a Judgement have
 -- the colour of their seal, Blessing of Protection that of Divine Shield.
@@ -69,6 +69,14 @@ M.buffs = {
         },
     },
     {
+        key = "vigil", -- Light's Vigil on an ally, for a Holy Shock without a cooldown
+        needs = { 1310911, 1311590, 1311595 },
+        auto = { "rightInner", "leftInner" },
+        onTarget = true,
+        helps = true,
+        variants = { { key = "vigil", spells = { 1310909, 1311593, 1311597 } } },
+    },
+    {
         key = "reckoning",
         needs = { 20177 },
         auto = { "center" },
@@ -118,6 +126,7 @@ M.NAMED_AFTER = {
     infusion = 437063,
     redoubt = 20128,
     judgement = 20271,
+    vigil = 1310909,
     reckoning = 1326084,
     divineFavor = 20216,
     defensive = 642,
@@ -152,6 +161,7 @@ M.COLOR_ORDER = {
     "forbearance",
     "vengeance",
     "reckoning",
+    "vigil",
 }
 -- Those of the spell's own icon.
 M.defaults.profile.colors = {
@@ -173,6 +183,7 @@ M.defaults.profile.colors = {
     forbearance = { 0.6, 0.35, 0.9 },
     vengeance = { 0.5, 0.92, 0.98 },
     reckoning = { 0.9, 0.3, 0.65 },
+    vigil = { 1, 0.9, 0.2 },
 }
 
 for _, buff in ipairs(M.buffs) do

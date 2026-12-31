@@ -33,6 +33,7 @@ local LIGHTS = {
     forbearance = { art = "sheen", color = { 1, 0.85, 0.5 }, seconds = 20, rhythm = "breath" },
     vengeance = { art = "lightning", color = { 0.6, 1, 0.9 }, seconds = 21, rhythm = "heartbeat" },
     reckoning = { art = "lightning", color = { 1, 1, 1 }, seconds = 12, rhythm = "flicker" },
+    vigil = { art = "sheen", color = { 1, 1, 0.75 }, seconds = 14, rhythm = "breath" },
     embers = { art = "flare", color = { 1, 0.85, 0.5 }, seconds = 12, rhythm = "breath" },
     paleIron = { art = "sheen", color = { 0.75, 0.9, 1 }, seconds = 14 },
     paleMarble = { art = "lightning", color = { 1, 1, 1 }, seconds = 21, rhythm = "heartbeat" },

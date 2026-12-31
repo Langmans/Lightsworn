@@ -18,6 +18,7 @@ const LINES = {
     shieldsworn: "pale ice-blue crystal with sharp light rays over deep royal blue",
     ironCreed: { even: true, paint: "glowing turquoise light behind a few very wide see-through glass plates of uneven width, some clear and bright aqua, some smoky deep teal that dim the light, slanted straight edges with a thin pale glint, soft streaks of light running through" },
     infusion: { even: true, paint: "interwoven ribbons of pale gold light and dark chocolate brown shadow, twisting around each other" },
+    vigil: { even: true, seed: 2, paint: "wide hard-edged rays of lemon yellow and warm gold light, slanting from the top edge to the bottom edge, with black and dark brown gaps between them, like sunbeams through shutters" },
     reckoning: { even: true, paint: "dark violet and bright magenta diagonal slashes of energy, alternating light and dark" },
     divineFavor: "radiant amber-gold aura like slow glowing smoke, deep black gaps",
     defensive: { even: true, paint: "large translucent facets of rose pink, coral and peach crystal with deep raspberry shadows" },

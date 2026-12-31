@@ -18,6 +18,7 @@
   Shield a place to see it. With a texture of its own, and a sound when it goes if you pick one.
 - Blessing of Protection and Blessing of Freedom on you, also from another paladin. Give them a place under What shows
   where.
+- For Holy: your Light's Vigil on your target, so you see how long you have for the Holy Shock without a cooldown.
 - Any bar can have the texture of any other: they are all in SharedMedia, also for your other addons. Redoubt and
   Vengeance have new, darker ones; what they had is there as Redoubt (Pale iron) and Vengeance (Pale marble).
 - The list of bar textures shows each beside its name.

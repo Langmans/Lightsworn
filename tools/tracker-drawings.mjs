@@ -96,6 +96,7 @@ const ICON = {
     strike: "Spell_Holy_GreaterBlessingofSanctuary",
     infusion: "Ability_Paladin_InfusionofLight",
     favor: "Spell_Holy_Heal",
+    vigil: "Ability_Paladin_JudgementofthePure",
     reckoning: "Spell_Holy_BlessingOfStrength",
 };
 
@@ -130,11 +131,12 @@ const BUILDS = {
         ],
     },
     holy: {
-        title: "Holy in a fight, as a loop: the seal of Wisdom and the Judgement on the left, Infusion of Light on the right each time a heal crits, until the next heal uses it, and Divine Favor in a ring below",
+        title: "Holy in a fight, as a loop: the seal of Wisdom and the Judgement on the left, Infusion of Light on the right each time a heal crits, until the next heal uses it, Light's Vigil beside it until Holy Shock uses that, and Divine Favor in a ring below",
         buffs: [
             { place: "leftOuter", art: "wisdom", icon: "wisdom", name: "Your seal", note: "here Wisdom", lasts: 30, casts: [[0]] },
             { place: "leftInner", art: "light", icon: "judgement", name: "Judgement", note: "on the target", lasts: 20, casts: [[1], [19]] },
             { place: "rightOuter", art: "infusion", icon: "infusion", name: "Infusion of Light", note: "until your next heal", lasts: 15, casts: [[4, 0, 4, 9], [14, 0, 14, 17], [21, 0, 21, 28]] },
+            { place: "rightInner", art: "vigil", icon: "vigil", name: "Light's Vigil", note: "on your target, until Holy Shock", lasts: 30, casts: [[5, 0, 5, 13], [20]] },
             { place: "below", art: "divineFavor", icon: "favor", name: "Divine Favor", note: "until your next heal", casts: [[7]], ends: 14 },
         ],
     },

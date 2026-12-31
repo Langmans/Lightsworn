@@ -29,6 +29,7 @@ local NAMES = {
     forbearance = "Forbearance (Stripes)",
     vengeance = "Vengeance (Dark marble)",
     reckoning = "Reckoning (Slashes)",
+    vigil = "Light's Vigil (Sunbeams)",
     -- Other ones for a buff, next to its own in the lists.
     paleIron = "Redoubt (Pale iron)",
     embers = "Blessing of Freedom (Embers)",

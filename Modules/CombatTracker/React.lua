@@ -45,6 +45,7 @@ local KIND_OF = {
     defensive = "bounce",
     vengeance = "crit",
     reckoning = "reckoning",
+    vigil = "heal",
 }
 local PACE = 1.6 -- how much faster than the calm light the wild one moves
 local HOLY = 2 -- a school

@@ -20,9 +20,9 @@ const art = (name, kind, x, y, height) => ["(", `Art/materials/${name}-${kind}.t
 const text = (words, x, y, size, color = TEXT) => ["-gravity", "NorthWest", "-pointsize", String(size), "-fill", color, "-annotate", `+${x}+${y}`, words];
 const under = (words, center, y, width) => ["-gravity", "North", "-pointsize", "19", "-fill", TEXT, "-annotate", `${center < width / 2 ? "-" : "+"}${Math.abs(center - width / 2)}+${y}`, words];
 
-const ACROSS = 7, STEP = 199, ROW = 436, WIDTH = 1440;
+const ACROSS = 8, STEP = 175, ROW = 436, WIDTH = 1440;
 draw(WIDTH, 1330, "tracker-textures", Object.entries(NAMES).map(([key, name], index) => {
-    const x = 85 + (index % ACROSS) * STEP, y = 38 + Math.floor(index / ACROSS) * ROW;
+    const x = 70 + (index % ACROSS) * STEP, y = 38 + Math.floor(index / ACROSS) * ROW;
     return [...art(key, "arc-crescent", x, y, 346), ...under(name, x + 38, y + 360, WIDTH)];
 }));
 

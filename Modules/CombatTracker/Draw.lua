@@ -35,7 +35,7 @@ end
 ---@param buff AddonTrackerBuff
 ---@return string
 local function Filter(buff)
-    if buff.onTarget then return "HARMFUL|PLAYER" end
+    if buff.onTarget then return buff.helps and "HELPFUL|PLAYER" or "HARMFUL|PLAYER" end
     return buff.debuff and "HARMFUL" or "HELPFUL"
 end
 
