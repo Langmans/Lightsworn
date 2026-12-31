@@ -58,7 +58,9 @@ the rest follows after the fight.
   Who turns out to be behind a wall waits ten seconds, while the others go first. The game's red message then
   names them, with their class icon and colour and the blessing; out of range too (an option). With nothing left for the
   group, it blesses who the square for outside the group offers, also in a crowd.
-  A macro does the same. Only one of its lines casts: the first when the game casts on key press, the second on release.
+  *For the action bar*, beside the key in the options, makes a macro that does the same, Lightwork Bless, and puts it on
+  your mouse. Only one of its lines casts: the first when the game casts on key press, the second on release. Who isn't in
+  your group and whom you don't target needs the key itself: from a macro the game skips them.
 
   ```
   /click LightworkBless LeftButton 1

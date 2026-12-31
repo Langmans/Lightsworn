@@ -37,6 +37,24 @@ local function Obstacle()
     return readyAt > GetTime() and L.ESCAPE_WAIT:format(Addon.TimeLeft(readyAt)) or nil
 end
 
+---The line that casts, when it can be used.
+---@return string?
+local function Line()
+    local spell = M:IsEnabled() and M.CanEscape() and not Obstacle() and C_Spell.GetSpellName(SHIELD[1])
+    return spell and MACRO:format(spell) or nil
+end
+
+---@type AddonMacro
+M.escapeMacro = {
+    name = Addon.NAME .. " Home",
+    pattern = "^/castsequence .*item:" .. HEARTHSTONE .. "$",
+    -- So the action button shows its cooldown.
+    Shows = function()
+        return "item:" .. HEARTHSTONE
+    end,
+    Line = Line,
+}
+
 ---Shown, or the game would not click it, but without a size.
 ---@return Button
 local function NewButton()
@@ -58,9 +76,8 @@ end
 function M:AimEscape()
     if InCombatLockdown() or not self.escape and not self.CanEscape() then return end
     self.escape = self.escape or NewButton()
-    local usable = self:IsEnabled() and self.CanEscape() and not Obstacle()
-    local spell = usable and C_Spell.GetSpellName(SHIELD[1])
-    self.escape:SetAttribute("macrotext", spell and MACRO:format(spell) or nil)
+    self.escape:SetAttribute("macrotext", Line())
+    Addon.KeepMacro(self.escapeMacro)
 end
 
 ---Where it takes you, and whether the shield lasts that long.

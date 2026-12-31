@@ -55,6 +55,12 @@
   cast it. With a sound if you want. After an idea of
   [HammerAlert](https://www.curseforge.com/wow/addons/hammeralert).
 
+### Macros
+
+- A button beside each key in the options makes a macro for your action bar and puts it on your mouse: for the blessings,
+  Divine Intervention, resurrecting, and Divine Shield with Hearthstone. The addon keeps its line up to date and leaves
+  yours alone.
+
 ### Life savers
 
 - A key for Divine Shield and then Hearthstone. It keeps your shield while Hearthstone is on cooldown, and the options say

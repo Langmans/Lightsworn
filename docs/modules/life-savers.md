@@ -23,12 +23,8 @@ then follows once it opens.
 
 ## Divine Intervention for a wipe
 
-For paladins. Give it a key, on this page or in the game's Key Bindings. A macro can press it too:
-
-```
-/click LightworkIntervene LeftButton 1
-/click LightworkIntervene LeftButton 0
-```
+For paladins. Give it a key, on this page or in the game's Key Bindings, or a place on your
+[action bar](#on-your-action-bar).
 
 One press casts Divine Intervention on the first who is alive of who can resurrect: priests, then shamans, paladins and
 druids. The options show in which order. Without anybody it does nothing. Like the spell itself it takes a Symbol of
@@ -68,8 +64,7 @@ a mage and a warlock have to drink in between. The numbers are from the game's o
   other; SmartRes2 uses it too.
 - **Say in the group's chat whom you resurrect** is an option, off at first. With it on, [BattleCry](https://github.com/Langmans/BattleCry)
   leaves that to this addon.
-- It works outside of a fight, as the spells do. A macro can press it: `/click LightworkResurrect LeftButton 1` and the
-  same line with `0`.
+- It works outside of a fight, as the spells do.
 
 [SmartRes2](https://www.curseforge.com/wow/addons/smartres2) does more: bars for every cast, warnings when two choose the
 same player. With it you don't need this key.
@@ -91,10 +86,29 @@ for the shield and again for the stone, and stand still.
   counts after it.
 - [BattleCry](https://github.com/Langmans/BattleCry) has lines for the occasion.
 
+## On your action bar
+
+*For the action bar*, beside each of the three keys, makes a macro and puts it on your mouse: click a place on your bar.
+Not in a fight, as the game allows no macros to change then. It is a macro of your character; only when those are full it
+goes among the general ones.
+
+| Macro | What is in it |
+|---|---|
+| Lightwork DI | who can resurrect now, in order |
+| Lightwork Raise | a click on the addon's button |
+| Lightwork Home | the shield, then the stone; it shows the stone's cooldown |
+
+- **Lightwork DI and Lightwork Home change by themselves,** outside of a fight, when your group or the stone's cooldown
+  does. Only the addon's own line changes: what you add stays. While there is nothing to cast it reads
+  `# Lightwork: not now`. Take the line out and the addon leaves the macro alone.
+- **Don't `/click` those two buttons in a macro of your own:** the game runs no macro text of a button from a macro, and
+  says nothing about it. That is why the lines are in the macro itself.
+- Without the addon they keep casting what they held last.
+
 ## Your own Lay on Hands
 
 A toast says when it is ready again; in a fight it waits for the end. An option.
 
 ## Options
 
-![The options of Lightwork: Life savers: Switched on; Preview; Show it; Scale; Left or right; Down or up; A toast when your Lay on Hands is ready again; Divine Intervention for a wipe; Resurrect whoever is next; Say in the group's chat whom you resurrect; Divine Shield, then Hearthstone; Reset](../../media/options/life-savers.svg)
+![The options of Lightwork: Life savers: Switched on; Preview; Show it; Scale; Left or right; Down or up; A toast when your Lay on Hands is ready again; Divine Intervention for a wipe; For the action bar; Resurrect whoever is next; For the action bar; Say in the group's chat whom you resurrect; Divine Shield, then Hearthstone; For the action bar; Reset](../../media/options/life-savers.svg)

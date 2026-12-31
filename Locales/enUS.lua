@@ -783,6 +783,12 @@ L.DISPELS_EMPTY_DESC = "With the player's name below. Off, you see only the debu
 L.DISPELS_SIZE = "Size of a square"
 L.DISPELS_PER_ROW = "Squares per row"
 
+-- Macros for the action bar.
+L.MACRO = "For the action bar"
+L.MACRO_DESC = "Makes the macro \"%s\" and puts it on your mouse: click a place on your action bar. Not in a fight."
+L.MACRO_PICKED = "The macro \"%s\" is on your mouse: click a place on your action bar."
+L.MACRO_FULL = "There is no room for another macro. Delete one in /macro first."
+
 -- The key for the way home.
 L.ESCAPE = "Divine Shield, then Hearthstone"
 L.ESCAPE_DESC = "Press it twice: first Divine Shield, then Hearthstone while nobody can hurt you. Stand still. Nothing happens while Hearthstone is on cooldown, so your shield is not wasted."

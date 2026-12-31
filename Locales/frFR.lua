@@ -695,6 +695,12 @@ L.DISPELS_EMPTY_DESC = "Avec le nom du joueur en dessous. Désactivé, vous ne v
 L.DISPELS_SIZE = "Taille d'une case"
 L.DISPELS_PER_ROW = "Cases par ligne"
 
+-- Macros for the action bar.
+L.MACRO = "Pour la barre d'action"
+L.MACRO_DESC = "Crée la macro \"%s\" et la place sur la souris : cliquez sur un emplacement de votre barre d'action. Pas en combat."
+L.MACRO_PICKED = "La macro \"%s\" est sur votre souris : cliquez sur un emplacement de votre barre d'action."
+L.MACRO_FULL = "Il n'y a plus de place pour une macro. Supprimez-en d'abord une dans /macro."
+
 -- The key for the way home.
 L.ESCAPE = "Bouclier divin, puis Pierre de foyer"
 L.ESCAPE_DESC = "Appuyez deux fois : d'abord Bouclier divin, puis la Pierre de foyer pendant que personne ne peut vous blesser. Ne bougez pas. Rien ne se passe tant que la pierre est en recharge, pour ne pas gâcher le bouclier."

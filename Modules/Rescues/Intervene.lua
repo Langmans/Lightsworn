@@ -53,18 +53,34 @@ function M:Raisers()
 end
 
 ---The macro for those: as many as fit.
+---@param room number how many bytes there are
 ---@return string? macro nil when there is nobody, or you don't have the spell
-local function Macro()
+local function Macro(room)
     local spell = C_SpellBook.IsSpellKnown(INTERVENTION) and C_Spell.GetSpellName(INTERVENTION)
     if not spell or not units[1] then return nil end
     local macro = "/cast "
     for _, unit in ipairs(units) do
         local longer = ("%s[@%s,help,nodead]"):format(macro, unit)
-        if #longer + 1 + #spell > MAX_MACRO then break end
+        if #longer + 1 + #spell > room then break end
         macro = longer
     end
     return macro .. " " .. spell
 end
+
+---@type AddonMacro
+M.interveneMacro = {
+    name = Addon.NAME .. " DI",
+    pattern = "^/cast %[@",
+    Shows = function()
+        return C_Spell.GetSpellName(INTERVENTION)
+    end,
+    ---@param room number
+    ---@return string?
+    Line = function(room)
+        FindRaisers()
+        return Macro(room)
+    end,
+}
 
 ---Shown, or the game would not click it, but without a size.
 ---@return Button
@@ -80,5 +96,6 @@ function M:AimIntervene()
     if InCombatLockdown() or not Addon.IsPaladin() then return end
     self.intervene = self.intervene or NewButton()
     FindRaisers()
-    self.intervene:SetAttribute("macrotext", self:IsEnabled() and Macro() or nil)
+    self.intervene:SetAttribute("macrotext", self:IsEnabled() and Macro(MAX_MACRO) or nil)
+    Addon.KeepMacro(self.interveneMacro)
 end

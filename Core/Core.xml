@@ -33,5 +33,6 @@
     <Script file="Rivals.lua"/>
     <Script file="Broker.lua"/>
     <Script file="Commands.lua"/>
+    <Script file="Macros.lua"/>
     <Script file="Options.lua"/>
 </Ui>

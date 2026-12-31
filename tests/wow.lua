@@ -653,6 +653,48 @@ function NewClient(opts)
     function GetActionBarPage()
         return client.actionPage
     end
+    -- The macros made: client.macroSlots, each { name, icon, body, character }, by index; client.macrosMade counts;
+    -- client.pickedMacro is on the mouse.
+    client.macroSlots, client.macrosMade = {}, 0
+    local function outOfCombat(what)
+        if client.inCombat then error("blocked in combat: " .. what, 3) end
+    end
+    function GetMacroIndexByName(name)
+        for index, macro in ipairs(client.macroSlots) do
+            if macro.name == name then return index end
+        end
+        return 0
+    end
+    function GetMacroInfo(index)
+        local macro = client.macroSlots[index]
+        return macro.name, macro.icon, macro.body
+    end
+    function GetNumMacros()
+        local account, character = 0, 0
+        for _, macro in ipairs(client.macroSlots) do
+            if macro.character then
+                character = character + 1
+            else
+                account = account + 1
+            end
+        end
+        return account, character
+    end
+    function CreateMacro(name, icon, body, character)
+        outOfCombat("CreateMacro")
+        assert(#name <= 16 and #body <= 255, "too long for a macro")
+        client.macrosMade = client.macrosMade + 1
+        table.insert(client.macroSlots, { name = name, icon = icon, body = body, character = character })
+        return #client.macroSlots
+    end
+    function EditMacro(index, _, _, body)
+        outOfCombat("EditMacro")
+        client.macroSlots[index].body = body
+    end
+    function PickupMacro(name)
+        outOfCombat("PickupMacro")
+        client.pickedMacro = name
+    end
     function GetMacroBody(macro)
         return client.macros[macro] and client.macros[macro].body
     end

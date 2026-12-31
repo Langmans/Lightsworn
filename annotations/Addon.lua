@@ -57,6 +57,9 @@
 ---@field ReadAuras fun(unit: string, filter: string, keyBySpell: table<number, string>): table<string, number>?
 ---@field FindStranger fun(self: Addon) from Modules\PassersBy, as are the next three
 ---@field OffersStrangers fun(self: Addon): boolean?
+---@field ClickLines fun(name: string): string
+---@field MacroOption fun(macro: AddonMacro, key: table): table
+---@field KeepMacro fun(macro: AddonMacro)
 ---@field StrangerMacro fun(stranger: AddonStranger): string
 ---@field StrangerClicked fun(self: Addon, button: string, down: boolean)
 ---@field WantsFury fun(self: Addon): boolean
@@ -1049,6 +1052,9 @@
 ---@field CanEscape fun(): boolean
 ---@field AimEscape fun(self: AddonRescues)
 ---@field HomeText fun(): string
+---@field interveneMacro AddonMacro
+---@field resurrectMacro AddonMacro
+---@field escapeMacro AddonMacro
 ---@field SetupResurrect fun(self: AddonRescues)
 ---@field OnIncoming fun(self: AddonRescues, event: string, unit: string)
 ---@field OnRaiseSent fun(self: AddonRescues, event: string, unit: string, name: string)
@@ -1660,3 +1666,11 @@ function Icons:EnumerateActive() end
 ---@field dev? AddonDevData
 ---@field setups table<string, table<string, AddonPart>>
 ---@field quiet table<string, boolean> who wants no whispers
+
+---A macro for the action bar (Core/Macros.lua).
+---@class AddonMacro
+---@field name string at most 16 bytes
+---@field pattern? string finds the addon's line in it; without it the macro is never changed
+---@field Shows? fun(): string what #showtooltip names
+---@field Icon? fun(): number for a macro without #showtooltip
+---@field Line fun(room: number): string? the addon's lines in it, in so many bytes; nil when there is nothing to cast

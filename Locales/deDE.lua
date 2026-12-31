@@ -695,6 +695,12 @@ L.DISPELS_EMPTY_DESC = "Mit dem Namen des Spielers darunter. Aus siehst du nur d
 L.DISPELS_SIZE = "Größe eines Feldes"
 L.DISPELS_PER_ROW = "Felder pro Reihe"
 
+-- Macros for the action bar.
+L.MACRO = "Für die Aktionsleiste"
+L.MACRO_DESC = "Erstellt das Makro \"%s\" und hängt es an die Maus: Klicke auf einen Platz deiner Aktionsleiste. Nicht im Kampf."
+L.MACRO_PICKED = "Das Makro \"%s\" hängt an deiner Maus: Klicke auf einen Platz deiner Aktionsleiste."
+L.MACRO_FULL = "Es ist kein Platz für ein weiteres Makro. Lösche zuerst eines unter /macro."
+
 -- The key for the way home.
 L.ESCAPE = "Gottesschild, dann Ruhestein"
 L.ESCAPE_DESC = "Zweimal drücken: erst Gottesschild, dann der Ruhestein, während dir niemand schaden kann. Bleib stehen. Solange der Ruhestein abklingt, passiert nichts, damit der Schild nicht verschwendet wird."

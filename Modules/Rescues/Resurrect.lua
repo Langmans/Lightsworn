@@ -94,6 +94,18 @@ local function NewButton()
     return button
 end
 
+---@type AddonMacro
+M.resurrectMacro = {
+    name = Addon.NAME .. " Raise",
+    Shows = function()
+        local spells = mySpells --[[@as number[] ]]
+        return C_Spell.GetSpellName(Addon.HighestKnown(spells) or spells[1])
+    end,
+    Line = function()
+        return Addon.ClickLines(Addon.Global("Resurrect"))
+    end,
+}
+
 ---Tells the group whom you resurrect, when you want that.
 ---@param _ string the event
 ---@param caster string GUID

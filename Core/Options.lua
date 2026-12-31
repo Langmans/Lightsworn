@@ -186,6 +186,19 @@ function Addon:ApplySettings()
     self:FollowErrors()
 end
 
+---@type AddonMacro
+local BLESS_MACRO = {
+    name = Addon.NAME .. " Bless",
+    ---@return number
+    Icon = function()
+        return C_Spell.GetSpellTexture(20217) -- Blessing of Kings
+    end,
+    ---@return string
+    Line = function()
+        return Addon.ClickLines(Addon.Global("Bless"))
+    end,
+}
+
 ---The key of one of the buttons: the same one as in the game's Key Bindings.
 ---@param command string
 ---@param name string
@@ -251,6 +264,7 @@ end
 ---The bar's page: when and where it shows, what it casts, and its look.
 ---@return table
 local function BarOptions()
+    local key = Addon.KeyOption(Addon.BLESS_COMMAND, L.BINDING_BLESS, L.KEY_DESC, 1.5)
     local cast = {
         furyMode = Choice(Addon.FURY_MODE_ORDER, "FURY_MODE", {
             name = L.FURY_MODE,
@@ -265,7 +279,8 @@ local function BarOptions()
             order = 2.1,
             width = "double",
         }),
-        key = Addon.KeyOption(Addon.BLESS_COMMAND, L.BINDING_BLESS, L.KEY_DESC, 1.5),
+        key = key,
+        keyMacro = Addon.MacroOption(BLESS_MACRO, key),
         greaterFrom = Setting({
             type = "range",
             name = L.GREATER_FROM,

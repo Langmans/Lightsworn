@@ -37,8 +37,10 @@ function M:GetOptions()
     return {
         args = {
             escape = escape,
+            escapeMacro = Addon.MacroOption(self.escapeMacro, escape),
             home = { type = "description", order = 11, hidden = NoShield, name = self.HomeText },
             intervene = key,
+            interveneMacro = Addon.MacroOption(self.interveneMacro, key),
             order = {
                 type = "description",
                 order = 7,
@@ -51,6 +53,7 @@ function M:GetOptions()
                 end,
             },
             resurrect = resurrect,
+            resurrectMacro = Addon.MacroOption(self.resurrectMacro, resurrect),
             readyToast = Addon.ModuleSetting(self, {
                 type = "toggle",
                 name = L.READY_TOAST,

@@ -62,6 +62,7 @@
     <rect class="group" x="28" y="236" width="504" height="158"/>
     <text class="gold" x="42" y="253">Cast what is needed most</text>
     <rect class="button" x="40" y="258" width="340" height="22" rx="3"/><text class="gold mid" x="210" y="273">Not Bound</text>
+    <rect class="button" x="392" y="258" width="130" height="22" rx="3"/><text class="gold mid" x="457" y="273">For the action bar</text>
     <g transform="translate(0,-90)">
     <use href="#checked" x="42" y="382"/><text class="white" x="62" y="393">Glow on the most urgent square</text>
     <use href="#checked" x="42" y="406"/><text class="white" x="62" y="417">Say who is out of range or sight</text>
