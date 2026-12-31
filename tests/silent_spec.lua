@@ -309,7 +309,7 @@ describe("the whisper to a paladin without an addon", function()
         local names = 0
         for _, line in ipairs(said) do
             assert.is_true(#line[1] <= 255)
-            assert.are.equal("[Lightwork] Please give: Might to Wolfgangus", line[1]:sub(1, 45))
+            assert.are.equal("[Lightwork] Please give: Might to Wolfgangus", line[1]:sub(1, 44))
             names = names + select(2, line[1]:gsub("Wolfgangus", ""))
         end
         assert.are.equal(20, names)
