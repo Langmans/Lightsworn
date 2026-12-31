@@ -69,6 +69,8 @@
 ---@field SHOW_MODE_ORDER string[]
 ---@field showModes table<string, string> when a module's icons show: showModes.combat is "combat"
 ---@field ShowsNow fun(mode: string, fighting: boolean?): boolean
+---@field HighestKnown fun(ranks: number[]): number?
+---@field NewCurve fun(kind: number, points: number[][]): LuaCurveObject
 ---@field OwnSeal fun(unit: string, spell: number): AddonTrackerVariant? the seal, if it is one you cast
 ---@field SEALS AddonTrackerVariant[]
 ---@field ODD_WEAPONS number[] the maces and polearms that are of another material than most
@@ -540,6 +542,7 @@
 ---@field TimeFormatter fun(): NumericRuleFormatter?
 ---@field Crop fun(icon: Texture)
 ---@field CropTo fun(icon: Texture, width: number, height: number)
+---@field IconBox fun(parent: Frame, size: number): Frame, Texture
 ---@field Icon fun(frame: Frame, size: number): Texture
 ---@field Toggle fun(texture: Texture, open: boolean)
 ---@field Button fun(parent: Frame, label: string): Button
@@ -1077,7 +1080,6 @@
 ---@field queued? boolean
 ---@field previewing? boolean
 ---@field fighting? boolean
----@field Box fun(parent: Frame, size: number): Frame, Texture
 ---@field KeyText fun(box: Frame, icon: Texture): FontString
 ---@field KeyOf fun(self: AddonPriority, spell: number?): string?
 ---@field UpdateKeys fun(self: AddonPriority)
@@ -1182,6 +1184,51 @@ function Icons:EnumerateActive() end
 ---@class AddonMaxDps
 ---@field rotationEnabled? boolean
 ---@field Spell? number the next one; 0 for none
+
+---@class AddonCooldowns: AddonModule
+---@field db AddonCooldownsDB
+---@field SPELLS AddonCooldownSpell[]
+---@field LOOK_ORDER string[]
+---@field looks table<string, string>
+---@field BUILD_ORDER string[]
+---@field builds table<string, string>
+---@field shown AddonCooldownEntry[] those that show, first to last
+---@field frame Frame holds everything; made when it first starts
+---@field line Frame
+---@field marks Texture[] on the line, for the time
+---@field queued? boolean
+---@field previewing? boolean
+---@field fighting? boolean
+---@field Build fun(self: AddonCooldowns): string
+---@field Shows fun(self: AddonCooldowns, spell: AddonCooldownSpell): boolean
+---@field SetPreview fun(self: AddonCooldowns, on: boolean)
+---@field Update fun(self: AddonCooldowns)
+---@field UpdateShown fun(self: AddonCooldowns)
+---@field OnFight fun(self: AddonCooldowns)
+---@field OnPeace fun(self: AddonCooldowns)
+---@field OnCooldown fun(self: AddonCooldowns)
+---@field OnSpellCast fun(self: AddonCooldowns, event: string, unit: string, cast: string, spell: number)
+
+---@class AddonCooldownsDB: AceDBObject-3.0
+---@field profile { look: string, ready: boolean, show: string, length: number, scale: number, x: number, y: number }
+---@field char { build: string, spells: table<string, boolean> }
+
+---@class AddonCooldownSpell
+---@field key string
+---@field ranks number[] from low to high
+---@field builds? table<string, boolean> which have it at first; without it all of them
+
+---@class AddonCooldownEntry
+---@field spell AddonCooldownSpell
+---@field id number the rank you have
+---@field duration? LuaDurationObject
+---@field box Frame grey in the row, with the time left
+---@field cooldown AddonPriorityCooldown
+---@field front Frame over it, lit when it is ready
+---@field bar StatusBar unseen, as full as the time left says
+---@field rider Frame on the line, at the end of the bar
+---@field entrance AnimationGroup of the rider
+---@field textures Texture[] all with the spell's icon
 
 ---@class AddonPrioritySpell
 ---@field key string

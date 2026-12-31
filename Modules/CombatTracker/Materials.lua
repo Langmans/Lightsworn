@@ -25,6 +25,7 @@ local NAMES = {
     infusion = "Infusion of Light (Ribbons)",
     divineFavor = "Divine Favor (Golden smoke)",
     defensive = "Divine Shield (Rose crystal)",
+    bulwark = "Templar's Bulwark (Enamel shields)",
     freedom = "Blessing of Freedom (Runes)",
     forbearance = "Forbearance (Stripes)",
     vengeance = "Vengeance (Dark marble)",

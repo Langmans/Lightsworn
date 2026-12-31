@@ -68,7 +68,7 @@ local SPELLS = {
     [20185] = { "Judgement of Light", { 20185 } },
     [21183] = { "Judgement of the Crusader", { 21183 } },
     [20184] = { "Judgement of Justice", { 20184 } },
-    [20925] = { "Holy Shield", { 20925 } },
+    [20925] = { "Holy Shield", { 20925, 20927, 20928, 1239570 } },
     [20128] = { "Redoubt", { 20128 } },
     [1328551] = { "Shieldsworn", { 1328551 } },
     [1311033] = { "Iron Creed", { 1311033 } },
@@ -76,20 +76,24 @@ local SPELLS = {
     [642] = { "Divine Shield", { 642, 1020 } },
     [498] = { "Divine Protection", { 498, 5573 } },
     [25771] = { "Forbearance", { 25771 } },
-    [1022] = { "Blessing of Protection", { 1022 } },
+    [1022] = { "Blessing of Protection", { 1022, 5599, 10278 } },
     [1044] = { "Blessing of Freedom", { 1044 } },
     [633] = { "Lay on Hands", { 633, 2800, 10310 } },
     [20216] = { "Divine Favor", { 20216 } },
-    [1310909] = { "Light's Vigil", { 1310909 } },
+    [1310909] = { "Light's Vigil", { 1310909, 1310911, 1311590, 1311595 } },
     -- What a paladin hits with.
     [21084] = { "Seal of Righteousness", { 21084 } },
     [1310994] = { "Swift Judgement", { 1310994 } },
-    [24275] = { "Hammer of Wrath", { 24275 } },
-    [679] = { "Holy Strike", { 679 } },
-    [26573] = { "Consecration", { 26573 } },
-    [879] = { "Exorcism", { 879 } },
-    [20473] = { "Holy Shock", { 20473 } },
+    [24275] = { "Hammer of Wrath", { 24275, 24274, 24239 } },
+    [679] = { "Holy Strike", { 679, 678, 1866, 680, 2495, 5569, 10332, 10333 } },
+    [26573] = { "Consecration", { 26573, 20116, 20922, 20923, 20924 } },
+    [879] = { "Exorcism", { 879, 5614, 5615, 10312, 10313, 10314 } },
+    [20473] = { "Holy Shock", { 20473, 20929, 20930, 1311606 } },
     [19752] = { "Divine Intervention", { 19752 } },
+    [1311015] = { "Templar's Bulwark", { 1311015 } },
+    [2812] = { "Holy Wrath", { 2812, 10318 } },
+    [853] = { "Hammer of Justice", { 853, 5588, 5589, 10308 } },
+    [20066] = { "Repentance", { 20066 } },
 }
 local SPELL_NAMES, SPELL_RANKS = {}, {}
 for _, spell in pairs(SPELLS) do
@@ -569,11 +573,7 @@ function NewClient(opts)
             return {
                 total = math.max(0, ends - client.time),
                 EvaluateRemainingDuration = function(_, curve)
-                    local left, result = math.max(0, ends - client.time), nil
-                    for _, point in ipairs(curve.points) do
-                        if left >= point[1] then result = point[2] end
-                    end
-                    return result
+                    return curve:At(math.max(0, ends - client.time))
                 end,
             }
         end,
@@ -624,13 +624,26 @@ function NewClient(opts)
             return client.assisted and client.assisted.spell
         end,
     }
-    -- A step curve: each point's value holds until the next one.
+    -- In a step curve each point's value holds until the next one; a linear one goes from the one to the other.
     TextureUtil = { AnimateTexCoords = function() end }
     C_CurveUtil = {
         CreateCurve = function()
             local curve = { points = {} }
             function curve:SetType(kind)
-                assert(kind == Enum.LuaCurveType.Step)
+                self.kind = kind
+            end
+            function curve:At(x)
+                local result
+                for index, point in ipairs(self.points) do
+                    local after = self.points[index + 1]
+                    if x >= point[1] then
+                        result = point[2]
+                        if self.kind == Enum.LuaCurveType.Linear and after and x < after[1] then
+                            result = result + (after[2] - result) * (x - point[1]) / (after[1] - point[1])
+                        end
+                    end
+                end
+                return result
             end
             function curve:AddPoint(x, y)
                 self.points[#self.points + 1] = { x, y }
@@ -830,6 +843,9 @@ function NewClient(opts)
             return {
                 SetTimeFromStart = function(duration, start, length)
                     duration.start, duration.length = start, length
+                end,
+                EvaluateRemainingDuration = function(duration, curve)
+                    return curve:At(math.max(0, duration.start + duration.length - client.time))
                 end,
             }
         end,

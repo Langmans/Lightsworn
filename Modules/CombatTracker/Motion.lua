@@ -29,6 +29,7 @@ local LIGHTS = {
     infusion = { art = "sparks", color = { 1, 0.95, 0.65 }, seconds = 12 },
     divineFavor = { art = "sparks", color = { 1, 0.9, 0.55 }, seconds = 15, rhythm = "twinkle" },
     defensive = { art = "sparks", color = { 1, 1, 1 }, seconds = 36, rhythm = "twinkle" },
+    bulwark = { art = "sheen", color = { 0.75, 0.9, 1 }, seconds = 12, rhythm = "breath" },
     freedom = { art = "sheen", color = { 1, 0.8, 0.45 }, seconds = 12 },
     forbearance = { art = "sheen", color = { 1, 0.85, 0.5 }, seconds = 20, rhythm = "breath" },
     vengeance = { art = "lightning", color = { 0.6, 1, 0.9 }, seconds = 21, rhythm = "heartbeat" },

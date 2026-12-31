@@ -3,6 +3,10 @@ local client = ... ---@type table
 -- The bar as a new player has it.
 client.Addon.db.profile.barLook = client.Addon.db.defaults.profile.barLook
 client.Addon:SetModuleOn("Priority", true)
+client.Addon:SetModuleOn("Cooldowns", true)
+for _, id in ipairs({ 20271, 1310994, 679, 26573, 879, 24275, 853, 642, 633 }) do
+    client.known[id] = true
+end
 client.Addon:SetModuleOn("Dispels", true)
 client.traits = { client.Addon.UNSEALED_WRATH }
 client:fire("TRAIT_CONFIG_UPDATED", 1):advance(1)

@@ -62,5 +62,12 @@
             "modules",
             "Dispels"
         ]
+    },
+    {
+        "out": "media/options/cooldowns.svg",
+        "path": [
+            "modules",
+            "Cooldowns"
+        ]
     }
 ]

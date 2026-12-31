@@ -43,6 +43,7 @@ local KIND_OF = {
     infusion = "heal",
     divineFavor = "heal",
     defensive = "bounce",
+    bulwark = "struck",
     vengeance = "crit",
     reckoning = "reckoning",
     vigil = "heal",

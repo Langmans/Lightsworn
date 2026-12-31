@@ -66,7 +66,9 @@ What the texture does: [Flows](../../media/tracker/shockadin.svg#flow) · [Comes
   Vengeance and the Judgement are off at first: set them to automatic under *What shows where* to have them as above.
   A mixed build works the same way: each buff you have the talent for takes the first of its places that is free.
 - **Or put it where you want it.** Each buff has a dropdown: automatic, never, one of the four arcs, or below the
-  character. Per character. Divine Shield, Divine Protection and Templar's Bulwark show once you give them a place.
+  character. Per character. Divine Shield, Divine Protection and Templar's Bulwark share one place and show once you give it to them;
+  the Bulwark has a texture of its own. How much it still absorbs is for an addon such as
+  [Soakbar](https://github.com/Langmans/Soakbar).
 - **Forbearance, in the place of Divine Shield.** Those three and Blessing of Protection leave it on you, and until it is
   gone none of them can be cast on you. First your shield runs out, then the same bar shows how long Forbearance still
   lasts. Switch that off and it can have a place of its own. Give it a sound for when it goes, and you hear
@@ -139,10 +141,10 @@ Six of the 46 animations, slower here than the 0.4 seconds at first:
 
 ## The textures
 
-Nineteen of them, here as crescents, each in the colours of its icon. And three others to pick: calm embers for Blessing of Freedom, and lighter ones for Redoubt and
+Twenty of them, here as crescents, each in the colours of its icon. And three others to pick: calm embers for Blessing of Freedom, and lighter ones for Redoubt and
 Vengeance.
 
-![The twenty-two textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt steel plates with bronze, Shieldsworn ice crystal, Iron Creed turquoise light behind glass plates, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Forbearance violet and red with a gold cord wound round it, Vengeance dark blue stone with teal cracks, Reckoning slashes, Light's Vigil yellow sunbeams, Blessing of Freedom glowing runes and next to it calm embers; Redoubt and Vengeance have a pale one next to theirs](../../media/modules/tracker-textures.webp)
+![The twenty-three textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt steel plates with bronze, Shieldsworn ice crystal, Iron Creed turquoise light behind glass plates, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Templar's Bulwark blue enamel shields with gold rims, Forbearance violet and red with a gold cord wound round it, Vengeance dark blue stone with teal cracks, Reckoning slashes, Light's Vigil yellow sunbeams, Blessing of Freedom glowing runes and next to it calm embers; Redoubt and Vengeance have a pale one next to theirs](../../media/modules/tracker-textures.webp)
 
 **Any bar can have any of them.** Under *One bar different* pick the bar, fill it with *Bar texture (SharedMedia)* and
 choose one that begins with *Lightwork:*, such as *Lightwork: Vengeance (Pale marble)*. It is bent to the shape and moves
@@ -166,9 +168,9 @@ the last one once more with a swing every 2.4 seconds:
 
 *Speed* sets how fast all of that goes, from a quarter to three times.
 
-All nineteen, alive, each with a light and a rhythm of its own:
+All twenty, alive, each with a light and a rhythm of its own:
 
-![The nineteen textures flowing upwards, each with a light over it: lightning flickers over Righteousness, Command lights up in blows, sunfire races over the Crusader, Fury beats like a heart, water runs over Wisdom, a gleam slides along Justice, sparks twinkle over Divine Favor and Infusion of Light](../../media/modules/tracker-motion.webp)
+![The twenty textures flowing upwards, each with a light over it: lightning flickers over Righteousness, Command lights up in blows, sunfire races over the Crusader, Fury beats like a heart, water runs over Wisdom, a gleam slides along Justice, sparks twinkle over Divine Favor and Infusion of Light](../../media/modules/tracker-motion.webp)
 
 What stays still: the pieces for the stacks, and
 an arc or ring that runs out along the circle.
@@ -189,9 +191,9 @@ buff, and it does not get the time to calm down.
 | Vengeance | crits on your target |
 | Reckoning | your swings, and crits on your target |
 | Holy Shield, Redoubt | your blocks |
-| Shieldsworn, Iron Creed | hits you take |
+| Shieldsworn, Iron Creed, Templar's Bulwark | hits you take |
 | Infusion of Light, Divine Favor, Light's Vigil | the spell you begin to cast, and critical heals |
-| Divine Shield, the other defensives and Blessing of Protection | hits that do nothing to you |
+| Divine Shield, Divine Protection and Blessing of Protection | hits that do nothing to you |
 | Forbearance, Blessing of Freedom | nothing |
 
 An Echo and a Judgement react as their seal does. *React to the fight*, among the options, switches it off. The preview plays a
@@ -230,7 +232,7 @@ right after a swing that missed, such as a tick of Consecration, can set it off 
 ![Seal of Righteousness in five steps: the painting of lightning on steel bent into a full wheel, the shape of the two arcs, what shows of the wheel behind that shape, a second wheel with only the lightning in white, and both together, bright](../../media/modules/tracker-alive.webp)
 
 The obvious way, a film of separate frames, does not work here: an AI model paints every frame a little differently, so it
-would flicker, and nineteen films make a large download. So nothing is painted twice. One still painting moves.
+would flicker, and twenty films make a large download. So nothing is painted twice. One still painting moves.
 
 1. **An arc is a piece of a circle.** The left and right edges of each painting match, so it goes round a full wheel three
    times without a seam. A third of a turn later the picture is the same again, and the loop does not show.

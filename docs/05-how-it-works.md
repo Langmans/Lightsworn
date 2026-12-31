@@ -78,6 +78,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\Priority\BarGlow.lua` | the glow on those buttons and icons. Which spell is ready is hidden in combat, so each spell's glow hangs in a frame that the game lights while the spell before it is not ready: only the first ready one comes through |
 | `Modules\Priority\Providers.lua`, `OtherAddons.lua` | choosing another addon that can say what is next, drawing its answer and hiding its icons; those that come with the addon. [LibAskAround-1.0](https://github.com/Langmans/LibAskAround-1.0) asks them: one that breaks costs only its own answer |
 | `Modules\Rescues\Rescues.lua`, `Intervene.lua`, `Options.lua` | the list of life savers; the button that casts Divine Intervention, its macro made before the fight; their page |
+| `Modules\Cooldowns\Cooldowns.lua`, `Options.lua` | your cooldowns on a line or in a row: the spells per build, and where each icon is. In combat the time left is secret, so it goes through curves the game reads: one fills an unseen bar with the icon at its end, one lights the icon that says ready; its page |
 | `Modules\Dispels\Dispels.lua`, `Options.lua` | a square per player on which the game draws what you can take off, and that casts; its page |
 
 **Several of a kind share a base,** made with a metatable: the functions are in one table, and each object has only what

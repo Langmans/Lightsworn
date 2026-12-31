@@ -104,7 +104,10 @@ M.buffs = {
         key = "defensive", -- Divine Shield, Divine Protection and Templar's Bulwark
         needs = { 642, 498, 1311015 },
         auto = { "center" },
-        variants = { { key = "defensive", spells = { 642, 1020, 498, 5573, 1311015 } } },
+        variants = {
+            { key = "defensive", spells = { 642, 1020, 498, 5573 } },
+            { key = "bulwark", spells = { 1311015 } }, -- a shield that absorbs, where the others let nothing through
+        },
     },
     {
         key = "forbearance", -- while you have it, neither those three nor Blessing of Protection can be cast on you
@@ -130,6 +133,7 @@ M.NAMED_AFTER = {
     reckoning = 1326084,
     divineFavor = 20216,
     defensive = 642,
+    bulwark = 1311015,
     freedom = 1044,
     forbearance = 25771,
     righteousness = 20154,
@@ -157,6 +161,7 @@ M.COLOR_ORDER = {
     "infusion",
     "divineFavor",
     "defensive",
+    "bulwark",
     "freedom",
     "forbearance",
     "vengeance",
@@ -179,6 +184,7 @@ M.defaults.profile.colors = {
     infusion = { 1, 0.95, 0.6 },
     divineFavor = { 1, 0.85, 0.3 },
     defensive = { 0.95, 0.95, 1 },
+    bulwark = { 0.3, 0.5, 1 },
     freedom = { 1, 0.5, 0.12 },
     forbearance = { 0.6, 0.35, 0.9 },
     vengeance = { 0.5, 0.92, 0.98 },

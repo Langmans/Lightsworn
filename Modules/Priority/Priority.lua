@@ -8,6 +8,7 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 local L, Skin = Addon.L, Addon.Skin
+local Known = Addon.HighestKnown
 
 ---@type AddonPriority
 local M = Addon:NewModule("Priority")
@@ -126,14 +127,6 @@ local readiness
 ---@type LuaCurveObject
 local waiting
 
----@param ranks number[]
----@return number? id the highest rank you know, as that is what your mana has to be enough for
-local function Known(ranks)
-    for rank = #ranks, 1, -1 do
-        if C_SpellBook.IsSpellKnown(ranks[rank]) then return ranks[rank] end
-    end
-end
-
 ---@return string build a key of LISTS
 function M:Build()
     if Known(self.SPELLS.holyShield.ranks) then return "protection" end
@@ -184,20 +177,6 @@ local function ReadSeal()
     sealEnds = ends
 end
 
----An icon in a box of its own.
----@param parent Frame
----@param size number
----@return Frame box
----@return Texture icon
-function M.Box(parent, size)
-    local box = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    box:SetSize(size, size)
-    Skin.ClosedBox(box)
-    local icon = Skin.Icon(box, size - 2)
-    icon:SetPoint("CENTER")
-    return box, icon
-end
-
 ---The text for the key on a big icon.
 ---@param box Frame
 ---@param icon Texture
@@ -211,9 +190,9 @@ end
 ---@param spell AddonPrioritySpell
 ---@return AddonPriorityIcon
 local function MakeIcon(spell)
-    local front, icon = M.Box(M.listFrame, SIZE)
+    local front, icon = Skin.IconBox(M.listFrame, SIZE)
     front:SetPoint("CENTER")
-    local small, smallIcon = M.Box(M.listFrame, SMALL)
+    local small, smallIcon = Skin.IconBox(M.listFrame, SMALL)
     local cooldown = CreateFrame("Cooldown", nil, small, "CooldownFrameTemplate") --[[@as AddonPriorityCooldown]]
     cooldown:SetAllPoints(smallIcon)
     cooldown:SetDrawEdge(false)
@@ -424,16 +403,9 @@ function M:OnEnable()
         self:MakePicks()
         self:MakeGlows()
         self:WatchIcons()
-        readiness = C_CurveUtil.CreateCurve()
-        readiness:SetType(Enum.LuaCurveType.Step)
-        readiness:AddPoint(0, 1)
-        readiness:AddPoint(LEAD - 0.01, 1)
-        readiness:AddPoint(LEAD, 0)
-        waiting = C_CurveUtil.CreateCurve()
-        waiting:SetType(Enum.LuaCurveType.Step)
-        waiting:AddPoint(0, 0)
-        waiting:AddPoint(LEAD - 0.01, 0)
-        waiting:AddPoint(LEAD, 1)
+        local step = Enum.LuaCurveType.Step
+        readiness = Addon.NewCurve(step, { { 0, 1 }, { LEAD - 0.01, 1 }, { LEAD, 0 } })
+        waiting = Addon.NewCurve(step, { { 0, 0 }, { LEAD - 0.01, 0 }, { LEAD, 1 } })
     end
     self.frame:Show()
     self.fighting, self.previewing = InCombatLockdown(), false

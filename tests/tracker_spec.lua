@@ -176,6 +176,15 @@ describe("the tracker's layout", function()
         assert.are.equal("center", places(module).defensive)
     end)
 
+    it("shows Templar's Bulwark in the same place, with a texture of its own", function()
+        local client, module = login({ known = { TEMPLARS_BULWARK } })
+        set(client, { "placesBox", "defensive" }, "center")
+        local slots = live(client).player.slots
+        assert.are.same({ [TEMPLARS_BULWARK] = true }, slots["defensive:bulwark"].spells)
+        assert.is_nil(slots["defensive:defensive"].spells[TEMPLARS_BULWARK])
+        assert.are.equal("bulwark", module.MATERIALS["Lightwork: Templar's Bulwark (Enamel shields)"])
+    end)
+
     it("shows Blessing of Protection and of Freedom only when asked, whoever gave them", function()
         for _, spell in ipairs({ 1022, 1044 }) do
             local client, module = login({ known = { spell } })

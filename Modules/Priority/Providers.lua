@@ -108,7 +108,7 @@ end
 function M:MakePicks()
     for place = 1, self.PLACES do
         local big = place == 1
-        local box, icon = self.Box(self.picksFrame, big and self.SIZE or self.SMALL)
+        local box, icon = Addon.Skin.IconBox(self.picksFrame, big and self.SIZE or self.SMALL)
         if big then
             box:SetPoint("CENTER")
         else

@@ -25,10 +25,17 @@
   Shield a place to see it. With a texture of its own, and a sound when it goes if you pick one.
 - Blessing of Protection and Blessing of Freedom on you, also from another paladin. Give them a place under What shows
   where.
+- Templar's Bulwark has a texture and a colour of its own, in the place of Divine Shield.
 - For Holy: your Light's Vigil on your target, so you see how long you have for the Holy Shock without a cooldown.
 - Any bar can have the texture of any other: they are all in SharedMedia, also for your other addons. Redoubt and
   Vengeance have new, darker ones; what they had is there as Redoubt (Pale iron) and Vengeance (Pale marble).
 - The list of bar textures shows each beside its name.
+
+### Cooldowns (Forever)
+
+- A new module, off at first: your spells slide along a line until they are ready, with what is ready in a row above it.
+  Or all of them in a row, with the time on them.
+- Which spells goes by your build: Holy, Shockadin, Protection or Retribution. Tick or untick any of them.
 
 ### Life savers
 

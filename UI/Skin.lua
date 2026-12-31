@@ -211,6 +211,20 @@ function Skin.Icon(frame, size)
     return icon
 end
 
+---An icon in a box of its own, outside of ElvUI's updates as ClosedBox.
+---@param parent Frame
+---@param size number the box's
+---@return Frame box
+---@return Texture icon
+function Skin.IconBox(parent, size)
+    local box = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    box:SetSize(size, size)
+    Skin.ClosedBox(box)
+    local icon = Skin.Icon(box, size - 2)
+    icon:SetPoint("CENTER")
+    return box, icon
+end
+
 ---Shows of a texture only a circle.
 ---@param frame Frame
 ---@param texture Texture

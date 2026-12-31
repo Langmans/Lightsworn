@@ -22,6 +22,7 @@ const LINES = {
     reckoning: { even: true, paint: "dark violet and bright magenta diagonal slashes of energy, alternating light and dark" },
     divineFavor: "radiant amber-gold aura like slow glowing smoke, deep black gaps",
     defensive: { even: true, paint: "large translucent facets of rose pink, coral and peach crystal with deep raspberry shadows" },
+    bulwark: { even: true, seed: 3, paint: "a row of tall curved shield plates of royal blue enamel overlapping sideways like scales, each from the top edge to the bottom edge, with thick polished gold rims, deep navy shadow under each rim and a soft sky blue shine on each plate" },
     forbearance: { even: true, seed: 3, paint: "slanted stripes like a barber pole from the top edge to the bottom edge: broad bright shining gold bands, as wide as the stripes of rich violet cloth and burnt orange-red parchment between them" },
     freedom: { even: true, seed: 3, paint: "black scorched stone carved with large bold runes that glow bright tangerine orange, wide smooth carved lines, small sparks of pale yellow" },
     embers: { even: true, seed: 2, paint: "a smooth broad blade of glowing tangerine orange metal with soft pale yellow edges, over dark scorched red-brown, a few large calm shapes" }, // to pick, calmer

@@ -8,5 +8,6 @@
     <Include file="CombatTracker\CombatTracker.xml"/>
     <Include file="SpellSounds\SpellSounds.xml"/>
     <Include file="Priority\Priority.xml"/>
+    <Include file="Cooldowns\Cooldowns.xml"/>
     <Include file="Dispels\Dispels.xml"/>
 </Ui>

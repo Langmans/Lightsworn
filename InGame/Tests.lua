@@ -111,4 +111,23 @@ function Tests:TheTrackersSpellsHaveNames()
         Exists(C_Spell.GetSpellName(id))
     end
 end
+
+local Cooldowns = Addon:GetModule("Cooldowns", true) --[[@as AddonCooldowns?]]
+if not Cooldowns then return end
+
+function Tests:TheCooldownsSpellsHaveNames()
+    for _, spell in ipairs(Cooldowns.SPELLS) do
+        for _, id in ipairs(spell.ranks) do
+            Exists(C_Spell.GetSpellName(id))
+        end
+    end
+end
+
+function Tests:ACurveGoesFromPointToPoint()
+    local duration = C_DurationUtil.CreateDuration()
+    duration:SetTimeFromStart(GetTime(), 5)
+    local curve = Addon.NewCurve(Enum.LuaCurveType.Linear, { { 0, 0 }, { 10, 1 } })
+    local half = duration:EvaluateRemainingDuration(curve) --[[@as number]]
+    IsTrue(half > 0.4 and half <= 0.5)
+end
 --@end-debug@
