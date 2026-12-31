@@ -16,7 +16,7 @@ const LINES = {
     redoubt: { even: true, seed: 3, paint: "overlapping dark charcoal and gunmetal steel armour plates with broad worn silver-grey edges, slanting dents and scratches, warm bronze trim, only a thin glint of pale blue in the gaps" },
     paleIron: { even: true, seed: 3, paint: "battered light grey iron plates with large pale highlights and dark dents, a soft cool blue glow shining out of the cracks between them, a few small bronze rivets" }, // to pick, lighter
     shieldsworn: "pale ice-blue crystal with sharp light rays over deep royal blue",
-    ironCreed: "luminous turquoise energy in thick, clean, even bands, like a force field",
+    ironCreed: { even: true, paint: "glowing turquoise light behind a few very wide see-through glass plates of uneven width, some clear and bright aqua, some smoky deep teal that dim the light, slanted straight edges with a thin pale glint, soft streaks of light running through" },
     infusion: { even: true, paint: "interwoven ribbons of pale gold light and dark chocolate brown shadow, twisting around each other" },
     reckoning: { even: true, paint: "dark violet and bright magenta diagonal slashes of energy, alternating light and dark" },
     divineFavor: "radiant amber-gold aura like slow glowing smoke, deep black gaps",
