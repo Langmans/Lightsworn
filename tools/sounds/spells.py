@@ -42,18 +42,19 @@ MORE = {
 }
 
 # Two abilities that save a life, so larger than a seal: of several spells over each other (see layered). A wave of
-# healing with a choir that answers, and a dome that closes around you with a clang.
+# healing with a choir that answers, and a dome that closes around you with a clang. Low and dark: most of these spells
+# are between 1000 and 3000 Hz, which is shrill when it is loud.
 ABILITIES = {
     "lay-on-hands": [
-        ("jm-fx-boom-01a", 0.9, 0, 0, 1.0, 0.5),
-        ("heal-restore", 1, 0, 0, 2.2, 0.8),
-        ("healing-spell", 0.9, 0.2, 0.25, 2.6, 1),
+        ("jm-fx-boom-01a", 1.6, 0, 0, 1.2, 0.9, None),
+        ("heal-restore", 0.6, 0, 0, 2.2, 0.9, 900),
+        ("healing-spell", 0.5, 0.2, 0.25, 2.6, 0.7, 1100),
     ],
     "divine-shield": [
-        ("jm-fx-boom-01a", 1.1, 0, 0, 0.9, 0.8),
-        ("fragsound-gong", 1.5, 0, 0, 1.6, 0.6),
-        ("magic-spell-cast", 1, 0.1, 0.05, 1.8, 0.8),
-        ("healing-spell", 1.2, 0.2, 0.3, 1.6, 0.5),
+        ("jm-fx-boom-01a", 1.8, 0, 0, 0.9, 0.8, None),
+        ("fragsound-gong", 1.3, 0, 0, 1.8, 1, 2000),
+        ("magic-spell-cast", 0.5, 0.1, 0.05, 1.8, 0.5, 1100),
+        ("healing-spell", 0.6, 0.2, 0.3, 1.6, 0.35, 1000),
     ],
 }
 
@@ -114,11 +115,11 @@ def gavel():
 
 def layered(layers, pitch):
     """Spells over each other, each as its name, pitch, the start that is left out, when it comes in, how long it may
-    take, and how loud beside the others."""
+    take, how loud beside the others, and above how many Hz it goes away."""
     parts = []
-    for name, own, start, at, seconds, loud in layers:
+    for name, own, start, at, seconds, loud, dark in layers:
         sound = spell(name, own * pitch, start)
-        parts.append((at, hit(sound / loudness(sound), seconds, loud)))
+        parts.append((at, hit(sound / loudness(sound), seconds, loud, dark)))
     return together(*parts)
 
 

@@ -50,8 +50,8 @@ Larger than a seal, of several spells over each other. A different one of the th
 
 | Spell | What you hear | |
 |---|---|---|
-| **Lay on Hands** | a wave of healing, and a choir that answers | [1](../../Sounds/lay-on-hands-1.ogg "Lay on Hands 1") [2](../../Sounds/lay-on-hands-2.ogg "Lay on Hands 2") [3](../../Sounds/lay-on-hands-3.ogg "Lay on Hands 3") |
-| **Divine Shield, Divine Protection** | a boom with a clang, and light that closes around you | [1](../../Sounds/divine-shield-1.ogg "Divine Shield 1") [2](../../Sounds/divine-shield-2.ogg "Divine Shield 2") [3](../../Sounds/divine-shield-3.ogg "Divine Shield 3") |
+| **Lay on Hands** | a deep wave of healing, and a low choir that answers | [1](../../Sounds/lay-on-hands-1.ogg "Lay on Hands 1") [2](../../Sounds/lay-on-hands-2.ogg "Lay on Hands 2") [3](../../Sounds/lay-on-hands-3.ogg "Lay on Hands 3") |
+| **Divine Shield, Divine Protection** | a boom with a deep clang, that closes around you | [1](../../Sounds/divine-shield-1.ogg "Divine Shield 1") [2](../../Sounds/divine-shield-2.ogg "Divine Shield 2") [3](../../Sounds/divine-shield-3.ogg "Divine Shield 3") |
 
 ### Judgement
 
