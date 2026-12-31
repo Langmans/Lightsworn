@@ -42,7 +42,7 @@ local target ---@type string? whom you began to cast on, by the name the game gi
 ---@param member AddonMember
 ---@return number
 local function Turn(member)
-    local turn = M.RaiserRank(member) or member.tank and TANK or OTHER
+    local turn = M.RaiserRank(member) or Addon.Tanks(member) and TANK or OTHER
     if GetTime() - (offered[member.name] or -OFFER_LASTS) < OFFER_LASTS then turn = turn + OFFERED end
     luck[member.name] = luck[member.name] or math.random()
     -- Then the highest level, then the draw.

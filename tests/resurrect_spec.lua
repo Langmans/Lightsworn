@@ -42,7 +42,7 @@ describe("the key that resurrects", function()
         local client = login({
             dead("Anna", "MAGE", { level = 58 }),
             dead("Cas", "MAGE"),
-            dead("Tom", "WARRIOR", { role = "TANK" }),
+            dead("Tom", "WARRIOR", { role = "TANK", level = 55 }),
             dead("Dee", "DRUID"),
         })
         local order = {}
