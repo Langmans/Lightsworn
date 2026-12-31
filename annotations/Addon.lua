@@ -24,7 +24,7 @@
 ---@field RIGHTEOUS_FURY number
 ---@field FURY_LOW number
 ---@field Lasting fun(self: Addon, usual: number): number
----@field BlessingLasting fun(self: Addon, member: AddonMember, key: string, usual: number): number
+---@field BlessingLasting fun(self: Addon, member: AddonMember, key: string): number
 ---@field CountShort fun(self: Addon, class: string, key: string): number
 ---@field TankWithoutFury fun(self: Addon, member: AddonMember): number?
 ---@field WhisperTanks fun(self: Addon)
@@ -686,6 +686,7 @@
 ---@field remindTanks boolean
 ---@field remindSalvation boolean a toast for tanks with Salvation, on Classic Era
 ---@field remindDoubled boolean a toast when another paladin runs the aura you do
+---@field blessLow number seconds left at which a blessing is worth casting again; 0 for when it is gone
 ---@field pullMinutes number what a buff must have left at a ready check; 0 for no more than usual
 ---@field toast LibCheersSettings
 ---@field modules table<string, boolean> false for a module that is switched off

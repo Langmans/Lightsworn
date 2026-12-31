@@ -23,7 +23,8 @@
   you don't tank. It counts as missing only while you tank, always, or never, as the options say. You
   tank in a tank specialization on Forever, and with most of your talent points in Protection on Era.
 - **A key** for what is needed most, your own aura and Righteous Fury (missing, or under five minutes)
-  before the blessings: set it in the options, or in the game's own Key Bindings.
+  before the blessings: set it in the options, or in the game's own Key Bindings. A blessing counts from a
+  minute before it runs out (an option under Reminders), after everyone who has none.
   Who turns out to be behind a wall waits ten seconds, while the others go first. The game's red message then
   names them, with their class icon and colour and the blessing; out of range too (an option). With nothing left for the
   group, it blesses who the square for outside the group offers, also in a crowd.

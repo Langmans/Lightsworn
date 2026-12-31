@@ -102,6 +102,56 @@ describe("a borrowed key", function()
         assert.are.equal("JUMP", does("SPACE"), "nothing is needed")
     end)
 
+    it("casts a blessing that runs out soon, as many seconds before as the options say", function()
+        start("wheel")
+        client:buff("player", MIGHT, 300):advance(230)
+        assert.are.equal("CAMERAZOOMIN", does("MOUSEWHEELUP"))
+        client:advance(15)
+        assert.are.equal("Blessing of Might", does("MOUSEWHEELUP"), "less than a minute")
+        assert.is_truthy(Addon.bar.glowing)
+        client:buff("player", MIGHT, 300):advance(1)
+        assert.are.equal("CAMERAZOOMIN", does("MOUSEWHEELUP"), "cast again")
+        Addon.db.profile.blessLow = 0
+        client:advance(290)
+        assert.are.equal("CAMERAZOOMIN", does("MOUSEWHEELUP"), "not before it is gone")
+        client:advance(15)
+        assert.are.equal("Blessing of Might", does("MOUSEWHEELUP"))
+        assert.are.same({}, client.errors)
+    end)
+
+    it("goes to who has no blessing before who still has one for a moment", function()
+        start("wheel")
+        client:group({
+            { name = "Ana", surname = "Far", class = "WARRIOR" },
+            { name = "Bob", surname = "Far", class = "WARRIOR" },
+            { name = "Cid", surname = "Far", class = "ROGUE" },
+            { name = "Dan", surname = "Far", class = "WARRIOR", away = true },
+        })
+        Addon:SetBlessing(ME, "WARRIOR", "might")
+        Addon:SetBlessing(ME, "ROGUE", "might")
+        client:buff("player", MIGHT, 3000):buff("player", DEVOTION, 0)
+        client:buff("party1", MIGHT, 50):buff("party2", MIGHT, 40):advance(1)
+        assert.are.equal("party3", onWheel())
+        client:buff("party3", MIGHT, 3000):advance(1)
+        assert.are.equal("party2", onWheel(), "then the first to run out")
+    end)
+
+    it("goes to who is in sight and runs out before a whole class behind a wall", function()
+        start("wheel")
+        local members = { { name = "Cid", surname = "Far", class = "ROGUE" } }
+        for index = 1, 20 do
+            members[index + 1] = { name = "W" .. index, surname = "Far", class = "WARRIOR" }
+        end
+        client:group(members, true)
+        Addon:SetBlessing(ME, "WARRIOR", "might")
+        Addon:SetBlessing(ME, "ROGUE", "might")
+        Addon.OutOfSight = function(unit)
+            return select(2, UnitClass(unit)) == "WARRIOR"
+        end
+        client:buff("raid1", MIGHT, 3000):buff("raid1", DEVOTION, 0):buff("raid2", MIGHT, 40):advance(1)
+        assert.are.equal("raid2", onWheel())
+    end)
+
     it("leaves a wheel that does something else alone", function()
         start("wheel")
         client.bindings.CAMERAZOOMIN, client.bindings.ACTIONBUTTON1 = "HOME", "MOUSEWHEELUP"

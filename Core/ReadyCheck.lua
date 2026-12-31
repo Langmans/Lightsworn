@@ -33,17 +33,15 @@ function Addon:Lasting(usual)
     return GoesOn() and math.max(usual, self.db.profile.pullMinutes * 60) or usual
 end
 
----The same for your blessing on a player. Era's plain one never lasts that long, so there only what
----the greater one gives must.
+---The same for your blessing on a player: the settings' seconds, or more during a ready check. Era's plain
+---one never lasts as long as that check asks, so there only what the greater one gives must.
 ---@param member AddonMember
 ---@param key string
----@param usual number
 ---@return number
-function Addon:BlessingLasting(member, key, usual)
-    if self.isEra and not (self:WantsGreater(member.class, key) and self:CastFor(key, member, true)) then
-        return usual
-    end
-    return self:Lasting(usual)
+function Addon:BlessingLasting(member, key)
+    local low = self.db.profile.blessLow --[[@as number]]
+    if self.isEra and not (self:WantsGreater(member.class, key) and self:CastFor(key, member, true)) then return low end
+    return self:Lasting(low)
 end
 
 ---How many of a class have your blessing, but not for long enough.
@@ -51,14 +49,13 @@ end
 ---@param key string
 ---@return number
 function Addon:CountShort(class, key)
-    local short = 0
-    if not GoesOn() then return short end
-    local now, me = GetTime(), self.me --[[@as AddonPaladin]]
+    local short, now = 0, GetTime()
+    local me = self.me --[[@as AddonPaladin]]
     for _, member in ipairs(self.members) do
         if member.class == class and member.online and not member.dead and self.plan.BlessingFor(me, member) == key then
             local buffs = self.buffs[member.name]
             local has = self.Coverage.Has(buffs, key, now)
-            if has and not self.Coverage.Has(buffs, key, now + self:BlessingLasting(member, key, 0)) then
+            if has and not self.Coverage.Has(buffs, key, now + self:BlessingLasting(member, key)) then
                 short = short + 1
             end
         end

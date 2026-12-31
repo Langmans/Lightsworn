@@ -12,7 +12,7 @@ The first four pages are about the blessings and the bar. The Combat Tracker and
 
 **Reminders** has a switch for each toast, and their look:
 
-![The options window on its Reminders page: a switch for your aura, Righteous Fury, your blessings, other tanks' Righteous Fury and another paladin with your aura; the minutes left at a ready check; the look, an example and the place of the toasts](../media/options-remind.svg)
+![The options window on its Reminders page: a switch for your aura, Righteous Fury, your blessings, other tanks' Righteous Fury and another paladin with your aura; the seconds left at which a blessing is cast again; the minutes left at a ready check; the look, an example and the place of the toasts](../media/options-remind.svg)
 
 **Auto-assign** bends what is handed out, by its button and where your row fills itself in: which
 blessing a class gets first, which aura comes first, and which blessings never to hand out, such as

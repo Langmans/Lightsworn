@@ -129,6 +129,7 @@ local DEFAULTS = {
         remindTanks = true,
         remindSalvation = true,
         remindDoubled = true,
+        blessLow = 60,
         pullMinutes = 10,
         toast = {},
         -- Module name -> false for those switched off.

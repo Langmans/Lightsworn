@@ -93,6 +93,18 @@ describe("a reminder", function()
         assert.are.equal("Ana, Bob", up().text)
     end)
 
+    it("comes as many seconds before a blessing runs out as the options say", function()
+        start()
+        Addon.db.profile.blessLow = 20
+        bless({ warrior("Ana") })
+        client:buff("party1", MIGHT, 300)
+        finish()
+        client:advance(270)
+        assert.is_nil(up())
+        client:advance(15)
+        assert.are.equal("Ana", up().text)
+    end)
+
     it("names five of them at most", function()
         start()
         local members = {}

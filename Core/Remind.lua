@@ -12,7 +12,6 @@ local L = Addon.L
 local PREFIX = "remind:" -- of the toasts' keys
 local AGAIN = 300 -- seconds until a toast for the same thing comes again
 local AGAIN_SOLVED = 60 -- the same once it was solved in between: people come and go
-local LOW = 60 -- seconds left at which a blessing is worth casting again
 
 -- The toasts, with the settings kept in the profile.
 local cheers = LibStub("LibCheers-1.0") --[[@as LibCheers]]
@@ -38,7 +37,7 @@ local function Needs(member)
     local key = Addon.plan.BlessingFor(Addon.me --[[@as AddonPaladin]], member)
     local buffs = Addon.buffs[member.name]
     if not key or not buffs then return nil end
-    if Addon.Coverage.Has(buffs, key, GetTime() + Addon:BlessingLasting(member, key, LOW)) then return nil end
+    if Addon.Coverage.Has(buffs, key, GetTime() + Addon:BlessingLasting(member, key)) then return nil end
     return Addon:CastFor(key, member) and key
 end
 

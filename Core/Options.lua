@@ -44,6 +44,7 @@ local BLESSING_TOASTS = {
     "remindTanks",
     "remindDoubled",
     "remindSalvation",
+    "blessLow",
 }
 
 -- The options' own window: the size it opens at and the least it can be dragged to. AceGUI's
@@ -380,6 +381,18 @@ local function RemindOptions()
             hidden = function()
                 return not Addon.blessings.salvation
             end,
+        }),
+        blessLow = Setting({
+            type = "range",
+            name = L.BLESS_LOW,
+            desc = L.BLESS_LOW_DESC,
+            order = 4.19,
+            width = "double",
+            min = 0,
+            -- Well under the five minutes of a plain blessing: what was just cast must do.
+            max = 120,
+            step = 5,
+            hidden = NoPaladin,
         }),
         pullMinutes = Setting({
             type = "range",

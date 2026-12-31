@@ -1,7 +1,8 @@
 # Cast key and hint
 
 For paladins. The [key](../02-bar.md) casts what is needed most. If you choose so, the scroll wheel or the jump key casts it too, out of combat and only while something is
-needed: not on a mount or while you eat or drink, and in a town or inn only with an option of its own. The
+needed: not on a mount or while you eat or drink, and in a town or inn only with an option of its own. A blessing that
+runs out within a minute is needed too; an option under [Reminders](../03-reminders.md) sets the seconds. The
 wheel zooms as well; the jump key casts first and jumps on the next press. Another option has
 them bless who is offered one outside your group too, after your own. A hint near the middle of the
 screen can say what the next press casts and on whom, with a drawn wheel turning or key being pressed beside it, in the class colour of who it blesses, or your

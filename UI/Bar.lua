@@ -21,7 +21,8 @@ local MOVER_WAYS = { "elvui", "ellesmere" }
 local SUPPLIES = { "flask", "food" }
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local FADE_DELAY, FADE_TIME = 1, 0.5 -- seconds
-local HIDDEN = 1000 -- how much less it counts that somebody out of sight needs a blessing
+local RUNNING_OUT = 100 -- how much less it counts that somebody's blessing runs out than that it is gone
+local HIDDEN = 10000 -- the same for somebody out of sight: less than one in sight, however large the raid
 local DARK = 0.4 -- an icon whose square casts nothing, as dark as an unusable one on an action bar
 
 ---Opens the tooltip of the square under the mouse; nil when it is on none.
@@ -391,7 +392,7 @@ local function Neediest(class, key)
                 -- Never runs out: last of all.
                 if has and expires == 0 then expires = math.huge end
                 if Addon.OutOfSight(member.unit) then
-                    expires = math.max(expires, GetTime() + Addon:BlessingLasting(member, key, 0))
+                    expires = math.max(expires, GetTime() + Addon:BlessingLasting(member, key))
                 end
                 if not best or expires < bestExpires then
                     best, bestSpell, bestExpires = member, spell, expires
@@ -402,12 +403,12 @@ local function Neediest(class, key)
     return best, bestSpell
 end
 
----Whether a player misses your blessing now, or at a ready check has it for too short.
+---Whether a player misses your blessing now, or has it for too short.
 ---@param member AddonMember
 ---@param key string
 ---@return boolean
 local function IsDue(member, key)
-    return not Addon.Coverage.Has(Addon.buffs[member.name], key, GetTime() + Addon:BlessingLasting(member, key, 0))
+    return not Addon.Coverage.Has(Addon.buffs[member.name], key, GetTime() + Addon:BlessingLasting(member, key))
 end
 
 ---What a mouse button casts; nil for nothing.
@@ -494,11 +495,21 @@ local function Colour(bar)
     end
 end
 
----How many players need a blessing of yours: they miss it, or at a ready check it runs out too soon.
+---How many players need a blessing of yours: they miss it, or have it for too short.
 ---@param data AddonCell
 ---@return number
 local function Needing(data)
     return data.total - data.have - data.unknown + Addon:CountShort(data.class, data.key)
+end
+
+---How much less a class counts for whom its square would bless: behind every class with somebody without the
+---blessing when they still have it, and behind every class with somebody in sight when they are not.
+---@param member AddonMember
+---@param key string
+---@return number
+local function Behind(member, key)
+    local less = Addon.OutOfSight(member.unit) and HIDDEN or 1
+    return Addon.Coverage.Has(Addon.buffs[member.name], key, GetTime()) and less * RUNNING_OUT or less
 end
 
 ---Gives your own squares their size and casts. Returns the one that needs a click now.
@@ -674,8 +685,7 @@ local function LayOut(bar)
             square.frame:Show()
             local needing = cell.mine and Needing(cell) or 0
             if needing > 0 then bar.calm = false end
-            -- Behind every class with somebody in sight.
-            if member and Addon.OutOfSight(member.unit) then needing = needing / HIDDEN end
+            if member then needing = needing / Behind(member, key) end
             -- Not for who has it already, when all who need it are out of reach.
             if member and needing > most and IsDue(member, key) then
                 urgent, unit, most = square, member.unit, needing

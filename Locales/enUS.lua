@@ -455,6 +455,9 @@ L.REMIND_KEY = "Press %s."
 L.REMIND_CLICK = "Click its square on the bar."
 L.REMIND_EXAMPLE = "An example: drag it to its place."
 L.REMIND_EXAMPLE_HINT = "Right-click closes it."
+L.BLESS_LOW = "Cast a blessing again: seconds left"
+L.BLESS_LOW_DESC =
+    "A blessing of yours with less left counts as needed: for the toast, the key, the scroll wheel or jump key, and the glow. Who has none goes first. 0: only when it is gone."
 -- At a ready check. The switch and the minutes on the options page; the toast about other tanks (%s is
 -- Righteous Fury); and what they are whispered: this addon's name, then the time left.
 L.TANKS_FURY = "Tanks' Righteous Fury"
