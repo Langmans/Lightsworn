@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.0-beta.1 (2026-12-31)
+
 The first release, for WoW: Forever and Classic Era. Every part is a module with a switch of its own, on the *Modules*
 page of the options, and a button that puts its settings back to how they were at first.
 
