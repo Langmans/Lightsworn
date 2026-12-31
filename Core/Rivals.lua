@@ -18,6 +18,7 @@ local RIVALS = {
     "PallyBuffs",
     "HolyOrders",
     "BlessingButton",
+    "Lightsworn",
 }
 
 ---@param name string the addon to switch off

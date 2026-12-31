@@ -29,6 +29,12 @@ describe("another paladin addon", function()
         end
     end)
 
+    it("is asked about when it is Kadmai's Lightsworn, which hands out blessings too", function()
+        start({ addons = { Lightsworn = "Lightsworn" } })
+        assert.is_true(asks())
+        assert.are.equal("Lightsworn", client.popup.info.button2)
+    end)
+
     it("is not asked about when you are no paladin: it may be there for your own buffs", function()
         start({ class = "PRIEST", addons = { PPForever = "PP Forever" } })
         assert.is_false(asks())

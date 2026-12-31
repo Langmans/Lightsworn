@@ -91,7 +91,7 @@ Run one paladin addon at a time: with PallyPower or PP Forever next to Lightwork
 assignments, and they may differ. When another one is on, a popup at login asks a paladin which to keep;
 the other is switched off for that character, until you put it on again in the game's AddOns list. *Both*
 keeps them both and does not ask again. It knows PallyPower, PP Forever, Benediction, Forever Blessings,
-PallyBuffs, HolyOrders and Dalorrian's Blessings & Buffs.
+PallyBuffs, HolyOrders, Lightsworn and Dalorrian's Blessings & Buffs.
 
 ## Commands
 

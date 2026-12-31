@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Lightwork's logo: a golden hammer in a burst of light, between a golden arc and a blue one that run down</title>
+  <defs>
+    <radialGradient id="night" cx=".5" cy=".45" r=".75">
+      <stop offset="0" stop-color="#4a3a63"/>
+      <stop offset=".55" stop-color="#221c36"/>
+      <stop offset="1" stop-color="#0e0c18"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop offset="0" stop-color="#fff6cf"/>
+      <stop offset=".3" stop-color="#ffd65a" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ffb300" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="head" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3b8"/>
+      <stop offset=".45" stop-color="#f7c331"/>
+      <stop offset="1" stop-color="#a86a08"/>
+    </linearGradient>
+    <linearGradient id="grip" x2="1" y2="0">
+      <stop offset="0" stop-color="#6b3f1d"/>
+      <stop offset=".5" stop-color="#b87a3f"/>
+      <stop offset="1" stop-color="#5a3216"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe88a"/>
+      <stop offset="1" stop-color="#e08a00"/>
+    </linearGradient>
+    <linearGradient id="blue" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8ecff"/>
+      <stop offset="1" stop-color="#2b6fe0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="84" fill="url(#night)"/>
+
+  <!-- The arcs: what is gone is dark, what is left runs from the bottom. -->
+  <g fill="none" stroke-width="30" stroke-linecap="round">
+    <path d="M150 88A204 204 0 0 0 150 424" stroke="#0a0812"/>
+    <path d="M362 88A204 204 0 0 1 362 424" stroke="#0a0812"/>
+    <path d="M85 145A204 204 0 0 0 150 424" stroke="url(#gold)"/>
+    <path d="M461 256A204 204 0 0 1 362 424" stroke="url(#blue)"/>
+  </g>
+
+  <circle cx="256" cy="200" r="190" fill="url(#light)"/>
+  <g stroke="#ffeeb0" stroke-width="7" stroke-linecap="round" opacity=".85">
+    <path d="M256 46V82M160 78L178 108M352 78L334 108"/>
+  </g>
+
+  <g transform="rotate(14 256 256)">
+    <rect x="239" y="226" width="34" height="206" rx="12" fill="url(#grip)" stroke="#2a1608" stroke-width="6"/>
+    <path d="M239 300H273M239 334H273M239 368H273" stroke="#2a1608" stroke-width="6"/>
+    <rect x="231" y="412" width="50" height="30" rx="12" fill="url(#head)" stroke="#4a2c04" stroke-width="6"/>
+    <path d="M158 146L176 130H336L354 146V228L336 244H176L158 228Z" fill="url(#head)" stroke="#4a2c04" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M192 134V240M320 134V240" stroke="#8a5606" stroke-width="7"/>
+    <path d="M256 150L268 175L294 187L268 199L256 226L244 199L218 187L244 175Z" fill="#fffbe6" stroke="#b9780a" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+</svg>
