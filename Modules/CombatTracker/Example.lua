@@ -67,7 +67,8 @@ local function ExampleButton(parent, level, spell)
     return button
 end
 
----The preview: the same slots on frames of the addon's own, of each buff the first variant.
+---The preview: the same slots on frames of the addon's own, of each buff the first variant. Of two that share a place
+---only the first.
 ---@param build AddonTrackerBuild
 function M.DrawExample(build)
     local shapes = M.NewShapes(build)
@@ -76,7 +77,7 @@ function M.DrawExample(build)
     for index, placed in ipairs(M.layout) do
         local first = placed.buff.variants[1]
         M:AddSlots(shapes[index], function(variant, count, draw)
-            if variant ~= first and not SHARED[variant.key] then return end
+            if placed.after or variant ~= first and not SHARED[variant.key] then return end
             draw(ExampleButton(build, 2 + count * LEVELS, first.spells[1]))
         end)
         M:AddWildSlots(build, shapes[index], function(surge, variant, level, draw)

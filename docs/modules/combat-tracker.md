@@ -67,6 +67,11 @@ What the texture does: [Flows](../../media/tracker/shockadin.svg#flow) · [Comes
   A mixed build works the same way: each buff you have the talent for takes the first of its places that is free.
 - **Or put it where you want it.** Each buff has a dropdown: automatic, never, one of the four arcs, or below the
   character. Per character. Divine Shield, Divine Protection and Templar's Bulwark show once you give them a place.
+- **Forbearance, in the place of Divine Shield.** Those three and Blessing of Protection leave it on you, and until it is
+  gone none of them can be cast on you. First your shield runs out, then the same bar shows how long Forbearance still
+  lasts. Switch that off and it can have a place of its own. Give it a sound for when it goes, and you hear
+  that you can be saved again. The game doesn't say in a fight when a shield ends, so the tracker goes by your cast: take
+  your shield off early, and Forbearance still shows when the shield would have ended.
 - **A texture per buff,** in the mood of its icon: lightning on steel for Righteousness, sunfire for the Crusader, water
   for Wisdom. Or a solid colour per buff, which you can set.
 - **The textures move:** they flow up along the arcs and round the rings. Let them come alive and each has a light of its
@@ -125,13 +130,13 @@ Six of the 46 animations, slower here than the 0.4 seconds at first:
 
 ## Options
 
-![The options of Lightwork: Combat Tracker: Switched on; Preview; Show it; Scale; Left or right; Down or up; Space between two arcs; Space beside the character; Space between the rings; Look; Below the character; How the arcs run out; What the arcs are filled with; Background; Dark background; Icons; Shadow behind the icons; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; What the texture does; Speed; When a buff comes; Seconds it takes; Light over a new stack; Smooth time; Lost stacks run empty; The Echo bursts; A buff comes; Another stack; A buff goes; The Echo goes off; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Bar; Reset](../../media/options/combat-tracker.svg)
+![The options of Lightwork: Combat Tracker: Switched on; Preview; Show it; Scale; Left or right; Down or up; Space between two arcs; Space beside the character; Space between the rings; Look; Below the character; How the arcs run out; What the arcs are filled with; Background; Dark background; Icons; Shadow behind the icons; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; What the texture does; Speed; When a buff comes; Seconds it takes; Light over a new stack; Smooth time; Lost stacks run empty; The Echo bursts; A buff comes; Another stack; A buff goes; The Echo goes off; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Forbearance; Bar; Reset](../../media/options/combat-tracker.svg)
 
 ## The textures
 
-Sixteen of them, here as crescents. Each in the colours of its icon.
+Seventeen of them, here as crescents. Each in the colours of its icon.
 
-![The sixteen textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt iron with a blue glow, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Vengeance cracked stone and Reckoning slashes](../../media/modules/tracker-textures.webp)
+![The seventeen textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt iron with a blue glow, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Forbearance violet and red with a gold cord wound round it, Vengeance cracked stone and Reckoning slashes](../../media/modules/tracker-textures.webp)
 
 ### How they move
 
@@ -149,9 +154,9 @@ the last one once more with a swing every 2.4 seconds:
 
 *Speed* sets how fast all of that goes, from a quarter to three times.
 
-All sixteen, alive, each with a light and a rhythm of its own:
+All seventeen, alive, each with a light and a rhythm of its own:
 
-![The sixteen textures flowing upwards, each with a light over it: lightning flickers over Righteousness, Command lights up in blows, sunfire races over the Crusader, Fury beats like a heart, water runs over Wisdom, a gleam slides along Justice, sparks twinkle over Divine Favor and Infusion of Light](../../media/modules/tracker-motion.webp)
+![The seventeen textures flowing upwards, each with a light over it: lightning flickers over Righteousness, Command lights up in blows, sunfire races over the Crusader, Fury beats like a heart, water runs over Wisdom, a gleam slides along Justice, sparks twinkle over Divine Favor and Infusion of Light](../../media/modules/tracker-motion.webp)
 
 What stays still: the pieces for the stacks, and
 an arc or ring that runs out along the circle.
@@ -175,6 +180,7 @@ buff, and it does not get the time to calm down.
 | Shieldsworn, Iron Creed | hits you take |
 | Infusion of Light, Divine Favor | the spell you begin to cast, and critical heals |
 | Divine Shield and the other defensives | hits that do nothing to you |
+| Forbearance | nothing |
 
 An Echo and a Judgement react as their seal does. *React to the fight*, among the options, switches it off. The preview plays a
 fight, so you can see it without one.
@@ -212,7 +218,7 @@ right after a swing that missed, such as a tick of Consecration, can set it off 
 ![Seal of Righteousness in five steps: the painting of lightning on steel bent into a full wheel, the shape of the two arcs, what shows of the wheel behind that shape, a second wheel with only the lightning in white, and both together, bright](../../media/modules/tracker-alive.webp)
 
 The obvious way, a film of separate frames, does not work here: an AI model paints every frame a little differently, so it
-would flicker, and sixteen films make a large download. So nothing is painted twice. One still painting moves.
+would flicker, and seventeen films make a large download. So nothing is painted twice. One still painting moves.
 
 1. **An arc is a piece of a circle.** The left and right edges of each painting match, so it goes round a full wheel three
    times without a seam. A third of a turn later the picture is the same again, and the loop does not show.

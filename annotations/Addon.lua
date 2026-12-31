@@ -1236,6 +1236,10 @@ function Icons:EnumerateActive() end
 ---@field ShowsEcho fun(self: AddonCombatTracker): boolean
 ---@field WantsRelease fun(self: AddonCombatTracker): boolean
 ---@field OnEchoReleased fun(self: AddonCombatTracker, message: string, key: string)
+---@field SHIELD_LASTS table<number, number> seconds by spell
+---@field Follows fun(self: AddonCombatTracker, buff: AddonTrackerBuff): AddonTrackerBuff?
+---@field ShowAfter fun(self: AddonCombatTracker)
+---@field ShieldCast fun(self: AddonCombatTracker, spell: number)
 ---@field Copy fun(self: AddonCombatTracker, build: AddonTrackerBuild, buff: string, key: string): AddonTrackerExample?, AddonTrackerShape?
 ---@field Burst fun(self: AddonCombatTracker, build: AddonTrackerBuild, key: string)
 ---@field Rehearse fun(self: AddonCombatTracker)
@@ -1332,6 +1336,7 @@ function Icons:EnumerateActive() end
 ---@field arcGap number more pixels between two arcs beside each other
 ---@field middleGap number more pixels on both sides of the middle
 ---@field belowGap number more pixels between what is below the character
+---@field followShield boolean Forbearance in the place of Divine Shield
 ---@field opacity number
 ---@field opacities table<string, number> buff -> its own
 ---@field x number from the middle of the screen
@@ -1355,6 +1360,8 @@ function Icons:EnumerateActive() end
 ---@field max? number how often it stacks
 ---@field timeless? boolean lasts until it is used
 ---@field onTarget? boolean your debuff on the target
+---@field debuff? boolean a debuff on yourself
+---@field follows? string the buff before it, in whose place it can show
 ---@field swings? boolean the swing timer runs along its border
 ---@field variants AddonTrackerVariant[] those that never run together
 
@@ -1396,6 +1403,7 @@ function Icons:EnumerateActive() end
 ---@class AddonTrackerPlaced
 ---@field buff AddonTrackerBuff
 ---@field place string
+---@field after boolean in the place of the one before it, once that is gone
 
 ---What a look has besides its art.
 ---@class AddonTrackerLook
@@ -1460,6 +1468,10 @@ function Icons:EnumerateActive() end
 ---@field shapes AddonTrackerShape[]
 ---@field player? AddonAuraContainer
 ---@field target? AddonAuraContainer
+---@field after? AddonTrackerAfter what comes after a shield in the same place
+
+---@class AddonTrackerAfter: Frame
+---@field container AddonAuraContainer
 
 ---Forever's aura container (CustomAuraContainerTemplate), as far as this addon uses it.
 ---@class AddonAuraContainer: Frame

@@ -30,6 +30,7 @@ const MATERIALS = {
     reckoning: { even: true, paint: "dark violet and bright magenta diagonal slashes of energy, alternating light and dark" },
     divineFavor: "radiant amber-gold aura like slow glowing smoke, deep black gaps",
     defensive: { even: true, paint: "large translucent facets of rose pink, coral and peach crystal with deep raspberry shadows" },
+    forbearance: { even: true, seed: 3, paint: "slanted stripes like a barber pole from the top edge to the bottom edge: broad bright shining gold bands, as wide as the stripes of rich violet cloth and burnt orange-red parchment between them" },
 };
 
 /** The prompt. Turbo has no negative prompt, so it says only what should be there. */

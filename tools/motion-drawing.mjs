@@ -7,10 +7,10 @@ import { ARCS } from "./shapes.mjs";
 
 const NAMES = {
     righteousness: "Righteousness", command: "Command", crusader: "Crusader", fury: "Fury", light: "Light", wisdom: "Wisdom", justice: "Justice", divineFavor: "Divine Favor",
-    holyShield: "Holy Shield", redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of Light", defensive: "Divine Shield", vengeance: "Vengeance", reckoning: "Reckoning",
+    holyShield: "Holy Shield", redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of Light", defensive: "Divine Shield", forbearance: "Forbearance", vengeance: "Vengeance", reckoning: "Reckoning",
 };
 const FLOW = 24, UNDER_LIGHT = 0.6, FPS = 8, // as in Motion.lua and Slots.lua
-     R = 112, TILE = { w: 112, h: 208 }, ACROSS = 8, SIDE = 512, S = 2;
+     R = 112, TILE = { w: 112, h: 208 }, ACROSS = 9, SIDE = 512, S = 2;
 const BACK = [27, 29, 38];
 
 // What Motion.lua says, with each period made to fit the loop.
@@ -34,7 +34,7 @@ function brightness(steps, time) {
     return before;
 }
 
-const width = ACROSS * TILE.w, height = (Object.keys(NAMES).length / ACROSS) * TILE.h, { fill, band } = ARCS.crescent;
+const width = ACROSS * TILE.w, height = Math.ceil(Object.keys(NAMES).length / ACROSS) * TILE.h, { fill, band } = ARCS.crescent;
 const spots = [];
 for (let y = 0; y < TILE.h; y++) for (let x = 0; x < TILE.w; x++) {
     const hits = [];

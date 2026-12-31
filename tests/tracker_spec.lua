@@ -3,6 +3,7 @@
 
 local HOLY_SHIELD, UNSEALED, VENGEANCE, REDOUBT, RECKONING = 20925, 1310735, 20049, 20127, 20177
 local INFUSION, FAVOR, IRON_CREED, JUDGEMENT = 426065, 20216, 1311034, 20271
+local TEMPLARS_BULWARK = 1311015
 
 ---Logs in, with the buffs that are off at first on, unless `fresh`.
 local function login(opts)
@@ -174,6 +175,18 @@ describe("the tracker's layout", function()
         assert.are.equal("center", places(module).defensive)
     end)
 
+    it("shows Forbearance only when asked, with any spell that leaves it", function()
+        for _, spell in ipairs({ 498, 642, 1022, TEMPLARS_BULWARK }) do
+            local client, module = login({ known = { spell } })
+            assert.is_nil(places(module).forbearance)
+            set(client, { "placesBox", "forbearance" }, "auto")
+            assert.are.equal("center", places(module).forbearance)
+        end
+        local client, module = login()
+        set(client, { "placesBox", "forbearance" }, "center")
+        assert.is_nil(places(module).forbearance, "you have none of them yet")
+    end)
+
     it("changes with the talents, once the fight is over", function()
         local client, module = login()
         client.traits = { VENGEANCE }
@@ -185,6 +198,156 @@ describe("the tracker's layout", function()
         client:fire("SPELLS_CHANGED"):advance(1)
         assert.are.equal("rightOuter", places(module).vengeance, "the client is loading")
         assert.are.same({}, client.errors)
+    end)
+end)
+
+describe("Forbearance in the place of Divine Shield", function()
+    ---Logs in with both spells, and Divine Shield below the character.
+    local function shielded(place)
+        local client, module = login({ known = { 498, 642 }, traits = { RECKONING } })
+        set(client, { "placesBox", "defensive" }, place or "center")
+        return client, module
+    end
+
+    ---How visible the part is that waits for the shield.
+    local function visible(module)
+        return module.build.after.alpha
+    end
+
+    ---How many textures are in a frame, however deep.
+    local function drawn(client, within)
+        local count = 0
+        for _, texture in ipairs(client.textures) do
+            local frame = texture.parent
+            while frame and frame ~= within do
+                frame = frame.parent
+            end
+            if frame then count = count + 1 end
+        end
+        return count
+    end
+
+    local function cast(client, spell, unit)
+        client:fire("UNIT_SPELLCAST_SUCCEEDED", unit or "player", "cast", spell)
+    end
+
+    it("comes along with it, wherever that is", function()
+        local client, module = shielded()
+        assert.are.equal("center", places(module).forbearance)
+        set(client, { "placesBox", "defensive" }, "leftInner")
+        assert.are.equal("leftInner", places(module).defensive)
+        assert.are.equal("leftInner", places(module).forbearance)
+        set(client, { "placesBox", "defensive" }, "never")
+        assert.is_nil(places(module).forbearance)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("is the same ring, bar or arc, on the dark band that is there already", function()
+        for _, below in ipairs({ "ring", "bar" }) do
+            local client, module = shielded()
+            set(client, { "below" }, below)
+            local found = {}
+            for index, placed in ipairs(module.layout) do
+                found[placed.buff.key] = module.build.shapes[index]
+            end
+            assert.are.same(
+                { found.defensive.x, found.defensive.y },
+                { found.forbearance.x, found.forbearance.y },
+                below
+            )
+            assert.are_not.same({ found.reckoning.x, found.reckoning.y }, { found.defensive.x, found.defensive.y })
+            assert.is_true(drawn(client, found.defensive.frame) > 0)
+            assert.are.equal(0, drawn(client, found.forbearance.frame))
+            assert.are.same({}, client.errors)
+        end
+    end)
+
+    it("has the look of that bar", function()
+        local client, module = shielded()
+        set(client, { "ownBox", "buff" }, "forbearance")
+        assert.is_true(options().ownBox.args.look.hidden())
+        set(client, { "ownBox", "buff" }, "defensive")
+        assert.is_false(options().ownBox.args.look.hidden())
+        set(client, { "ownBox", "look" }, "bar")
+        local forbearance = module.buffs[#module.buffs]
+        assert.are.equal("bar", module:Of(forbearance, "look"))
+        set(client, { "placesBox", "followShield" }, false)
+        assert.are.equal("calm", module:Of(forbearance, "look"))
+    end)
+
+    it("waits until your shield is gone", function()
+        for spell, seconds in pairs({ [498] = 6, [5573] = 8, [642] = 10, [1020] = 12, [TEMPLARS_BULWARK] = 8 }) do
+            local client, module = shielded()
+            assert.are.equal(1, visible(module), "Blessing of Protection leaves it without a shield of yours")
+            cast(client, spell)
+            assert.are.equal(0, visible(module))
+            client:advance(seconds - 1)
+            assert.are.equal(0, visible(module))
+            client:advance(1.5)
+            assert.are.equal(1, visible(module), "after " .. spell)
+            assert.are.same({}, client.errors)
+        end
+    end)
+
+    it("does not wait for another spell, nor for somebody else's shield", function()
+        local client, module = shielded()
+        cast(client, 1022)
+        cast(client, 642, "party1")
+        assert.are.equal(1, visible(module))
+    end)
+
+    it("still waits when the tracker is drawn anew meanwhile", function()
+        local client, module = shielded()
+        cast(client, 642)
+        set(client, { "back" }, "even")
+        assert.are.equal(0, visible(module))
+        client:advance(10)
+        assert.are.equal(1, visible(module))
+    end)
+
+    it("is filled in by the game in a container of its own, that stops with the drawing", function()
+        local client, module = shielded()
+        assert.is_nil(live(client).player.slots["forbearance:forbearance"])
+        assert.is_truthy(live(client).player.slots["defensive:defensive"])
+        local own = module.build.after.container
+        assert.is_truthy(own.slots["forbearance:forbearance"])
+        assert.is_true(own.on)
+        client.Addon:SetModuleOn("CombatTracker", false)
+        assert.is_false(own.on)
+        cast(client, 642)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("leaves the preview to the shield", function()
+        local client, module = shielded()
+        set(client, { "preview" }, true)
+        local icons = {}
+        for _, texture in ipairs(client.textures) do
+            local frame = texture.parent
+            while frame and frame ~= module.sample do
+                if rawget(frame, "spell") then icons[frame.spell] = true end
+                frame = frame.parent
+            end
+        end
+        assert.is_true(icons[642])
+        assert.is_nil(icons[25771])
+        assert.are.same({}, client.errors)
+    end)
+
+    it("has a place of its own with the switch off", function()
+        local client, module = shielded()
+        local box = options().placesBox.args
+        assert.is_false(box.followShield.hidden())
+        assert.is_true(box.forbearance.hidden())
+        assert.is_truthy(box.followShield.name:find("Forbearance", 1, true))
+        set(client, { "placesBox", "followShield" }, false)
+        assert.is_nil(places(module).forbearance)
+        assert.is_false(options().placesBox.args.forbearance.hidden())
+        set(client, { "placesBox", "forbearance" }, "rightInner")
+        assert.are.equal("rightInner", places(module).forbearance)
+        assert.is_nil(module.build.after)
+        set(client, { "placesBox", "defensive" }, "never")
+        assert.is_true(options().placesBox.args.followShield.hidden())
     end)
 end)
 
@@ -223,6 +386,18 @@ describe("what the game draws", function()
         local before = target.updates
         client:target({ name = "Boar", npc = true, enemy = true })
         assert.are.equal(before + 1, target.updates)
+    end)
+
+    it("is Forbearance on yourself, whoever gave it", function()
+        local client = login({ known = { 498 } })
+        set(client, { "placesBox", "forbearance" }, "center")
+        local containers = live(client)
+        local slot = containers.player.slots["forbearance:forbearance"]
+        assert.are.equal("HARMFUL", slot.filter)
+        assert.are.same({ [25771] = true }, slot.spells)
+        assert.is_truthy(slot.given.SetDurationBar)
+        assert.is_nil(containers.target.slots["forbearance:forbearance"])
+        assert.are.same({}, client.errors)
     end)
 
     it("has the time in the first slot, and its piece alone for each other count", function()

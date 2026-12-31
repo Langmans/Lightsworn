@@ -9,8 +9,10 @@ local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 
 -- The buffs, in the order in which they pick a place for themselves (`auto`, the first that is free).
 -- `needs`: the talents or spells of which you have one, or it has nothing to show. `max`: how often it
--- stacks. `timeless`: it lasts until it is used. `onTarget`: your debuff on the target. `swings`: the swing
--- timer runs along its border. An Echo and a Judgement have the colour of their seal.
+-- stacks. `timeless`: it lasts until it is used. `onTarget`: your debuff on the target. `debuff`: one on
+-- yourself, whoever gave it. `swings`: the swing timer runs along its border.
+-- `follows`: it can show in the place of that one, the one before it (Follow.lua). An Echo and a Judgement have
+-- the colour of their seal.
 ---@type AddonTrackerBuff[]
 M.buffs = {
     { key = "seal", auto = { "leftOuter" }, swings = true, variants = Addon.SEALS },
@@ -87,6 +89,14 @@ M.buffs = {
         auto = { "center" },
         variants = { { key = "defensive", spells = { 642, 1020, 498, 5573, 1311015 } } },
     },
+    {
+        key = "forbearance", -- while you have it, neither those three nor Blessing of Protection can be cast on you
+        needs = { 642, 498, 1311015, 1022 },
+        auto = { "center" },
+        debuff = true,
+        follows = "defensive",
+        variants = { { key = "forbearance", spells = { 25771 } } },
+    },
 }
 
 -- What a buff is called: the spell with that ID.
@@ -102,6 +112,7 @@ M.NAMED_AFTER = {
     reckoning = 1326084,
     divineFavor = 20216,
     defensive = 642,
+    forbearance = 25771,
     righteousness = 20154,
     crusader = 21082,
     command = 20375,
@@ -127,6 +138,7 @@ M.COLOR_ORDER = {
     "infusion",
     "divineFavor",
     "defensive",
+    "forbearance",
     "vengeance",
     "reckoning",
 }
@@ -146,6 +158,7 @@ M.defaults.profile.colors = {
     infusion = { 1, 0.95, 0.6 },
     divineFavor = { 1, 0.85, 0.3 },
     defensive = { 0.95, 0.95, 1 },
+    forbearance = { 0.6, 0.35, 0.9 },
     vengeance = { 0.5, 0.92, 0.98 },
     reckoning = { 0.9, 0.3, 0.65 },
 }
@@ -154,7 +167,7 @@ for _, buff in ipairs(M.buffs) do
     M.defaults.char.places[buff.key] = M.AUTO
 end
 -- Until the player wants them.
-for _, key in ipairs({ "vengeance", "judgement", "defensive" }) do
+for _, key in ipairs({ "vengeance", "judgement", "defensive", "forbearance" }) do
     M.defaults.char.places[key] = M.NEVER
 end
 

@@ -30,13 +30,18 @@ function M:ReadLayout()
         -- The middle has room for all.
         taken[place] = place ~= self.places.center
     end
+    ---@param buff AddonTrackerBuff
+    ---@return boolean
+    local function Alone(buff)
+        return self:Has(buff) and not self:Follows(buff)
+    end
     for _, buff in ipairs(self.buffs) do
         local place = chosen[buff.key]
-        if self.places[place] and not taken[place] and self:Has(buff) then Take(buff, place) end
+        if self.places[place] and not taken[place] and Alone(buff) then Take(buff, place) end
     end
     -- Also one whose arc went to another: each was chosen while you did not have the other.
     for _, buff in ipairs(self.buffs) do
-        if chosen[buff.key] ~= self.NEVER and not where[buff.key] and self:Has(buff) then
+        if chosen[buff.key] ~= self.NEVER and not where[buff.key] and Alone(buff) then
             for _, place in ipairs(buff.auto) do
                 if not taken[place] then
                     Take(buff, place)
@@ -47,7 +52,9 @@ function M:ReadLayout()
     end
     self.layout = {}
     for _, buff in ipairs(self.buffs) do
-        if where[buff.key] then self.layout[#self.layout + 1] = { buff = buff, place = where[buff.key] } end
+        local first = self:Follows(buff)
+        local place = where[first and first.key or buff.key]
+        if place then self.layout[#self.layout + 1] = { buff = buff, place = place, after = first ~= nil } end
     end
 end
 

@@ -11,6 +11,12 @@
   none, gets a whisper.
 - Setups, undo and "Last group" have the seals too. An option switches them off.
 
+### Combat Tracker (Forever)
+
+- Forbearance: how long it takes before Divine Shield, Divine Protection, Templar's Bulwark or Blessing of Protection can
+  save you again. It shows in the place of Divine Shield once that has run out, or in a place of its own; give Divine
+  Shield a place to see it. With a texture of its own, and a sound when it goes if you pick one.
+
 ### Spell sounds (Forever)
 
 - Lay on Hands has a sound of its own, and Divine Shield and Divine Protection share one, in place of those the game has

@@ -31,6 +31,14 @@ local function Container(parent, unit)
     return container
 end
 
+---Which auras of a unit the game looks through for a buff.
+---@param buff AddonTrackerBuff
+---@return string
+local function Filter(buff)
+    if buff.onTarget then return "HARMFUL|PLAYER" end
+    return buff.debuff and "HARMFUL" or "HELPFUL"
+end
+
 ---A slot for a variant of a buff.
 ---@param container AddonAuraContainer
 ---@param buff AddonTrackerBuff
@@ -46,7 +54,7 @@ local function AddSlot(container, buff, variant, count, level, draw)
     end
     local key = buff.key .. ":" .. variant.key
     if count > 1 then key = key .. ":" .. count end
-    container:AddAuraSlot(key, buff.onTarget and "HARMFUL|PLAYER" or "HELPFUL", {
+    container:AddAuraSlot(key, Filter(buff), {
         candidateFilters = { includeSpellIDs = spells },
         ---@param button AddonAuraButton
         initializeFrame = function(button)
@@ -58,6 +66,17 @@ local function AddSlot(container, buff, variant, count, level, draw)
     })
 end
 
+---The container of what comes after a shield, in a frame of its own to hide it by.
+---@param build AddonTrackerBuild
+---@return AddonAuraContainer
+local function After(build)
+    local after = CreateFrame("Frame", nil, build) --[[@as AddonTrackerAfter]]
+    after:SetAllPoints(build)
+    after.container = Container(after, "player")
+    build.after = after
+    return after.container
+end
+
 ---The real thing: the layout with the game filling it in.
 ---@param build AddonTrackerBuild
 local function DrawLive(build)
@@ -67,7 +86,7 @@ local function DrawLive(build)
     build.player, build.target = Container(build, "player"), Container(build, "target")
     for index, placed in ipairs(M.layout) do
         local buff = placed.buff
-        local container = buff.onTarget and build.target or build.player
+        local container = placed.after and After(build) or buff.onTarget and build.target or build.player
         M:AddSlots(shapes[index], function(variant, count, draw)
             AddSlot(container, buff, variant, count, count * LEVELS, draw)
         end)
@@ -83,6 +102,7 @@ local function DrawLive(build)
     end
     Start(build.player)
     Start(build.target)
+    if build.after then Start(build.after.container) end
     for _, surge in pairs(build.surges) do
         for _, container in pairs(surge.containers) do
             Start(container)
@@ -115,7 +135,7 @@ local function Signature()
     end
     for _, placed in ipairs(M.layout) do
         local buff = placed.buff
-        parts[#parts + 1] = buff.key .. "@" .. placed.place
+        parts[#parts + 1] = buff.key .. "@" .. placed.place .. (placed.after and "+" or "")
         parts[#parts + 1] = M:Of(buff, "look")
         parts[#parts + 1] = M:Of(buff, "stacks")
         parts[#parts + 1] = M:Of(buff, "appear")
@@ -136,6 +156,7 @@ local function Discard(build)
     build:Hide()
     if build.player then build.player:SetEnabled(false) end
     if build.target then build.target:SetEnabled(false) end
+    if build.after then build.after.container:SetEnabled(false) end
     for _, surge in pairs(build.surges) do
         for _, container in pairs(surge.containers) do
             container:SetEnabled(false)
@@ -167,6 +188,7 @@ function M:Draw()
     if self.previewing then self.sample = Renew(self.sample, signature, self.DrawExample) end
     if self.sample then self.sample:SetShown(self.previewing) end
     self.build:SetShown(not self.previewing)
+    self:ShowAfter()
     self:Listen()
     self:Rehearse()
 end

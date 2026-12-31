@@ -797,12 +797,14 @@ function M.NewShapes(parent)
     local rings, ring, beams = 0, 0, 0
     local gap = M.db.profile.belowGap
     for _, placed in ipairs(M.layout) do
-        if not ARCS[placed.place] and not Lies(placed.buff) then rings = rings + 1 end
+        if not ARCS[placed.place] and not Lies(placed.buff) and not placed.after then rings = rings + 1 end
     end
     ---@type AddonTrackerShape[]
     local shapes = {}
     for index, placed in ipairs(M.layout) do
         local place, buff = ARCS[placed.place], placed.buff
+        -- One that follows another has the place of the one before it, and its dark band.
+        local step = placed.after and 0 or 1
         local frame = CreateFrame("Frame", nil, parent)
         frame:SetAlpha(M:Opacity(buff.key))
         if place then
@@ -810,13 +812,13 @@ function M.NewShapes(parent)
         elseif Lies(buff) then
             -- One under the other, and under the rings.
             local under = rings > 0 and RING_STEP + gap or 0
-            shapes[index] = NewBeam(frame, buff, BEAM.y - beams * (BEAM.step + gap) - under)
-            beams = beams + 1
+            beams = beams + step
+            shapes[index] = NewBeam(frame, buff, BEAM.y - (beams - 1) * (BEAM.step + gap) - under)
         else
-            ring = ring + 1
+            ring = ring + step
             shapes[index] = NewRing(frame, buff, ring, rings)
         end
-        shapes[index]:DrawBack()
+        if not placed.after then shapes[index]:DrawBack() end
     end
     return shapes
 end

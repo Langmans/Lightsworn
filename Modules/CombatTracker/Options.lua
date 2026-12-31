@@ -249,7 +249,16 @@ local function OwnOptions()
                 M.ownBuff = key
             end,
         },
-        look = OwnChoice(M.LOOK_ORDER, "TRACKER_LOOK", { name = L.TRACKER_LOOK, order = 2 }),
+        look = OwnChoice(
+            M.LOOK_ORDER,
+            "TRACKER_LOOK",
+            { name = L.TRACKER_LOOK, order = 2 },
+            ---@param buff AddonTrackerBuff
+            ---@return boolean
+            function(buff)
+                return M:Follows(buff) ~= nil
+            end
+        ),
         fill = OwnChoice(M.FILL_ORDER, "TRACKER_FILL", { name = L.TRACKER_FILL, order = 3 }),
         media = Own(
             {
@@ -330,6 +339,24 @@ local function Slider(name, order, min, max, step, desc)
     return Setting({ type = "range", name = name, desc = desc, order = order, min = min, max = max, step = step })
 end
 
+---Whether a buff shows in the place of the one before it, once that is gone.
+---@param buff AddonTrackerBuff
+---@param order number
+---@return table
+local function FollowOption(buff, order)
+    return Setting({
+        type = "toggle",
+        name = L.TRACKER_FOLLOW:format(Label(buff.key)),
+        desc = L.TRACKER_FOLLOW_DESC,
+        order = order,
+        width = "double",
+        ---@return boolean
+        hidden = function()
+            return not M:Has(buff) or M.db.char.places[buff.follows] == M.NEVER
+        end,
+    })
+end
+
 ---Where a buff goes; automatic says where that is now.
 ---@param buff AddonTrackerBuff
 ---@param order number
@@ -357,6 +384,10 @@ local function PlaceOption(buff, order)
         order = order,
         values = values,
         sorting = sorting,
+        ---@return boolean
+        hidden = function()
+            return M:Follows(buff) ~= nil
+        end,
         ---@return string
         get = function()
             return M.db.char.places[key]
@@ -451,6 +482,7 @@ function M:GetOptions()
     local places = { desc = { type = "description", name = L.TRACKER_PLACES_DESC, order = 0 } }
     for order, buff in ipairs(self.buffs) do
         places[buff.key] = PlaceOption(buff, order)
+        if buff.follows then places.followShield = FollowOption(buff, order - 0.5) end
     end
     local sounds = { desc = { type = "description", name = L.TRACKER_SOUNDS_DESC, order = 0 } }
     for order, setting in ipairs(self.SOUND_ORDER) do

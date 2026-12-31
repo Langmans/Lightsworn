@@ -85,6 +85,7 @@ M.defaults = {
         shadow = true, -- behind the icons
         empty = false,
         swing = false,
+        followShield = true, -- Forbearance shows in the place of Divine Shield, once that is gone
         scale = 1,
         -- In pixels before the scale, more or less than by itself.
         arcGap = 0, -- between two arcs or bars beside each other
@@ -120,6 +121,8 @@ end
 ---@return string
 function M:Of(buff, setting)
     local profile = self.db.profile
+    -- One bar, so one look.
+    if setting == "look" then buff = self:Follows(buff) or buff end
     return profile.own[buff.key][setting] or profile[setting]
 end
 
@@ -225,6 +228,7 @@ end
 ---@param _cast string
 ---@param spell number
 function M:OnSpellCast(_, unit, _cast, spell)
+    if unit == "player" then self:ShieldCast(spell) end
     local seal = Addon.OwnSeal(unit, spell)
     if not seal then return end
     self:SealCast(seal.key)
