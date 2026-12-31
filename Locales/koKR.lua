@@ -518,12 +518,9 @@ L.SPELLSOUNDS_SEALSOON = "문장이 곧 끝남"
 L.SPELLSOUNDS_SECONDS = "몇 초 전"
 L.SPELLSOUNDS_SEALGONE = "문장이 끝남"
 L.SPELLSOUNDS_EACH = "문장마다 다르게"
-L.SPELLSOUNDS_GAME = "게임과 같게"
+L.SPELLSOUNDS_GAME = "사용자 지정 소리 없음"
 L.SPELLSOUNDS_VARIED = "매번 다르게"
 L.SPELLSOUNDS_SEAL = "문장"
-L.SPELLSOUNDS_ASK = "게임에서는 모든 문장의 소리가 같고, 심판의 소리도 하나입니다. %s은 둘 다 문장마다 다른 소리를 낼 수 있습니다.\n\n어느 소리를 들으시겠습니까? 나중에 설정에서 바꿀 수 있습니다."
-L.SPELLSOUNDS_ASK_OWN = "%s 소리"
-L.SPELLSOUNDS_ASK_LISTEN = "들어보기"
 L.NO_SOUND = "소리 없음"
 
 -- The Combat Tracker module.

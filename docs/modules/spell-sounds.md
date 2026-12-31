@@ -6,8 +6,8 @@ gone. It needs nothing else of Lightsworn: the [Combat Tracker](combat-tracker.m
 - **When you cast a seal:** each can have a sound of its own, in place of the one the game plays for all of them.
 - **When you cast Judgement:** one blow, like a judge's hammer, in the element of the seal it judges. No seal known to the
   addon yet, right after a login or `/reload`? Then you hear the game's.
-- **You choose.** A popup asks which you want after your first seal, and lets you listen; until then you hear the game's.
-  That one can stay for seals, for Judgement, or for some of your seals.
+- **All on from the start.** Rather hear the game's? Pick *No custom sound*, for seals, for Judgement, or for some of your
+  seals only.
 - **With your weapon:** the weapon in your hand sounds with the cast of a seal, as heavy as it is.
 - **Before your seal runs out:** in a fight, as many seconds before as you set, and again when it has.
 - **When it goes too soon,** by a purge or a click, you hear at once that it is gone. Not when you change seals.
@@ -19,7 +19,7 @@ gone. It needs nothing else of Lightsworn: the [Combat Tracker](combat-tracker.m
 
 ## Options
 
-![The options of Lightsworn: Spell sounds: Switched on; You cast the seal; You cast Judgement; The seal runs out soon; Seconds before; The seal ran out; Seal; The seal runs out soon; The seal ran out; Reset](../../media/options/spell-sounds.svg)
+![The options of Lightsworn: Spell sounds: Switched on; You cast the seal; With your weapon; You cast Judgement; The seal runs out soon; Seconds before; The seal ran out; Seal; You cast the seal; You cast Judgement; The seal runs out soon; The seal ran out; Reset](../../media/options/spell-sounds.svg)
 
 ## How the sounds were made
 
@@ -39,13 +39,21 @@ once. Both can be changed per seal: varied, one sound, or none.
 
 Rather have another? These belong to no seal: [Bright blade](../../Sounds/bright-blade.ogg "Bright blade"), [Daybreak](../../Sounds/daybreak.ogg "Daybreak"), [Doomgong](../../Sounds/doomgong.ogg "Doomgong"), [Fervor](../../Sounds/fervor.ogg "Fervor"), [Icefall](../../Sounds/icefall.ogg "Icefall"), [Mending](../../Sounds/mending.ogg "Mending"), [Quake](../../Sounds/quake.ogg "Quake"), [Rime](../../Sounds/rime.ogg "Rime"), [Thunderhead](../../Sounds/thunderhead.ogg "Thunderhead"), [Volley](../../Sounds/volley.ogg "Volley"), [War drum](../../Sounds/war-drum.ogg "War drum").
 
-For Judgement the game has two. The blow it shares with Consecration, Repentance, Vindication and a priest's Penance, and
-is muted for two seconds from your cast. The soft hum before it is under nearly every holy spell, yours and those of
-others, so that one is off for a second only.
+### Judgement
+
+A Judgement is made of two parts. The first is the same for all seals: a boom with a bright strike of a sword over it, the
+judge's hammer. The second comes a moment later and is the spell of the seal you judge, the one you know from its cast.
+So you hear that it is a Judgement, and which one.
+
+### In place of the game's
 
 The game has one sound for every seal, in three takes, and other spells have it too: Divine Favor, Inner Fire, Inner
 Focus, Sweeping Strikes, Blade Flurry. So it is muted for three seconds from your own cast, not all the time. One of
 those cast right then, by you or by somebody near, is not heard either.
+
+For Judgement the game has two. The blow it shares with Consecration, Repentance, Vindication and a priest's Penance, and
+is muted for two seconds from your cast. The soft hum before it is under nearly every holy spell, yours and those of
+others, so that one is off for a second only.
 
 ### With your weapon
 

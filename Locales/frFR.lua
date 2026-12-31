@@ -517,12 +517,9 @@ L.SPELLSOUNDS_SEALSOON = "Le sceau expire bientôt"
 L.SPELLSOUNDS_SECONDS = "Secondes avant"
 L.SPELLSOUNDS_SEALGONE = "Le sceau a expiré"
 L.SPELLSOUNDS_EACH = "Chaque sceau le sien"
-L.SPELLSOUNDS_GAME = "Comme dans le jeu"
+L.SPELLSOUNDS_GAME = "Pas de son personnalisé"
 L.SPELLSOUNDS_VARIED = "Un son différent à chaque fois"
 L.SPELLSOUNDS_SEAL = "Sceau"
-L.SPELLSOUNDS_ASK = "Le jeu a un seul son pour tous vos sceaux, et un pour Jugement. %s peut donner à chaque sceau le sien pour les deux.\n\nQue voulez-vous entendre ? Vous pourrez le changer dans les options."
-L.SPELLSOUNDS_ASK_OWN = "De %s"
-L.SPELLSOUNDS_ASK_LISTEN = "Écouter"
 L.NO_SOUND = "Aucun son"
 
 -- The Combat Tracker module.

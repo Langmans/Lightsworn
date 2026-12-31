@@ -972,9 +972,6 @@
 ---@field OwnSound fun(seal: string, setting: string): string
 ---@field PlaySeal fun(self: AddonSpellSounds, seal: string, setting: string)
 ---@field PlayWeapon fun(self: AddonSpellSounds)
----@field AskSound fun(self: AddonSpellSounds, seal: string?)
----@field askAbout? string the key of the seal that was cast last
----@field asked? boolean which sound a cast has was asked since login
 ---@field OnSpellSent fun(self: AddonSpellSounds, event: string, unit: string, target: string?, cast: string, spell: number)
 ---@field OnSpellCast fun(self: AddonSpellSounds, event: string, unit: string, cast: string, spell: number)
 ---@field OnSealLost fun(self: AddonSpellSounds, message: string, seal: string)
@@ -986,7 +983,6 @@
 ---@field sealCast string a name in LibSharedMedia for casting a seal, or EACH_SEAL or GAME_SOUND
 ---@field judgement string the same for Judgement
 ---@field sealWeapon boolean the weapon in your hand sounds with a cast
----@field castAsked boolean whether the player was asked about that
 ---@field sealSoon string a name in LibSharedMedia, for a seal that is about to run out, or EACH_SEAL
 ---@field soonSeconds number how long before that sounds
 ---@field sealGone string the same for a seal that ran out

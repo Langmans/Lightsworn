@@ -19,18 +19,17 @@ M.GAME_SOUND = "game" -- in place of a sound: what the game plays itself
 
 M.defaults = {
     profile = {
-        sealCast = M.GAME_SOUND, -- until the player says otherwise (AskSound.lua): EACH_SEAL, or a name as below
-        judgement = M.GAME_SOUND, -- the same
-        castAsked = false, -- whether those two were asked
+        sealCast = M.EACH_SEAL, -- or GAME_SOUND, or a name in LibSharedMedia
+        judgement = M.EACH_SEAL, -- the same
         sealWeapon = true, -- the weapon in your hand sounds with the cast of a seal
-        sealSoon = M.EACH_SEAL, -- or a name in LibSharedMedia, as the one below
+        sealSoon = M.EACH_SEAL, -- or a name, as the one below
         soonSeconds = 5, -- how long before the seal runs out that one sounds
         sealGone = M.EACH_SEAL,
         sealSounds = {}, -- seal -> its own sealCast, judgement, sealSoon and sealGone
     },
 }
 M.movedFrom = "CombatTracker"
-M.moved = { "sealCast", "castAsked", "sealWeapon", "sealSoon", "soonSeconds", "sealGone", "sealSounds" }
+M.moved = { "sealCast", "sealWeapon", "sealSoon", "soonSeconds", "sealGone", "sealSounds" }
 
 for seal, own in pairs(Addon.sealSounds) do
     -- A cast comes often, so it varies; a warning is known by its one sound.
@@ -186,24 +185,18 @@ function M:OnSpellCast(_, unit, _cast, spell)
     self:PlaySeal(seal, setting)
     if setting == "judgement" then return end
     casts, current = casts + 1, seal
-    self:AskSound(seal)
     SealSound(seal, "sealSoon", Addon.SEAL_LASTS - self.db.profile.soonSeconds)
     SealSound(seal, "sealGone", Addon.SEAL_LASTS)
-end
-
-function M:PLAYER_REGEN_ENABLED()
-    self:AskSound()
 end
 
 function M:OnEnable()
     UnmuteAll()
     self:RegisterEvent("UNIT_SPELLCAST_SENT", "OnSpellSent")
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "OnSpellCast")
-    self:RegisterEvent("PLAYER_REGEN_ENABLED")
     self:RegisterMessage(Addon.messages.sealLost, "OnSealLost")
 end
 
 function M:OnDisable()
     UnmuteAll()
-    self.askAbout, current = nil, nil
+    current = nil
 end

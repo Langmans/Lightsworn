@@ -3,6 +3,5 @@
     <Script file="SpellSounds.lua"/>
     <Script file="WeaponData.lua"/>
     <Script file="Weapon.lua"/>
-    <Script file="AskSound.lua"/>
     <Script file="Options.lua"/>
 </Ui>

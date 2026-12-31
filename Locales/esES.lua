@@ -519,12 +519,9 @@ L.SPELLSOUNDS_SEALSOON = "El sello acaba pronto"
 L.SPELLSOUNDS_SECONDS = "Segundos antes"
 L.SPELLSOUNDS_SEALGONE = "El sello se acabó"
 L.SPELLSOUNDS_EACH = "Cada sello el suyo"
-L.SPELLSOUNDS_GAME = "Como en el juego"
+L.SPELLSOUNDS_GAME = "Sin sonido personalizado"
 L.SPELLSOUNDS_VARIED = "Uno distinto cada vez"
 L.SPELLSOUNDS_SEAL = "Sello"
-L.SPELLSOUNDS_ASK = "El juego tiene un solo sonido para todos tus sellos y otro para Sentencia. %s puede dar a cada sello el suyo para ambos.\n\n¿Cuál quieres oír? Puedes cambiarlo después en las opciones."
-L.SPELLSOUNDS_ASK_OWN = "De %s"
-L.SPELLSOUNDS_ASK_LISTEN = "Escuchar"
 L.NO_SOUND = "Sin sonido"
 
 -- The Combat Tracker module.

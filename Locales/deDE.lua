@@ -517,12 +517,9 @@ L.SPELLSOUNDS_SEALSOON = "Das Siegel läuft bald ab"
 L.SPELLSOUNDS_SECONDS = "Sekunden vorher"
 L.SPELLSOUNDS_SEALGONE = "Das Siegel ist abgelaufen"
 L.SPELLSOUNDS_EACH = "Jedes Siegel seinen eigenen"
-L.SPELLSOUNDS_GAME = "Wie im Spiel"
+L.SPELLSOUNDS_GAME = "Kein eigener Klang"
 L.SPELLSOUNDS_VARIED = "Jedes Mal ein anderer"
 L.SPELLSOUNDS_SEAL = "Siegel"
-L.SPELLSOUNDS_ASK = "Das Spiel hat einen Klang für alle deine Siegel und einen für Richturteil. %s kann jedem Siegel für beides einen eigenen geben.\n\nWas möchtest du hören? In den Optionen kannst du es später ändern."
-L.SPELLSOUNDS_ASK_OWN = "Von %s"
-L.SPELLSOUNDS_ASK_LISTEN = "Anhören"
 L.NO_SOUND = "Kein Klang"
 
 -- The Combat Tracker module.

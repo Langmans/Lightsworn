@@ -518,12 +518,9 @@ L.SPELLSOUNDS_SEALSOON = "Печать скоро закончится"
 L.SPELLSOUNDS_SECONDS = "За сколько секунд"
 L.SPELLSOUNDS_SEALGONE = "Печать закончилась"
 L.SPELLSOUNDS_EACH = "У каждой печати свой"
-L.SPELLSOUNDS_GAME = "Как в игре"
+L.SPELLSOUNDS_GAME = "Без своего звука"
 L.SPELLSOUNDS_VARIED = "Каждый раз другой"
 L.SPELLSOUNDS_SEAL = "Печать"
-L.SPELLSOUNDS_ASK = "В игре у всех ваших печатей один звук, и ещё один у правосудия. %s может дать каждой печати свой для обоих.\n\nЧто вы хотите слышать? Позже это можно изменить в настройках."
-L.SPELLSOUNDS_ASK_OWN = "От %s"
-L.SPELLSOUNDS_ASK_LISTEN = "Послушать"
 L.NO_SOUND = "Без звука"
 
 -- The Combat Tracker module.

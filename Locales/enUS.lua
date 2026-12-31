@@ -598,12 +598,9 @@ L.SPELLSOUNDS_SEALSOON = "The seal runs out soon"
 L.SPELLSOUNDS_SECONDS = "Seconds before"
 L.SPELLSOUNDS_SEALGONE = "The seal ran out"
 L.SPELLSOUNDS_EACH = "Each seal its own"
-L.SPELLSOUNDS_GAME = "As in the game"
+L.SPELLSOUNDS_GAME = "No custom sound"
 L.SPELLSOUNDS_VARIED = "A different one each time"
 L.SPELLSOUNDS_SEAL = "Seal"
-L.SPELLSOUNDS_ASK = "The game has one sound for all your seals, and one for Judgement. %s can give each seal its own for both.\n\nWhich do you want to hear? You can change it later in the options."
-L.SPELLSOUNDS_ASK_OWN = "%s's"
-L.SPELLSOUNDS_ASK_LISTEN = "Listen"
 L.NO_SOUND = "No sound"
 
 -- The Combat Tracker module.
