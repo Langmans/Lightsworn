@@ -531,7 +531,7 @@ L.MODULE_RESET_DESC = "Setzt alles auf dieser Seite auf den Anfang zurück."
 L.MODULE_RESET_ASK = "Alle Einstellungen von %s zurücksetzen?"
 
 L.SPELLSOUNDS = "Zauberklänge"
-L.SPELLSOUNDS_DESC = "Ein eigener Klang für jedes Siegel, das du wirkst, und für Richturteil, und eine Warnung, wenn dein Siegel bald abläuft oder weg ist."
+L.SPELLSOUNDS_DESC = "Ein eigener Klang für jedes Siegel, das du wirkst, für Richturteil und für das, was Leben rettet, und eine Warnung, wenn dein Siegel bald abläuft oder weg ist."
 L.SPELLSOUNDS_PAGE_DESC = "Die Warnungen gelten im Kampf. Beim Auswählen hörst du den Klang."
 L.SPELLSOUNDS_SEALCAST = "Du wirkst das Siegel"
 L.SPELLSOUNDS_WEAPON = "Mit deiner Waffe"

@@ -531,7 +531,7 @@ L.MODULE_RESET_DESC = "Remet tout ce qui est sur cette page comme au début."
 L.MODULE_RESET_ASK = "Réinitialiser tous les réglages de %s ?"
 
 L.SPELLSOUNDS = "Sons des sorts"
-L.SPELLSOUNDS_DESC = "Un son propre à chaque sceau que vous lancez et au jugement, et une alerte quand votre sceau expire bientôt ou a disparu."
+L.SPELLSOUNDS_DESC = "Un son propre à chaque sceau que vous lancez, au jugement et à ce qui sauve une vie, et une alerte quand votre sceau expire bientôt ou a disparu."
 L.SPELLSOUNDS_PAGE_DESC = "Les alertes sont pour le combat. Choisir un son le joue."
 L.SPELLSOUNDS_SEALCAST = "Vous lancez le sceau"
 L.SPELLSOUNDS_WEAPON = "Avec votre arme"

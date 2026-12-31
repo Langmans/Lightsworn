@@ -6,8 +6,10 @@ gone. It needs nothing else of Lightwork: the [Combat Tracker](combat-tracker.md
 - **When you cast a seal:** each can have a sound of its own, in place of the one the game plays for all of them.
 - **When you cast Judgement:** one blow, like a judge's hammer, in the element of the seal it judges. No seal known to the
   addon yet, right after a login or `/reload`? Then you hear the game's.
-- **All on from the start.** Rather hear the game's? Pick *No custom sound*, for seals, for Judgement, or for some of your
-  seals only.
+- **When you save a life:** Lay on Hands has one, and Divine Shield and Divine Protection share one, as they do the same.
+  A spell with a sound that no other has, like Hammer of Wrath, keeps the game's.
+- **All on from the start.** Rather hear the game's? Pick *No custom sound*, for seals, for Judgement, for some of your seals
+  only, or for one of those that save a life.
 - **With your weapon:** the weapon in your hand sounds with the cast of a seal, as heavy as it is.
 - **Before your seal runs out:** in a fight, as many seconds before as you set, and again when it has.
 - **When it goes too soon,** by a purge or a click, you hear at once that it is gone. Not when you change seals.
@@ -22,7 +24,7 @@ gone. It needs nothing else of Lightwork: the [Combat Tracker](combat-tracker.md
 
 ## Options
 
-![The options of Lightwork: Spell sounds: Switched on; You cast the seal; With your weapon; You cast Judgement; The seal runs out soon; Seconds before; The seal ran out; The first copy; The second copy; The third: change seals; Again with every hit; Seal; You cast the seal; You cast Judgement; The seal runs out soon; The seal ran out; Reset](../../media/options/spell-sounds.svg)
+![The options of Lightwork: Spell sounds: Switched on; You cast the seal; With your weapon; You cast Judgement; The seal runs out soon; Seconds before; The seal ran out; Lay on Hands; Divine Shield, Divine Protection; The first copy; The second copy; The third: change seals; Again with every hit; Seal; You cast the seal; You cast Judgement; The seal runs out soon; The seal ran out; Reset](../../media/options/spell-sounds.svg)
 
 ## How the sounds were made
 
@@ -41,6 +43,15 @@ once. Both can be changed per seal: varied, one sound, or none.
 | <img src="../../tools/materials/justice.webp" width="150" alt="Justice: hammered gold with red"><br>**Justice** | a magic strike on metal<br>[1](../../Sounds/justice-cast-1.ogg "Seal of Justice, cast 1") [2](../../Sounds/justice-cast-2.ogg "Seal of Justice, cast 2") [3](../../Sounds/justice-cast-3.ogg "Seal of Justice, cast 3") | metal on metal<br>[1](../../Sounds/justice-judge-1.ogg "Seal of Justice, judgement 1") [2](../../Sounds/justice-judge-2.ogg "Seal of Justice, judgement 2") [3](../../Sounds/justice-judge-3.ogg "Seal of Justice, judgement 3") | two strikes, from left to right<br>[1](../../Sounds/justice-soon-1.ogg "Seal of Justice, fading 1") [2](../../Sounds/justice-soon-2.ogg "Seal of Justice, fading 2") [3](../../Sounds/justice-soon-3.ogg "Seal of Justice, fading 3") | one strike that closes<br>[1](../../Sounds/justice-gone-1.ogg "Seal of Justice, gone 1") [2](../../Sounds/justice-gone-2.ogg "Seal of Justice, gone 2") [3](../../Sounds/justice-gone-3.ogg "Seal of Justice, gone 3") | metal under it<br>[1](../../Sounds/justice-copy-1.ogg "Seal of Justice, copy 1") [2](../../Sounds/justice-copy-2.ogg "Seal of Justice, copy 2") [3](../../Sounds/justice-copy-3.ogg "Seal of Justice, copy 3") |
 
 Rather have another? These belong to no seal: [Bright blade](../../Sounds/bright-blade.ogg "Bright blade"), [Daybreak](../../Sounds/daybreak.ogg "Daybreak"), [Doomgong](../../Sounds/doomgong.ogg "Doomgong"), [Fervor](../../Sounds/fervor.ogg "Fervor"), [Icefall](../../Sounds/icefall.ogg "Icefall"), [Mending](../../Sounds/mending.ogg "Mending"), [Quake](../../Sounds/quake.ogg "Quake"), [Rime](../../Sounds/rime.ogg "Rime"), [Thunderhead](../../Sounds/thunderhead.ogg "Thunderhead"), [Volley](../../Sounds/volley.ogg "Volley"), [War drum](../../Sounds/war-drum.ogg "War drum").
+
+### What saves a life
+
+Larger than a seal, of several spells over each other. A different one of the three each time.
+
+| Spell | What you hear | |
+|---|---|---|
+| **Lay on Hands** | a wave of healing, and a choir that answers | [1](../../Sounds/lay-on-hands-1.ogg "Lay on Hands 1") [2](../../Sounds/lay-on-hands-2.ogg "Lay on Hands 2") [3](../../Sounds/lay-on-hands-3.ogg "Lay on Hands 3") |
+| **Divine Shield, Divine Protection** | a boom with a clang, and light that closes around you | [1](../../Sounds/divine-shield-1.ogg "Divine Shield 1") [2](../../Sounds/divine-shield-2.ogg "Divine Shield 2") [3](../../Sounds/divine-shield-3.ogg "Divine Shield 3") |
 
 ### Judgement
 
@@ -70,6 +81,9 @@ those cast right then, by you or by somebody near, is not heard either.
 For Judgement the game has two. The blow it shares with Consecration, Repentance, Vindication and a priest's Penance, and
 is muted for two seconds from your cast. The soft hum before it is under nearly every holy spell, yours and those of
 others, so that one is off for a second only.
+
+Lay on Hands shares its sound with a priest's Desperate Prayer and Divine Grace, and Divine Shield with Power Word:
+Shield, Mana Shield and Barkskin. Those are muted for three seconds from your own cast.
 
 ### With your weapon
 

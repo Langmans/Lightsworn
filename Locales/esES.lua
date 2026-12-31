@@ -533,7 +533,7 @@ L.MODULE_RESET_DESC = "Deja todo lo de esta página como al principio."
 L.MODULE_RESET_ASK = "¿Restablecer todos los ajustes de %s?"
 
 L.SPELLSOUNDS = "Sonidos de hechizos"
-L.SPELLSOUNDS_DESC = "Un sonido propio para cada sello que lanzas y para la sentencia, y un aviso cuando tu sello acaba pronto o ya no está."
+L.SPELLSOUNDS_DESC = "Un sonido propio para cada sello que lanzas, para la sentencia y para lo que salva una vida, y un aviso cuando tu sello acaba pronto o ya no está."
 L.SPELLSOUNDS_PAGE_DESC = "Los avisos son para el combate. Al elegir un sonido lo oyes."
 L.SPELLSOUNDS_SEALCAST = "Lanzas el sello"
 L.SPELLSOUNDS_WEAPON = "Con tu arma"

@@ -44,6 +44,22 @@ local MOMENTS = {
 }
 local NO_COPIES = "crusader"
 Addon.SOUND_TRIES = 3
+-- What saves a life, in three tries each: a setting of the spell sounds -> the word in the file, and the name.
+---@type table<string, string[]>
+local ABILITIES = {
+    layOnHands = { "lay-on-hands", "Lay on Hands" },
+    divineShield = { "divine-shield", "Divine Shield" },
+}
+---@type table<string, string[]>
+Addon.abilitySounds = {}
+for setting, words in pairs(ABILITIES) do
+    Addon.abilitySounds[setting] = {}
+    for try = 1, Addon.SOUND_TRIES do
+        local name = ("%s %d"):format(words[2], try)
+        OWN[("%s-%d"):format(words[1], try)] = name
+        Addon.abilitySounds[setting][try] = Addon.NAME .. ": " .. name
+    end
+end
 ---@type table<string, table<string, string[]>>
 Addon.sealSounds = {}
 for _, seal in ipairs(Addon.SEALS) do

@@ -1,9 +1,9 @@
 local _, ns = ...
 
--- A sound of its own for a spell, in place of the game's: casting a seal, and Judgement, which sounds like the seal it
--- judges. In a fight also when your seal is about to run out and when it is gone. And how many copies Unsealed Wrath
--- keeps of it. The seal has a clock here, from your
--- cast on, as the game hides your buffs in combat.
+-- A sound of its own for a spell, in place of the game's: casting a seal, Judgement, which sounds like the seal it
+-- judges, and what saves a life. In a fight also when your seal is about to run out and when it is gone. And how many
+-- copies Unsealed Wrath keeps of it. The seal has a clock here, from your cast on, as the game hides your buffs in
+-- combat.
 
 ---@type Addon
 local Addon = ns
@@ -15,7 +15,7 @@ M.title, M.description = L.SPELLSOUNDS, L.SPELLSOUNDS_DESC
 M.paladinOnly = true
 
 M.EACH_SEAL = "each" -- in place of a sound: every seal has its own, in sealSounds
-M.VARIED = "varied" -- in place of a sound of one seal: any of its tries, another one each time
+M.VARIED = "varied" -- in place of a sound of one seal or ability: any of its tries, another one each time
 M.GAME_SOUND = "game" -- in place of a sound: what the game plays itself
 
 M.defaults = {
@@ -30,10 +30,25 @@ M.defaults = {
         copySecond = M.EACH_SEAL,
         copyThird = M.EACH_SEAL,
         copyAgain = false, -- the third is heard with every hit until you change seals
+        layOnHands = M.VARIED, -- or GAME_SOUND, or a name
+        divineShield = M.VARIED, -- the same, for Divine Protection too: they do the same
         sealSounds = {}, -- seal -> its own sealCast, judgement, sealSoon and sealGone
     },
 }
 M.COPIES = { "copyFirst", "copySecond", "copyThird" }
+-- What saves a life: the setting of its sound, and its spells, one of each name first.
+---@type { setting: string, names: number[], spells: number[] }[]
+M.ABILITIES = {
+    { setting = "layOnHands", names = { 633 }, spells = { 633, 2800, 10310 } },
+    { setting = "divineShield", names = { 642, 498 }, spells = { 642, 1020, 498, 5573 } },
+}
+---@type table<number, string>
+local abilities = {} -- spell -> its setting
+for _, ability in ipairs(M.ABILITIES) do
+    for _, spell in ipairs(ability.spells) do
+        abilities[spell] = ability.setting
+    end
+end
 M.movedFrom = "CombatTracker"
 M.moved = { "sealCast", "sealWeapon", "sealSoon", "soonSeconds", "sealGone", "sealSounds" }
 
@@ -52,17 +67,20 @@ local JUDGEMENT = 20271
 
 -- What the game plays itself: file -> how many seconds it is muted from your cast on, a bit longer than it takes.
 -- Other spells have these too, so never longer than that. A seal has one of three each time, as do Inner Fire and
--- Sweeping Strikes. The first of Judgement is under nearly every holy spell, the second also under Consecration.
+-- Sweeping Strikes. The first of the others is under nearly every holy spell. The second of Judgement is Consecration's
+-- too, that of Lay on Hands a priest's Desperate Prayer's, and that of Divine Shield is every magic shield's.
 ---@type table<string, table<number, number>>
 local GAME_FILES = {
     sealCast = { [567953] = 3, [568511] = 3, [569015] = 3 },
     judgement = { [569763] = 1, [569768] = 2 },
+    layOnHands = { [569763] = 1, [568145] = 3 },
+    divineShield = { [569763] = 1, [569738] = 3 },
 }
 ---@type table<number, number>
 local muted = {} -- file -> when it may be heard again, by GetTime
 
 ---Lets the game's own sounds for a spell be heard again.
----@param setting string sealCast or judgement
+---@param setting string one of GAME_FILES
 local function Unmute(setting)
     for file in pairs(GAME_FILES[setting]) do
         UnmuteSoundFile(file)
@@ -87,13 +105,13 @@ local function UnmuteAll()
 end
 
 ---Whether a spell sounds as in the game: for all seals, or for this one.
----@param seal string its key
----@param setting string sealCast or judgement
+---@param setting string one of GAME_FILES
+---@param seal string? the key of the one that is cast or judged
 ---@return boolean
-local function SoundsAsGame(seal, setting)
+local function SoundsAsGame(setting, seal)
     local profile = M.db.profile
     local name = profile[setting] --[[@as string]]
-    if name == M.EACH_SEAL then name = profile.sealSounds[seal][setting] end
+    if seal and name == M.EACH_SEAL then name = profile.sealSounds[seal][setting] end
     return name == M.GAME_SOUND
 end
 
@@ -104,14 +122,14 @@ local current -- the key of the seal on you, as far as is known
 ---What a spell of yours is here.
 ---@param unit string
 ---@param spell number
----@return string? setting sealCast or judgement
+---@return string? setting one of GAME_FILES
 ---@return string? seal the key of the one that is cast or judged
 local function Heard(unit, spell)
     local seal = Addon.OwnSeal(unit, spell)
     if seal then return "sealCast", seal.key end
-    if current and unit == "player" and Addon.Readable(spell) and spell == JUDGEMENT then
-        return "judgement", current
-    end
+    if unit ~= "player" or not Addon.Readable(spell) then return end
+    if spell == JUDGEMENT and current then return "judgement", current end
+    return abilities[spell]
 end
 
 ---A spell is on its way: the game's sound has to be off before it is there, or on again when it stays.
@@ -122,8 +140,8 @@ end
 ---@param spell number
 function M:OnSpellSent(_, unit, _target, _cast, spell)
     local setting, seal = Heard(unit, spell)
-    if not setting or not seal then return end
-    if SoundsAsGame(seal, setting) then
+    if not setting then return end
+    if SoundsAsGame(setting, seal) then
         Unmute(setting)
         return
     end
@@ -136,15 +154,27 @@ end
 
 local lastTry = 1 -- of a sound that varies
 
+---@param tries string[]
+---@return string name another try than the last
+local function Vary(tries)
+    lastTry = (lastTry + math.random(Addon.SOUND_TRIES - 1) - 1) % Addon.SOUND_TRIES + 1
+    return tries[lastTry]
+end
+
 ---The sound a seal has of its own; of one that varies, another try than the last.
 ---@param seal string its key
 ---@param setting string sealCast, judgement, sealSoon or sealGone
 ---@return string name
 function M.OwnSound(seal, setting)
     local name = M.db.profile.sealSounds[seal][setting]
-    if name ~= M.VARIED then return name end
-    lastTry = (lastTry + math.random(Addon.SOUND_TRIES - 1) - 1) % Addon.SOUND_TRIES + 1
-    return Addon.sealSounds[seal][setting][lastTry]
+    return name == M.VARIED and Vary(Addon.sealSounds[seal][setting]) or name
+end
+
+---Plays what is set for an ability.
+---@param setting string that of one of ABILITIES
+function M:PlayAbility(setting)
+    local name = self.db.profile[setting] --[[@as string]]
+    Addon.PlaySound(name == self.VARIED and Vary(Addon.abilitySounds[setting]) or name)
 end
 
 ---Plays what is set for a seal.
@@ -209,7 +239,11 @@ end
 ---@param spell number
 function M:OnSpellCast(_, unit, _cast, spell)
     local setting, seal = Heard(unit, spell)
-    if not setting or not seal then return end
+    if not setting then return end
+    if not seal then
+        self:PlayAbility(setting)
+        return
+    end
     self:PlaySeal(seal, setting)
     if setting == "judgement" then return end
     casts, current = casts + 1, seal

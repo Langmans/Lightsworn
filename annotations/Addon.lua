@@ -76,6 +76,7 @@
 ---@field SEAL_LASTS number
 ---@field NO_SOUND string in place of the name of a sound
 ---@field SOUND_TRIES number how many sounds a seal has for each moment
+---@field abilitySounds table<string, string[]> a setting of the spell sounds -> the names of its sounds
 ---@field sealSounds table<string, table<string, string[]>> seal -> sealCast, judgement, sealSoon or sealGone -> the names of its sounds
 ---@field SoundFile fun(name: string): (string|number)?
 ---@field PlaySound fun(name: string)
@@ -1189,6 +1190,8 @@ function Icons:EnumerateActive() end
 ---@field shownSeal string the seal whose own sounds the options show
 ---@field OwnSound fun(seal: string, setting: string): string
 ---@field PlaySeal fun(self: AddonSpellSounds, seal: string, setting: string)
+---@field ABILITIES { setting: string, names: number[], spells: number[] }[] what saves a life
+---@field PlayAbility fun(self: AddonSpellSounds, setting: string)
 ---@field PlayWeapon fun(self: AddonSpellSounds)
 ---@field OnSpellSent fun(self: AddonSpellSounds, event: string, unit: string, target: string?, cast: string, spell: number)
 ---@field OnSpellCast fun(self: AddonSpellSounds, event: string, unit: string, cast: string, spell: number)
@@ -1209,6 +1212,8 @@ function Icons:EnumerateActive() end
 ---@field copySecond string the same for the second
 ---@field copyThird string the same for the third
 ---@field copyAgain boolean the third is heard with every hit until you change seals
+---@field layOnHands string a name in LibSharedMedia, or VARIED or GAME_SOUND
+---@field divineShield string the same for Divine Shield and Divine Protection
 ---@field sealSounds table<string, table<string, string>> seal -> its own sealCast, judgement, sealSoon and sealGone
 
 ---The Combat Tracker (Modules\CombatTracker).

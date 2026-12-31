@@ -11,6 +11,11 @@
   none, gets a whisper.
 - Setups, undo and "Last group" have the seals too. An option switches them off.
 
+### Spell sounds (Forever)
+
+- Lay on Hands has a sound of its own, and Divine Shield and Divine Protection share one, in place of those the game has
+  for more spells. Each can be another sound, or the game's.
+
 ### What to press next (Forever)
 
 - The button of the next spell glows on your own action bars: the game's, ElvUI's and Bartender's, also when the spell is

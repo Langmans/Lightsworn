@@ -41,6 +41,22 @@ MORE = {
     "war-drum": ("own-war-drum", 0),
 }
 
+# Two abilities that save a life, so larger than a seal: of several spells over each other (see layered). A wave of
+# healing with a choir that answers, and a dome that closes around you with a clang.
+ABILITIES = {
+    "lay-on-hands": [
+        ("jm-fx-boom-01a", 0.9, 0, 0, 1.0, 0.5),
+        ("heal-restore", 1, 0, 0, 2.2, 0.8),
+        ("healing-spell", 0.9, 0.2, 0.25, 2.6, 1),
+    ],
+    "divine-shield": [
+        ("jm-fx-boom-01a", 1.1, 0, 0, 0.9, 0.8),
+        ("fragsound-gong", 1.5, 0, 0, 1.6, 0.6),
+        ("magic-spell-cast", 1, 0.1, 0.05, 1.8, 0.8),
+        ("healing-spell", 1.2, 0.2, 0.3, 1.6, 0.5),
+    ],
+}
+
 
 def faster(sound, much):
     """Played faster, in the same pitch: pieces of 60 ms closer together, each moved to where it fits the last best."""
@@ -96,6 +112,16 @@ def gavel():
     return together((0, hit(boom / abs(boom).max(), 0.9)), (0, hit(strike / abs(strike).max(), 0.5, 0.35)))
 
 
+def layered(layers, pitch):
+    """Spells over each other, each as its name, pitch, the start that is left out, when it comes in, how long it may
+    take, and how loud beside the others."""
+    parts = []
+    for name, own, start, at, seconds, loud in layers:
+        sound = spell(name, own * pitch, start)
+        parts.append((at, hit(sound / loudness(sound), seconds, loud)))
+    return together(*parts)
+
+
 def loudness(sound):
     """That of its loudest tenth of a second."""
     return np.sqrt(uniform_filter1d(sound**2, RATE // 10).max())
@@ -138,5 +164,9 @@ for seal, (sources, start) in SEALS.items():
         for moment, what in made.items():
             what = what / max(1, abs(what).max())
             soundfile.write(f"{sys.argv[1]}/{seal}-{moment}-{number}.wav", what, RATE)
+for name, layers in ABILITIES.items():
+    for number, pitch in enumerate(PITCH, 1):
+        what = layered(layers, pitch)
+        soundfile.write(f"{sys.argv[1]}/{name}-{number}.wav", what / abs(what).max(), RATE)
 for name, (source, start) in MORE.items():
     soundfile.write(f"{sys.argv[1]}/{name}.wav", hit(spell(source, 1, start), 2.6), RATE)

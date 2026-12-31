@@ -532,7 +532,7 @@ L.MODULE_RESET_DESC = "이 페이지의 모든 설정을 처음 상태로 되돌
 L.MODULE_RESET_ASK = "%s의 모든 설정을 초기화할까요?"
 
 L.SPELLSOUNDS = "주문 소리"
-L.SPELLSOUNDS_DESC = "시전하는 문장과 심판마다 고유한 소리를 내고, 문장이 곧 끝나거나 사라지면 알려 줍니다."
+L.SPELLSOUNDS_DESC = "시전하는 문장과 심판, 목숨을 구하는 주문마다 고유한 소리를 내고, 문장이 곧 끝나거나 사라지면 알려 줍니다."
 L.SPELLSOUNDS_PAGE_DESC = "경고는 전투 중에만 울립니다. 소리를 고르면 들려줍니다."
 L.SPELLSOUNDS_SEALCAST = "문장을 시전함"
 L.SPELLSOUNDS_WEAPON = "무기 소리 포함"

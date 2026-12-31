@@ -102,6 +102,28 @@ local function EachSealBox(order)
     }
 end
 
+---The sound of what saves a life, by the names the game has for it.
+---@param ability { setting: string, names: number[] }
+---@param order number
+---@return table
+local function ForAbility(ability, order)
+    ---@type string[]
+    local names = {}
+    for index, spell in ipairs(ability.names) do
+        names[index] = C_Spell.GetSpellName(spell)
+    end
+    local option = Addon.SoundOption(table.concat(names, ", "), order, { VARIED, GAME_SOUND })
+    option = Addon.ModuleSetting(M, option)
+    local Save = option.set --[[@as fun(info: table, name: string)]]
+    ---@param info table AceConfig's info
+    ---@param name string
+    option.set = function(info, name)
+        Save(info, name)
+        M:PlayAbility(ability.setting)
+    end
+    return option
+end
+
 ---The sounds of the copies that Unsealed Wrath keeps, for who has that talent.
 ---@param order number
 ---@return table
@@ -139,7 +161,7 @@ end
 ---The page; the core adds its type, name and place.
 ---@return table
 function M:GetOptions()
-    return {
+    local page = {
         args = {
             desc = { type = "description", name = L.SPELLSOUNDS_PAGE_DESC, order = 1 },
             sealCast = ForAll("sealCast", 2, { EACH_SEAL, GAME_SOUND }),
@@ -165,4 +187,8 @@ function M:GetOptions()
             eachBox = EachSealBox(8),
         },
     }
+    for index, ability in ipairs(self.ABILITIES) do
+        page.args[ability.setting] = ForAbility(ability, 6 + index / 10)
+    end
+    return page
 end

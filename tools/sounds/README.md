@@ -1,7 +1,8 @@
 # The sounds
 
-A hundred and thirteen sounds, in `Sounds/`: a seal that is cast, one that is judged, one that is about to run out and one that
-has, three tries of each, for all seven seals, and eleven that belong to no seal. The
+A hundred and nineteen sounds, in `Sounds/`: a seal that is cast, one that is judged, one that is about to run out and one that
+has, three tries of each, for all seven seals, three tries for Lay on Hands and three
+for Divine Shield, and eleven that belong to no spell. The
 copies of Unsealed Wrath have three more for each seal but the Crusader: beats of the war drum with the seal under them. The plain five come from
 [`../sounds.mjs`](../sounds.mjs).
 
@@ -10,7 +11,7 @@ They are made of the spells in `found/`: those of Freesound, all CC0, are the si
 
 | File | Does |
 |---|---|
-| `spells.py <work>` | cuts the spells into the moments of a seal, as mono WAV |
+| `spells.py <work>` | cuts the spells into the moments of a seal, and lays them over each other for the abilities, as mono WAV |
 | `stereo.py <work> <to>` | gives them their echo, makes them stereo, moves them, evens out how loud and how long they are, and writes Ogg Vorbis |
 
 ```

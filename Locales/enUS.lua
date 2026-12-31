@@ -617,7 +617,7 @@ L.MODULE_RESET_DESC = "Puts everything on this page back to how it was at first.
 L.MODULE_RESET_ASK = "Reset all settings of %s?"
 
 L.SPELLSOUNDS = "Spell sounds"
-L.SPELLSOUNDS_DESC = "A sound of its own for each seal you cast and for Judgement, and a warning when your seal is about to run out or gone."
+L.SPELLSOUNDS_DESC = "A sound of its own for each seal you cast, for Judgement and for what saves a life, and a warning when your seal is about to run out or gone."
 L.SPELLSOUNDS_PAGE_DESC = "The warnings are for a fight. Picking a sound plays it."
 L.SPELLSOUNDS_SEALCAST = "You cast the seal"
 L.SPELLSOUNDS_WEAPON = "With your weapon"

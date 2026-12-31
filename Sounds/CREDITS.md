@@ -22,6 +22,10 @@ another name here.
 | Every Judgement, the blow in it | [JM_FX_Boom 01a](https://freesound.org/people/Julien_Matthey/sounds/201571/) | [Julien_Matthey](https://freesound.org/people/Julien_Matthey/) |
 | Every Judgement, over the blow | [Nice anime sword hit](https://freesound.org/people/xkeril/sounds/706204/) | [xkeril](https://freesound.org/people/xkeril/) |
 | The third copy of every seal, over the drum | [Nice anime sword hit](https://freesound.org/people/xkeril/sounds/706204/) | [xkeril](https://freesound.org/people/xkeril/) |
+| Lay on Hands | [Heal Restore](https://freesound.org/people/Qvantor/sounds/878621/), [Healing Spell](https://freesound.org/people/Qvantor/sounds/880761/) | [Qvantor](https://freesound.org/people/Qvantor/) |
+| Divine Shield | [FragSound Gong](https://freesound.org/people/obstgegenrechz/sounds/267980/) | [obstgegenrechz](https://freesound.org/people/obstgegenrechz/) |
+| Divine Shield, over it | [Magic Spell Cast](https://freesound.org/people/Qvantor/sounds/880759/), [Healing Spell](https://freesound.org/people/Qvantor/sounds/880761/) | [Qvantor](https://freesound.org/people/Qvantor/) |
+| Lay on Hands and Divine Shield, under them | [JM_FX_Boom 01a](https://freesound.org/people/Julien_Matthey/sounds/201571/) | [Julien_Matthey](https://freesound.org/people/Julien_Matthey/) |
 | Bright blade | [Nice anime sword hit](https://freesound.org/people/xkeril/sounds/706204/) | [xkeril](https://freesound.org/people/xkeril/) |
 | Daybreak | [Magic Spell Cast](https://freesound.org/people/Qvantor/sounds/880759/) | [Qvantor](https://freesound.org/people/Qvantor/) |
 | Doomgong | [FragSound Gong](https://freesound.org/people/obstgegenrechz/sounds/267980/) | [obstgegenrechz](https://freesound.org/people/obstgegenrechz/) |
