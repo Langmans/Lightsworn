@@ -77,6 +77,7 @@ local SPELLS = {
     [498] = { "Divine Protection", { 498, 5573 } },
     [25771] = { "Forbearance", { 25771 } },
     [1022] = { "Blessing of Protection", { 1022 } },
+    [1044] = { "Blessing of Freedom", { 1044 } },
     [633] = { "Lay on Hands", { 633, 2800, 10310 } },
     [20216] = { "Divine Favor", { 20216 } },
     -- What a paladin hits with.

@@ -7,7 +7,7 @@ import { ARCS } from "./shapes.mjs";
 
 const NAMES = {
     righteousness: "Righteousness", command: "Command", crusader: "Crusader", fury: "Fury", light: "Light", wisdom: "Wisdom", justice: "Justice", divineFavor: "Divine Favor",
-    holyShield: "Holy Shield", redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of Light", defensive: "Divine Shield", forbearance: "Forbearance", vengeance: "Vengeance", reckoning: "Reckoning",
+    holyShield: "Holy Shield", redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of Light", defensive: "Divine Shield", forbearance: "Forbearance", vengeance: "Vengeance", reckoning: "Reckoning", freedom: "Blessing of Freedom",
 };
 const FLOW = 24, UNDER_LIGHT = 0.6, FPS = 8, // as in Motion.lua and Slots.lua
      R = 112, TILE = { w: 112, h: 208 }, ACROSS = 9, SIDE = 512, S = 2;

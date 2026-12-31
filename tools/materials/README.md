@@ -4,7 +4,7 @@ A straight painted texture per buff, meant to be bent round the Combat Tracker's
 sources; `tools/bend.mjs` makes what the addon shows from them, in `Art/materials/`.
 
 Each one follows the mood of the buff's own icon: Righteousness is steel and lightning, Crusader is sunfire. The prompts
-are in [`../materials.mjs`](../materials.mjs), a line per buff plus the text they share.
+are in [`../prompts.mjs`](../prompts.mjs), a line per buff plus the text they share.
 
 ## Painting them again
 
@@ -27,6 +27,7 @@ node tools/bend.mjs                                       bend them all into Art
 node tools/bend.mjs preview.png wisdom crusader           show some of those
 node tools/motion-drawing.mjs                             the moving picture in the docs
 node tools/texture-drawings.mjs                           the still ones: every texture, and how one is made
+node tools/prompts-page.mjs                               the page of the docs with every painting and its prompt
 node tools/motion-steps.mjs                               how they come alive, step by step
 ```
 

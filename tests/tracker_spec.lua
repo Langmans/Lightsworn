@@ -175,6 +175,20 @@ describe("the tracker's layout", function()
         assert.are.equal("center", places(module).defensive)
     end)
 
+    it("shows Blessing of Protection and of Freedom only when asked, whoever gave them", function()
+        for _, spell in ipairs({ 1022, 1044 }) do
+            local client, module = login({ known = { spell } })
+            assert.is_nil(places(module).blessing)
+            set(client, { "placesBox", "blessing" }, "auto")
+            assert.are.equal("center", places(module).blessing)
+            local slots = live(client).player.slots
+            assert.are.equal("HELPFUL", slots["blessing:defensive"].filter)
+            assert.are.same({ [1022] = true, [5599] = true, [10278] = true }, slots["blessing:defensive"].spells)
+            assert.are.same({ [1044] = true }, slots["blessing:freedom"].spells)
+            assert.are.same({}, client.errors)
+        end
+    end)
+
     it("shows Forbearance only when asked, with any spell that leaves it", function()
         for _, spell in ipairs({ 498, 642, 1022, TEMPLARS_BULWARK }) do
             local client, module = login({ known = { spell } })
@@ -1681,7 +1695,11 @@ describe("the tracker's options", function()
         assert.is_truthy(box.echo.name:find("Unsealed Wrath", 1, true))
         assert.are.equal("Automatic (Right, outer)", box.echo.values.auto)
         assert.are.equal("Automatic (Right, inner)", box.vengeance.values.auto)
-        for key, name in pairs({ seal = "Your seal", defensive = "Divine Shield and the like" }) do
+        for key, name in pairs({
+            seal = "Your seal",
+            defensive = "Divine Shield and the like",
+            blessing = "Blessings of Protection and Freedom",
+        }) do
             assert.is_truthy(box[key].name:find("^|T%d+:.+|t " .. name .. "$"), "an icon before " .. name)
         end
         assert.are.equal("Automatic", box.defensive.values.auto)

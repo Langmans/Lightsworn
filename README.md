@@ -98,6 +98,7 @@ need another, the blessings: they cast with their bar and key.
 | [Options](docs/04-options.md) | the pages, with pictures |
 | [How it works](docs/05-how-it-works.md) | for developers: the files, the protocol, messages for other addons |
 | [Development](docs/06-development.md) | tests, translations, renaming |
+| [Paintings](docs/07-paintings.md) | every texture of the Combat Tracker with its AI prompt |
 
 > [!NOTE]
 > **Inspiration** for the blessings: PallyPower. I looked at PallyPower, Benediction, PP Forever, Forever Blessings

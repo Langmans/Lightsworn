@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 
 const NAMES = {
     righteousness: "Righteousness", crusader: "Crusader", command: "Command", fury: "Fury", light: "Light", wisdom: "Wisdom", justice: "Justice", holyShield: "Holy Shield",
-    redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of\nLight", divineFavor: "Divine Favor", defensive: "Divine Shield", forbearance: "Forbearance", vengeance: "Vengeance", reckoning: "Reckoning",
+    redoubt: "Redoubt", shieldsworn: "Shieldsworn", ironCreed: "Iron Creed", infusion: "Infusion of\nLight", divineFavor: "Divine Favor", defensive: "Divine Shield", forbearance: "Forbearance", vengeance: "Vengeance", reckoning: "Reckoning", freedom: "Blessing of\nFreedom",
     paleIron: "Pale iron", paleMarble: "Pale marble",
 };
 const BACK = "#1b1d26", TEXT = "#c4c8d4", HEAD = "#b9bfd6";

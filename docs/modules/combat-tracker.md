@@ -72,6 +72,9 @@ What the texture does: [Flows](../../media/tracker/shockadin.svg#flow) · [Comes
   lasts. Switch that off and it can have a place of its own. Give it a sound for when it goes, and you hear
   that you can be saved again. The game doesn't say in a fight when a shield ends, so the tracker goes by your cast: take
   your shield off early, and Forbearance still shows when the shield would have ended.
+- **Blessing of Protection and Blessing of Freedom** on you, in one place for the two, also when another paladin gives them.
+  Protection looks as Divine Shield does. Off until you give them a place. Of two paladins you can have both at once; then
+  they lie over each other.
 - **A texture per buff,** in the mood of its icon: lightning on steel for Righteousness, sunfire for the Crusader, water
   for Wisdom. Or a solid colour per buff, which you can set.
 - **The textures move:** they flow up along the arcs and round the rings. Let them come alive and each has a light of its
@@ -130,14 +133,14 @@ Six of the 46 animations, slower here than the 0.4 seconds at first:
 
 ## Options
 
-![The options of Lightwork: Combat Tracker: Switched on; Preview; Show it; Scale; Left or right; Down or up; Space between two arcs; Space beside the character; Space between the rings; Look; Below the character; How the arcs run out; What the arcs are filled with; Background; Dark background; Icons; Shadow behind the icons; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; What the texture does; Speed; When a buff comes; Seconds it takes; Light over a new stack; Smooth time; Lost stacks run empty; The Echo bursts; A buff comes; Another stack; A buff goes; The Echo goes off; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Divine Shield and the like; Forbearance; Bar; Reset](../../media/options/combat-tracker.svg)
+![The options of Lightwork: Combat Tracker: Switched on; Preview; Show it; Scale; Left or right; Down or up; Space between two arcs; Space beside the character; Space between the rings; Look; Below the character; How the arcs run out; What the arcs are filled with; Background; Dark background; Icons; Shadow behind the icons; Opacity; Stacks; Show empty stacks; Time in numbers; Swing timer; What the texture does; Speed; When a buff comes; Seconds it takes; Light over a new stack; Smooth time; Lost stacks run empty; The Echo bursts; A buff comes; Another stack; A buff goes; The Echo goes off; Your seal; Unsealed Wrath; Holy Shield; Vengeance; Shieldsworn /  Iron Creed; Infusion of Light; Redoubt; Judgement; Reckoning; Divine Favor; Blessings of Protection and Freedom; Divine Shield and the like; Forbearance; Bar; Reset](../../media/options/combat-tracker.svg)
 
 ## The textures
 
-Seventeen of them, here as crescents, each in the colours of its icon. And two lighter ones, for who finds Redoubt and
+Eighteen of them, here as crescents, each in the colours of its icon. And two lighter ones, for who finds Redoubt and
 Vengeance too dark.
 
-![The nineteen textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt steel plates with bronze, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Forbearance violet and red with a gold cord wound round it, Vengeance dark blue stone with teal cracks, Reckoning slashes, Pale iron with a blue glow and Pale marble white with teal cracks](../../media/modules/tracker-textures.webp)
+![The twenty textures as crescents: Righteousness is lightning on steel, Crusader sunfire, Command flame, Fury lava, Light honey-gold, Wisdom water, Justice hammered gold with red, Holy Shield golden fire, Redoubt steel plates with bronze, Shieldsworn ice crystal, Iron Creed turquoise, Infusion of Light gold ribbons, Divine Favor amber smoke, Divine Shield rose crystal, Forbearance violet and red with a gold cord wound round it, Vengeance dark blue stone with teal cracks, Reckoning slashes, Blessing of Freedom glowing runes, Pale iron with a blue glow and Pale marble white with teal cracks](../../media/modules/tracker-textures.webp)
 
 **Any bar can have any of them.** Under *One bar different* pick the bar, fill it with *Bar texture (SharedMedia)* and
 choose one that begins with *Lightwork:*, such as *Lightwork: Pale marble* for Vengeance. It is bent to the shape and moves
@@ -161,9 +164,9 @@ the last one once more with a swing every 2.4 seconds:
 
 *Speed* sets how fast all of that goes, from a quarter to three times.
 
-All seventeen, alive, each with a light and a rhythm of its own:
+All eighteen, alive, each with a light and a rhythm of its own:
 
-![The seventeen textures flowing upwards, each with a light over it: lightning flickers over Righteousness, Command lights up in blows, sunfire races over the Crusader, Fury beats like a heart, water runs over Wisdom, a gleam slides along Justice, sparks twinkle over Divine Favor and Infusion of Light](../../media/modules/tracker-motion.webp)
+![The eighteen textures flowing upwards, each with a light over it: lightning flickers over Righteousness, Command lights up in blows, sunfire races over the Crusader, Fury beats like a heart, water runs over Wisdom, a gleam slides along Justice, sparks twinkle over Divine Favor and Infusion of Light](../../media/modules/tracker-motion.webp)
 
 What stays still: the pieces for the stacks, and
 an arc or ring that runs out along the circle.
@@ -186,8 +189,8 @@ buff, and it does not get the time to calm down.
 | Holy Shield, Redoubt | your blocks |
 | Shieldsworn, Iron Creed | hits you take |
 | Infusion of Light, Divine Favor | the spell you begin to cast, and critical heals |
-| Divine Shield and the other defensives | hits that do nothing to you |
-| Forbearance | nothing |
+| Divine Shield, the other defensives and Blessing of Protection | hits that do nothing to you |
+| Forbearance, Blessing of Freedom | nothing |
 
 An Echo and a Judgement react as their seal does. *React to the fight*, among the options, switches it off. The preview plays a
 fight, so you can see it without one.
@@ -225,7 +228,7 @@ right after a swing that missed, such as a tick of Consecration, can set it off 
 ![Seal of Righteousness in five steps: the painting of lightning on steel bent into a full wheel, the shape of the two arcs, what shows of the wheel behind that shape, a second wheel with only the lightning in white, and both together, bright](../../media/modules/tracker-alive.webp)
 
 The obvious way, a film of separate frames, does not work here: an AI model paints every frame a little differently, so it
-would flicker, and seventeen films make a large download. So nothing is painted twice. One still painting moves.
+would flicker, and eighteen films make a large download. So nothing is painted twice. One still painting moves.
 
 1. **An arc is a piece of a circle.** The left and right edges of each painting match, so it goes round a full wheel three
    times without a seam. A third of a turn later the picture is the same again, and the loop does not show.
@@ -285,7 +288,8 @@ The light, its colour and its rhythm per buff are a table in
 4. **The game does the rest.** It lets the arc run empty with the time, from the top down or along the circle, and adds
    a piece along the rim for each stack.
 
-All prompts are in [`tools/materials.mjs`](../../tools/materials.mjs), the paintings with how to make them again in
+**See all the paintings with their prompts** on [a page of their own](../07-paintings.md). The list is in
+[`tools/prompts.mjs`](../../tools/prompts.mjs), the paintings with how to make them again in
 [`tools/materials/`](../../tools/materials/README.md), and the bending is in [`tools/bend.mjs`](../../tools/bend.mjs).
 
 </details>

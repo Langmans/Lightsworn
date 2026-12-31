@@ -19,6 +19,7 @@ local AS_ALL = "" -- in the dropdowns of one bar: no value of its own
 local OWN_NAMES = {
     seal = { L.TRACKER_SEAL, "righteousness" },
     defensive = { L.TRACKER_DEFENSIVE, "defensive" },
+    blessing = { L.TRACKER_BLESSING, "freedom" },
     seals = { L.TRACKER_COLORS_SEALS, "righteousness" },
     buffs = { L.TRACKER_COLORS_BUFFS, "holyShield" },
 }

@@ -24,6 +24,7 @@ local NAMES = {
     infusion = "Infusion of Light",
     divineFavor = "Divine Favor",
     defensive = "Divine Shield",
+    freedom = "Blessing of Freedom",
     forbearance = "Forbearance",
     vengeance = "Vengeance",
     reckoning = "Reckoning",

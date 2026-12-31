@@ -12,7 +12,7 @@ local M = Addon:GetModule("CombatTracker") --[[@as AddonCombatTracker]]
 -- stacks. `timeless`: it lasts until it is used. `onTarget`: your debuff on the target. `debuff`: one on
 -- yourself, whoever gave it. `swings`: the swing timer runs along its border.
 -- `follows`: it can show in the place of that one, the one before it (Follow.lua). An Echo and a Judgement have
--- the colour of their seal.
+-- the colour of their seal, Blessing of Protection that of Divine Shield.
 ---@type AddonTrackerBuff[]
 M.buffs = {
     { key = "seal", auto = { "leftOuter" }, swings = true, variants = Addon.SEALS },
@@ -84,6 +84,15 @@ M.buffs = {
         variants = { { key = "divineFavor", spells = { 20216 } } },
     },
     {
+        key = "blessing", -- not in the place of a shield: from another paladin it runs next to Forbearance
+        needs = { 1022, 1044 },
+        auto = { "center" },
+        variants = {
+            { key = "defensive", spells = { 1022, 5599, 10278 } }, -- Blessing of Protection, as Divine Shield
+            { key = "freedom", spells = { 1044 } },
+        },
+    },
+    {
         key = "defensive", -- Divine Shield, Divine Protection and Templar's Bulwark
         needs = { 642, 498, 1311015 },
         auto = { "center" },
@@ -112,6 +121,7 @@ M.NAMED_AFTER = {
     reckoning = 1326084,
     divineFavor = 20216,
     defensive = 642,
+    freedom = 1044,
     forbearance = 25771,
     righteousness = 20154,
     crusader = 21082,
@@ -138,6 +148,7 @@ M.COLOR_ORDER = {
     "infusion",
     "divineFavor",
     "defensive",
+    "freedom",
     "forbearance",
     "vengeance",
     "reckoning",
@@ -158,6 +169,7 @@ M.defaults.profile.colors = {
     infusion = { 1, 0.95, 0.6 },
     divineFavor = { 1, 0.85, 0.3 },
     defensive = { 0.95, 0.95, 1 },
+    freedom = { 1, 0.5, 0.12 },
     forbearance = { 0.6, 0.35, 0.9 },
     vengeance = { 0.5, 0.92, 0.98 },
     reckoning = { 0.9, 0.3, 0.65 },
@@ -167,7 +179,7 @@ for _, buff in ipairs(M.buffs) do
     M.defaults.char.places[buff.key] = M.AUTO
 end
 -- Until the player wants them.
-for _, key in ipairs({ "vengeance", "judgement", "defensive", "forbearance" }) do
+for _, key in ipairs({ "vengeance", "judgement", "blessing", "defensive", "forbearance" }) do
     M.defaults.char.places[key] = M.NEVER
 end
 
