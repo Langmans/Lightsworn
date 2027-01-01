@@ -18,13 +18,15 @@ Seal of Command, Seal of Righteousness and Seal of Fury each do per second with 
 - **The calculation** is a window with every step of the numbers: a tab for your own talents, and one for each of the
   others. The sets start as what [most paladins at level 60 have](https://thott.bot), by its count of 31 December 2026;
   Shockadin is the build of [WoWSims Forever](https://github.com/wowsims/forever).
-  Change their points there, or paste a talent code: the addon
-  [Talent Tree Viewer](https://www.curseforge.com/wow/addons/talenttree-viewer) plans builds on Forever and makes such codes.
+  Change their points there, or paste a build: a code from the game or from
+  [Talent Tree Viewer](https://www.curseforge.com/wow/addons/talenttree-viewer), or a link of Wowhead or
+  [talentsforever.com](https://talentsforever.com).
 - **With a shield** Seal of Fury also absorbs as much as it hits for. The absorb comes on top of the damage, and is the most
   it can be: a shield that is not used up is replaced by the next.
 - **Tanking:** Righteous Fury raises the threat of Holy damage, and all three do Holy damage, so what does more here also
   holds better. What Seal of Fury absorbs, and the taunt of its Judgement, are for you to weigh.
-- **With Unsealed Wrath** you switch between seals on purpose. The numbers are for one seal at a time.
+- **With Unsealed Wrath** a line more says what switching does: three swings with one seal, then one with another. Each hit
+  leaves a copy and the other seal sets the copies off, so every hit counts twice. It picks the two seals that do most.
 
 ![The options of Lightwork: Which seal](../../media/options/which-seal.svg)
 
@@ -47,7 +49,9 @@ Per landed swing, before talents:
 | Seal of Righteousness, one-hander | rank × speed × 0.85 + 10% of spell power; under a speed of 2.0 the 0.85 gets smaller |
 | Seal of Fury | rank + 8.2% of spell power |
 
-To that comes the seal's Judgement, each time it is ready. Improved Seals and Improved Judgement count with the points you
+To that comes the seal's Judgement, each time it is ready. Switching with Unsealed Wrath: 2 × (3 × the hits of the one + the
+hits of the other) / 4 + the Judgement of the one. That is with no swing missed; what the seals cost in mana and time is not
+in it. Improved Seals and Improved Judgement count with the points you
 have in them.
 
 Left out: crits, misses, resists, and Two-Handed Weapon Specialization on the Holy damage. They would change all three about as
@@ -59,6 +63,8 @@ has measured it on Forever that we know of.
 
 ## Where the numbers come from
 
+- Unsealed Wrath: the talent's own text, in [Blizzard's notes of 2 November 2026](https://us.forums.blizzard.com/en/wow/t/wow-forever-beta-development-notes-%E2%80%93-updated-november-2/2360696/9):
+  three copies at most, each with the seal's normal chance.
 - The hand factors and the spell power of Seal of Righteousness: measured by
   [WoWSims Forever, EV-0059](https://github.com/wowsims/forever/blob/v1.0.181/docs/evidence/EV-0059-seal-of-righteousness-level-20-beta.md).
 - Spell power within the 70% of Seal of Command:

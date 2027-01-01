@@ -93,7 +93,9 @@
   a shield what Seal of Fury absorbs. It takes a line per seal, one line in all, or shows the best alone.
 - An option puts the same on the tooltip of a seal, for your weapon and the best of the other kind in your bags.
 - Compare with the talents of your other specialization, of a Holy, Shockadin, Protection or Retribution paladin, or with
-  the builds of DeltaSim. You can change the points of the first four, or paste a talent code.
+  the builds of DeltaSim. You can change the points of the first four, or paste a code
+  of the game or a link of Wowhead or talentsforever.com.
+- With Unsealed Wrath: what switching between two seals does, with the copies that go off.
 - A window shows every step of the calculation, with a tab per set of talents.
 
 ### What to press next (Forever)

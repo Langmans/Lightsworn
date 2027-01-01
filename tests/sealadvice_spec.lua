@@ -55,7 +55,7 @@ describe("the advice which seal to use", function()
 
     it("names the weapon and each seal with its icon", function()
         lines()
-        assert.matches("^With |T.-|t.+ in your hand, damage per second:$", client.tooltipLines[2][1])
+        assert.matches("^With |T.-|t.+ in your hand, damage per second with Judgement:$", client.tooltipLines[2][1])
         assert.matches("^|T.-|t ?Seal of Command$", client.tooltipLines[3][1])
     end)
 
@@ -151,7 +151,7 @@ describe("the advice which seal to use", function()
         assert.are.same({}, lines())
         set("twoHand", true)
         assert.are.equal(3, #lines())
-        assert.matches("^With .+ in your hand, damage per second:$", client.tooltipLines[2][1])
+        assert.matches("^With .+ in your hand, damage per second with Judgement:$", client.tooltipLines[2][1])
     end)
 
     describe("compared with a set of talents", function()
@@ -161,9 +161,10 @@ describe("the advice which seal to use", function()
                 "Seal of Command 48.4 (60.8)",
                 "Seal of Righteousness 40.4 (51.6)",
                 "Seal of Fury 21.4 (28.4)",
+                "3 × Seal of Command, 1 × Seal of Righteousness - (91.4)",
                 " ",
                 "Your talents: 0/0/0, Improved Seals 0, Improved Judgement 0",
-                "In brackets: Retribution (12/8/31, Seal of Command, Improved Seals 5, Improved Judgement 2)",
+                "In brackets: Retribution (12/8/31, Seal of Command, Improved Seals 5, Improved Judgement 2, Unsealed Wrath)",
             }, lines())
             set("compare", "none")
             assert.are.equal("Seal of Command 48.4", lines()[1])
@@ -262,42 +263,65 @@ describe("the advice which seal to use", function()
                 assert.is_true(input.validate({}, text))
                 input.set({}, text)
                 assert.are.same(
-                    { command = true, seals = 3, judgement = 2, trees = "3/0/3" },
+                    { command = true, seals = 3, judgement = 2, wrath = false, trees = "3/0/3" },
                     client.Addon:GetModule("SealAdvice").db.profile.sets.protection
                 )
+            end
+        end)
+
+        it("takes over a link of a planner", function()
+            local input = tabs().protection.args.code
+            local build = "050050002-503-05233011201301351"
+            for _, text in ipairs({
+                build,
+                "https://talentsforever.com/paladin/60/" .. build,
+                "https://www.wowhead.com/forever/talent-calc/paladin/" .. build .. "_abc12/?x=1",
+            }) do
+                client.Addon:GetModule("SealAdvice").db.profile.sets.protection.trees = ""
+                assert.is_true(input.validate({}, text))
+                input.set({}, text)
+                assert.are.same(
+                    { command = true, seals = 5, judgement = 2, wrath = true, trees = "12/8/31" },
+                    client.Addon:GetModule("SealAdvice").db.profile.sets.protection
+                )
+            end
+        end)
+
+        it("refuses a link of another class, or what no paladin can have", function()
+            local input = tabs().protection.args.code
+            for _, text in ipairs({
+                "https://talentsforever.com/warrior/60/0502-05-25",
+                "000000000000000001-1",
+                "1-1-1-1",
+                "55555555555-5",
+                "0-0-003",
+            }) do
+                assert.matches("^This is no build", input.validate({}, text))
             end
         end)
 
         it("says so when a code is of no use", function()
             local input = tabs().protection.args.code
             for _, text in ipairs({ "", "hello", build(1, 70), build(2, 71), build(2, 70, 2), build(2, 70):sub(1, 27) }) do
-                assert.matches("^This is no talent code", input.validate({}, text))
+                assert.matches("^This is no build", input.validate({}, text))
             end
             client.traits = false
-            assert.matches("^This is no talent code", input.validate({}, build(2, 70)))
+            assert.matches("^This is no build", input.validate({}, build(2, 70)))
         end)
     end)
 
     describe("with the builds of another addon", function()
         local function deltaSim()
-            local function tree(...)
-                local talents = {}
-                for index, spell in ipairs({ ... }) do
-                    talents[index] = { spell = spell }
-                end
-                return { talents = talents }
-            end
             _G.DeltaSim = {
                 text = function(key)
                     return "name of " .. key
                 end,
             }
-            _G.DeltaSimData = { talentTrees = { tree(1, 20224), tree(2), tree(25956, 20375) } }
             _G.DeltaSimClasses = {
                 active = {
                     builds = {
-                        { name = "ret", code = "35-1-21" },
-                        { name = "ret", code = "35-1-21" },
+                        { name = "ret", code = "05005-1-00200001" },
+                        { name = "ret", code = "05005-1-00200001" },
                         { name = "tank", code = "-5" },
                     },
                 },
@@ -310,7 +334,7 @@ describe("the advice which seal to use", function()
         end
 
         after_each(function()
-            _G.DeltaSim, _G.DeltaSimData, _G.DeltaSimClasses = nil, nil, nil
+            _G.DeltaSim, _G.DeltaSimClasses = nil, nil
         end)
 
         it("offers them in place of its own once you choose that addon", function()
@@ -326,7 +350,7 @@ describe("the advice which seal to use", function()
             local all = lines()
             assert.are.equal("Seal of Command 48.4 (60.8)", all[1])
             assert.are.equal(
-                "In brackets: name of build.ret (8/1/3, Seal of Command, Improved Seals 5, Improved Judgement 2)",
+                "In brackets: name of build.ret (10/1/3, Seal of Command, Improved Seals 5, Improved Judgement 2)",
                 all[6]
             )
             page().window.func()
@@ -345,7 +369,7 @@ describe("the advice which seal to use", function()
             assert.are.equal("Seal of Command 48.4", lines()[1])
             assert.is_string(page().compare.values.retribution)
             deltaSim()
-            _G.DeltaSimClasses.active.builds[1].code = "99999"
+            _G.DeltaSimClasses.active.builds[1].code = nil
             assert.is_string(page().compare.values.retribution)
         end)
     end)
@@ -375,6 +399,15 @@ describe("the advice which seal to use", function()
             assert.is_truthy(text:find("A swing: 18.80 × 3.50 × 1.20 + 12% × 100 = 91.0", 1, true))
             assert.is_truthy(text:find("A swing: 29.0 + 8.2% × 100 = 37.2", 1, true))
             assert.is_truthy(text:find("(178.0 + 21.4% × 100) × 1.00 / 10 = 19.9", 1, true))
+        end)
+
+        it("shows the steps of switching seals", function()
+            open()
+            local text = tabs().retribution.args.details.name()
+            assert.is_truthy(text:find("3 × Seal of Command, 1 × Seal of Righteousness: 91.4", 1, true))
+            assert.is_truthy(text:find("2 × (3 × 35.2 + 25.9) / 4 + 25.6 = 91.4", 1, true))
+            tabs().retribution.args.wrath.set({}, false)
+            assert.is_nil(tabs().retribution.args.details.name():find("3 × ", 1, true))
         end)
 
         it("has a tab per set, whose talents you can change", function()
@@ -408,10 +441,13 @@ describe("the advice which seal to use", function()
         end)
     end)
 
-    it("says that Unsealed Wrath wants more than one seal", function()
+    it("says what switching seals does with Unsealed Wrath", function()
         login({ traits = { UNSEALED_WRATH } })
-        local all = lines()
-        assert.matches("Unsealed Wrath", all[#all])
+        assert.are.equal("3 × Seal of Command, 1 × Seal of Righteousness 75.0", lines()[4])
+        client.Addon:GetModule("SealAdvice").db.profile.layout = "line"
+        GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+        client:spellTooltip(COMMAND)
+        assert.matches("75.0$", client.tooltipLines[1][1])
     end)
 
     it("goes by the rank you know and your level", function()

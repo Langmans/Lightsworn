@@ -39,6 +39,23 @@ local function SealText(seal, weapon, power, set, best)
     return table.concat(lines, "\n    ")
 end
 
+---The steps of switching seals with Unsealed Wrath.
+---@param echo AddonSealEcho
+---@return string
+local function EchoText(echo)
+    return ("|cffffffff%s: %.1f|r\n    %s\n    2 × (%d × %.1f + %.1f) / %d + %.1f = %.1f"):format(
+        M.EchoName(echo),
+        echo.all,
+        L.SEALADVICE_ECHO:format(C_Spell.GetSpellName(Addon.UNSEALED_WRATH)),
+        Addon.MOST_COPIES,
+        echo.mainHits,
+        echo.otherHits,
+        Addon.MOST_COPIES + 1,
+        echo.judgement,
+        echo.all
+    )
+end
+
 ---All that a tab works out.
 ---@param set string?
 ---@return string
@@ -54,6 +71,8 @@ local function Details(set)
         for index, seal in ipairs(M.Compare(weapon, power, set)) do
             parts[#parts + 1] = SealText(seal, weapon, power, set, index == 1)
         end
+        local echo = M.Echo(weapon, power, set)
+        if echo then parts[#parts + 1] = EchoText(echo) end
     end
     return table.concat(parts, "\n\n")
 end
@@ -97,12 +116,12 @@ local function Code(set)
         ---@param text string
         ---@return string|true
         validate = function(_, text)
-            return Addon.ReadTalentCode(text) and true or L.SEALADVICE_CODE_WRONG
+            return M.ReadBuild(text) and true or L.SEALADVICE_CODE_WRONG
         end,
         ---@param _ table AceConfig's info
         ---@param text string
         set = function(_, text)
-            local talents = Addon.ReadTalentCode(text)
+            local talents = M.ReadBuild(text)
             if talents then M.Take(M.db.profile.sets[set], talents) end
         end,
     }
@@ -130,6 +149,11 @@ local function Tab(set, order)
             type = "toggle",
             name = C_Spell.GetSpellName(M.COMMAND) or "",
             order = 1,
+        })
+        args.wrath = Talent(set, "wrath", {
+            type = "toggle",
+            name = C_Spell.GetSpellName(Addon.UNSEALED_WRATH) or "",
+            order = 1.5,
         })
         args.seals = Talent(set, "seals", {
             type = "range",

@@ -1278,6 +1278,9 @@ function Icons:EnumerateActive() end
 ---@field ReadOther fun(): boolean
 ---@field sources LibAskAroundList whose sets, as adapters that answer Builds
 ---@field Sets fun(): string[]
+---@field ReadBuild fun(text: string): AddonTalents?
+---@field Echo fun(weapon: AddonSealWeapon, power: number, set?: string): AddonSealEcho?
+---@field EchoName fun(switch: AddonSealEcho): string
 ---@field Borrowed fun(set: string): AddonSealTalents?
 ---@field BorrowedName fun(set: string): string?
 ---@field ToggleWindow fun()
@@ -1292,7 +1295,17 @@ function Icons:EnumerateActive() end
 ---@field command boolean
 ---@field seals number
 ---@field judgement number
+---@field wrath boolean Unsealed Wrath
 ---@field trees string the points per tree, "12/8/31"; empty after a change by hand
+
+---Switching seals with Unsealed Wrath: three swings with one, one with another.
+---@class AddonSealEcho
+---@field main number the spell of the one with three
+---@field other number
+---@field mainHits number its hits a second, were it always on
+---@field otherHits number
+---@field judgement number a second
+---@field all number a second
 
 ---A set of talents of another addon.
 ---@class AddonSealBuild
@@ -1300,18 +1313,12 @@ function Icons:EnumerateActive() end
 ---@field name string for the player
 ---@field talents AddonTalents
 
----@class AddonDeltaSimTree
----@field talents { spell: number }[]
-
 ---What we read of DeltaSim.
 ---@class AddonDeltaSim
 ---@field builds { name: string, code: string }[]
----@field trees AddonDeltaSimTree[]
 
 ---@type { active?: { builds?: { name: string, code: string }[] } }?
 DeltaSimClasses = nil
----@type { talentTrees?: AddonDeltaSimTree[] }?
-DeltaSimData = nil
 ---@type { text: fun(key: string): string }
 DeltaSim = nil
 

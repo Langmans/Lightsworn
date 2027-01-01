@@ -21,12 +21,12 @@ M.defaults = {
         source = "none", -- whose sets: our own, or the key of an adapter in Builds.lua
         compare = "none", -- also with the talents of one of the sets
         -- What most at level 60 have, by thott.bot's count of 2026-12-31: whether you have Seal of Command, and the
-        -- points in Improved Seals, in Improved Judgement and in each tree. Shock is the build of WoWSims Forever.
+        -- points in Improved Seals, in Improved Judgement and in each tree; wrath: Unsealed Wrath. Shock is the build of WoWSims Forever.
         sets = {
-            holy = { command = false, seals = 0, judgement = 0, trees = "31/7/13" },
-            shock = { command = true, seals = 5, judgement = 2, trees = "23/0/28" },
-            protection = { command = false, seals = 0, judgement = 2, trees = "0/35/16" },
-            retribution = { command = true, seals = 5, judgement = 2, trees = "12/8/31" },
+            holy = { command = false, seals = 0, judgement = 0, wrath = false, trees = "31/7/13" },
+            shock = { command = true, seals = 5, judgement = 2, wrath = false, trees = "23/0/28" },
+            protection = { command = false, seals = 0, judgement = 2, wrath = false, trees = "0/35/16" },
+            retribution = { command = true, seals = 5, judgement = 2, wrath = true, trees = "12/8/31" },
         },
     },
 }
@@ -180,9 +180,9 @@ local shield = false -- whether you carry one, on you or in your bags
 ---@type AddonSealWeapon[]
 local weapons = {}
 ---@type AddonSealTalents
-local own = { command = false, seals = 0, judgement = 0, trees = "" }
+local own = { command = false, seals = 0, judgement = 0, wrath = false, trees = "" }
 ---@type AddonSealTalents
-local other = { command = false, seals = 0, judgement = 0, trees = "" } -- of your other specialization
+local other = { command = false, seals = 0, judgement = 0, wrath = false, trees = "" } -- of your other specialization
 ---@type AddonSealSteps
 local steps = {
     spell = 0,
@@ -336,7 +336,7 @@ end
 function M.Take(into, talents)
     into.command = talents.points[M.COMMAND] ~= nil
     into.seals, into.judgement = talents.points[M.IMPROVED_SEALS] or 0, talents.points[M.IMPROVED_JUDGEMENT] or 0
-    into.trees = talents.trees
+    into.wrath, into.trees = talents.points[Addon.UNSEALED_WRATH] ~= nil, talents.trees
 end
 
 ---Your own talents, those of your other specialization, or those of a set of the options.
@@ -405,6 +405,45 @@ function M.Compare(weapon, power, set, against)
     return found
 end
 
+---@type AddonSealEcho
+local echo = { main = 0, other = 0, mainHits = 0, otherHits = 0, judgement = 0, all = 0 }
+
+---What switching seals does with Unsealed Wrath: each swing that lands leaves a copy of its seal, and the first with
+---another seal sets them off, each with its normal chance. So with three swings of one seal and one of another, every hit
+---counts twice. It takes the two seals that do most, and for Judgement the one of the three.
+---@param weapon AddonSealWeapon
+---@param power number
+---@param set string?
+---@return AddonSealEcho? echo nil without the talent or a second seal; the next call writes over it
+function M.Echo(weapon, power, set)
+    if not Talents(set).wrath then return end
+    echo.all = 0
+    for _, main in ipairs(SEALS) do
+        local work = Work(main, weapon, power, set)
+        local hits, judgement = work and work.hits or 0, work and work.judgement or 0
+        for _, other in ipairs(SEALS) do
+            local second = hits > 0 and other ~= main and Work(other, weapon, power, set)
+            local all = second and 2 * (Addon.MOST_COPIES * hits + second.hits) / (Addon.MOST_COPIES + 1) + judgement
+            if second and all and all > echo.all then
+                echo.main, echo.other, echo.all = main.ranks[1][1], other.ranks[1][1], all
+                echo.mainHits, echo.otherHits, echo.judgement = hits, second.hits, judgement
+            end
+        end
+    end
+    return echo.all > 0 and echo or nil
+end
+
+---The seals of a switch: "3 × Seal of Command, 1 × Seal of Righteousness".
+---@param switch AddonSealEcho
+---@return string
+function M.EchoName(switch)
+    return ("%d × %s, 1 × %s"):format(
+        Addon.MOST_COPIES,
+        C_Spell.GetSpellName(switch.main) or "",
+        C_Spell.GetSpellName(switch.other) or ""
+    )
+end
+
 ---Reads what of you counts for every weapon: your talents and what is in your bags.
 ---@return number? power your spell power; nil when the game hides it
 local function ReadYou()
@@ -441,6 +480,7 @@ function M.TalentText(set)
         talents.judgement
     )
     if talents.command then text = C_Spell.GetSpellName(M.COMMAND) .. ", " .. text end
+    if talents.wrath then text = text .. ", " .. C_Spell.GetSpellName(Addon.UNSEALED_WRATH) end
     return talents.trees ~= "" and talents.trees .. ", " .. text or text
 end
 
@@ -484,30 +524,47 @@ end
 ---@type AddonSealWeapon
 local pointed = { item = 0, damage = 0, speed = 0, swings = 0, twoHand = false, shield = false } -- the one the mouse is on
 
----@param seal AddonSealStrength
+---@param number number
+---@param otherwise number
 ---@param against string?
 ---@return string
-local function Numbers(seal, against)
-    local text = Shown(seal.perSecond)
-    return against and ("%s (%s)"):format(text, Shown(seal.otherwise)) or text
+local function Numbers(number, otherwise, against)
+    return against and ("%s (%s)"):format(Shown(number), Shown(otherwise)) or Shown(number)
+end
+
+---What Unsealed Wrath makes of it, when you or the set to compare with have that.
+---@param weapon AddonSealWeapon
+---@param power number
+---@param against string?
+---@return string? seals
+---@return string? numbers
+local function Switch(weapon, power, against)
+    local now = M.Echo(weapon, power)
+    local name, all = now and M.EchoName(now), now and now.all or 0
+    local other = against and M.Echo(weapon, power, against)
+    if not name and not other then return end
+    return name or other and M.EchoName(other), Numbers(all, other and other.all or 0, against)
 end
 
 ---Adds the seals with a weapon to a tooltip on one line: a picture and a number each, or the name of the best alone.
 ---@param tooltip GameTooltip
 ---@param weapon AddonSealWeapon
+---@param power number
 ---@param seals AddonSealStrength[]
 ---@param against string?
-local function AddLine(tooltip, weapon, seals, against)
+local function AddLine(tooltip, weapon, power, seals, against)
     ---@type string[]
     local parts = {}
     if weapon ~= pointed then parts[1] = Addon.WithIcon(C_Item.GetItemIconByID(weapon.item), "") end
     for index, seal in ipairs(seals) do
-        local spell, text = seal.ranks[1][1], Numbers(seal, against)
+        local spell, text = seal.ranks[1][1], Numbers(seal.perSecond, seal.otherwise, against)
         local best = M.db.profile.layout == "best"
         if best then text = (C_Spell.GetSpellName(spell) or "") .. " " .. text end
         if index == 1 then text = "|cff1aff1a" .. text .. "|r" end
         if index == 1 or not best then parts[#parts + 1] = Addon.WithIcon(C_Spell.GetSpellTexture(spell), text) end
     end
+    local _, numbers = Switch(weapon, power, against)
+    if numbers then parts[#parts + 1] = Addon.WithIcon(C_Spell.GetSpellTexture(Addon.UNSEALED_WRATH), numbers) end
     tooltip:AddLine(table.concat(parts, "  "), 1, 1, 1)
 end
 
@@ -522,13 +579,13 @@ local function AddWeapon(tooltip, weapon, power, title, against)
     local seals = M.Compare(weapon, power, nil, against)
     if #seals < 2 then return false end
     if M.db.profile.layout ~= "full" then
-        AddLine(tooltip, weapon, seals, against)
+        AddLine(tooltip, weapon, power, seals, against)
         return true
     end
     tooltip:AddLine(" ")
     tooltip:AddLine(title)
     for index, seal in ipairs(seals) do
-        local text = Numbers(seal, against)
+        local text = Numbers(seal.perSecond, seal.otherwise, against)
         if seal.absorbs and weapon.shield then text = L.SEALADVICE_ABSORBS:format(text, seal.absorbed) end
         local r, g, b = 1, 1, 1
         if index == 1 then
@@ -538,10 +595,15 @@ local function AddWeapon(tooltip, weapon, power, title, against)
         local name = Addon.WithIcon(C_Spell.GetSpellTexture(spell), C_Spell.GetSpellName(spell) or "")
         tooltip:AddDoubleLine(name, text, r, g, b, r, g, b)
     end
+    local name, numbers = Switch(weapon, power, against)
+    if name and numbers then
+        local icon = C_Spell.GetSpellTexture(Addon.UNSEALED_WRATH)
+        tooltip:AddDoubleLine(Addon.WithIcon(icon, name), numbers, 1, 1, 1, 1, 1, 1)
+    end
     return true
 end
 
----Adds what the numbers are for: the talents, when there are two, and that Unsealed Wrath wants more than one seal.
+---Adds what the numbers are for: the talents, when there are two.
 ---@param tooltip GameTooltip
 ---@param against string?
 local function AddNotes(tooltip, against)
@@ -550,10 +612,6 @@ local function AddNotes(tooltip, against)
         tooltip:AddLine(" ")
         tooltip:AddLine(L.SEALADVICE_OWN:format(M.TalentText()), 1, 1, 1, true)
         tooltip:AddLine(L.SEALADVICE_BRACKETS:format(M.SetName(against), M.TalentText(against)), 1, 1, 1, true)
-    end
-    if Addon.HasLearned(Addon.UNSEALED_WRATH) then
-        local talent = C_Spell.GetSpellName(Addon.UNSEALED_WRATH)
-        tooltip:AddLine(L.SEALADVICE_SWITCH:format(talent), 1, 1, 1, true)
     end
 end
 
