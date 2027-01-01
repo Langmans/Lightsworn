@@ -54,6 +54,7 @@ externals:
   Libs/LibDataBroker-1.1:
     url: https://github.com/tekkub/libdatabroker-1-1.git
     commit: 1a63ede0248c11aa1ee415187c1f9c9489ce3e02
+    curse-slug: libdatabroker-1-1
   # The minimap button for it; it lives only in CurseForge's svn, pinned to a tag.
   Libs/LibDBIcon-1.0:
     url: https://repos.curseforge.com/wow/libdbicon-1-0/trunk/LibDBIcon-1.0
@@ -64,6 +65,7 @@ externals:
     url: https://github.com/Myrroddin/libaboutpanel-2.0.git
     commit: d5fcd19c99cb6c6bd1c68d0252014743be4f7861
     path: LibAboutPanel-2.0
+    curse-slug: libaboutpanel-2-0
   # The gold glow on the bar's most urgent square.
   Libs/LibButtonGlow-1.0:
     url: https://repos.wowace.com/wow/libbuttonglow-1-0
@@ -96,6 +98,7 @@ externals:
   Libs/LibDeflate:
     url: https://github.com/SafeteeWoW/LibDeflate.git
     tag: 1.0.2-release
+    curse-slug: libdeflate
   Libs/LibSerialize:
     url: https://github.com/rossnichols/LibSerialize.git
     tag: v1.2.3
@@ -113,11 +116,13 @@ externals:
     url: https://github.com/Myrroddin/libresinfo-2.0.git
     tag: 1.08
     path: LibResInfo-2.0
+    curse-slug: libresinfo-2-0
   # Forever only: the group's specializations.
   Libs/LibSpecialization:
     url: https://github.com/BigWigsMods/LibSpecialization.git
     commit: cb0fbc331b2ad63bc117228ac522ec984f9db0e1
     path: LibSpecialization
+    curse-slug: libspecialization
   # The bar textures and sounds addons share; only in CurseForge's svn. For the Combat Tracker, so on Forever only.
   Libs/LibSharedMedia-3.0:
     url: https://repos.curseforge.com/wow/libsharedmedia-3-0/trunk/LibSharedMedia-3.0
@@ -135,6 +140,7 @@ externals:
   Libs/LibAnimate:
     url: https://github.com/Xerrion/LibAnimate.git
     tag: 3.6.2
+    curse-slug: libanimate
   # Buffs kept off ElvUI's aura bars; our own library; the tag is its MINOR.
   Libs/LibLeaveItOut-1.0:
     url: https://github.com/Langmans/LibLeaveItOut-1.0.git
@@ -152,8 +158,8 @@ externals:
     url: https://github.com/Langmans/LibAskAround-1.0.git
     tag: 3
 
-# CurseForge lists these with the file as embedded. The packager finds the others itself; Ace3 comes from GitHub, which
-# does not say which CurseForge project it is.
+# CurseForge lists these with the file as embedded. The packager adds the externals that come from CurseForge or have a
+# curse-slug; Ace3 is an external per part, so it stands here once.
 embedded-libraries:
   - ace3
 
