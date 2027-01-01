@@ -181,14 +181,14 @@ local function LayOut(bar, next, side)
     local pally = bar.pally
     local key = Addon.me and Addon.me.aura
     local aura, fury = Addon:OwnAuraSpell(), Addon:FurySpell()
-    local slot = Put(pally.fury, 0, side, fury ~= nil)
+    local slot = Put(pally.fury, 0, side, fury ~= nil and Parts.HasOwn("fury"))
     Parts.SetCast(pally.fury.frame, "1", fury, fury and "player")
     pally.fury.frame:SetAttribute("spell2", fury)
-    slot = Put(pally.aura, slot, side, true)
+    slot = Put(pally.aura, slot, side, Parts.HasOwn("aura"))
     Parts.SetCast(pally.aura.frame, "1", aura, aura and "player")
     pally.aura.icon:SetTexture(key and Addon.GiftIcon(Addon.auraDefs[key]) or nil)
-    slot = Put(pally.seal, slot, side, Parts.DressSeal(pally.seal))
-    local urgent = next.own and pally[next.own].spot --[[@as Frame?]]
+    slot = Put(pally.seal, slot, side, Parts.DressSeal(pally.seal) and Parts.HasOwn("seal"))
+    local urgent = next.own and Parts.HasOwn(next.own) and pally[next.own].spot or nil --[[@as Frame?]]
 
     local leftward = (Addon.db.profile.barPlace.point or ""):find("RIGHT$") ~= nil
     pally.count = 0
@@ -223,7 +223,8 @@ local function LayOut(bar, next, side)
         Parts.SetName(social.name, stranger.name, stranger.class)
         Parts.Paint(social, status.none, not stranger.flags)
     end
-    return WIDTH, slot * STEP - GAP, urgent
+    -- Empty with yours on a bar of their own and nobody to bless.
+    return WIDTH, math.max(slot * STEP - GAP, 1), urgent
 end
 
 ---Colours the buttons and writes their numbers and times.

@@ -41,7 +41,6 @@ local function NewOwnRow(bar)
     own.seal = NewSquare(bar, function()
         Parts.ShowSealTooltip(own.seal.frame)
     end)
-    own.seal.frame:SetPoint("LEFT", own.aura.frame, "RIGHT", GAP, 0)
     own.fury = NewSquare(bar, function()
         Parts.ShowFuryTooltip(own.fury.frame, L.OWN_FURY_HINT)
     end)
@@ -50,19 +49,11 @@ local function NewOwnRow(bar)
     own.label:SetPoint("LEFT", own.fury.frame, "RIGHT", 4, 0)
     local rest = CreateFrame("Button", nil, bar) --[[@as Button]]
     rest:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    ---@param _ Frame
-    ---@param button string
-    rest:SetScript("OnClick", function(_, button)
-        if button == "LeftButton" then
-            Addon:GoToSymbols()
-        else
-            Addon:ToggleWindow()
-        end
-    end)
+    rest:SetScript("OnClick", Parts.OnSymbolsClick)
     own.symbols = Skin.Text(bar)
     rest:SetScript("OnEnter", function()
         Addon.OpenTooltip(rest, Addon.NAME)
-        local symbols = Addon:Symbols()
+        local symbols = Parts.HasOwn("symbols") and Addon:Symbols()
         if symbols then
             GameTooltip:AddLine(L.SYMBOLS:format(symbols), 1, 1, 1)
             Addon.AddHint(L.OWN_SYMBOLS_HINT)
@@ -86,6 +77,7 @@ local function NewOwnRow(bar)
     end)
     social:Hide()
     own.symbols:SetPoint("RIGHT", social, "LEFT", -2, 0)
+    own.squares = { own.aura, own.seal, own.fury }
     return own
 end
 
@@ -140,7 +132,7 @@ end
 ---The symbols you carry beside their icon, the number red when it is few; nothing when you use none.
 ---@return string
 local function SymbolText()
-    local symbols = Addon:Symbols()
+    local symbols = Parts.HasOwn("symbols") and Addon:Symbols()
     if not symbols then return "" end
     local text = Addon:SymbolsLow() and "|T%s:10|t|cffff4d4d%d|r" or "|T%s:10|t%d"
     return text:format(C_Item.GetItemIconByID(Addon.SYMBOL_OF_KINGS), symbols)
@@ -152,13 +144,37 @@ end
 ---@param inward number 1 when that is upwards, else -1
 local function PlaceOwn(own, side, inward)
     local left, right = side .. "LEFT", side .. "RIGHT"
-    for _, frame in ipairs({ own.aura.frame, own.rest, own.social.frame }) do
-        frame:ClearAllPoints()
+    local last ---@type Frame?
+    for _, square in ipairs(own.squares) do
+        if square.frame:IsShown() then
+            square.frame:ClearAllPoints()
+            if last then
+                square.frame:SetPoint("LEFT", last, "RIGHT", GAP, 0)
+            else
+                square.frame:SetPoint(left, PAD, inward * PAD)
+            end
+            last = square.frame
+        end
     end
-    own.aura.frame:SetPoint(left, PAD, inward * PAD)
-    own.rest:SetPoint(left, own.fury.frame, right, GAP, 0)
+    own.rest:ClearAllPoints()
+    if last then
+        own.rest:SetPoint(left, last, right, GAP, 0)
+    else
+        own.rest:SetPoint(left, PAD, inward * PAD)
+    end
     own.rest:SetPoint(right, -PAD, inward * PAD)
+    own.social.frame:ClearAllPoints()
     own.social.frame:SetPoint(right, -PAD, inward * PAD)
+end
+
+---Whether there is anything for your own row: yours may be on a bar of their own.
+---@param own AddonOwnRow
+---@return boolean
+local function HasRow(own)
+    for _, square in ipairs(own.squares) do
+        if square.frame:IsShown() then return true end
+    end
+    return Parts.HasOwn("symbols") and Addon:Symbols() ~= nil or Addon:OffersStrangers() == true
 end
 
 -- What the bar shows, made anew on each lay-out: of a class, and the classes.
@@ -244,9 +260,7 @@ local function LayOutOwn(own, width, height)
     ResizeSquare(own.aura, width, height)
     ResizeSquare(own.seal, width, height)
     ResizeSquare(own.fury, width, height)
-    local before = Parts.DressSeal(own.seal) and own.seal or own.aura
-    own.fury.frame:ClearAllPoints()
-    own.fury.frame:SetPoint("LEFT", before.frame, "RIGHT", GAP, 0)
+    own.seal.frame:SetShown(Parts.DressSeal(own.seal) and Parts.HasOwn("seal"))
     Skin.Border(own.seal.frame, true)
     own.rest:SetHeight(height)
     local key = Addon.me and Addon.me.aura
@@ -254,11 +268,12 @@ local function LayOutOwn(own, width, height)
     Parts.SetCast(own.aura.frame, "1", aura, aura and "player")
     own.aura.icon:SetTexture(key and Addon.GiftIcon(Addon.auraDefs[key]) or nil)
     Skin.Border(own.aura.frame, aura ~= nil)
+    own.aura.frame:SetShown(Parts.HasOwn("aura"))
     Parts.SetCast(own.fury.frame, "1", fury, fury and "player")
     own.fury.frame:SetAttribute("spell2", fury)
     own.fury.icon:SetTexture(C_Spell.GetSpellTexture(Addon.RIGHTEOUS_FURY))
     Skin.Border(own.fury.frame, true)
-    own.fury.frame:SetShown(fury ~= nil)
+    own.fury.frame:SetShown(fury ~= nil and Parts.HasOwn("fury"))
 end
 
 ---Gives the square for somebody outside the group its cast, or hides it when there is nobody. Who would
@@ -301,7 +316,7 @@ local function PutLast(bar, square, before, shown, width, height)
     square.frame:SetShown(shown)
     if not shown then return before end
     square.frame:ClearAllPoints()
-    local x, y = PAD + before * (width + GAP), PAD + (1 + bar.count) * (height + GAP)
+    local x, y = PAD + before * (width + GAP), PAD + (bar.before + bar.count) * (height + GAP)
     square.frame:SetPoint(bar.side .. "LEFT", x, bar.side == "BOTTOM" and y or -y)
     return before + 1
 end
@@ -328,10 +343,12 @@ end
 ---@return number
 local function WidthFor(bar, widest, width)
     local step, text = width + GAP, 4 + LABEL_WIDTH
-    local own = width
-    if bar.own.fury.frame:IsShown() then own = own + step + text end
-    if bar.own.seal.frame:IsShown() then own = own + step end
-    if Addon:Symbols() then own = own + LABEL_WIDTH end
+    local own = -GAP
+    for _, square in ipairs(bar.own.squares) do
+        if square.frame:IsShown() then own = own + step end
+    end
+    if bar.own.fury.frame:IsShown() then own = own + text end
+    if Parts.HasOwn("symbols") and Addon:Symbols() then own = own + LABEL_WIDTH end
     if Addon:OffersStrangers() then own = own + step end
     return 2 * PAD + math.max(own, width + widest * step + text)
 end
@@ -341,7 +358,7 @@ end
 ---@param frame Frame its own
 local function Make(bar, frame)
     bar.own, bar.supplies, bar.letter = NewOwnRow(frame), NewSupplies(frame), NewLetter(frame)
-    bar.rows, bar.count = {}, 0
+    bar.rows, bar.count, bar.before = {}, 0, 1
 end
 
 ---Lays out the rows and gives the squares their casts. Only out of combat.
@@ -359,12 +376,13 @@ local function LayOut(bar, next, side)
     if bar.own.aura.width ~= width or bar.own.aura.height ~= height then Parts.DropGlow(bar) end
     LayOutSocial(bar.own.social, width, height)
     LayOutOwn(bar.own, width, height)
-    local urgent = next.own and bar.own[next.own].frame --[[@as Button?]]
+    local urgent = next.own and Parts.HasOwn(next.own) and bar.own[next.own].frame or nil --[[@as Button?]]
     local inward = side == "BOTTOM" and 1 or -1
-    if bar.side ~= side then
-        bar.side = side
-        PlaceOwn(bar.own, side, inward)
-    end
+    bar.side = side
+    PlaceOwn(bar.own, side, inward)
+    local before = HasRow(bar.own) and 1 or 0
+    bar.before = before
+    bar.own.rest:SetShown(before == 1)
     local mineOnly = profile.barMine --[[@as boolean]]
     local shown, widest = RowsToShow(mineOnly)
     bar.count = #shown
@@ -374,10 +392,10 @@ local function LayOut(bar, next, side)
             row = NewRow(bar)
             bar.rows[index] = row
         end
-        if Parts.Resize(row, width, height) or row.side ~= side then
-            row.side = side
+        if Parts.Resize(row, width, height) or row.side ~= side or row.before ~= before then
+            row.side, row.before = side, before
             row.frame:ClearAllPoints()
-            row.frame:SetPoint(side .. "LEFT", PAD, inward * (PAD + index * stepY))
+            row.frame:SetPoint(side .. "LEFT", PAD, inward * (PAD + (index - 1 + before) * stepY))
             -- A class's icon is round: whole, in the middle.
             local round = math.min(width, height)
             row.icon:SetSize(round, round)
@@ -416,7 +434,7 @@ local function LayOut(bar, next, side)
     local last = LayOutLast(bar, width, height)
     -- Two squares are as wide as a class with one blessing.
     widest = math.max(widest, last - 1)
-    local lines = 1 + bar.count + (last > 0 and 1 or 0)
+    local lines = before + bar.count + (last > 0 and 1 or 0)
     return WidthFor(bar, widest, width), 2 * PAD - GAP + lines * stepY, urgent
 end
 

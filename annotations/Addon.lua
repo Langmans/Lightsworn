@@ -20,6 +20,9 @@
 ---@field BAR_MODE_ORDER string[]
 ---@field barModes table<string, string> when the bar shows: barModes.group is "group"
 ---@field FURY_MODE_ORDER string[]
+---@field OWN_BAR_ORDER string[]
+---@field ownBars table<string, string>
+---@field ownBar AddonOwnBar
 ---@field furyModes table<string, string> when Righteous Fury counts as missing: furyModes.tank is "tank"
 ---@field RIGHTEOUS_FURY number
 ---@field FURY_LOW number
@@ -536,6 +539,7 @@
 ---@field Setup fun()
 ---@field plain boolean ElvUI's look is not used
 ---@field Grip fun(handle: Frame): Texture[]
+---@field Clip fun(handle: Frame, dots: Texture[]): Texture
 ---@field Panel fun(frame: Frame, alpha: number?)
 ---@field Box fun(frame: Frame)
 ---@field ClosedBox fun(frame: Frame)
@@ -563,6 +567,7 @@
 
 ---The bar's squares for yourself.
 ---@class AddonOwnRow
+---@field squares AddonSquare[] aura, seal and fury, in their order
 ---@field seal AddonSquare
 ---@field aura AddonSquare
 ---@field fury AddonSquare
@@ -598,6 +603,7 @@
 ---@field width? number on the bar, as laid out
 ---@field height? number on the bar, as laid out
 ---@field side? string on the bar, as laid out: its "TOP" or "BOTTOM"
+---@field before? number on the bar, as laid out: how many rows were before the classes
 ---@field toggle Texture a class's plus or minus (window)
 ---@field icon Texture
 ---@field label FontString
@@ -676,6 +682,11 @@
 
 ---@class AddonBarParts
 ---@field GAP number
+---@field HANDLE number a handle's size
+---@field MOVER_WAYS LibPutItThereWay[] whose movers may move a bar
+---@field NewHandle fun(parent: Frame, Mover: (fun(): LibPutItTherePlace?), title: string): Button
+---@field OnSymbolsClick fun(_: Frame, button: string)
+---@field HasOwn fun(key: string): boolean
 ---@field looks table<string, AddonBarLook>
 ---@field UpdateTooltip fun()
 ---@field UpdateFade fun(over: boolean)
@@ -727,7 +738,6 @@
 ---@field side? string
 
 ---@class AddonSlim
----@field seal AddonSquare
 ---@field frame Frame
 ---@field hero AddonHero
 ---@field squares AddonSlimSquare[]
@@ -763,6 +773,31 @@
 ---@class AddonSecureFrame: Button
 ---@field SetFrameRef fun(self: AddonSecureFrame, label: string, frame: Frame)
 
+---@class AddonOwnSquare: AddonSquare
+---@field label FontString
+
+-- Your aura, Righteous Fury, seal and symbols, as a row of the slim look or a bar of their own.
+---@class AddonOwnBar
+---@field frame Frame
+---@field handle Button
+---@field grip Texture[]
+---@field squares table<string, AddonOwnSquare> by "aura", "fury", "seal" and "symbols"
+---@field inLook boolean the slim look has laid it out
+---@field held boolean being dragged
+---@field stale? boolean other settings: the mover may have another place
+---@field mover? LibPutItTherePlace once it was apart
+---@field holder? Frame what ElvUI's or EllesmereUI's mover moves
+---@field IsApart fun(): boolean
+---@field Wants fun(key: string): boolean
+---@field LayOutIn fun(parent: Frame, side: string, offset: number): number, number
+---@field Update fun()
+---@field Colour fun()
+---@field Showing fun(key: string): Button?
+---@field PutAway fun()
+---@field UpdateHandle fun()
+---@field LetGo fun()
+---@field Setup fun()
+
 ---@class AddonBar
 ---@field look? string the Addon.barLooks value that is on it
 ---@field frames table<string, Frame> per look the frame it is in, once made
@@ -782,6 +817,7 @@
 ---@field letter AddonSquare to the other paladins, after those
 ---@field rows AddonRowFrame[]
 ---@field count number rows laid out
+---@field before number 1 with your own row before the classes, else 0
 ---@field side? string "TOP" or "BOTTOM": where your own row is, as laid out
 ---@field placed boolean
 ---@field held boolean the left mouse button is down on the handle
@@ -865,6 +901,14 @@
 ---@field barHeight number a square's height without barKeepRatio
 ---@field barPlace AddonPlace
 ---@field barSpots table<string, LibPutItThereSpot>
+---@field ownBar string an Addon.ownBars value
+---@field ownAura boolean
+---@field ownFury boolean
+---@field ownSeal boolean
+---@field ownSymbols boolean
+---@field ownShow string an Addon.barModes value: when the bar of its own shows
+---@field ownPlace AddonPlace
+---@field ownSpots table<string, LibPutItThereSpot>
 ---@field greaterFrom number players a class needs for the greater blessing
 ---@field furyMode string an Addon.furyModes value
 ---@field ownErrors boolean a message of its own in place of the game's when a blessing is out of range or sight

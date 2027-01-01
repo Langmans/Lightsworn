@@ -10,10 +10,22 @@ local L = Addon.L
 local Skin = Addon.Skin
 local status = Addon.status
 
-local Parts = { GAP = 2, looks = {} }
+local Parts = {
+    GAP = 2,
+    HANDLE = 14,
+    looks = {},
+    MOVER_WAYS = { "elvui", "ellesmere" }, ---@type LibPutItThereWay[]
+}
 Addon.BarParts = Parts
 
 local DARK = 0.4 -- an icon whose square casts nothing, as dark as an unusable one on an action bar
+
+---Whether the bar itself has one of yours: "aura", "fury", "seal" or "symbols". BarOwn.lua has the rest.
+---@param key string
+---@return boolean
+function Parts.HasOwn(key)
+    return not Addon.ownBar.IsApart() and Addon.ownBar.Wants(key)
+end
 
 ---Opens the tooltip of the square under the mouse; nil when it is on none.
 ---@type fun()?
@@ -29,7 +41,7 @@ end
 function Parts.UpdateFade(over)
     local bar, profile = Addon.bar, Addon.db.profile
     local setting = bar.look == Addon.barLooks.slim and "slimFade" or "barFade"
-    local calm = bar.calm and not over and not Addon.stranger
+    local calm = bar.calm and not over and not Addon.stranger and not (Parts.HasOwn("fury") and Addon:HasFuryExtra())
     local faded = profile[setting] and calm and bar.frame:IsVisible() --[[@as boolean]]
     if faded == bar.faded then return end
     bar.faded = faded
@@ -57,6 +69,7 @@ function Parts.UpdateHandle()
     bar.handle:SetMouseClickEnabled(seen)
     -- What folds out lies beside the bar.
     Parts.UpdateFade(over or ShowHovered ~= nil)
+    Addon.ownBar.UpdateHandle()
 end
 
 ---The mouse left a part of the bar.
@@ -76,6 +89,53 @@ local function Watch(frame, ShowTooltip)
         Parts.UpdateHandle()
     end)
     frame:HookScript("OnLeave", Parts.OnLeave)
+end
+
+---A handle to drag a bar by. With a mover, a click turns its move mode on and off instead of opening the window.
+---@param parent Frame
+---@param Mover fun(): LibPutItTherePlace?
+---@param title string
+---@return Button
+function Parts.NewHandle(parent, Mover, title)
+    local handle = CreateFrame("Button", nil, parent, "BackdropTemplate") --[[@as Button]]
+    Skin.Panel(handle)
+    handle:SetSize(Parts.HANDLE, Parts.HANDLE)
+    handle:Hide()
+    handle:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    ---@return LibPutItTherePlace?
+    local function Working()
+        local mover = Mover()
+        return mover and mover.way and mover or nil
+    end
+    ---@param _ Frame
+    ---@param button string
+    handle:SetScript("OnClick", function(_, button)
+        local mover = Working()
+        if mover and button == "LeftButton" then
+            mover:Toggle()
+        else
+            Addon:Launch(button)
+        end
+    end)
+    handle:SetScript("OnEnter", function()
+        Addon.OpenTooltip(handle, title)
+        Addon.AddHint(Working() and L.BAR_HANDLE_MOVER:format(Addon.BarMover()) or L.BAR_HANDLE)
+        GameTooltip:Show()
+        Parts.UpdateHandle()
+    end)
+    handle:SetScript("OnLeave", Parts.OnLeave)
+    return handle
+end
+
+---A click on your symbols: the way to a vendor, or the window.
+---@param _ Frame
+---@param button string
+function Parts.OnSymbolsClick(_, button)
+    if button == "LeftButton" then
+        Addon:GoToSymbols()
+    else
+        Addon:ToggleWindow()
+    end
 end
 
 ---A button that casts, on press or release as the game's own setting says.

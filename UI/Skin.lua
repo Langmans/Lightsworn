@@ -76,6 +76,21 @@ function Skin.Grip(handle)
     return dots
 end
 
+---Has the handle show a paperclip in place of its dots: a mover has the bar, and a click is for that.
+---@param handle Frame
+---@param dots Texture[]
+---@return Texture
+function Skin.Clip(handle, dots)
+    for _, dot in ipairs(dots) do
+        dot:Hide()
+    end
+    local clip = handle:CreateTexture(nil, "OVERLAY")
+    clip:SetTexture(Skin.ART .. "paperclip")
+    clip:SetPoint("TOPLEFT", -2, 2)
+    clip:SetPoint("BOTTOMRIGHT", 2, -2)
+    return clip
+end
+
 ---A window's background.
 ---@param frame Frame
 ---@param alpha number? how solid it is, instead of the look's own; 0 for no background or border at all

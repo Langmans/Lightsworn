@@ -176,7 +176,7 @@ function Addon:ApplySettings()
     self.AutoAssign.wishes = self.db.profile.wishes
     self:FillPart()
     self:PlaceWindow()
-    self.bar.moverStale = true
+    self.bar.moverStale, self.ownBar.stale = true, true
     self:BarMoved()
     self:ApplyMinimapButton()
     -- Whether food is enough (Modules\GroupCheck) was settled when it was read.
@@ -429,6 +429,26 @@ local function BarOptions()
         }),
         barScale = Setting({ type = "range", name = L.BAR_SCALE, order = 7, min = 0.5, max = 2, step = 0.05 }),
     }
+    ---@return boolean
+    local function NotApart()
+        return not Addon.ownBar.IsApart()
+    end
+    local own = {
+        ownBar = Choice(Addon.OWN_BAR_ORDER, "OWN_BAR", { name = L.OWN_BAR, desc = L.OWN_BAR_DESC, order = 1 }),
+        ownShow = Choice(Addon.BAR_MODE_ORDER, "BAR_MODE", { name = L.OWN_SHOW, order = 2, hidden = NotApart }),
+        ownAura = Setting({ type = "toggle", name = L.OWN_AURA, order = 3 }),
+        ownFury = Setting({ type = "toggle", name = L.FURY_MODE, order = 4 }),
+        ownSeal = Setting({ type = "toggle", name = L.OWN_SEAL_NAME, desc = L.OWN_SEAL_DESC, order = 5 }),
+        ownSymbols = Setting({
+            type = "toggle",
+            name = L.SYMBOLS_BOX,
+            order = 6,
+            ---@return boolean
+            hidden = function()
+                return NotApart() and Addon.db.profile.barLook == Addon.barLooks.pallypower
+            end,
+        }),
+    }
     return {
         type = "group",
         name = L.BAR,
@@ -438,6 +458,7 @@ local function BarOptions()
             showBox = Box(L.BAR_SHOW_BOX, 1, show),
             castBox = Box(L.BAR_CAST_BOX, 2, cast),
             lookBox = Box(L.LOOK, 3, look),
+            ownBox = Box(L.OWN_BOX, 4, own),
         },
     }
 end

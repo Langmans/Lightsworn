@@ -11,10 +11,8 @@ local Skin = Addon.Skin
 local Parts, Casts = Addon.BarParts, Addon.BarCasts
 local barModes, barStyles, growModes, growSides = Addon.barModes, Addon.barStyles, Addon.growModes, Addon.growSides
 
-local HANDLE = 14
+local HANDLE = Parts.HANDLE
 local MOVER_WIDTH, MOVER_HEIGHT = 120, 40
----@type LibPutItThereWay[]
-local MOVER_WAYS = { "elvui", "ellesmere" }
 local DEFAULT_PLACE = { point = "CENTER", x = 260, y = -120 }
 local FADE_DELAY, FADE_TIME = 1, 0.5 -- seconds
 
@@ -61,8 +59,10 @@ local function LayOut(bar)
     local next = Casts.Read()
     bar.calm = Casts.calm
     local side = (Addon.db.profile.barPlace.point or ""):find("^BOTTOM") and "BOTTOM" or "TOP"
+    Addon.ownBar.inLook = false
     local width, height, urgent = parts.LayOut(bar, next, side)
     bar.frame:SetSize(width, height)
+    urgent = urgent or next.own and Addon.ownBar.Showing(next.own) or nil
 
     local spell, unit = next.spell, next.unit
     -- With nothing for the group, the key blesses who the bar offers outside it.
@@ -223,6 +223,7 @@ end
 local function PutAway(bar)
     if InCombatLockdown() then return end
     bar.frame:Hide()
+    Addon.ownBar.PutAway()
     Addon.stranger, bar.blessesStranger = nil, false
     Parts.SetCast(bar.bless, "", nil, nil)
     Addon:BorrowKeys(nil, nil)
@@ -248,6 +249,7 @@ function Addon:UpdateBar()
         if bar.frame:IsShown() and turned then Pin(bar) end
     end
     if bar.look then Parts.looks[bar.look].Colour(bar) end
+    self.ownBar.Update()
     Parts.UpdateTooltip()
     Parts.UpdateHandle()
 end
@@ -311,7 +313,9 @@ local function UseDragging(bar)
     -- Just before combat locks the bar, or it would hang on the mouse.
     Addon:RegisterEvent("PLAYER_REGEN_DISABLED", function()
         LetGo()
+        Addon.ownBar.LetGo()
         bar.handle:Hide()
+        Addon.ownBar.handle:Hide()
         Addon.EndReadyCheck()
         -- Until after the fight: it could not follow another target.
         Addon.stranger = nil
@@ -336,7 +340,7 @@ local function UseMover(bar)
         key = Addon.Global("BarMover"),
         addon = Addon.NAME,
         title = Addon.NAME,
-        ways = MOVER_WAYS,
+        ways = Parts.MOVER_WAYS,
         width = MOVER_WIDTH,
         height = MOVER_HEIGHT,
         default = Start(),
@@ -363,14 +367,7 @@ local function UseMover(bar)
     bar.mover = place
     place:Use()
     if not place.way then return end
-    for _, dot in ipairs(bar.grip) do
-        dot:Hide()
-    end
-    local clip = bar.handle:CreateTexture(nil, "OVERLAY")
-    clip:SetTexture(Skin.ART .. "paperclip")
-    clip:SetPoint("TOPLEFT", -2, 2)
-    clip:SetPoint("BOTTOMRIGHT", 2, -2)
-    bar.clip = clip
+    bar.clip = Skin.Clip(bar.handle, bar.grip)
 end
 
 ---The addon that moves the bar and how to see all it moves, for a text; nil when the handle does.
@@ -395,29 +392,9 @@ function Addon:SetupBar()
     frame:SetMouseClickEnabled(false)
     frame:SetMouseMotionEnabled(true)
 
-    local handle = CreateFrame("Button", nil, frame, "BackdropTemplate") --[[@as Button]]
-    Skin.Panel(handle)
-    handle:SetSize(HANDLE, HANDLE)
-    handle:Hide()
-    handle:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    ---@param _ Frame
-    ---@param button string
-    handle:SetScript("OnClick", function(_, button)
-        local bar = self.bar
-        if bar.holder and button == "LeftButton" then
-            bar.mover:Toggle()
-        else
-            self:Launch(button)
-        end
-    end)
-    handle:SetScript("OnEnter", function()
-        self.OpenTooltip(handle, self.NAME)
-        local mover = self.BarMover()
-        self.AddHint(mover and L.BAR_HANDLE_MOVER:format(mover) or L.BAR_HANDLE)
-        GameTooltip:Show()
-        Parts.UpdateHandle()
-    end)
-    handle:SetScript("OnLeave", Parts.OnLeave)
+    local handle = Parts.NewHandle(frame, function()
+        return self.bar.mover
+    end, self.NAME)
 
     -- The key's button: shown, or the game would not click it, but without a size.
     local bless = Parts.NewCaster(self.Global("Bless"), UIParent, "SecureActionButtonTemplate")
@@ -455,6 +432,7 @@ function Addon:SetupBar()
         moverStale = false,
     } --[[@as AddonBar]]
     self.bar = bar
+    self.ownBar.Setup()
     UseDragging(bar)
     UseMover(bar)
 end

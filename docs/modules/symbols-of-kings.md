@@ -4,7 +4,7 @@ For paladins: how many you carry, a toast when there are few, and buying them.
 
 ![The bar's own row counts your Symbols of Kings, red when you have few; a toast in town, and the chat line when a vendor fills you up](../../media/modules/symbols-of-kings.svg)
 
-Once you know a greater blessing, your own row on the bar counts them, red when you have
+Once you know a greater blessing, [your own row](../02-bar.md#yourself) on the bar counts them, red when you have
 fewer than 20 (an option). In a town or inn a toast says so too. Switch on "Buy them at a vendor" and it
 fills you up to the number you set whenever you open a vendor who sells them, as far as your gold goes,
 with a line in the chat and a toast (an option); it is off at first. A click on the toast, or a left-click on the count, shows

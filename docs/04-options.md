@@ -8,7 +8,7 @@ The first four pages are about the blessings and the bar. The Combat Tracker and
 
 **Bar** says when it shows, what it casts and how it looks:
 
-![The options window on its Bar page: when the bar shows and which way it grows, fading out and the lock; the key that casts what is needed most, the glow, saying who is out of range or sight, from how many players the greater blessing is cast, when Righteous Fury counts as missing; which of the three looks it has, and its scale](../media/options-bar.svg)
+![The options window on its Bar page: when the bar shows and which way it grows, fading out and the lock; the key that casts what is needed most, the glow, saying who is out of range or sight, from how many players the greater blessing is cast, when Righteous Fury counts as missing; which of the three looks it has, and its scale; where your aura, Righteous Fury, Judgement for the boss and Symbols of Kings are, with a switch for each](../media/options-bar.svg)
 
 **Reminders** has a switch for all toasts and one for each, and their look:
 

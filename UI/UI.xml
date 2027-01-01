@@ -6,6 +6,7 @@
     <Script file="Matrix.lua"/>
     <!-- The bar: what its looks share, the looks, and the bar they are on. -->
     <Script file="BarParts.lua"/>
+    <Script file="BarOwn.lua"/>
     <Script file="BarCasts.lua"/>
     <Script file="BarSlim.lua"/>
     <Script file="BarPally.lua"/>

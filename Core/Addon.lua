@@ -59,6 +59,10 @@ Addon.barModes = Addon.SelfKeyed(Addon.BAR_MODE_ORDER)
 Addon.BAR_LOOK_ORDER = { "slim", "pallypower", "complete" }
 Addon.barLooks = Addon.SelfKeyed(Addon.BAR_LOOK_ORDER)
 
+-- Where your aura, Righteous Fury, seal and symbols are: part of the bar, or on a bar of their own.
+Addon.OWN_BAR_ORDER = { "part", "apart" }
+Addon.ownBars = Addon.SelfKeyed(Addon.OWN_BAR_ORDER)
+
 -- The bar's background: as the window's, see-through, or none.
 Addon.BAR_STYLE_ORDER = { "normal", "translucent", "transparent" }
 Addon.barStyles = Addon.SelfKeyed(Addon.BAR_STYLE_ORDER)
@@ -128,6 +132,15 @@ local DEFAULTS = {
         barPlace = {},
         -- Where EllesmereUI's mover has the bar; ElvUI keeps that itself.
         barSpots = {},
+        ownBar = Addon.ownBars.part,
+        ownAura = true,
+        ownFury = true,
+        ownSeal = true,
+        ownSymbols = true,
+        -- The bar of its own: when it shows, and its middle from the middle of the screen.
+        ownShow = Addon.barModes.group,
+        ownPlace = {},
+        ownSpots = {},
         -- The players a class needs for the greater blessing. On Era it lasts longer than the plain
         -- one, on Forever as long.
         greaterFrom = Addon.isEra and 1 or 2,

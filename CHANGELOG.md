@@ -11,6 +11,13 @@
   none, gets a whisper.
 - Setups, undo and "Last group" have the seals too. An option switches them off.
 
+### The bar
+
+- What is yours in one place: your aura, Righteous Fury, the Judgement you keep on the boss and your Symbols of Kings.
+  The slim look has them in a row below its squares now. Under *Yourself* in the options each has a switch.
+- Or put them on a bar of its own, with any look: drag it where you want it. It has its own setting for when it shows.
+- The bar doesn't fade out while Righteous Fury is on and you don't tank.
+
 ### Other paladins
 
 - A toast when somebody else changed your part: who, and what is new. A click opens the window.

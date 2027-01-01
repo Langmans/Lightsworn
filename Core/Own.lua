@@ -53,6 +53,12 @@ function Addon:OwnStatus(key, wanted)
     return buffs and status.missing or status.unknown
 end
 
+---Whether Righteous Fury is on though it should not be.
+---@return boolean
+function Addon:HasFuryExtra()
+    return self:FurySpell() ~= nil and self:OwnStatus("fury", self:WantsFury()) == status.some
+end
+
 ---Whether your aura or Righteous Fury needs a cast now.
 ---@param key string?
 ---@param wanted boolean

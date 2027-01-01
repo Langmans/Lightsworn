@@ -396,7 +396,7 @@ describe("your own seal on the bar", function()
             return bar.pally.seal
         end,
         slim = function(bar)
-            return bar.slim.seal
+            return Addon.ownBar.squares.seal
         end,
     }) do
         it("is a click that casts it, in the look " .. look, function()
