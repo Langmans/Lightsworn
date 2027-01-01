@@ -10,7 +10,7 @@ on:
   push:
     tags:
       - "*"
-      - "!dev" # the test version: dev.yml
+      - "!alpha" # of alpha.yml
   workflow_dispatch:
 
 jobs:
@@ -37,8 +37,8 @@ jobs:
         with:
           # The packager names an untagged build after the last tag.
           fetch-depth: 0
-      # The test version has a tag too, which may be on the same commit.
-      - run: git tag -d dev || true
+      # The alpha has a tag too, which may be on the same commit.
+      - run: git tag -d alpha || true
       - uses: leafo/gh-actions-lua@v13
         with:
           luaVersion: "5.1.5"

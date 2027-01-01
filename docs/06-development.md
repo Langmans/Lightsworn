@@ -26,11 +26,12 @@ link. It stops before anything goes out when the changelog says nothing about th
 
 Started by hand (*Run workflow*, or `gh workflow run release.yml`) it is a rehearsal: the zip is the run's artifact.
 
-## The test version
+## The alpha
 
-After each push to `main` whose checks passed, `dev.yml` builds the same zip, libraries included, and puts it in the
-[pre-release `dev`](https://github.com/Langmans/Lightwork/releases/tag/dev) in place of the one before. It goes to GitHub only, always as
-[Lightwork-dev.zip](https://github.com/Langmans/Lightwork/releases/download/dev/Lightwork-dev.zip), and the site links to it.
+After each push to `main` whose checks passed, `alpha.yml` builds the same zip, libraries included, and puts it in the
+[pre-release `alpha`](https://github.com/Langmans/Lightwork/releases/tag/alpha) in place of the one before. It goes to GitHub only, always as
+[Lightwork-alpha.zip](https://github.com/Langmans/Lightwork/releases/download/alpha/Lightwork-alpha.zip), and the site links to it.
+Its version counts the commits since the last release: `v1.0.0-beta.1-alpha.46`.
 
 ## Translations
 
