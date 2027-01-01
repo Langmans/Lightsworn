@@ -20,7 +20,7 @@ Divine Intervention takes one, also with [the key for a wipe](life-savers.md#div
 that spell, a toast in a town or inn says so when you carry none. The same vendors sell them: a click shows the way, and
 *Buy those for Divine Intervention too* fills you up to a number of your own, 2 at first; that is off until you switch it
 on. They are bought before the Symbols of Kings when your gold does not reach for both. Both options show only for who has
-the spell.
+the spell, and not with Reagent Economy, which makes it free of symbols too.
 
 ## Options
 

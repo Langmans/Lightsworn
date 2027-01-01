@@ -37,10 +37,10 @@ local AGAIN = 1800 -- seconds until the toast comes again: you may stay in town
 local SYMBOL_OF_DIVINITY = 17033
 local INTERVENTION = Addon.rescueSpells.divineIntervention[1]
 
----Whether you have Divine Intervention, which takes a Symbol of Divinity.
+---Whether you have Divine Intervention and it takes a Symbol of Divinity: not with the Legacy talent.
 ---@return boolean
-local function Intervenes()
-    return C_SpellBook.IsSpellKnown(INTERVENTION)
+local function NeedsDivinity()
+    return C_SpellBook.IsSpellKnown(INTERVENTION) and not C_SpellBook.IsSpellKnown(Addon.REAGENT_ECONOMY)
 end
 
 ---@return string
@@ -160,14 +160,14 @@ end
 ---A vendor opened: buys what you want of each symbol.
 function M:OnMerchant()
     local profile, gold = self.db.profile, GetMoney()
-    if profile.buyDivinity and Intervenes() then gold = Buy(divinity, profile.divinityTo, gold) end
+    if profile.buyDivinity and NeedsDivinity() then gold = Buy(divinity, profile.divinityTo, gold) end
     if profile.buySymbols and Addon:UsesSymbols() then Buy(kings, profile.symbolsTo, gold) end
 end
 
 ---Shows the way to the nearest vendor who sells them to your faction, in the route or waypoint addon you
 ---have. Nothing for who uses none.
 function M.answers.GoToSymbols()
-    if not Addon:UsesSymbols() and not Intervenes() then return end
+    if not Addon:UsesSymbols() and not NeedsDivinity() then return end
     local side = UnitFactionGroup("player")
     ---@type LibGoTherePoint[]
     local spots = {}
@@ -211,7 +211,7 @@ Addon:AddReminder({
     end,
     ---@return boolean
     Due = function()
-        return Intervenes() and C_Item.GetItemCount(SYMBOL_OF_DIVINITY) == 0
+        return NeedsDivinity() and C_Item.GetItemCount(SYMBOL_OF_DIVINITY) == 0
     end,
     ---@param toast LibCheersToast
     Fill = function(toast)
@@ -263,7 +263,7 @@ function M:GetOptions()
         end
         ---@return boolean
         option.hidden = function()
-            return not Intervenes()
+            return not NeedsDivinity()
         end
         return Setting(option)
     end

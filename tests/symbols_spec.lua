@@ -308,6 +308,17 @@ describe("the Symbols of Kings", function()
             assert.is_nil(up())
         end)
 
+        it("are not needed with Reagent Economy", function()
+            client.known[Addon.REAGENT_ECONOMY] = true
+            settings.buyDivinity = true
+            client.resting = true
+            carryDivinity(0)
+            assert.is_nil(up())
+            client:shop({ { id = DIVINITY, price = 2000 } })
+            assert.are.same({}, client.bought)
+            assert.is_true(args().buyDivinity.hidden())
+        end)
+
         it("are bought up to the number you set, once you ask", function()
             client:shop({ { id = DIVINITY, price = 2000 } })
             assert.are.same({}, client.bought)
