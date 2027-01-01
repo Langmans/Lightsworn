@@ -59,6 +59,13 @@ describe("the advice which seal to use", function()
         assert.matches("^|T.-|t ?Seal of Command$", client.tooltipLines[3][1])
     end)
 
+    it("puts a picture of the weapon before the short line", function()
+        client.Addon:GetModule("SealAdvice").db.profile.layout = "line"
+        GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+        client:spellTooltip(COMMAND)
+        assert.are.equal("#  #|cff1aff1a48.4|r  #40.4  #21.4", (client.tooltipLines[1][1]:gsub("|T.-|t ?", "#")))
+    end)
+
     it("puts Seal of Righteousness first on a weaker weapon", function()
         client.damage = { 200, 220 }
         assert.are.same({ "Seal of Righteousness 40.4", "Seal of Command 35.0", "Seal of Fury 21.4" }, lines())
@@ -271,6 +278,78 @@ describe("the advice which seal to use", function()
         end)
     end)
 
+    describe("with the builds of another addon", function()
+        local function deltaSim()
+            local function tree(...)
+                local talents = {}
+                for index, spell in ipairs({ ... }) do
+                    talents[index] = { spell = spell }
+                end
+                return { talents = talents }
+            end
+            _G.DeltaSim = {
+                text = function(key)
+                    return "name of " .. key
+                end,
+            }
+            _G.DeltaSimData = { talentTrees = { tree(1, 20224), tree(2), tree(25956, 20375) } }
+            _G.DeltaSimClasses = {
+                active = {
+                    builds = {
+                        { name = "ret", code = "35-1-21" },
+                        { name = "ret", code = "35-1-21" },
+                        { name = "tank", code = "-5" },
+                    },
+                },
+            }
+        end
+
+        local function page()
+            local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1")
+            return options.args.modules.args.SealAdvice.args
+        end
+
+        after_each(function()
+            _G.DeltaSim, _G.DeltaSimData, _G.DeltaSimClasses = nil, nil, nil
+        end)
+
+        it("offers them in place of its own once you choose that addon", function()
+            deltaSim()
+            set("compare", "retribution")
+            page().source.set({}, "deltasim")
+            assert.are.equal("none", page().compare.get({ "compare" }))
+            assert.are.same(
+                { none = "Nothing", ["deltasim:ret"] = "name of build.ret", ["deltasim:tank"] = "name of build.tank" },
+                page().compare.values
+            )
+            set("compare", "deltasim:ret")
+            local all = lines()
+            assert.are.equal("Seal of Command 48.4 (60.8)", all[1])
+            assert.are.equal(
+                "In brackets: name of build.ret (8/1/3, Seal of Command, Improved Seals 5, Improved Judgement 2)",
+                all[6]
+            )
+            page().window.func()
+            local tabs =
+                LibStub("AceConfigRegistry-3.0"):GetOptionsTable("LightworkSealAdvice", "dialog", "test-1").args
+            assert.is_nil(tabs.retribution)
+            assert.is_nil(tabs["deltasim:tank"].args.code)
+            assert.matches("^0/5/0, Improved Seals 0", tabs["deltasim:tank"].args.details.name())
+        end)
+
+        it("goes back to its own while that addon is gone, or breaks", function()
+            deltaSim()
+            page().source.set({}, "deltasim")
+            set("compare", "deltasim:ret")
+            _G.DeltaSimClasses = nil
+            assert.are.equal("Seal of Command 48.4", lines()[1])
+            assert.is_string(page().compare.values.retribution)
+            deltaSim()
+            _G.DeltaSimClasses.active.builds[1].code = "99999"
+            assert.is_string(page().compare.values.retribution)
+        end)
+    end)
+
     describe("the window with the calculation", function()
         local WINDOW = "LightworkSealAdvice"
 
@@ -362,6 +441,20 @@ describe("the advice which seal to use", function()
                 { "Seal of Righteousness 33.8", "Seal of Command 32.7", "Seal of Fury 24.3" },
                 weaponLines(MACE)
             )
+        end)
+
+        it("can take one line, with pictures and numbers or the best alone", function()
+            client.attackPower = 420
+            local function short(layout)
+                client.Addon:GetModule("SealAdvice").db.profile.layout = layout
+                GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+                weaponLines(MACE)
+                assert.are.equal(1, #client.tooltipLines)
+                return (client.tooltipLines[1][1]:gsub("|T.-|t ?", "#"))
+            end
+            assert.are.equal("#|cff1aff1a33.8|r  #32.7  #24.3", short("line"))
+            set("compare", "protection")
+            assert.are.equal("#|cff1aff1aSeal of Righteousness 33.8 (38.3)|r", short("best"))
         end)
 
         it("counts haste and a shield, and names the talents it compares with", function()

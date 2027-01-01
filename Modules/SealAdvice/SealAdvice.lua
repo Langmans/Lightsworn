@@ -15,13 +15,16 @@ M.defaults = {
     profile = {
         onWeapon = true, -- on the tooltip of a weapon
         onSeal = false, -- on that of a seal
+        layout = "full", -- M.LAYOUTS: a line per seal, all on one line, or the best alone
         twoHand = true, -- shows what they do with a two-hander, in your hand or in your bags
         oneHand = true, -- and with a one-hander
+        source = "none", -- whose sets: our own, or the key of an adapter in Builds.lua
         compare = "none", -- also with the talents of one of the sets
         -- What most at level 60 have, by thott.bot's count of 2026-12-31: whether you have Seal of Command, and the
-        -- points in Improved Seals, in Improved Judgement and in each tree.
+        -- points in Improved Seals, in Improved Judgement and in each tree. Shock is the build of WoWSims Forever.
         sets = {
             holy = { command = false, seals = 0, judgement = 0, trees = "31/7/13" },
+            shock = { command = true, seals = 5, judgement = 2, trees = "23/0/28" },
             protection = { command = false, seals = 0, judgement = 2, trees = "0/35/16" },
             retribution = { command = true, seals = 5, judgement = 2, trees = "12/8/31" },
         },
@@ -29,7 +32,8 @@ M.defaults = {
 }
 
 M.COMMAND = 20375
-M.SETS = { "holy", "protection", "retribution" }
+M.SETS = { "holy", "shock", "protection", "retribution" }
+M.LAYOUTS = { "full", "line", "best" }
 
 local JUDGEMENT_COOLDOWN = 10 -- seconds
 M.IMPROVED_JUDGEMENT = 25956 -- a second less per point
@@ -340,7 +344,7 @@ end
 ---@return AddonSealTalents
 local function Talents(set)
     if set == "other" then return other end
-    if set then return M.db.profile.sets[set] end
+    if set then return M.Borrowed(set) or M.db.profile.sets[set] end
     return own
 end
 
@@ -443,7 +447,7 @@ end
 ---@param set string
 ---@return string
 function M.SetName(set)
-    return set == "other" and L.SEALADVICE_OTHER or L["COOLDOWNS_BUILD_" .. set:upper()]
+    return set == "other" and L.SEALADVICE_OTHER or M.BorrowedName(set) or L["COOLDOWNS_BUILD_" .. set:upper()]
 end
 
 ---The line above the numbers of a weapon.
@@ -466,14 +470,45 @@ end
 ---@return string? set
 local function Against()
     local set = M.db.profile.compare
-    if set == "none" or set == "other" and not M.ReadOther() then return end
-    return set
+    if set == "other" then return M.ReadOther() and set or nil end
+    -- Not one of another addon that is gone.
+    return tContains(M.Sets(), set) and set or nil
 end
 
 ---@param number number
 ---@return string
 local function Shown(number)
     return number > 0 and ("%.1f"):format(number) or "-"
+end
+
+---@type AddonSealWeapon
+local pointed = { item = 0, damage = 0, speed = 0, swings = 0, twoHand = false, shield = false } -- the one the mouse is on
+
+---@param seal AddonSealStrength
+---@param against string?
+---@return string
+local function Numbers(seal, against)
+    local text = Shown(seal.perSecond)
+    return against and ("%s (%s)"):format(text, Shown(seal.otherwise)) or text
+end
+
+---Adds the seals with a weapon to a tooltip on one line: a picture and a number each, or the name of the best alone.
+---@param tooltip GameTooltip
+---@param weapon AddonSealWeapon
+---@param seals AddonSealStrength[]
+---@param against string?
+local function AddLine(tooltip, weapon, seals, against)
+    ---@type string[]
+    local parts = {}
+    if weapon ~= pointed then parts[1] = Addon.WithIcon(C_Item.GetItemIconByID(weapon.item), "") end
+    for index, seal in ipairs(seals) do
+        local spell, text = seal.ranks[1][1], Numbers(seal, against)
+        local best = M.db.profile.layout == "best"
+        if best then text = (C_Spell.GetSpellName(spell) or "") .. " " .. text end
+        if index == 1 then text = "|cff1aff1a" .. text .. "|r" end
+        if index == 1 or not best then parts[#parts + 1] = Addon.WithIcon(C_Spell.GetSpellTexture(spell), text) end
+    end
+    tooltip:AddLine(table.concat(parts, "  "), 1, 1, 1)
 end
 
 ---Adds the seals with a weapon to a tooltip, when there is something to compare.
@@ -486,11 +521,14 @@ end
 local function AddWeapon(tooltip, weapon, power, title, against)
     local seals = M.Compare(weapon, power, nil, against)
     if #seals < 2 then return false end
+    if M.db.profile.layout ~= "full" then
+        AddLine(tooltip, weapon, seals, against)
+        return true
+    end
     tooltip:AddLine(" ")
     tooltip:AddLine(title)
     for index, seal in ipairs(seals) do
-        local text = Shown(seal.perSecond)
-        if against then text = ("%s (%s)"):format(text, Shown(seal.otherwise)) end
+        local text = Numbers(seal, against)
         if seal.absorbs and weapon.shield then text = L.SEALADVICE_ABSORBS:format(text, seal.absorbed) end
         local r, g, b = 1, 1, 1
         if index == 1 then
@@ -507,6 +545,7 @@ end
 ---@param tooltip GameTooltip
 ---@param against string?
 local function AddNotes(tooltip, against)
+    if M.db.profile.layout ~= "full" then return end
     if against then
         tooltip:AddLine(" ")
         tooltip:AddLine(L.SEALADVICE_OWN:format(M.TalentText()), 1, 1, 1, true)
@@ -531,9 +570,6 @@ local function OnSpellTooltip(tooltip, data)
     end
     if any then AddNotes(tooltip, against) end
 end
-
----@type AddonSealWeapon
-local pointed = { item = 0, damage = 0, speed = 0, swings = 0, twoHand = false, shield = false } -- the one the mouse is on
 
 ---@param tooltip GameTooltip
 ---@param data { id: GameValue, lines?: { leftText?: GameValue, rightText?: GameValue }[] }

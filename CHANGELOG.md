@@ -90,10 +90,11 @@
 
 - A new module: the tooltip of a weapon says what Seal of Command, Seal of Righteousness and Seal of Fury each do per second
   with it, the best first. It counts attack power, spell power, the weapon's speed, your level and your talents, and with
-  a shield what Seal of Fury absorbs.
+  a shield what Seal of Fury absorbs. It takes a line per seal, one line in all, or shows the best alone.
 - An option puts the same on the tooltip of a seal, for your weapon and the best of the other kind in your bags.
-- Compare with the talents of your other specialization, or of a Holy, Protection or Retribution paladin, whose points you
-  can change or take from a talent code. See every step of the calculation in a window.
+- Compare with the talents of your other specialization, of a Holy, Shockadin, Protection or Retribution paladin, or with
+  the builds of DeltaSim. You can change the points of the first four, or paste a talent code.
+- A window shows every step of the calculation, with a tab per set of talents.
 
 ### What to press next (Forever)
 

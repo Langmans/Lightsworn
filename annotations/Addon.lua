@@ -1267,6 +1267,7 @@ function Icons:EnumerateActive() end
 ---@field IMPROVED_SEALS number
 ---@field IMPROVED_JUDGEMENT number
 ---@field SETS string[]
+---@field LAYOUTS string[]
 ---@field Work fun(seal: AddonSealStrength, weapon: AddonSealWeapon, power: number, set?: string): AddonSealSteps?
 ---@field Compare fun(weapon: AddonSealWeapon, power: number, set?: string, against?: string): AddonSealStrength[]
 ---@field Weapons fun(): (AddonSealWeapon[], number)
@@ -1275,6 +1276,10 @@ function Icons:EnumerateActive() end
 ---@field WeaponTitle fun(weapon: AddonSealWeapon): string
 ---@field Take fun(into: AddonSealTalents, talents: AddonTalents)
 ---@field ReadOther fun(): boolean
+---@field sources LibAskAroundList whose sets, as adapters that answer Builds
+---@field Sets fun(): string[]
+---@field Borrowed fun(set: string): AddonSealTalents?
+---@field BorrowedName fun(set: string): string?
 ---@field ToggleWindow fun()
 ---@field RefreshWindow fun()
 
@@ -1289,7 +1294,30 @@ function Icons:EnumerateActive() end
 ---@field judgement number
 ---@field trees string the points per tree, "12/8/31"; empty after a change by hand
 
+---A set of talents of another addon.
+---@class AddonSealBuild
+---@field key string its own in that addon
+---@field name string for the player
+---@field talents AddonTalents
+
+---@class AddonDeltaSimTree
+---@field talents { spell: number }[]
+
+---What we read of DeltaSim.
+---@class AddonDeltaSim
+---@field builds { name: string, code: string }[]
+---@field trees AddonDeltaSimTree[]
+
+---@type { active?: { builds?: { name: string, code: string }[] } }?
+DeltaSimClasses = nil
+---@type { talentTrees?: AddonDeltaSimTree[] }?
+DeltaSimData = nil
+---@type { text: fun(key: string): string }
+DeltaSim = nil
+
 ---@class AddonSealAdviceProfile
+---@field layout string
+---@field source string
 ---@field onWeapon boolean
 ---@field onSeal boolean
 ---@field twoHand boolean

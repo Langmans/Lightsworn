@@ -124,7 +124,7 @@ local function Tab(set, order)
             end,
         },
     }
-    if set and set ~= "other" then
+    if set and tContains(M.SETS, set) then
         args.code = Code(set)
         args.command = Talent(set, "command", {
             type = "toggle",
@@ -154,7 +154,7 @@ end
 ---@return table
 local function WindowOptions()
     local tabs = { yours = Tab(nil, 1) }
-    for index, set in ipairs(M.SETS) do
+    for index, set in ipairs(M.Sets()) do
         tabs[set] = Tab(set, index + 2)
     end
     if M.ReadOther() then tabs.other = Tab("other", 2) end
@@ -191,7 +191,7 @@ function M:GetOptions()
     if M.ReadOther() then
         sets.other, sorting[2] = M.SetName("other"), "other"
     end
-    for _, set in ipairs(M.SETS) do
+    for _, set in ipairs(M.Sets()) do
         sets[set], sorting[#sorting + 1] = M.SetName(set), set
     end
     return {
@@ -217,19 +217,37 @@ function M:GetOptions()
                 order = 4,
                 hidden = NotOnSeal,
             }),
+            source = M.sources:Dropdown({
+                name = L.SEALADVICE_SOURCE,
+                desc = L.SEALADVICE_SOURCE_DESC,
+                order = 5,
+                none = Addon.NAME,
+                missing = L.SEALADVICE_SOURCE_MISSING,
+                onChange = function()
+                    self.db.profile.compare = "none" -- the sets are others now
+                end,
+            }),
             compare = Addon.ModuleSetting(self, {
                 type = "select",
                 name = L.SEALADVICE_COMPARE,
                 desc = L.SEALADVICE_COMPARE_DESC,
-                order = 5,
+                order = 6,
                 values = sets,
                 sorting = sorting,
+            }),
+            layout = Addon.ModuleSetting(self, {
+                type = "select",
+                name = L.SEALADVICE_LAYOUT,
+                desc = L.SEALADVICE_LAYOUT_DESC,
+                order = 2.5,
+                values = Addon.ModeTexts(M.LAYOUTS, "SEALADVICE_LAYOUT"),
+                sorting = M.LAYOUTS,
             }),
             window = {
                 type = "execute",
                 name = L.SEALADVICE_WINDOW,
                 desc = L.SEALADVICE_WINDOW_DESC,
-                order = 6,
+                order = 7,
                 func = M.ToggleWindow,
             },
         },

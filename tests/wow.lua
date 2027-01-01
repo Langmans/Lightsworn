@@ -1118,6 +1118,12 @@ function NewClient(opts)
     function strjoin(sep, ...)
         return table.concat({ ... }, sep)
     end
+    function tContains(list, value)
+        for _, one in pairs(list) do
+            if one == value then return true end
+        end
+        return false
+    end
     function wipe(tbl)
         for key in pairs(tbl) do
             tbl[key] = nil

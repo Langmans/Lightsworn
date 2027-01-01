@@ -9,10 +9,15 @@ Seal of Command, Seal of Righteousness and Seal of Fury each do per second with 
   talents as they are now. What the weapon itself would add to those is not in it.
 - **On a seal too:** an option puts the same on the tooltip of the three seals, for the weapon in your hand and for the best
   of the other kind in your bags. It is off at first, as SpellCoda has numbers there too.
+- **In the tooltip:** a line per seal, all on one line with pictures and numbers, or the best alone. The short ones leave
+  room, and go without the explanation.
 - **Other talents:** pick one under *Compare with*, and a second number stands in brackets, with the points of both below.
-  You can pick the talents of your other specialization, when you have two, or the set for Holy, Protection or Retribution.
+  You can pick the talents of your other specialization, when you have two, or the set for Holy, Shockadin, Protection or Retribution.
+- **Talent sets of:** whose sets those are. Lightwork's own four can be changed. Choose
+  [DeltaSim](https://github.com/Maxilyas/DeltaSim) when you have it, and its builds come in their place.
 - **The calculation** is a window with every step of the numbers: a tab for your own talents, and one for each of the
-  others. The three sets start as what [most paladins at level 60 have](https://thott.bot), by its count of 31 December 2026.
+  others. The sets start as what [most paladins at level 60 have](https://thott.bot), by its count of 31 December 2026;
+  Shockadin is the build of [WoWSims Forever](https://github.com/wowsims/forever).
   Change their points there, or paste a talent code: the addon
   [Talent Tree Viewer](https://www.curseforge.com/wow/addons/talenttree-viewer) plans builds on Forever and makes such codes.
 - **With a shield** Seal of Fury also absorbs as much as it hits for. The absorb comes on top of the damage, and is the most
