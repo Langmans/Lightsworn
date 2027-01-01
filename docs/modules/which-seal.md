@@ -13,8 +13,13 @@ Seal of Command, Seal of Righteousness and Seal of Fury each do per second with 
   room, and go without the explanation.
 - **Other talents:** pick one under *Compare with*, and a second number stands in brackets, with the points of both below.
   You can pick the talents of your other specialization, when you have two, or the set for Holy, Shockadin, Protection or Retribution.
-- **Talent sets of:** whose sets those are. Lightwork's own four can be changed. Choose
-  [DeltaSim](https://github.com/Maxilyas/DeltaSim) when you have it, and its builds come in their place.
+- **Talent sets of:** whose sets those are. Lightwork's own four can be changed. Choose another addon that you have, and its
+  builds come in their place:
+  - [Talents Forever](https://www.curseforge.com/wow/addons/talents-forever): the plan that is open, and your saved builds.
+  - [Forever Talents](https://www.curseforge.com/wow/addons/forever-talents): your saved builds and plans.
+  - [Talent Tree Viewer](https://www.curseforge.com/wow/addons/talenttree-viewer): the build that is open in it, as it
+    saves none.
+  - [DeltaSim](https://github.com/Maxilyas/DeltaSim): its builds.
 - **The calculation** is a window with every step of the numbers: a tab for your own talents, and one for each of the
   others. The sets start as what [most paladins at level 60 have](https://thott.bot), by its count of 31 December 2026;
   Shockadin is the build of [WoWSims Forever](https://github.com/wowsims/forever).

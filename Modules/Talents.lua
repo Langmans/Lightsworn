@@ -26,12 +26,12 @@ local function ReadNode(code, most)
     return rank, choice
 end
 
----Reads the talents of a configuration of the game's, or those that a code gives to the same talents.
+---Reads the talents of a configuration of the game's, or other points in the same talents.
 ---@param config number
 ---@param into AddonTalents
----@param code table?
+---@param Points? fun(node: number, learned: table): number, number? the points in a talent, and which entry of it
 ---@return boolean known false while the client has none to give, as during a loading screen
-local function ReadConfig(config, into, code)
+local function ReadConfig(config, into, Points)
     local info = C_Traits.GetConfigInfo(config)
     if not info then return false end
     wipe(into.points)
@@ -41,10 +41,8 @@ local function ReadConfig(config, into, code)
         for _, node in ipairs(C_Traits.GetTreeNodes(tree)) do
             local learned = C_Traits.GetNodeInfo(config, node)
             local rank, entryID = learned.activeRank, learned.activeEntry and learned.activeEntry.entryID
-            if code then
-                local choice
-                rank, choice = ReadNode(code, learned.maxRanks)
-                entryID = learned.entryIDs[choice]
+            if Points then
+                rank, entryID = Points(node, learned)
             end
             if entryID and rank > 0 then
                 local entry = C_Traits.GetEntryInfo(config, entryID)
@@ -107,7 +105,39 @@ local function ReadCode(text)
     if not same and not empty then return end
     ---@type AddonTalents
     local talents = { points = {}, trees = "" }
-    return ReadConfig(config, talents, code) and talents or nil
+    ---@param _ number
+    ---@param learned { maxRanks: number, entryIDs: number[] }
+    ---@return number rank
+    ---@return number? entryID
+    local function Points(_, learned)
+        local rank, choice = ReadNode(code, learned.maxRanks)
+        return rank, learned.entryIDs[choice]
+    end
+    return ReadConfig(config, talents, Points) and talents or nil
+end
+
+---The talents of a build that another addon keeps by the game's own nodes.
+---@param nodes { id: number, ranks: number, entryID?: number }[]
+---@return AddonTalents? talents nil while the client has none to give
+function Addon.ReadTalentNodes(nodes)
+    local config = C_ClassTalents.GetActiveConfigID() ---@diagnostic disable-line: wrong-flavor-api
+    ---@type table<number, { ranks: number, entryID?: number }>
+    local spent = {}
+    for _, node in ipairs(nodes) do
+        spent[node.id] = node
+    end
+    ---@type AddonTalents
+    local talents = { points = {}, trees = "" }
+    ---@param id number
+    ---@param learned { entryIDs: number[] }
+    ---@return number rank
+    ---@return number? entryID
+    local function Points(id, learned)
+        local node = spent[id]
+        if not node then return 0 end
+        return node.ranks, node.entryID or learned.entryIDs[1]
+    end
+    return config and ReadConfig(config, talents, Points) and talents or nil
 end
 
 ---The talents in a code from the talent window or a planner, as the game makes them.

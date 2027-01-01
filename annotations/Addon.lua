@@ -1322,6 +1322,34 @@ DeltaSimClasses = nil
 ---@type { text: fun(key: string): string }
 DeltaSim = nil
 
+---What we read of Talents Forever. A plan has the points per tree, talent by talent in the order of its links.
+---@class AddonTalentsForever
+---@field db { builds: { name: string, cls: string, code: string }[] }
+---@field plan { cls: string, ranks: number[][] }?
+---@field Decode fun(code: string): { cls: string, ranks: number[][] }?
+
+---@type AddonTalentsForever?
+TalentsForeverBook = nil
+
+---@alias AddonForeverTalentsPlan { name: string, nodes: { id: number, ranks: number, entryID?: number }[] }
+
+---What we read of Forever Talents.
+---@class AddonForeverTalents
+---@field db { profiles: table<string, { classID: number, builds?: AddonForeverTalentsPlan[], previews?: AddonForeverTalentsPlan[] }> }
+
+---@type AddonForeverTalents?
+ForeverTalents = nil
+
+---What we read of Talent Tree Viewer, whose viewer loads when it is first opened.
+---@class AddonTalentTreeViewer
+---@field treeId? number
+---@field ExportLoadout fun(self: AddonTalentTreeViewer): string
+
+---@type table?
+TalentViewerLoader = nil
+---@type AddonTalentTreeViewer?
+TalentViewer = nil
+
 ---@class AddonSealAdviceProfile
 ---@field layout string
 ---@field source string

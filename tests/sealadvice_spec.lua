@@ -179,9 +179,9 @@ describe("the advice which seal to use", function()
         end)
     end)
 
-    describe("with talents from elsewhere", function()
-        local IMPROVED, TALENT = { 20224, 25956 }, 20375
+    local IMPROVED, TALENT = { 20224, 25956 }, 20375
 
+    describe("with talents from elsewhere", function()
         ---A talent code as the game makes them: { value, width } pairs, the lowest bit first.
         local function code(...)
             local letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -274,8 +274,13 @@ describe("the advice which seal to use", function()
             local build = "050050002-503-05233011201301351"
             for _, text in ipairs({
                 build,
-                "https://talentsforever.com/paladin/60/" .. build,
-                "https://www.wowhead.com/forever/talent-calc/paladin/" .. build .. "_abc12/?x=1",
+                -- The forms that the code of Talents Forever and Forever Talents reads and writes.
+                "https://talentsforever.com/paladin/60/" .. build .. "-12?a",
+                "https://talentsforever.com/paladin/60/" .. build .. "-1-2--AB4cD-12",
+                "paladin/60/" .. build .. "-AB4cD-10",
+                "https://www.wowhead.com/forever/talent-calc/paladin/vgakgd" .. build,
+                "https://www.wowhead.com/forever/talent-calc/paladin/vgakgd" .. build .. "_l40/0ab1C?x=1",
+                "https://www.wowhead.com/forever/talent-calc/embed/paladin/vkndmh" .. build,
             }) do
                 client.Addon:GetModule("SealAdvice").db.profile.sets.protection.trees = ""
                 assert.is_true(input.validate({}, text))
@@ -290,7 +295,12 @@ describe("the advice which seal to use", function()
         it("refuses a link of another class, or what no paladin can have", function()
             local input = tabs().protection.args.code
             for _, text in ipairs({
-                "https://talentsforever.com/warrior/60/0502-05-25",
+                "https://talentsforever.com/warrior/60/0502-05-25-12",
+                "https://talentsforever.com/paladin/60/0502-05-25", -- of before the talents changed
+                "https://talentsforever.com/paladin/60/0502-05-25-9",
+                "https://talentsforever.com/paladin/60/0502-05-25-AB",
+                "https://www.wowhead.com/forever/talent-calc/warrior/vgakgd0502-05-25",
+                "https://www.wowhead.com/forever/talent-calc/paladin/v20502-05-25",
                 "000000000000000001-1",
                 "1-1-1-1",
                 "55555555555-5",
@@ -334,7 +344,95 @@ describe("the advice which seal to use", function()
         end
 
         after_each(function()
-            _G.DeltaSim, _G.DeltaSimClasses = nil, nil
+            _G.DeltaSim, _G.DeltaSimClasses, _G.TalentsForeverBook, _G.ForeverTalents = nil, nil, nil, nil
+            _G.TalentViewerLoader, _G.TalentViewer = nil, nil
+        end)
+
+        it("has the plan and the saved builds of Talents Forever", function()
+            local ranks = { { 0, 5, 0, 0, 5 }, { 1 }, { 0, 0, 2, 0, 0, 0, 0, 1 } }
+            _G.TalentsForeverBook = { plan = { cls = "PALADIN", ranks = ranks } }
+            assert.is_nil(client.Addon:GetModule("SealAdvice").sources:Current())
+            TalentsForeverBook.db = {
+                builds = {
+                    { name = "Raid", cls = "PALADIN", code = "a code" },
+                    { name = "Broken", cls = "PALADIN", code = "another" },
+                    { name = "Too much", cls = "PALADIN", code = "too much" },
+                    { name = "Tank", cls = "WARRIOR", code = "a code" },
+                },
+            }
+            TalentsForeverBook.Decode = function(text)
+                if text == "a code" then return { cls = "PALADIN", ranks = { {}, { 5 }, {} } } end
+                if text == "too much" then return { cls = "PALADIN", ranks = { {}, {}, { 0, 0, 3 } } } end
+                return nil, "no such code"
+            end
+            page().source.set({}, "talentsforever")
+            assert.are.same({
+                none = "Nothing",
+                ["talentsforever:plan"] = "Open build",
+                ["talentsforever:build:Raid"] = "Raid",
+            }, page().compare.values)
+            set("compare", "talentsforever:plan")
+            assert.are.equal("Seal of Command 48.4 (60.8)", lines()[1])
+        end)
+
+        it("sees a change over there after a few seconds", function()
+            _G.TalentsForeverBook = { plan = { cls = "PALADIN", ranks = { { 1 }, {}, {} } }, db = { builds = {} } }
+            page().source.set({}, "talentsforever")
+            assert.is_string(page().compare.values["talentsforever:plan"])
+            TalentsForeverBook.plan.cls = "WARRIOR"
+            assert.is_string(page().compare.values["talentsforever:plan"])
+            client:advance(5)
+            assert.is_nil(page().compare.values["talentsforever:plan"])
+            assert.is_string(page().compare.values.retribution)
+        end)
+
+        it("has the builds of Forever Talents", function()
+            client.traits, client.traitRanks = { IMPROVED[1], IMPROVED[2], TALENT }, {}
+            client.traitTree = { [IMPROVED[2]] = 3, [TALENT] = 3 }
+            local nodes = { { id = 1, ranks = 5, entryID = 1 }, { id = 2, ranks = 2 }, { id = 3, ranks = 1 } }
+            _G.ForeverTalents = {
+                db = {
+                    profiles = {
+                        ["2:70"] = { classID = 2, builds = { { name = "Mine", nodes = nodes } }, previews = {} },
+                        ["2:66"] = { classID = 2, previews = { { name = "Later", nodes = {} } } },
+                        ["1:71"] = { classID = 1, builds = { { name = "Arms", nodes = nodes } } },
+                    },
+                },
+            }
+            page().source.set({}, "forevertalents")
+            assert.are.same({
+                none = "Nothing",
+                ["forevertalents:build:Mine"] = "Mine",
+                ["forevertalents:plan:Later"] = "Later",
+            }, page().compare.values)
+            set("compare", "forevertalents:build:Mine")
+            assert.are.equal(
+                "In brackets: Mine (5/0/3, Seal of Command, Improved Seals 5, Improved Judgement 2)",
+                lines()[6]
+            )
+            client.traits = false
+            client:advance(5)
+            assert.is_string(page().compare.values.retribution)
+        end)
+
+        it("has the build that is open in Talent Tree Viewer", function()
+            _G.TalentViewerLoader = {}
+            page().source.set({}, "talenttreeviewer")
+            assert.is_string(page().compare.values.retribution)
+            local asked
+            _G.TalentViewer = {
+                treeId = 7,
+                ExportLoadout = function(self)
+                    asked = self
+                    return "a code"
+                end,
+            }
+            stub(client.Addon, "ReadTalentCode").returns({ points = { [IMPROVED[1]] = 5 }, trees = "5/0/0" })
+            client:advance(5)
+            assert.are.same({ none = "Nothing", ["talenttreeviewer:open"] = "Open build" }, page().compare.values)
+            assert.are.equal(TalentViewer, asked)
+            assert.stub(client.Addon.ReadTalentCode).was.called_with("a code")
+            client.Addon.ReadTalentCode:revert()
         end)
 
         it("offers them in place of its own once you choose that addon", function()

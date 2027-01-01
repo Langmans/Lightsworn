@@ -5,6 +5,7 @@ local _, ns = ...
 
 ---@type Addon
 local Addon = ns
+local L = Addon.L
 local M = Addon:GetModule("SealAdvice") --[[@as AddonSealAdvice]]
 
 local AskAround = LibStub("LibAskAround-1.0") --[[@as LibAskAround]]
@@ -62,16 +63,26 @@ local function ReadDigits(code)
     return talents
 end
 
+-- A code of Talents Forever ends in the number of the trees it was written for, and has none at first. Since this one a
+-- paladin's talents are in the order of today.
+local FOREVER_TREES = 10
+
 ---The talents in what somebody pastes: a code of the game, or a link of a planner on the web.
 ---@param text string
 ---@return AddonTalents? talents nil when it is neither, or of another class
 function M.ReadBuild(text)
     text = text:gsub("%s", "")
+    if text:find("^%d*%-[%d%-]*$") then return ReadDigits(text) end
     local link = text:lower():gsub("[?#].*", "")
-    -- What follows an underscore is the order of the points.
-    local digits = link:match("([%d%-]+)_?[^/]*/?$")
-    if digits and digits:find("-", 1, true) and (link:find("/paladin/", 1, true) or digits == link) then
-        return ReadDigits(digits)
+    -- Wowhead: letters for the trees it was written for, the points, the level, and then the order of the points.
+    local points = link:match("/talent%-calc/paladin/v%l+([%d%-]+)")
+        or link:match("/talent%-calc/embed/paladin/v%l+([%d%-]+)")
+    if points then return ReadDigits(points) end
+    -- Talents Forever: the level, the points, what else there is (Legacy, the order), and the number of the trees.
+    local digits, rest = link:match("paladin/%d+/(%d*%-%d*%-%d*)%-([%w%-]+)$")
+    if digits then
+        local trees = tonumber(rest:match("^%d+$") or rest:match("%-(%d+)$"))
+        return trees and trees >= FOREVER_TREES and ReadDigits(digits) or nil
     end
     return Addon.ReadTalentCode(text)
 end
@@ -105,38 +116,134 @@ M.sources:Add({
     end,
 })
 
+M.sources:Add({
+    key = "talentsforever",
+    name = "Talents Forever",
+    ---@return AddonTalentsForever?
+    Get = function()
+        return TalentsForeverBook and TalentsForeverBook.db and TalentsForeverBook or nil
+    end,
+    ---The plan that is open there, then the saved ones.
+    ---@param api AddonTalentsForever
+    ---@return AddonSealBuild[]
+    Builds = function(api)
+        ---@type AddonSealBuild[]
+        local builds = {}
+        ---@param key string
+        ---@param name string
+        ---@param plan { ranks: number[][] }?
+        local function Add(key, name, plan)
+            if not plan then return end
+            ---@type string[]
+            local trees = {}
+            for index, ranks in ipairs(plan.ranks) do
+                trees[index] = table.concat(ranks)
+            end
+            local talents = ReadDigits(table.concat(trees, "-"))
+            if talents then builds[#builds + 1] = { key = key, name = name, talents = talents } end
+        end
+        if api.plan and api.plan.cls == "PALADIN" then Add("plan", L.SEALADVICE_OPEN, api.plan) end
+        for _, build in ipairs(api.db.builds) do
+            -- Its own reader, which also knows the codes of before the talents changed.
+            if build.cls == "PALADIN" then Add("build:" .. build.name, build.name, (api.Decode(build.code))) end
+        end
+        return builds
+    end,
+})
+
+local PALADIN = 2 -- the class ID
+
+M.sources:Add({
+    key = "forevertalents",
+    name = "Forever Talents",
+    ---@return AddonForeverTalents?
+    Get = function()
+        return ForeverTalents and ForeverTalents.db and ForeverTalents or nil
+    end,
+    ---@param api AddonForeverTalents
+    ---@return AddonSealBuild[]
+    Builds = function(api)
+        ---@type AddonSealBuild[]
+        local builds = {}
+        ---@param kind string
+        ---@param plans { name: string, nodes: { id: number, ranks: number, entryID?: number }[] }[]?
+        local function Add(kind, plans)
+            for _, plan in ipairs(plans or {}) do
+                local talents = Addon.ReadTalentNodes(plan.nodes)
+                if talents then
+                    builds[#builds + 1] = { key = kind .. ":" .. plan.name, name = plan.name, talents = talents }
+                end
+            end
+        end
+        for _, profile in pairs(api.db.profiles) do
+            if profile.classID == PALADIN then
+                Add("build", profile.builds)
+                Add("plan", profile.previews)
+            end
+        end
+        ---@param a AddonSealBuild
+        ---@param b AddonSealBuild
+        ---@return boolean
+        local function ByKey(a, b)
+            return a.key < b.key
+        end
+        table.sort(builds, ByKey)
+        return builds
+    end,
+})
+
+M.sources:Add({
+    key = "talenttreeviewer",
+    name = "Talent Tree Viewer",
+    ---@return AddonTalentTreeViewer?
+    Get = function()
+        -- The viewer itself loads when it is first opened.
+        return TalentViewerLoader and (
+                TalentViewer or {} --[[@as AddonTalentTreeViewer]]
+            ) or nil
+    end,
+    ---It keeps no builds: the one that is open in it.
+    ---@param api AddonTalentTreeViewer
+    ---@return AddonSealBuild[]
+    Builds = function(api)
+        local talents = api.treeId and Addon.ReadTalentCode(api:ExportLoadout())
+        return talents and { { key = "open", name = L.SEALADVICE_OPEN, talents = talents } } or {}
+    end,
+})
+
+-- What was read stays, so that a tab of a build that is deleted over there still has its talents.
 ---@type table<string, AddonSealTalents>
 local borrowed = {}
 ---@type table<string, string>
 local names = {}
 ---@type string[]
 local keys = {}
----@type string?
-local readFrom
+---@type string?, number
+local readFrom, readAt = nil, 0
+local READ_AGAIN = 5 -- seconds: a build can change over there while you look at a weapon here
 
----The sets to compare with, in order; those of another addon once it is chosen and there.
+---The sets to compare with, in order; those of another addon once it is chosen and has any.
 ---@return string[]
 function M.Sets()
     local source = M.sources:Current()
     if not source then
         readFrom = nil
-        wipe(borrowed)
         return M.SETS
     end
-    if readFrom == source.key then return keys end
-    wipe(borrowed)
-    wipe(keys)
-    local ok, answer = M.sources:Call(source, "Builds")
-    local builds = ok and answer --[[@as AddonSealBuild[]?]]
-    if not builds then return M.SETS end
-    readFrom = source.key
-    for index, build in ipairs(builds) do
-        local key = source.key .. ":" .. build.key
-        borrowed[key] = { command = false, seals = 0, judgement = 0, wrath = false, trees = "" }
-        M.Take(borrowed[key], build.talents)
-        keys[index], names[key] = key, build.name
+    if readFrom ~= source.key or GetTime() >= readAt + READ_AGAIN then
+        readFrom, readAt = source.key, GetTime()
+        wipe(keys)
+        local ok, answer = M.sources:Call(source, "Builds")
+        for index, build in
+            ipairs(ok and answer --[[@as AddonSealBuild[] ]] or {})
+        do
+            local key = source.key .. ":" .. build.key
+            borrowed[key] = borrowed[key] or { command = false, seals = 0, judgement = 0, wrath = false, trees = "" }
+            M.Take(borrowed[key], build.talents)
+            keys[index], names[key] = key, build.name
+        end
     end
-    return keys
+    return keys[1] and keys or M.SETS
 end
 
 ---The talents of a set of another addon.
