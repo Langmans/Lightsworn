@@ -85,6 +85,13 @@
         ]
     },
     {
+        "out": "media/options/which-seal.svg",
+        "path": [
+            "modules",
+            "SealAdvice"
+        ]
+    },
+    {
         "out": "media/options/hammer-of-wrath.svg",
         "path": [
             "modules",

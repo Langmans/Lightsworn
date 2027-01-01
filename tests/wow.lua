@@ -52,13 +52,15 @@ local SPELLS = {
     [430] = { "Drink", { 430 } },
     [433] = { "Food", { 433 } },
     -- What the Combat Tracker shows.
-    [20154] = { "Seal of Righteousness", { 20154 } },
+    [20154] = { "Seal of Righteousness", { 20154, 20288, 20293 } },
     [1310735] = { "Unsealed Wrath", { 1310735 } },
+    [20224] = { "Improved Seals", { 20224 } },
+    [25956] = { "Improved Judgement", { 25956 } },
     [20049] = { "Vengeance", { 20049, 20050 } },
     [1326084] = { "Reckoning", { 1326084 } },
     [21082] = { "Seal of the Crusader", { 21082 } },
-    [20375] = { "Seal of Command", { 20375 } },
-    [1311649] = { "Seal of Fury", { 1311649 } },
+    [20375] = { "Seal of Command", { 20375, 20920 } },
+    [1311649] = { "Seal of Fury", { 1311649, 20423 } },
     [20165] = { "Seal of Light", { 20165 } },
     [20166] = { "Seal of Wisdom", { 20166 } },
     [20164] = { "Seal of Justice", { 20164 } },
@@ -755,9 +757,45 @@ function NewClient(opts)
     -- configuration while it loads (client.traits false).
     client.applications = {}
     client.traits = opts.traits or {}
+    client.traitRanks = {} -- spell ID -> the points in it, when not one
+    client.traitMost, client.traitTree = {}, {} -- spell ID -> the most points, when not five; the tree, when not the first
+    client.otherRanks = nil -- spell ID -> the points in your other specialization, when you have one
+    function GetNumSpecGroups()
+        return client.otherRanks and 2 or 1
+    end
+    C_SpecializationInfo = C_SpecializationInfo or {}
+    C_SpecializationInfo.GetActiveSpecGroup = function()
+        return 1
+    end
+    C_SpecializationInfo.GetCombatConfigIDForSpecGroup = function(group)
+        return group
+    end
+    -- The game's reader of talent codes: six bits a character, the lowest first. It errs past the end, as the game's does.
+    ExportUtil = {
+        MakeImportDataStream = function(text)
+            local letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+            local at = 0
+            return {
+                ExtractValue = function(_, width)
+                    local value = 0
+                    for index = 0, width - 1 do
+                        local letter = letters:find(text:sub(math.floor(at / 6) + 1, math.floor(at / 6) + 1), 1, true)
+                            - 1
+                        if at >= 6 * #text then error("past the end") end
+                        value = value + math.floor(letter / 2 ^ (at % 6)) % 2 * 2 ^ index
+                        at = at + 1
+                    end
+                    return value
+                end,
+            }
+        end,
+    }
     C_ClassTalents = {
         GetActiveConfigID = function()
             return client.traits and 1 or nil
+        end,
+        GetTraitTreeForSpec = function(spec)
+            return spec == 70 and 7 or 8
         end,
     }
     C_Traits = {
@@ -771,9 +809,26 @@ function NewClient(opts)
             end
             return nodes
         end,
-        GetNodeInfo = function(_, node)
-            local learned = client.traits[node] ~= nil
-            return { activeRank = learned and 1 or 0, activeEntry = learned and { entryID = node } or nil }
+        GetNodeInfo = function(config, node)
+            local spell = client.traits[node]
+            local rank = spell and (client.traitRanks[spell] or 1) or 0
+            if config == 2 then rank = client.otherRanks[spell] or 0 end
+            return {
+                activeRank = rank,
+                maxRanks = client.traitMost[spell] or 5,
+                activeEntry = rank > 0 and { entryID = node } or nil,
+                entryIDs = { node },
+                groupIDs = { client.traitTree[spell] or 1 },
+            }
+        end,
+        GetGroupDisplayInfoByTreeID = function()
+            return { { groupID = 1 }, { groupID = 2 }, { groupID = 3 } }
+        end,
+        GetLoadoutSerializationVersion = function()
+            return 2
+        end,
+        GetTreeHash = function()
+            return { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 }
         end,
         GetEntryInfo = function(_, entry)
             return { definitionID = entry }
@@ -782,18 +837,52 @@ function NewClient(opts)
             return { spellID = client.traits[definition] }
         end,
     }
-    -- client.weapon: { item ID, weapon subclass } in the main hand; client.kits: the game's sounds that were played.
+    -- client.weapon: { item ID, weapon subclass, equip location? } in the main hand; client.offhand: the same; client.damage,
+    -- client.swing, client.haste, client.spellPower: what the character sheet says of them; client.kits: the game's sounds that were played.
     client.kits, INVSLOT_MAINHAND = {}, 16
     function PlaySound(kit, channel)
         table.insert(client.kits, kit .. " " .. (channel or "SFX"))
         return true
     end
     function GetInventoryItemID(_, slot)
-        return slot == 16 and client.weapon and client.weapon[1] or nil
+        local item = slot == 16 and client.weapon or slot == 17 and client.offhand
+        return item and item[1] or nil
+    end
+    INVSLOT_OFFHAND = 17
+    function UnitAttackPower()
+        return client.attackPower, 0, 0
+    end
+    client.attackPower = 0
+    -- client.bag: what the first bag holds, { item ID, subclass, equip location, class?, damage?, speed?, level? };
+    -- damage and speed as its tooltip writes them.
+    client.bag, NUM_BAG_SLOTS = {}, 1
+    C_TooltipInfo.GetBagItem = function(_, slot)
+        local item = client.bag[slot]
+        if not item.damage then return end
+        return { lines = { { leftText = "Name" }, { leftText = item.damage, rightText = item.speed } } }
+    end
+    client.damage, client.swing, client.haste, client.spellPower = { 1, 2 }, 2, 0, 0
+    function UnitDamage()
+        return client.damage[1], client.damage[2]
+    end
+    function UnitAttackSpeed()
+        return client.swing
+    end
+    function GetMeleeHaste()
+        return client.haste
+    end
+    function GetSpellBonusDamage()
+        return client.spellPower
     end
     -- client.items: item -> how many; client.itemCooldowns: item -> { start, duration }, or SECRETs.
     client.items, client.itemCooldowns = {}, {}
     C_Container = C_Container or {}
+    C_Container.GetContainerNumSlots = function(bag)
+        return bag == 0 and #client.bag + 1 or 0
+    end
+    C_Container.GetContainerItemID = function(_, slot)
+        return client.bag[slot] and client.bag[slot][1]
+    end
     C_Container.GetItemCooldown = function(id)
         local cooldown = client.itemCooldowns[id] or { 0, 0 }
         return cooldown[1], cooldown[2], 1
@@ -803,7 +892,19 @@ function NewClient(opts)
     end
     C_Item = {
         GetItemInfoInstant = function(item)
-            return item, "Weapon", "", "", 0, 2, client.weapon[2]
+            local worn = client.offhand and client.offhand[1] == item and client.offhand or client.weapon
+            for _, kept in ipairs(client.bag) do
+                if kept[1] == item then worn = kept end
+            end
+            return item, "Weapon", "", worn[3] or "", 0, worn.class or 2, worn[2]
+        end,
+        GetItemInfo = function(item)
+            for _, kept in ipairs(client.bag) do
+                if kept[1] == item then return "Item " .. item, nil, 2, 50, kept.level end
+            end
+        end,
+        GetItemNameByID = function(item)
+            return "Item " .. item
         end,
         GetItemCount = function(id)
             if id == 21177 then return client.symbols end
@@ -895,6 +996,9 @@ function NewClient(opts)
     -- players read in the chat, { text, channel, target }.
     client.sent, client.said, client.prefixes = {}, {}, {}
     Enum = {
+        TooltipDataType = { Item = 0, Spell = 1 },
+        ItemClass = { Weapon = 2, Armor = 4 },
+        ItemWeaponSubclass = { Axe1H = 0, Axe2H = 1, Mace1H = 4, Mace2H = 5, Polearm = 6, Sword1H = 7, Sword2H = 8 },
         SendAddonMessageResult = { Success = 0, AddonMessageThrottle = 3, ChannelThrottle = 8 },
         RegisterAddonMessagePrefixResult = { Success = 0 },
         StatusBarRenderMode = { Linear = 0, Radial = 1 },
@@ -1534,6 +1638,25 @@ function NewClient(opts)
     end
     function GameTooltip:AddDoubleLine(left, right)
         client.tooltipLines[#client.tooltipLines + 1] = { left, right }
+    end
+
+    -- What addons add to the tooltip of an item or a spell: client:itemTooltip(id, damage, speed) and
+    -- client:spellTooltip(id) show one.
+    local added = { [0] = {}, {} }
+    TooltipDataProcessor = {
+        AddTooltipPostCall = function(kind, callback)
+            table.insert(added[kind], callback)
+        end,
+    }
+    function client.spellTooltip(_, id)
+        for _, callback in ipairs(added[1]) do
+            callback(GameTooltip, { id = id })
+        end
+    end
+    function client.itemTooltip(_, id, damage, speed)
+        for _, callback in ipairs(added[0]) do
+            callback(GameTooltip, { id = id, lines = { { leftText = damage, rightText = speed } } })
+        end
     end
 
     -- Blizzard's context menu: client.menu is the last one opened, its entries { kind, text,

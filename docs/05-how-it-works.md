@@ -84,6 +84,7 @@ burst of them gives one. The window and the bar only draw the coverage.
 | `Modules\Rescues\Rescues.lua`, `Intervene.lua`, `Resurrect.lua`, `Escape.lua`, `Options.lua` | the list of life savers; the button that casts Divine Intervention, its macro made before the fight; the one that resurrects, aimed as you press it; their page |
 | `Modules\Hands\Hands.lua` | the macros that help somebody: the mouse, your target, then the units of who tanks or heals, written in outside of fights |
 | `Modules\Cooldowns\Cooldowns.lua`, `Options.lua` | your cooldowns on a line or in a row: the spells per build, and where each icon is. In combat the time left is secret, so it goes through curves the game reads: one fills an unseen bar with the icon at its end, one lights the icon that says ready; its page |
+| `Modules\SealAdvice\SealAdvice.lua`, `Window.lua` | what each seal does with a weapon, on its tooltip; the window with each step, and its page; [how it is worked out](modules/which-seal.md) |
 | `Modules\Hammer\Hammer.lua`, `Options.lua` | the hammer that flies in when Hammer of Wrath can be cast. The game tells whether a spell is usable, also in a fight; the 6 seconds after it go by your own cast. [LibAnimate](https://github.com/Xerrion/LibAnimate) moves it; its page |
 | `Modules\Dispels\Dispels.lua`, `Options.lua` | a square per player on which the game draws what you can take off, and that casts; its page |
 

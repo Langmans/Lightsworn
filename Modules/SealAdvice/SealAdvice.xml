@@ -1,0 +1,5 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- The module object first (SealAdvice.lua); the other adds to it. -->
+    <Script file="SealAdvice.lua"/>
+    <Script file="Window.lua"/>
+</Ui>

@@ -86,6 +86,15 @@
 - Lay on Hands has a sound of its own, and Divine Shield and Divine Protection share one, in place of those the game has
   for more spells. Each can be another sound, or the game's.
 
+### Which seal (Forever)
+
+- A new module: the tooltip of a weapon says what Seal of Command, Seal of Righteousness and Seal of Fury each do per second
+  with it, the best first. It counts attack power, spell power, the weapon's speed, your level and your talents, and with
+  a shield what Seal of Fury absorbs.
+- An option puts the same on the tooltip of a seal, for your weapon and the best of the other kind in your bags.
+- Compare with the talents of your other specialization, or of a Holy, Protection or Retribution paladin, whose points you
+  can change or take from a talent code. See every step of the calculation in a window.
+
 ### What to press next (Forever)
 
 - A taunt first when you tank and your target attacks somebody who does not: Seal of Fury, and then Judgement, which

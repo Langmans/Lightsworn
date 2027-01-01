@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 212" width="720" height="424" font-family="'Friz Quadrata TT', 'Segoe UI', Arial, sans-serif" font-size="12">
+    <rect x="1" y="1" width="358" height="210" rx="5" fill="#0a0c1a" stroke="#8a8a96" stroke-width="1.5"/>
+    <text x="12" y="24" fill="#0070dd" font-size="15">Example Mace</text>
+    <g fill="#ffffff">
+        <text x="12" y="42">Two-Hand</text><text x="348" y="42" text-anchor="end">Mace</text>
+        <text x="12" y="58">140 - 210 Damage</text><text x="348" y="58" text-anchor="end">Speed 3.50</text>
+        <text x="12" y="74">(50.0 damage per second)</text>
+    </g>
+    <text x="12" y="110" fill="#ffd100">With this weapon, damage per second:</text>
+    <g fill="#1aff1a"><rect x="12" y="120" width="12" height="12" rx="2" fill="#ffb52e"/><text x="29" y="130">Seal of Command</text><text x="348" y="130" text-anchor="end">48.4</text></g>
+    <g fill="#ffffff">
+        <rect x="12" y="138" width="12" height="12" rx="2" fill="#ffe680"/><text x="29" y="148">Seal of Righteousness</text><text x="348" y="148" text-anchor="end">40.4</text>
+        <rect x="12" y="156" width="12" height="12" rx="2" fill="#ff6a3d"/><text x="29" y="166">Seal of Fury</text><text x="348" y="166" text-anchor="end">21.4</text>
+    </g>
+    <text x="12" y="196" fill="#808080" font-size="10">An example: level 60, 800 attack power, no spell power or talents</text>
+</svg>

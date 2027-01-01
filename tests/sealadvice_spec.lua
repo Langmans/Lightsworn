@@ -1,0 +1,410 @@
+-- Which seal does most with your weapon, on the tooltip of a seal (Modules/SealAdvice).
+
+local COMMAND, RIGHTEOUSNESS, FURY = 20920, 20293, 20423
+local IMPROVED_SEALS, IMPROVED_JUDGEMENT, UNSEALED_WRATH = 20224, 25956, 1310735
+
+describe("the advice which seal to use", function()
+    local client
+
+    local function login(opts)
+        opts = opts or {}
+        opts.known = opts.known or { 19740, COMMAND, RIGHTEOUSNESS, FURY }
+        client = NewClient(opts):login()
+        client.units.player.level = opts.level or 60
+        -- A slow two-hander.
+        client.weapon = { 1, 8, "INVTYPE_2HWEAPON" }
+        client.damage, client.swing = { 350, 400 }, 3.5
+        client.Addon:GetModule("SealAdvice").db.profile.onSeal = true
+    end
+
+    ---A one-hander and a shield.
+    local function tank()
+        client.weapon, client.offhand = { 1, 7, "INVTYPE_WEAPONMAINHAND" }, { 2, 6, "INVTYPE_SHIELD" }
+        client.damage, client.swing = { 90, 110 }, 1.6
+    end
+
+    ---The lines under the tooltip of a spell, without the empty one and the one above them.
+    local function lines(spell)
+        GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+        client:spellTooltip(spell or COMMAND)
+        local found = {}
+        for index = 3, #client.tooltipLines do
+            local line = client.tooltipLines[index]
+            found[#found + 1] = (table.concat(line, " "):gsub("|T.-|t ?", ""))
+        end
+        return found
+    end
+
+    local function set(key, value)
+        local page = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1")
+        local option = page.args.modules.args.SealAdvice.args[key]
+        assert.is_false(option.hidden())
+        option.set({ key }, value)
+    end
+
+    before_each(function()
+        login()
+    end)
+
+    it("names the seals you know with their damage per second, the best first", function()
+        local want = { "Seal of Command 48.4", "Seal of Righteousness 40.4", "Seal of Fury 21.4" }
+        assert.are.same(want, lines())
+        assert.are.same(want, lines(RIGHTEOUSNESS))
+        assert.are.same(want, lines(1311649))
+    end)
+
+    it("names the weapon and each seal with its icon", function()
+        lines()
+        assert.matches("^With |T.-|t.+ in your hand, damage per second:$", client.tooltipLines[2][1])
+        assert.matches("^|T.-|t ?Seal of Command$", client.tooltipLines[3][1])
+    end)
+
+    it("puts Seal of Righteousness first on a weaker weapon", function()
+        client.damage = { 200, 220 }
+        assert.are.same({ "Seal of Righteousness 40.4", "Seal of Command 35.0", "Seal of Fury 21.4" }, lines())
+    end)
+
+    it("counts your spell power", function()
+        client.spellPower = 100
+        assert.are.same({ "Seal of Command 52.9", "Seal of Righteousness 48.1", "Seal of Fury 27.3" }, lines())
+    end)
+
+    it("goes by the hand of the weapon, and less for a fast one", function()
+        tank()
+        client.offhand = nil
+        assert.are.same({ "Seal of Righteousness 32.5", "Seal of Fury 31.2", "Seal of Command 26.0" }, lines())
+    end)
+
+    it("says what Seal of Fury absorbs with a shield", function()
+        tank()
+        assert.are.equal("Seal of Fury 31.2, absorbs up to 18.1", lines()[2])
+    end)
+
+    it("counts a chance per swing by the weapon's own speed, not that of haste", function()
+        client.swing, client.haste = 1.75, 100
+        assert.are.same({ "Seal of Command 79.0", "Seal of Righteousness 62.9", "Seal of Fury 29.7" }, lines())
+    end)
+
+    it("counts Improved Seals and Improved Judgement by their points", function()
+        login({ traits = { IMPROVED_SEALS, IMPROVED_JUDGEMENT } })
+        client.traitRanks[IMPROVED_SEALS], client.traitRanks[IMPROVED_JUDGEMENT] = 5, 2
+        client:fire("TRAIT_CONFIG_UPDATED")
+        assert.are.equal("Seal of Command 60.8", lines()[1])
+    end)
+
+    describe("with a weapon of the other kind in the bags", function()
+        local function bag(...)
+            client.bag = { ... }
+            client:fire("BAG_UPDATE_DELAYED")
+        end
+        local MACE = { 50, 4, "INVTYPE_WEAPONMAINHAND", damage = "80 - 128 Damage", speed = "Speed 2.60" }
+
+        it("shows that one below your own", function()
+            bag(MACE)
+            client.attackPower = 420
+            local all = lines()
+            assert.are.equal("With Item 50 from your bags:", all[5])
+            -- 182 a swing, from 40 a second and 30 more of the attack power.
+            assert.are.same(
+                { "Seal of Righteousness 33.8", "Seal of Command 32.7", "Seal of Fury 24.3" },
+                { unpack(all, 6) }
+            )
+        end)
+
+        it("takes the strongest that you can hold, and a comma for a dot", function()
+            local tooHigh = { 51, 7, "INVTYPE_WEAPON", damage = "200 - 300 Damage", speed = "Speed 2.00", level = 61 }
+            local dagger = { 52, 15, "INVTYPE_WEAPON", damage = "200 - 300 Damage", speed = "Speed 2.00" }
+            local unread = { 53, 7, "INVTYPE_WEAPON" }
+            local better = { 54, 0, "INVTYPE_WEAPON", damage = "100 - 160 Schaden", speed = "Tempo 2,60", level = 60 }
+            local sameKind = { 55, 8, "INVTYPE_2HWEAPON", damage = "100 - 160 Damage", speed = "Speed 3.00" }
+            bag(MACE, tooHigh, dagger, unread, better, sameKind)
+            assert.are.equal("With Item 54 from your bags:", lines()[5])
+            client.bag[5] = nil
+            assert.are.equal("With Item 54 from your bags:", lines()[5])
+            client:fire("PLAYER_EQUIPMENT_CHANGED")
+            assert.are.equal("With Item 50 from your bags:", lines()[5])
+        end)
+
+        it("counts a shield from there for the one-hander only", function()
+            bag(MACE, { 56, 6, "INVTYPE_SHIELD", class = 4 })
+            local all = lines()
+            assert.are.equal("Seal of Fury 21.4", all[3])
+            assert.matches("^Seal of Fury 24.3, absorbs up to 11.2$", all[8])
+        end)
+    end)
+
+    it("shows a two-hander, a one-hander or both, as you choose", function()
+        client.bag = { { 50, 4, "INVTYPE_WEAPONMAINHAND", damage = "80 - 128 Damage", speed = "Speed 2.60" } }
+        client:fire("BAG_UPDATE_DELAYED")
+        assert.are.equal(8, #lines())
+        set("twoHand", false)
+        assert.are.equal(3, #lines())
+        assert.are.equal("With Item 50 from your bags:", (client.tooltipLines[2][1]:gsub("|T.-|t ?", "")))
+        set("oneHand", false)
+        assert.are.same({}, lines())
+        set("twoHand", true)
+        assert.are.equal(3, #lines())
+        assert.matches("^With .+ in your hand, damage per second:$", client.tooltipLines[2][1])
+    end)
+
+    describe("compared with a set of talents", function()
+        it("has a second number in brackets, and names the talents of both", function()
+            set("compare", "retribution")
+            assert.are.same({
+                "Seal of Command 48.4 (60.8)",
+                "Seal of Righteousness 40.4 (51.6)",
+                "Seal of Fury 21.4 (28.4)",
+                " ",
+                "Your talents: 0/0/0, Improved Seals 0, Improved Judgement 0",
+                "In brackets: Retribution (12/8/31, Seal of Command, Improved Seals 5, Improved Judgement 2)",
+            }, lines())
+            set("compare", "none")
+            assert.are.equal("Seal of Command 48.4", lines()[1])
+        end)
+
+        it("shows Seal of Command to who does not have it, or what goes without it", function()
+            set("compare", "protection")
+            assert.are.equal("Seal of Command 48.4 (-)", lines()[1])
+            client.known[COMMAND] = nil
+            set("compare", "retribution")
+            assert.are.equal("Seal of Command - (60.8)", lines(RIGHTEOUSNESS)[3])
+        end)
+    end)
+
+    describe("with talents from elsewhere", function()
+        local IMPROVED, TALENT = { 20224, 25956 }, 20375
+
+        ---A talent code as the game makes them: { value, width } pairs, the lowest bit first.
+        local function code(...)
+            local letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+            local bits, text = {}, ""
+            for _, pair in ipairs({ ... }) do
+                for index = 0, pair[2] - 1 do
+                    bits[#bits + 1] = math.floor(pair[1] / 2 ^ index) % 2
+                end
+            end
+            for first = 1, #bits, 6 do
+                local value = 0
+                for index = 0, 5 do
+                    value = value + (bits[first + index] or 0) * 2 ^ index
+                end
+                text = text .. letters:sub(value + 1, value + 1)
+            end
+            return text
+        end
+
+        ---With Improved Seals at 3 points, Improved Judgement full, Seal of Command given, and nothing in the last one.
+        local function build(version, spec, hash)
+            local pairs = { { version, 8 }, { spec, 16 } }
+            for index = 1, 16 do
+                pairs[#pairs + 1] = { hash and hash * index or 0, 8 }
+            end
+            for _, pair in ipairs({ { 1, 1 }, { 1, 1 }, { 1, 1 }, { 3, 6 }, { 0, 1 } }) do
+                pairs[#pairs + 1] = pair
+            end
+            for _, pair in ipairs({ { 1, 1 }, { 1, 1 }, { 0, 1 }, { 1, 1 }, { 0, 2 }, { 1, 1 }, { 0, 1 }, { 0, 1 } }) do
+                pairs[#pairs + 1] = pair
+            end
+            return code(unpack(pairs))
+        end
+
+        local function page()
+            local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1")
+            return options.args.modules.args.SealAdvice.args
+        end
+
+        local function tabs()
+            LibStub("AceConfigDialog-3.0"):CloseAll()
+            page().window.func()
+            return LibStub("AceConfigRegistry-3.0"):GetOptionsTable("LightworkSealAdvice", "dialog", "test-1").args
+        end
+
+        before_each(function()
+            client.traits = { IMPROVED[1], IMPROVED[2], TALENT }
+            client.traitRanks = { [IMPROVED[1]] = 0, [IMPROVED[2]] = 0, [TALENT] = 0 }
+            client.traitMost, client.traitTree = { [IMPROVED[2]] = 2 }, { [IMPROVED[2]] = 3, [TALENT] = 3 }
+            client:fire("TRAIT_CONFIG_UPDATED")
+        end)
+
+        it("compares with your other specialization", function()
+            client.otherRanks = { [IMPROVED[1]] = 5, [IMPROVED[2]] = 2, [TALENT] = 1 }
+            assert.are.equal("Your other talents", page().compare.values.other)
+            set("compare", "other")
+            local all = lines()
+            assert.are.equal("Seal of Command 48.4 (60.8)", all[1])
+            assert.are.equal(
+                "In brackets: Your other talents (5/0/3, Seal of Command, Improved Seals 5, Improved Judgement 2)",
+                all[6]
+            )
+            assert.are.equal("Your other talents", tabs().other.name)
+            assert.is_nil(tabs().other.args.code)
+        end)
+
+        it("leaves that out with one specialization", function()
+            set("compare", "other")
+            assert.are.equal("Seal of Command 48.4", lines()[1])
+            assert.is_nil(page().compare.values.other)
+            assert.is_nil(tabs().other)
+        end)
+
+        it("takes over a talent code", function()
+            local input = tabs().protection.args.code
+            assert.are.equal("", input.get())
+            for _, text in ipairs({ build(2, 70), " " .. build(2, 70, 1) .. "\n" }) do
+                client.Addon:GetModule("SealAdvice").db.profile.sets.protection.trees = ""
+                assert.is_true(input.validate({}, text))
+                input.set({}, text)
+                assert.are.same(
+                    { command = true, seals = 3, judgement = 2, trees = "3/0/3" },
+                    client.Addon:GetModule("SealAdvice").db.profile.sets.protection
+                )
+            end
+        end)
+
+        it("says so when a code is of no use", function()
+            local input = tabs().protection.args.code
+            for _, text in ipairs({ "", "hello", build(1, 70), build(2, 71), build(2, 70, 2), build(2, 70):sub(1, 27) }) do
+                assert.matches("^This is no talent code", input.validate({}, text))
+            end
+            client.traits = false
+            assert.matches("^This is no talent code", input.validate({}, build(2, 70)))
+        end)
+    end)
+
+    describe("the window with the calculation", function()
+        local WINDOW = "LightworkSealAdvice"
+
+        local function tabs()
+            return LibStub("AceConfigRegistry-3.0"):GetOptionsTable(WINDOW, "dialog", "test-1").args
+        end
+
+        local function open()
+            local page = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1")
+            page.args.modules.args.SealAdvice.args.window.func()
+            client:nextFrame()
+        end
+
+        it("shows every step for your own talents", function()
+            client.spellPower = 100
+            open()
+            local text = tabs().yours.args.details.name()
+            assert.is_truthy(
+                text:find("375.0 damage a swing, speed 3.50, 0.29 swings a second, 100 spell power", 1, true)
+            )
+            assert.is_truthy(text:find("Seal of Command: 52.9", 1, true))
+            assert.is_truthy(text:find("A swing: 40.8% × 70% × (375.0 + 29% × 100) = 115.5", 1, true))
+            assert.is_truthy(text:find("A swing: 18.80 × 3.50 × 1.20 + 12% × 100 = 91.0", 1, true))
+            assert.is_truthy(text:find("A swing: 29.0 + 8.2% × 100 = 37.2", 1, true))
+            assert.is_truthy(text:find("(178.0 + 21.4% × 100) × 1.00 / 10 = 19.9", 1, true))
+        end)
+
+        it("has a tab per set, whose talents you can change", function()
+            tank()
+            open()
+            local tab = tabs().protection
+            assert.are.equal("Protection", tab.name)
+            assert.is_nil(tab.args.details.name():find("Seal of Command", 1, true))
+            assert.is_truthy(tab.args.details.name():find("Absorbs up to 18.1 a second", 1, true))
+            assert.are.equal(0, tab.args.seals.get())
+            tab.args.seals.set({}, 5)
+            tab.args.command.set({}, true)
+            assert.is_truthy(tab.args.details.name():find("Absorbs up to 20.8 a second", 1, true))
+            assert.is_truthy(tab.args.details.name():find("Seal of Command: ", 1, true))
+        end)
+
+        it("works it out again after another weapon, and says when it can not", function()
+            client:fire("BAG_UPDATE_DELAYED")
+            open()
+            client.weapon = nil
+            client:fire("PLAYER_EQUIPMENT_CHANGED")
+            client:nextFrame()
+            assert.matches("^Nothing to work out", tabs().yours.args.details.name())
+        end)
+
+        it("closes with the same button", function()
+            open()
+            assert.is_table(LibStub("AceConfigDialog-3.0").OpenFrames[WINDOW])
+            open()
+            assert.is_nil(LibStub("AceConfigDialog-3.0").OpenFrames[WINDOW])
+        end)
+    end)
+
+    it("says that Unsealed Wrath wants more than one seal", function()
+        login({ traits = { UNSEALED_WRATH } })
+        local all = lines()
+        assert.matches("Unsealed Wrath", all[#all])
+    end)
+
+    it("goes by the rank you know and your level", function()
+        login({ known = { 19740, 20375, 20288 }, level = 20 })
+        client.damage = { 90, 110 }
+        assert.are.same({ "Seal of Command 13.0", "Seal of Righteousness 9.4" }, lines())
+    end)
+
+    describe("on the tooltip of a weapon", function()
+        local MACE = { 50, 4, "INVTYPE_WEAPONMAINHAND" }
+
+        ---The lines under a weapon's tooltip, the empty one and the title left out.
+        local function weaponLines(item, damage, speed)
+            client.bag = { item }
+            GameTooltip:SetOwner(UIParent, "ANCHOR_NONE")
+            client:itemTooltip(item[1], damage or "80 - 128 Damage", speed or "Speed 2.60")
+            local found = {}
+            for index = 3, #client.tooltipLines do
+                found[#found + 1] = (table.concat(client.tooltipLines[index], " "):gsub("|T.-|t ?", ""))
+            end
+            return found
+        end
+
+        it("says what each seal does with that weapon", function()
+            client.attackPower = 420
+            assert.are.same(
+                { "Seal of Righteousness 33.8", "Seal of Command 32.7", "Seal of Fury 24.3" },
+                weaponLines(MACE)
+            )
+        end)
+
+        it("counts haste and a shield, and names the talents it compares with", function()
+            client.haste, client.offhand = 100, { 2, 6, "INVTYPE_SHIELD" }
+            set("compare", "protection")
+            local all = weaponLines(MACE)
+            assert.are.equal("Seal of Fury 35.4 (38.7), absorbs up to 22.3", all[2])
+            assert.matches("^In brackets: Protection", all[6])
+        end)
+
+        it("leaves what is no weapon of yours, has no damage, or is hidden", function()
+            assert.are.same({}, weaponLines({ 52, 15, "INVTYPE_WEAPON" }))
+            assert.are.same({}, weaponLines({ 53, 4, "INVTYPE_SHIELD", class = 4 }))
+            assert.are.same({}, weaponLines(MACE, "Name", "Sword"))
+            assert.are.same({}, weaponLines(MACE, SECRET, "Speed 2.60"))
+            client.attackPower = SECRET
+            assert.are.same({}, weaponLines(MACE))
+        end)
+
+        it("can be there and not on a seal, or the other way round", function()
+            set("onSeal", false)
+            assert.are.same({}, lines())
+            assert.are.equal(3, #weaponLines(MACE))
+            set("onWeapon", false)
+            assert.are.same({}, weaponLines(MACE))
+        end)
+    end)
+
+    it("is silent with one seal, without a weapon, on another spell and when the game hides the numbers", function()
+        assert.are.same({}, lines(19740))
+        client.weapon = nil
+        assert.are.same({}, lines())
+        client.weapon = { 1, 8, "INVTYPE_2HWEAPON" }
+        client.damage = { SECRET, SECRET }
+        assert.are.same({}, lines())
+        client.damage = { 350, 400 }
+        client:spellTooltip(SECRET)
+        client.known[RIGHTEOUSNESS], client.known[FURY] = nil, nil
+        assert.are.same({}, lines())
+    end)
+
+    it("is a module with a switch", function()
+        client.Addon:SetModuleOn("SealAdvice", false)
+        assert.are.same({}, lines())
+    end)
+end)

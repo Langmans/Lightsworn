@@ -32,4 +32,5 @@ client:group({
     { name = "Bryn", class = "WARRIOR", role = "TANK" },
     { name = "Cass", class = "PRIEST", role = "HEALER" },
 })
+client.Addon:GetModule("SealAdvice").db.profile.onSeal = true
 client:advance(6)

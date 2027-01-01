@@ -1260,6 +1260,81 @@ function Icons:EnumerateActive() end
 ---@field rotationEnabled? boolean
 ---@field Spell? number the next one; 0 for none
 
+---Which seal does most with your weapon (Modules\SealAdvice).
+---@class AddonSealAdvice: AddonModule
+---@field db { profile: AddonSealAdviceProfile }
+---@field COMMAND number
+---@field IMPROVED_SEALS number
+---@field IMPROVED_JUDGEMENT number
+---@field SETS string[]
+---@field Work fun(seal: AddonSealStrength, weapon: AddonSealWeapon, power: number, set?: string): AddonSealSteps?
+---@field Compare fun(weapon: AddonSealWeapon, power: number, set?: string, against?: string): AddonSealStrength[]
+---@field Weapons fun(): (AddonSealWeapon[], number)
+---@field TalentText fun(set?: string): string
+---@field SetName fun(set: string): string
+---@field WeaponTitle fun(weapon: AddonSealWeapon): string
+---@field Take fun(into: AddonSealTalents, talents: AddonTalents)
+---@field ReadOther fun(): boolean
+---@field ToggleWindow fun()
+---@field RefreshWindow fun()
+
+---A build: the points per talent by spell ID, and per tree as "12/8/31".
+---@class AddonTalents
+---@field points table<number, number>
+---@field trees string
+
+---@class AddonSealTalents
+---@field command boolean
+---@field seals number
+---@field judgement number
+---@field trees string the points per tree, "12/8/31"; empty after a change by hand
+
+---@class AddonSealAdviceProfile
+---@field onWeapon boolean
+---@field onSeal boolean
+---@field twoHand boolean
+---@field oneHand boolean
+---@field compare string one of the sets, or none
+---@field sets table<string, AddonSealTalents>
+
+---The best weapon of a kind in the bags.
+---@class AddonSealItem
+---@field item number
+---@field dps number
+---@field speed number
+
+---A weapon the seal advice works with.
+---@class AddonSealWeapon
+---@field damage number of a swing, attack power included
+---@field speed number its own, without haste
+---@field swings number a second, with haste
+---@field twoHand boolean
+---@field shield boolean you carry one beside it
+---@field item number
+
+---How a seal comes to its damage per second.
+---@class AddonSealSteps
+---@field spell number the rank
+---@field base number the rank's own number for a hit, at your level
+---@field hit number of a landed swing
+---@field improved number what Improved Seals multiplies by
+---@field hits number a second
+---@field judgementBase number the same as base for its Judgement
+---@field cooldown number seconds
+---@field judgement number a second
+---@field all number a second
+
+---@class AddonSealStrength
+---@field key string
+---@field judgementPower number the share of your spell power in its Judgement
+---@field absorbs? boolean with a shield it absorbs as much as it hits for
+---@field ranks number[][]
+---@field Hit fun(hit: number, weapon: AddonSealWeapon, power: number): number of a landed swing
+---@field Explain fun(hit: number, weapon: AddonSealWeapon, power: number): string the same, written out
+---@field perSecond number with its Judgement; these three are written as it compares
+---@field absorbed number the part of that which Seal of Fury absorbs
+---@field otherwise number perSecond with the talents it is compared with
+
 ---@class AddonHammer: AddonModule
 ---@field db { profile: { move: boolean, sound: string, scale: number, x: number, y: number } }
 ---@field frame Frame where it is; made when it first starts
