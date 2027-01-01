@@ -52,6 +52,15 @@ local function UseLook(bar)
 end
 
 ---Lays out the bar and gives its buttons, and the key's, their casts. Only out of combat.
+---Keeps the macro for the action bar like the key: it changes only with a macro text, or the end of one.
+---@param bar AddonBar
+local function UpdateMacro(bar)
+    local text = bar.bless:GetAttribute("macrotext") or "" --[[@as string]]
+    if bar.inMacro == text then return end
+    bar.inMacro = text
+    Addon.blessMacro:Update()
+end
+
 ---@param bar AddonBar
 local function LayOut(bar)
     local parts = UseLook(bar)
@@ -72,6 +81,7 @@ local function LayOut(bar)
     else
         Parts.SetCast(bar.bless, "", spell, unit)
     end
+    UpdateMacro(bar)
     Addon:BorrowKeys(spell, unit)
     local glow = LibStub("LibButtonGlow-1.0") --[[@as AddonLibButtonGlow]]
     local glowing = Addon.db.profile.glow and urgent or nil --[[@as Button?]]
@@ -226,6 +236,7 @@ local function PutAway(bar)
     Addon.ownBar.PutAway()
     Addon.stranger, bar.blessesStranger = nil, false
     Parts.SetCast(bar.bless, "", nil, nil)
+    UpdateMacro(bar)
     Addon:BorrowKeys(nil, nil)
 end
 

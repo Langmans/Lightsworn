@@ -17,6 +17,8 @@
   The slim look has them in a row below its squares now. Under *Yourself* in the options each has a switch.
 - Or put them on a bar of its own, with any look: drag it where you want it. It has its own setting for when it shows.
 - The bar doesn't fade out while Righteous Fury is on and you don't tank.
+- The macro for your action bar blesses passers-by too, also those you have not targeted. The options of Passers-by have
+  its button as well.
 
 ### Other paladins
 

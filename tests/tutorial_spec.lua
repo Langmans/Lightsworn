@@ -322,6 +322,7 @@ describe("the guide", function()
         for _, down in ipairs({ 1, 0 }) do
             assert.is_truthy(text:find("/click " .. Addon.bar.bless.name .. " LeftButton " .. down, 1, true))
         end
+        assert.is_truthy(text:find('"For the action bar"', 1, true))
     end)
 
     it("knows your key, and every command", function()

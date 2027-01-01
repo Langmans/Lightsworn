@@ -252,6 +252,7 @@ L.GUIDE_COMMANDS = "Commandes"
 L.GUIDE_MACRO = "Dans une macro"
 L.GUIDE_MACRO_WHAT = "Ceci lance le plus urgent, comme la touche :"
 L.GUIDE_MACRO_LINES = "Mettez les deux lignes : le jeu lance quand vous appuyez sur une touche ou quand vous la relâchez, et chaque ligne sert à l'un des deux. Une seule des deux lance."
+L.GUIDE_MACRO_MADE = "Les options la créent pour vous : \"Pour la barre d'action\", sous Barre et sous Passants. Cette macro bénit aussi un passant que vous ne ciblez pas ; ces deux lignes seules ne le font pas."
 
 L.GENERAL = "Général"
 L.GENERAL_DESC = "Qui donne quelle bénédiction à quelle classe, et à qui elle manque encore. Fonctionne avec PallyPower. Tout ce que l'addon fait d'autre se trouve sous Modules."

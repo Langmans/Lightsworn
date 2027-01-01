@@ -308,6 +308,7 @@ L.GUIDE_COMMANDS = "Commands"
 L.GUIDE_MACRO = "In a macro"
 L.GUIDE_MACRO_WHAT = "This casts what is needed most, as the key does:"
 L.GUIDE_MACRO_LINES = "Use both lines: the game casts when you press a key or when you let go, and each line is for one of the two. Only one of them casts."
+L.GUIDE_MACRO_MADE = "The options make it for you: \"For the action bar\", under Bar and under Passers-by. That macro also blesses a passer-by you have not targeted; these two lines alone do not."
 
 -- The options.
 L.GENERAL = "General"

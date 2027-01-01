@@ -254,6 +254,7 @@ L.GUIDE_COMMANDS = "Comandos"
 L.GUIDE_MACRO = "En una macro"
 L.GUIDE_MACRO_WHAT = "Esto lanza lo más necesario, como la tecla:"
 L.GUIDE_MACRO_LINES = "Usa las dos líneas: el juego lanza al pulsar una tecla o al soltarla, y cada línea es para uno de los dos. Solo una de ellas lanza."
+L.GUIDE_MACRO_MADE = "Las opciones la crean por ti: \"Para la barra de acción\", en Barra y en Transeúntes. Esa macro también bendice a un transeúnte que no tienes como objetivo; estas dos líneas solas no."
 
 L.GENERAL = "General"
 L.GENERAL_DESC = "Quién da qué bendición a qué clase, y a quién le falta todavía. Funciona junto con PallyPower. Todo lo demás que hace el addon está en Módulos."

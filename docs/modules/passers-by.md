@@ -16,6 +16,11 @@ For paladins: blessings for who isn't in your group.
   still comes up for who buffed you. On Classic Era the game tells who that was only if you have them
   targeted or see their nameplate.
 
+- **From your action bar:** *For the action bar*, in the options of this page and of the bar, makes the macro Lightwork Bless
+  and puts it on your mouse. It does what the key does: your group first, then who is offered here. For somebody you have
+  not targeted it holds their name, which changes by itself outside of a fight. What you add to it stays. A macro of your own with only
+  `/click LightworkBless` skips them: the game runs no macro in a macro.
+
 A toast says who gave you what, once a minute for each of them, and names the key or square that gives something back. Not
 in a dungeon, where they get nothing; it has a switch.
 

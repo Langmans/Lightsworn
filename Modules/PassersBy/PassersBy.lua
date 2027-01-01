@@ -235,13 +235,17 @@ end
 ---The macro for who is none of UNITS: the game takes no name of a player outside the group to cast
 ---on, but does to target.
 ---@param stranger AddonStranger
+---@param peaceful? boolean its lines do nothing in a fight
 ---@return string
-function Addon.StrangerMacro(stranger)
-    return ("/%s %s\n/cast [help,nodead] %s\n/%s"):format(
+function Addon.StrangerMacro(stranger, peaceful)
+    return ("/%s %s%s\n/cast [%shelp,nodead] %s\n/%s%s"):format(
         Addon.isEra and "targetexact" or "target",
+        peaceful and "[nocombat] " or "",
         stranger.name,
+        peaceful and "nocombat," or "",
         stranger.spell,
-        UnitExists("target") and "targetlasttarget" or "cleartarget"
+        UnitExists("target") and "targetlasttarget" or "cleartarget",
+        peaceful and " [nocombat]" or ""
     )
 end
 
@@ -406,6 +410,7 @@ function M:GetOptions()
                     return self.db.profile.social ~= socialModes.nearby
                 end,
             }),
+            macro = Addon.MacroOption(Addon.blessMacro, { order = 4 }),
         },
     }
 end

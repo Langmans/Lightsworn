@@ -28,6 +28,33 @@ function Addon.NewMacro(options)
     return LibMacroManage:NewMacro(options)
 end
 
+---What the key for a blessing does. It clicks the key's button; that one runs a macro text for a passer-by nobody has
+---targeted, so then the lines of it are here too. They stand down in a fight, where neither can change: the clicks don't.
+Addon.blessMacro = Addon.NewMacro({
+    name = "Bless",
+    ---@return number
+    icon = function()
+        return C_Spell.GetSpellTexture(20217) -- Blessing of Kings
+    end,
+    ---@param line string
+    ---@return boolean
+    Ours = function(line)
+        return line:find("^/click " .. Addon.Global("Bless") .. " ") ~= nil
+            or line:find("^/target%a* %[nocombat%]") ~= nil
+            or line:find("^/cleartarget %[nocombat%]") ~= nil
+            or line:find("^/cast %[nocombat,help,nodead%]") ~= nil
+    end,
+    ---@param room number
+    ---@return string
+    Text = function(room)
+        local clicks = Addon.ClickLines(Addon.Global("Bless"))
+        local stranger = Addon.bar.bless:GetAttribute("macrotext") and Addon.stranger
+        if not stranger then return clicks end
+        local text = Addon.StrangerMacro(stranger, true) .. "\n" .. clicks
+        return #text <= room and text or clicks
+    end,
+})
+
 ---The button in the options that makes it, beside the option of its key.
 ---@param macro LibMacroManageMacro
 ---@param key table the key's option

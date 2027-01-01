@@ -186,18 +186,6 @@ function Addon:ApplySettings()
     self:FollowErrors()
 end
 
-local BLESS_MACRO = Addon.NewMacro({
-    name = "Bless",
-    ---@return number
-    icon = function()
-        return C_Spell.GetSpellTexture(20217) -- Blessing of Kings
-    end,
-    ---@return string
-    Text = function()
-        return Addon.ClickLines(Addon.Global("Bless"))
-    end,
-})
-
 ---The key of one of the buttons: the same one as in the game's Key Bindings.
 ---@param command string
 ---@param name string
@@ -279,7 +267,7 @@ local function BarOptions()
             width = "double",
         }),
         key = key,
-        keyMacro = Addon.MacroOption(BLESS_MACRO, key),
+        keyMacro = Addon.MacroOption(Addon.blessMacro, key),
         greaterFrom = Setting({
             type = "range",
             name = L.GREATER_FROM,

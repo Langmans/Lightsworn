@@ -252,6 +252,7 @@ L.GUIDE_COMMANDS = "Befehle"
 L.GUIDE_MACRO = "In einem Makro"
 L.GUIDE_MACRO_WHAT = "Das wirkt das Nötigste, wie die Taste:"
 L.GUIDE_MACRO_LINES = "Benutze beide Zeilen: das Spiel wirkt beim Drücken oder beim Loslassen einer Taste, und jede Zeile ist für eins davon. Nur eine von beiden wirkt."
+L.GUIDE_MACRO_MADE = "Die Optionen machen es für dich: \"Für die Aktionsleiste\", unter Leiste und unter Passanten. Dieses Makro segnet auch Passanten, die du nicht im Ziel hast; die zwei Zeilen allein tun das nicht."
 
 L.GENERAL = "Allgemein"
 L.GENERAL_DESC = "Wer welcher Klasse welchen Segen gibt und wem er noch fehlt. Arbeitet mit PallyPower zusammen. Alles andere, was das Addon tut, steht unter Module."

@@ -189,6 +189,7 @@ local function CommandLines()
     lines[#lines + 1] = Line(L.GUIDE_MACRO_WHAT)
     lines[#lines + 1] = Line(click:format(1) .. "\n" .. click:format(0))
     lines[#lines + 1] = Line(L.GUIDE_MACRO_LINES)
+    lines[#lines + 1] = Line(L.GUIDE_MACRO_MADE)
     return lines
 end
 

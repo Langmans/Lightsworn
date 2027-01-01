@@ -270,6 +270,45 @@ describe("a blessing for a passer-by", function()
         assert.are.same({}, client.errors)
     end)
 
+    it("is in the macro for the action bar too, out of combat, beside its clicks", function()
+        local clicks = "/click LightworkBless LeftButton 1\n/click LightworkBless LeftButton 0"
+        start()
+        client:advance(30)
+        mode("nearby")
+        local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("Lightwork", "dialog", "test-1")
+        options.args.modules.args.PassersBy.args.macro.func()
+        local macro = client.macroSlots[GetMacroIndexByName("Lightwork Bless")]
+        assert.are.equal(clicks, macro.body)
+        macro.body = "/use [nocombat] Charger\n" .. clicks
+        client.units.nameplate1 = wyn({ name = "Yve", level = 60 })
+        client:fire("NAME_PLATE_UNIT_ADDED", "nameplate1"):advance(1)
+        assert.are.equal(
+            "/use [nocombat] Charger\n/target [nocombat] Yve Far\n/cast [nocombat,help,nodead] Blessing of Kings\n"
+                .. "/cleartarget [nocombat]\n"
+                .. clicks,
+            macro.body
+        )
+        client:target(wyn({ level = 60 }))
+        assert.are.equal("/use [nocombat] Charger\n" .. clicks, macro.body, "the button casts on your target itself")
+        client:target(nil)
+        client:advance(1)
+        assert.is_truthy(macro.body:find("Yve Far", 1, true))
+        mode("never")
+        client:advance(1)
+        assert.are.equal("/use [nocombat] Charger\n" .. clicks, macro.body)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("is not left in the macro from last time", function()
+        client = NewClient()
+        CreateMacro("Lightwork Bless", 1, "/target [nocombat] Zed Far\n/click LightworkBless LeftButton 1", true)
+        client:login():advance(30)
+        assert.are.equal(
+            "/click LightworkBless LeftButton 1\n/click LightworkBless LeftButton 0",
+            client.macroSlots[GetMacroIndexByName("Lightwork Bless")].body
+        )
+    end)
+
     it("is named in a message of its own when out of range", function()
         start()
         mode("nearby")

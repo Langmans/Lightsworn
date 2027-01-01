@@ -64,7 +64,8 @@
 ---@field ClickLines fun(name: string): string
 ---@field NewMacro fun(options: LibMacroManageOptions): LibMacroManageMacro
 ---@field MacroOption fun(macro: LibMacroManageMacro, key: table): table
----@field StrangerMacro fun(stranger: AddonStranger): string
+---@field blessMacro LibMacroManageMacro
+---@field StrangerMacro fun(stranger: AddonStranger, peaceful: boolean?): string
 ---@field StrangerClicked fun(self: Addon, button: string, down: boolean)
 ---@field WantsFury fun(self: Addon): boolean
 ---@field OwnStatus fun(self: Addon, key: string?, wanted: boolean): (string, number?)
@@ -811,6 +812,7 @@
 ---@field holder? Frame what ElvUI's or EllesmereUI's mover moves, when one is there; the bar hangs from its corner
 ---@field clip? Texture the paperclip on the handle, with a mover
 ---@field bless Button the key's
+---@field inMacro? string the macro text the action bar's macro was last brought up to date for; "" for none
 ---@field blessesStranger? boolean the key blesses somebody outside the group
 ---@field own AddonOwnRow this and up to side: the complete look's, once made
 ---@field supplies table<string, AddonSquare> flask and food, after the classes

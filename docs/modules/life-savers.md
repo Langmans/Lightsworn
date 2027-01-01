@@ -97,6 +97,7 @@ stays where it is.
 |---|---|
 | Lightwork DI | who can resurrect now, in order |
 | Lightwork Raise | a click on the addon's button |
+| Lightwork Bless | made under Bar or Passers-by: a click on the addon's button, and who is offered outside your group |
 | Lightwork Home | the shield, then the stone; it shows the stone's cooldown |
 
 - **Lightwork DI and Lightwork Home change by themselves,** outside of a fight, when your group or the stone's cooldown
