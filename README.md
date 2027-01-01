@@ -17,9 +17,10 @@ and PallyPower can stay.
 
 - **[Combat Tracker](docs/modules/combat-tracker.md):** your seal, your talents' buffs and your Judgement run out with the
   time, around your character. It lays itself out by your talents, for Retribution, Protection, Holy or a mix.
-- **Textures that move:** lightning over Righteousness, blows of fire over Command. In four looks, still if you
-  like, or with a bar texture of your own.
-- **You hear it** when your seal is about to run out.
+- **[Textures that move](docs/modules/combat-tracker.md#how-they-move):** lightning over Righteousness, blows of fire
+  over Command. In [four looks](docs/modules/combat-tracker.md#the-four-looks), still if you like, or with a bar texture
+  of your own.
+- **[You hear it](docs/modules/spell-sounds.md)** when your seal is about to run out.
 - **[What to press next](docs/modules/what-to-press-next.md):** the first spell of your rotation that is ready, with its
   key, and a glow on its button on your own action bars and in the Cooldown Manager. In your own order, or as Hekili
   Forever, MaxDps or the game says. Off at first.
@@ -35,23 +36,24 @@ protocol, so you see the assignments of PallyPower and Benediction users and the
 
 ![The window with a row per class and a column per blessing: the paladin who gives it and how many have it or the time left, in green, yellow or red, with the druids folded out; the bar with the same cells as small squares, yours with a gold border and the most urgent one glowing; and that square's tooltip with the two mages who miss Wisdom](media/coverage.svg)
 
-- **The window** (`/lightwork`): a row per class, a column per blessing. Who gives it, how many have it, when the first
-  runs out. Click, drag or let Auto-assign hand everything out.
-- **The bar** in [three looks](docs/02-bar.md): one large button for who is next, PallyPower's wide buttons, or the whole
-  matrix as small squares. One key casts what is needed most. The first two are after ideas of DaddyPower, Benedictio
-  and PallyPower: [which is whose](docs/02-bar.md).
+- **[The window](docs/01-blessings.md)** (`/lightwork`): a row per class, a column per blessing. Who gives it, how many
+  have it, when the first runs out. Click, drag or let Auto-assign hand everything out.
+- **[The bar](docs/02-bar.md)** in three looks: one large button for who is next, PallyPower's wide buttons, or the
+  whole matrix as small squares. One key casts what is needed most. The first two are after ideas of DaddyPower,
+  Benedictio and PallyPower: [which is whose](docs/02-bar.md).
 
   ![The three looks of the bar: Slim, PallyPower and Complete](media/bar-looks.svg)
 
-- **On your own** it needs no click: your row fills itself in, in a battleground too.
-- **Setups:** save who gives what under a name and put it back with one click.
-- **Seals:** who keeps which Judgement on the boss, shared with players of Sealed & Blessed.
-- **Paladins without an addon** get a place too, and a whisper with their part.
+- **[On your own](docs/01-blessings.md)** it needs no click: your row fills itself in, in a battleground too.
+- **[Setups](docs/01-blessings.md):** save who gives what under a name and put it back with one click.
+- **[Seals](docs/01-blessings.md):** who keeps which Judgement on the boss, shared with players of Sealed & Blessed.
+- **[Paladins without an addon](docs/01-blessings.md)** get a place too, and a whisper with their part.
 - **[Life savers](docs/modules/life-savers.md):** which paladin has Lay on Hands and Divine Intervention ready, from
   PallyPower too. And one key for a wipe: Divine Intervention on who can resurrect.
 - **[Helping hands](docs/modules/helping-hands.md):** macros for Lay on Hands, Blessing of Protection and others that know
   your tank and healer.
-- **Reminders** as a toast: your aura, Righteous Fury, who misses a blessing, and what won't last the pull.
+- **[Reminders](docs/03-reminders.md)** as a toast: your aura, Righteous Fury, who misses a blessing, and what won't
+  last the pull.
 
 ## In pictures
 
