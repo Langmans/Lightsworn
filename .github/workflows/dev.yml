@@ -1,0 +1,62 @@
+# After each push to main whose checks passed: the zip of what is there now, libraries included, as the pre-release
+# "dev" on GitHub. Each takes the place of the one before, so its address never changes:
+#   https://github.com/<owner>/<repo>/releases/download/dev/<repo>-dev.zip
+# Nothing goes to CurseForge. A version of its own is release.yml.
+name: Test version
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: dev
+  cancel-in-progress: true
+
+jobs:
+  dev:
+    # A pull request from somebody's own main is no push to this one.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          # The packager names an untagged build after the last tag.
+          fetch-depth: 0
+      # Or it would name it after the previous test version.
+      - run: git tag -d dev || true
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.1.5"
+      - name: What is new in it
+        run: |
+          {
+            echo "**Not a release.** This is what is on main now, built by itself and maybe not tried in the game yet."
+            echo "The newest release is the safe choice."
+            echo
+            lua tests/changelog.lua folded Unreleased || echo "Nothing new for players since the last release."
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: BigWigsMods/packager@v2
+        with:
+          args: -d
+      - name: In place of the previous one
+        run: |
+          zip="$RUNNER_TEMP/${GITHUB_REPOSITORY#*/}-dev.zip"
+          cp .release/*.zip "$zip"
+          title="Test version, $(git describe --tags --always)"
+          git push --force origin HEAD:refs/tags/dev
+          if gh release view dev > /dev/null 2>&1; then
+            gh release upload dev "$zip" --clobber
+            gh release edit dev --prerelease --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create dev "$zip" --verify-tag --prerelease --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
