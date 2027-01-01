@@ -28,7 +28,8 @@ Started by hand (*Run workflow*, or `gh workflow run release.yml`) it is a rehea
 
 ## The alpha
 
-After each push to `main` whose checks passed, `alpha.yml` builds the same zip, libraries included, and puts it in the
+After each push to `main` whose checks passed, `alpha.yml` (by way of
+[AddonTemplate](https://github.com/Langmans/AddonTemplate#the-alpha)) builds the same zip, libraries included, and puts it in the
 [pre-release `alpha`](https://github.com/Langmans/Lightwork/releases/tag/alpha) in place of the one before. It goes to GitHub only, always as
 [Lightwork-alpha.zip](https://github.com/Langmans/Lightwork/releases/download/alpha/Lightwork-alpha.zip), and the site links to it.
 Its version counts the commits since the last release: `v1.0.0-beta.1-alpha.46`.
