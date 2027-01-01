@@ -63,6 +63,27 @@ local function ReadDigits(code)
     return talents
 end
 
+-- Icy Veins gives each talent a letter, and writes one per point. These are a paladin's, in the same places as the digits.
+local LETTERS = { "3O2748baAc96edPfg", "1ijkptsohqnl0wuvm", "xyzBDC5EFGHIQKJLN" }
+local MOST = 5 -- points in one talent
+
+---@param points string
+---@return AddonTalents? talents nil with a letter that no talent has
+local function ReadLetters(points)
+    ---@type string[]
+    local trees = {}
+    local known = 0
+    for tree, letters in ipairs(LETTERS) do
+        trees[tree] = letters:gsub(".", function(letter)
+            local _, rank = points:gsub(letter, "")
+            known = known + rank
+            return tostring(rank <= MOST and rank or "x")
+        end)
+    end
+    local digits = table.concat(trees, "-")
+    return known == #points and not digits:find("x", 1, true) and ReadDigits(digits) or nil
+end
+
 -- A code of Talents Forever ends in the number of the trees it was written for, and has none at first. Since this one a
 -- paladin's talents are in the order of today.
 local FOREVER_TREES = 10
@@ -73,6 +94,8 @@ local FOREVER_TREES = 10
 function M.ReadBuild(text)
     text = text:gsub("%s", "")
     if text:find("^%d*%-[%d%-]*$") then return ReadDigits(text) end
+    local letters = text:match("/paladin%-talent%-calculator#tc%-(%w+)")
+    if letters then return ReadLetters(letters) end
     local link = text:lower():gsub("[?#].*", "")
     -- Wowhead: letters for the trees it was written for, the points, the level, and then the order of the points.
     local points = link:match("/talent%-calc/paladin/v%l+([%d%-]+)")

@@ -24,7 +24,7 @@ Seal of Command, Seal of Righteousness and Seal of Fury each do per second with 
   others. The sets start as what [most paladins at level 60 have](https://thott.bot), by its count of 31 December 2026;
   Shockadin is the build of [WoWSims Forever](https://github.com/wowsims/forever).
   Change their points there, or paste a build: a code from the game or from
-  [Talent Tree Viewer](https://www.curseforge.com/wow/addons/talenttree-viewer), or a link of Wowhead or
+  [Talent Tree Viewer](https://www.curseforge.com/wow/addons/talenttree-viewer), or a link of Wowhead, Icy Veins or
   [talentsforever.com](https://talentsforever.com).
 - **With a shield** Seal of Fury also absorbs as much as it hits for. The absorb comes on top of the damage, and is the most
   it can be: a shield that is not used up is replaced by the next.

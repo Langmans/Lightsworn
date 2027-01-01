@@ -292,6 +292,19 @@ describe("the advice which seal to use", function()
             end
         end)
 
+        it("takes over a link of Icy Veins", function()
+            local input = tabs().protection.args.code
+            -- Made in its calculator on 1 January 2027.
+            local link = "https://www.icy-veins.com/wow-forever/paladin-talent-calculator"
+                .. "#tc-OOOOO44444yyyyyzzBBBE~71542-f80bf3f8"
+            assert.is_true(input.validate({}, link))
+            input.set({}, link)
+            assert.are.same(
+                { command = true, seals = 5, judgement = 2, wrath = false, trees = "10/0/11" },
+                client.Addon:GetModule("SealAdvice").db.profile.sets.protection
+            )
+        end)
+
         it("refuses a link of another class, or what no paladin can have", function()
             local input = tabs().protection.args.code
             for _, text in ipairs({
@@ -299,6 +312,10 @@ describe("the advice which seal to use", function()
                 "https://talentsforever.com/paladin/60/0502-05-25", -- of before the talents changed
                 "https://talentsforever.com/paladin/60/0502-05-25-9",
                 "https://talentsforever.com/paladin/60/0502-05-25-AB",
+                "https://www.icy-veins.com/wow-forever/warrior-talent-calculator#tc-00011a~71542-f80bf3f8",
+                "https://www.icy-veins.com/wow-forever/paladin-talent-calculator",
+                "https://www.icy-veins.com/wow-forever/paladin-talent-calculator#tc-OOZ~71542-f80bf3f8",
+                "https://www.icy-veins.com/wow-forever/paladin-talent-calculator#tc-OOOOOO~71542-f80bf3f8",
                 "https://www.wowhead.com/forever/talent-calc/warrior/vgakgd0502-05-25",
                 "https://www.wowhead.com/forever/talent-calc/paladin/v20502-05-25",
                 "000000000000000001-1",
